@@ -1,0 +1,2 @@
+generation_slug,market_code,trim_name,powertrain_json,drivetrain
+# TEMPLATE — 리뷰에 등장하는 해외 트림을 리뷰 확인하며 추가한다. 예: g60,US,540i xDrive,"{""engine"":""3.0 I6 turbo MHEV""}",AWD

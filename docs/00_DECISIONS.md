@@ -1,0 +1,142 @@
+# 00_DECISIONS — 확정 결정값 (V1)
+
+이 파일은 프로젝트에서 "값"의 유일한 출처다. 코드·프롬프트·테스트가 참조하는 숫자, enum, 임계값은 모두 여기서 온다.
+Claude Code는 이 파일에 없는 값을 만들지 않는다. 필요한 값이 없으면 `DECISION_NEEDED: <key>`로 보고하고 멈춘다.
+값을 바꾸려면 사람이 이 파일을 수정하고, Claude Code는 다음 세션에서 반영한다.
+
+## 1. 제품·범위
+
+| key | value | note |
+|---|---|---|
+| PRODUCT_CODENAME | carlens | 서비스명 미정, 코드명으로 통일 |
+| V1_TARGET_GENERATIONS | BMW 5 Series G60, Mercedes-Benz E-Class W214 | 14일 범위. A6(C9)·ES·G80은 시드만 미리 입력, 30일 확장 |
+| V1_TARGET_MARKET | KR | 트림 적용성 기준 시장 |
+| V1_REVIEW_MARKETS | KR, US, UK, DE | 리뷰 소스 허용 시장. 추가는 이 파일 수정 |
+| V1_PUBLIC_PAGE_TYPES | VEHICLE_HUB, GLOBAL_REVIEWS, COMPARE | Segment Hub·Checklist·Changelog는 P1 |
+| V1_ADMIN_SCREENS | sources, claims, vehicles(fact check), mappings, consensus, publish | Analytics 화면은 P1(SQL로 대체) |
+
+## 2. 기술 스택
+
+| key | value | note |
+|---|---|---|
+| PACKAGE_MANAGER | pnpm | |
+| NODE_VERSION | 20 LTS | |
+| APP_FRAMEWORK | Next.js App Router, TypeScript strict, Tailwind | 단일 앱: 공개 + /admin + /api/v1 |
+| DB | Supabase Postgres (+ Auth, private Storage) | Edge Functions 미사용 |
+| SERVER_LOGIC | Next.js Route Handlers + Server Actions, Postgres 함수 2개(`transition`, `check_publish_gate`) + 뷰 | |
+| SCHEMA_VALIDATION | Zod (`packages/schemas`) | JSON Schema 별도 관리 안 함 |
+| CONSENSUS_IMPL | `packages/consensus` 순수 TypeScript. vote 정규화만 SQL 뷰 | |
+| MIGRATIONS | Supabase CLI SQL migrations, 로컬 `supabase start`에서 테스트 후 push | Drizzle/Prisma 금지 |
+| TESTS | Vitest(단위), Playwright(E2E 1 시나리오), Supabase CLI 로컬 DB(RLS/transition) | |
+| HOSTING | Vercel(앱), Supabase Cloud(DB) | 무료 플랜 시작, 유료 전환은 트래픽 발생 후 |
+| ANALYTICS | 자체 `analytics_events` + Google Search Console + 네이버 서치어드바이저 | GA4는 30일 |
+| ADMIN_UI_TOOL | Next.js /admin (Claude Code 구현) | Lovable은 화면 시안용으로만, Supabase 연결 금지 |
+
+## 3. LLM·에이전트
+
+| key | value | note |
+|---|---|---|
+| LLM_PROVIDER | Anthropic API | |
+| LLM_MODEL_EXTRACT | env `LLM_MODEL_EXTRACT` | 추출·매칭용 상위 모델. 코드에 하드코딩 금지 |
+| LLM_MODEL_WRITE | env `LLM_MODEL_WRITE` | Writer·채널 변환용 |
+| LLM_TEMPERATURE_EXTRACT | 0 | |
+| MAX_RETRIES | 2 | Zod 검증 실패 기준. 초과 시 NEEDS_HUMAN |
+| MAX_AGENT_CALLS_PER_SOURCE | 6 | parse 1 + extract ≤3 + match 2. 초과 시 중단 + NEEDS_HUMAN |
+| MAX_INPUT_CHARS | 40000 | 초과 시 30000자 청크로 분할 추출 후 병합. 잘라내기 금지 |
+| CHUNK_CHARS | 30000 | |
+| MATCH_CONFIDENCE_THRESHOLD | 0.85 | 미만은 NEEDS_HUMAN. V1은 사실상 전건 사람 확인 |
+| COST_ALERT_USD_PER_SOURCE | 2.00 | 소스당 workflow_runs.cost_usd 합 초과 시 관리자 경고 |
+| PROMPT_VERSIONING | `prompts/<agent>.md` 상단 frontmatter `version:` 을 workflow_runs.prompt_version에 기록 | |
+
+## 4. 컨센서스
+
+| key | value | note |
+|---|---|---|
+| DIMENSIONS_GLOBAL | RIDE, HANDLING, NVH, POWERTRAIN, EFFICIENCY, INTERIOR_QUALITY, INFOTAINMENT, SECOND_ROW, CARGO, VALUE | 해외 리뷰에서 추출 |
+| DIMENSIONS_KR | AS_NETWORK, RESIDUAL, PROMOTION_VOLATILITY, KR_OPTION_FIT | 국내 소스·자체 계산만. 해외 리뷰에서 추출 금지 |
+| COMPARE_SLIDER_DIMENSIONS | RIDE, HANDLING, NVH, POWERTRAIN, INTERIOR_QUALITY, INFOTAINMENT, VALUE | 7축. 나머지는 "더 보기" |
+| DEFAULT_WEIGHT | 3 | 범위 1~5. 정렬·강조·이벤트 기록에만 사용, 총점 계산 금지 |
+| VOTE_RULE | review×dimension의 APPROVED claim 중 polarity 다수결, 동률이면 NEU | `review_dimension_votes` 뷰 |
+| CONSENSUS_SCOPES | GLOBAL, KR_APPLICABLE | KR_APPLICABLE은 applicability ∈ {APPLICABLE, PARTIAL} |
+| PARTIAL_WEIGHT | 없음(1표로 포함, UI에 "일부 적용" 배지) | 수치 가중 금지 |
+| DISAGREEMENT_ALGORITHM | gini_v1: (1 − (p_pos² + p_neu² + p_neg²)) / (2/3) | 0~1 |
+| DISAGREEMENT_GRADES | 0.00–0.33 "의견 일치", 0.34–0.66 "일부 이견", 0.67–1.00 "의견 갈림" | 숫자도 함께 표시 |
+| MIN_REVIEWS_FOR_DISPLAY | 3 | dimension별 vote 3 미만이면 "데이터 부족" 표시, 바 미표시 |
+
+## 5. 공개 게이트 (`check_publish_gate` + `config/publish-gates.ts`)
+
+| key | value | note |
+|---|---|---|
+| MIN_INDEPENDENT_SOURCES | 8 | generation당 |
+| MIN_COUNTRIES | 2 | |
+| MIN_FACT_VERIFIED_RATIO | 0.70 | 30일부터 0.80 |
+| EVIDENCE_COVERAGE | 1.00 | 공개 claim 전부 evidence ≥1 |
+| MAPPING_COVERAGE | 1.00 | 공개 generation의 모든 review가 MAPPED |
+| REQUIRE_KR_DELTA_SECTION | true | SAME 아닌 리뷰 사용 시 차이 박스 필수 |
+| BLOCK_RIGHTS | RESTRICTED → 차단, UNKNOWN → 사람 확인 필요(승인 불가) | |
+| STALE_FACT_DAYS | 30 (경고 표시), 60 (UPDATE_REQUIRED 전환) | trims.verified_at 기준 |
+
+## 6. 권리·소스
+
+| key | value | note |
+|---|---|---|
+| RIGHTS_STATUS_ENUM | UNKNOWN, LINK_ONLY, LICENSED, OWN, RESTRICTED | 공개 자산(assets)은 OWN만 |
+| INGESTION_METHODS | ARTICLE, MANUAL_NOTE, MANUAL_TEXT | VIDEO 다운로드·자막 스크래핑 없음 |
+| ARTICLE_FETCH_RULES | robots.txt 준수, 1 URL 1회, User-Agent 명시, 실패 시 사유 기록 후 MANUAL_TEXT 안내 | |
+| RAW_TEXT_STORAGE | 비공개 Storage 버킷 `source-raw`, retention 90일, 공개 코드 경로 import 금지(lint) | 검수용만 |
+| ORIGINAL_EXCERPT_MAX_CHARS | 200 | claims.original_excerpt. 검수용. 공개 금지 |
+| PUBLIC_QUOTE_POLICY | 공개 본문은 paraphrase_ko만. 원문 직접 인용 없음 | |
+| IMAGES_V1 | 공개 페이지 차량 사진 없음. 자체 차트·배지·타이포만 | |
+
+## 7. 역할·인증
+
+| key | value | note |
+|---|---|---|
+| APP_ROLES | ADMIN, EDITOR, SERVICE_AGENT | REVIEWER/PUBLISHER는 ADMIN에 포함 |
+| ADMIN_AUTH | Supabase Auth 이메일 매직링크, `users.app_role` | |
+| HUMAN_APPROVAL | APPROVED 전이는 actor HUMAN + approvals(entity_hash 일치) 필수 | |
+| SERVICE_ROLE_USAGE | 서버 전용 `src/lib/db/server.ts`. 전이는 `transition()` 호출만 | |
+
+## 8. 분석·개인정보
+
+| key | value | note |
+|---|---|---|
+| SESSION_ID | 익명 UUID 쿠키, 1년 | PII 없음 |
+| EVENTS | VIEW, WEIGHT_CHANGE, CLAIM_CLICK, SOURCE_CLICK, OUTBOUND_CLICK | |
+| EVENT_RETENTION_MONTHS | 13 | |
+| EVENT_RATE_LIMIT | IP당 60/min, 세션당 300/시간 | |
+| BOT_FILTER | UA 기반 기본 필터 + Vercel bot 헤더 | |
+| COOKIE_NOTICE | 페이지 1개(`/privacy`) 정적 문구 | 법률 검토 전까지 최소 고지 |
+
+## 9. URL·SEO
+
+| key | value | note |
+|---|---|---|
+| ROUTES | `/cars/{brand}/{model}`, `/cars/{brand}/{model}/global-reviews`, `/compare/{a}-vs-{b}` | a,b = generation slug |
+| COMPARE_CANONICAL | slug 사전순 정렬. 역순 접근은 301 | |
+| PREVIEW | PUBLISHED 외 전부 `?preview=<token>` 필수 + noindex + sitemap 제외 | PREVIEW_TOKEN_SECRET env |
+| STRUCTURED_DATA | BreadcrumbList, Organization만 | Review/별점 마크업 금지 |
+| ISR_REVALIDATE | 게시·갱신 시 on-demand revalidate, fallback 1시간 | |
+| SITE_URL | env `NEXT_PUBLIC_SITE_URL` (초기 Vercel 기본 도메인) | |
+
+## 10. 환경변수 (전체 목록)
+
+```
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY          # server only
+ANTHROPIC_API_KEY                  # server only
+LLM_MODEL_EXTRACT
+LLM_MODEL_WRITE
+NEXT_PUBLIC_SITE_URL
+PREVIEW_TOKEN_SECRET               # server only
+```
+
+## 11. 미결(의도적으로 남김)
+
+| 항목 | 상태 | 영향 |
+|---|---|---|
+| 법률 검토(인용 범위, 개인정보 처리방침) | 미결 | V1 구현 차단 없음. 보수적 기본값 적용 |
+| 유료 플랜 전환 시점 | 미결 | 트래픽 발생 후 결정 |
+| 서비스명·도메인 | 미결 | codename 사용 |
+| 두 번째 세그먼트 | 미결 | 30일 Go 판정 후 |

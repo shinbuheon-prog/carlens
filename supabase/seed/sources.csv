@@ -1,0 +1,2 @@
+canonical_url,source_type,publisher,reviewer_name,country_code,language,title,published_at,ingestion_method,rights_status
+# TEMPLATE — generation당 텍스트 리뷰 6 + 영상 2 이상, 국가 2개 이상. 영상은 ingestion_method=MANUAL_NOTE 로 두고 시청 노트를 관리자에서 입력한다. rights_status 기본 UNKNOWN.

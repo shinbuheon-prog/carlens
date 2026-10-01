@@ -1,0 +1,5 @@
+generation_slug,market_code,trim_name,powertrain_json,drivetrain,price,currency,valid_from,official_source_url,verified_at
+# TEMPLATE — 사람이 BMW Korea / Mercedes-Benz Korea 공식 가격표를 보고 채운다. 가격·사양을 추정해서 넣지 않는다.
+# 예시 행 형식(값은 비워 둠):
+# g60,KR,520i,"{""engine"":""2.0 I4 turbo"",""fuel"":""gasoline""}",RWD,,KRW,2026-10-01,https://www.bmw.co.kr/...,2026-10-01T00:00:00+09:00
+# w214,KR,E 200 Exclusive,"{""engine"":""2.0 I4 turbo MHEV"",""fuel"":""gasoline""}",RWD,,KRW,2026-10-01,https://www.mercedes-benz.co.kr/...,2026-10-01T00:00:00+09:00
