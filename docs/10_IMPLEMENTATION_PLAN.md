@@ -4,43 +4,101 @@
 
 표기: 담당 `CC` = Claude Code, `H` = 사람. 상태는 `todo / doing / done / blocked`. 시간은 계획 추정치(사람 시간 기준이 아닌 세션 작업량)다.
 
-## A. Repository status (Session 0에서 CC가 채움)
-—
+> Session 0 산출물 안내: 티켓 00 §13의 A~J 항목은 이 파일의 기존 절 구조를 유지하면서 다음 위치에 있다.
+> A 저장소 상태 → §A · B gap matrix → §B · D 마이그레이션 순서 → §C · C 파일 트리 → §G · E 세션 의존 그래프 → §H · F 테스트 매트릭스 → §I · G 사람 사전 준비 → §J · H DECISION_NEEDED → §K · I DOC_CONFLICT → §L · J 14일 V1 차단 위험 → §M
 
-## B. Gap matrix (Session 0에서 CC가 채움)
-—
+## A. Repository status (Session 0, 2026-10-02)
 
-## C. 마이그레이션 순서 (Session 0에서 CC가 확정, 아래는 기준안)
-| 순번 | 파일 | 내용 |
-|---|---|---|
-| M1 | `0001_enums.sql` | 02_DATA_MODEL §2 enum 20개 |
-| M2 | `0002_master.sql` | brands, segments, vehicles, generations, markets, trims, trim_price_history, app_config |
-| M3 | `0003_sources_claims.sql` | reviewers, sources, source_snapshots, reviews, claims, claim_evidence, claim_verifications |
-| M4 | `0004_mappings.sql` | trim_mappings, trim_mapping_dimensions |
-| M5 | `0005_contents.sql` | contents, content_claims, assets, publications, users, approvals, workflow_runs, state_transitions, analytics_events, consensus_snapshots |
-| M6 | `0006_functions.sql` | content_hash(), transition(), check_publish_gate(), publish_gate_report() |
-| M7 | `0007_rls.sql` | RLS 정책(anon/authenticated/service) |
-| M8 | `0008_views.sql` | review_dimension_votes, v_vehicle_hub, v_consensus_latest, v_compare, v_claim_public |
-| M9 | `0009_seed_static.sql` | state_transitions 34행, app_config, markets (CSV와 동일 값) |
+| 항목 | 상태 |
+|---|---|
+| git | 로컬 저장소 `master`, 커밋 2개(`a856a99` bootstrap, `12f1e07` line endings). **remote 없음**: "세션당 PR 1개" 규칙을 지키려면 GitHub 저장소가 필요함 |
+| 문서 | CLAUDE.md, docs/00~05, docs/10(이 파일), README.md |
+| 프롬프트 | prompts/entity_parser.md, extractor.md, writer.md (모두 v1.0.0). **matcher.md 없음**(§K D-12) |
+| 세션 티켓 | prompts/sessions/00~10 (11개) |
+| 시드 | supabase/seed/*.csv 10개. brands 5 · vehicles 5 · generations 3(g60, w214, c9) · segments 1 · markets 4 · state_transitions 34 · app_config 9행에 값이 있음. **trims_kr, trims_review_markets, sources는 헤더와 주석 템플릿만 있음** |
+| 코드 | 없음. package.json, apps/, packages/, supabase/migrations/, supabase/config.toml, tests/ 모두 없음. `config/`는 빈 폴더 |
+| .env.local | 생성됨. 8개 키 전부 빈 값(T0.2 미완) |
+| `pnpm test` | package.json이 없어 건너뜀(스킬 규칙 §1-4) |
+| 로컬 도구 | Node v24.18.0(**00_DECISIONS NODE_VERSION = 20 LTS와 다름**) · pnpm 12.8.1 · Supabase CLI 2.119.0 · Docker 29.2.1 설치됨. 단 **Docker 데몬 미실행**이라 `supabase start`를 쓸 수 없음 |
+| Claude 설정 | .claude/commands/session.md, review-report.md, .claude/skills/carlens-session/SKILL.md |
+
+## B. Gap matrix (요구사항 → 구현 단위 → 태스크 → 검증)
+
+현재 구현된 것은 없다. 모든 행의 상태는 "미구현"이다.
+
+| 요구사항 출처 | 구현 단위 | 태스크 | 검증 |
+|---|---|---|---|
+| 02 §2 enum 21종 | `0001_enums.sql`, `packages/schemas/enums.ts` | T1.3, T2.1 | enums.test.ts(02 §2를 파싱해 비교) |
+| 03 §4 ExtractorOutput / WriterOutput | `packages/schemas/agents.ts` | T1.4 | KR 축 dimension 거부, paraphrase 200자 초과 거부 |
+| 03 §4 EntityParserOutput | `packages/schemas/agents.ts` | T1.4 | 형태 미확정(§L C-07) |
+| 00 §3·§5, 05 §5 | `config/agents.ts`, `publish-gates.ts`, `lint-phrases.ts`, `analytics.ts` | T1.5 | 00_DECISIONS 값 일치, app_config 일치(T2.10) |
+| 02 §3.1 차량·시장 마스터 | `0003_master.sql` | T2.1, T2.2 | 제약 위반 INSERT 실패 |
+| 02 §3.2 source·claim 그래프 | `0004_sources_claims.sql` | T2.1, T2.2 | excerpt 200자 초과·OPINION polarity NULL 실패 |
+| 02 §3.1 trim_mappings(14행 규칙) | `0005_mappings.sql` | T2.2, T5.5 | 13행으로 CONFIRMED 시도 시 실패 |
+| 02 §3.3 콘텐츠·승인·행동 | `0006_contents.sql` | T2.1 | assets.rights_status ≠ OWN 실패 |
+| 02 §6 전이표 | `0007_seed_static.sql`, state_transitions.csv | T2.3 | 34행, CSV와 동일 |
+| 02 §5 transition(), content_hash() | `0008_functions.sql` | T2.4 | 릴리스 테스트 2·4, 전이표 순회 테스트 |
+| 02 §7 RLS, 05 §9 | `0009_rls.sql` + `source-raw` 버킷 정책 | T2.5 | 릴리스 테스트 1 |
+| 02 §4 뷰 5개 | `0010_views.sql` | T2.6, T2.7 | 릴리스 테스트 6·7, v_claim_public에 excerpt 컬럼 없음 |
+| 02 §5 check_publish_gate | `0011_publish_gate.sql` | T2.8 | 릴리스 테스트 3·13 |
+| 02 §8 시드 형식 | `scripts/seed.ts` | T3.3 | 시드 후 KR 트림 조회, 빈 가격 경고 |
+| 04 §2 로그인·403 | middleware.ts, admin/layout.tsx | T3.4 | EDITOR 아니면 403 |
+| CLAUDE.md 규칙 5, 03 §1 | `apps/web/src/lib/db/server.ts` + ESLint 규칙 | T3.5, T9.8 | lint 실패 테스트, 릴리스 테스트 9 |
+| 01 §4 Source Inbox·Ingestion | routes, `src/lib/ingest/*` | T3.6~T3.9 | 409 중복, robots 불허 시 fallback |
+| 03 §4 에이전트 상한·workflow_runs | `src/lib/agents/client.ts` | T4.1, T4.2 | 릴리스 테스트 14 |
+| 03 §4 Entity Parser, Extractor | `entity_parser.ts`, `extractor.ts` | T4.3~T4.5 | mock 응답 → claim + evidence ≥1 |
+| 04 Claim Review | `/admin/claims` | T4.6, T4.7 | 수정 전후 workflow_runs |
+| 05 §2 FACT 검증 | `/admin/vehicles/{generation}`, verify route | T5.1, T5.2 | claim_verifications 행 |
+| 05 §3 Matcher·매핑 | `matcher.ts`, `/admin/mappings` | T5.3~T5.6 | MAPPED는 HUMAN만, confidence 미달 NEEDS_HUMAN |
+| 00 §4, 05 §4 consensus | `packages/consensus`, `scripts/recompute.ts` | T6.1~T6.4 | 릴리스 테스트 5, gini 경계 |
+| 03 §2 공개 GET, 04 §1 공개 화면 | routes, 페이지 3종 | T7.1~T7.6 | 릴리스 테스트 10·11·12 |
+| 04 Evidence drawer | `/api/v1/claims/{id}/evidence`, drawer | T8.1, T8.2 | 응답에 excerpt 없음 |
+| 00 §8 analytics | `/api/v1/events`, 훅 | T8.3, T8.4 | 429, Playwright 3행 |
+| 03 §4 Writer, 05 §5 | `writer.ts`, `scripts/validate-citations.ts` | T9.1~T9.3 | 릴리스 테스트 8 |
+| 05 §6 승인·게시 | approvals, transition, publications routes, `/admin/publish` | T9.4~T9.6 | 릴리스 테스트 4·13, Idempotency |
+| 01 §7 제품 동작 E2E | `tests/e2e` | T9.7 | `pnpm e2e` |
+| 01 §6 Go/No-Go | `scripts/report-human-time.sql` | T10.6, T10.8 | 사람 판정 |
+
+## C. 마이그레이션 순서 (Session 0 확정안)
+
+기준안의 FK 순서 문제 때문에 순서를 바꿨다. 기준안대로라면 M2 `trims.verified_by`가 M5 `users`를 참조하고, M3 `claims.agent_run_id`가 M5 `workflow_runs`를 참조하며, M2 `trims.official_source_id`가 M3 `sources`를 참조한다. 그래서 `users`와 `workflow_runs`를 앞으로 옮기고, source를 가리키는 FK는 M4에서 `ALTER`로 추가한다. 테스트는 모두 `supabase/tests/*.sql`(pgTAP)로 작성하고 `pnpm db:test`로 실행한다.
+
+| 순번 | 파일 | 체크포인트 | enum | 테이블 | 제약·트리거 | 인덱스 | 함수·뷰 | RLS | 테스트 |
+|---|---|---|---|---|---|---|---|---|---|
+| M1 | `0001_enums.sql` | 2A | 02 §2 전체 21종 | — | — | — | — | — | enum 값 목록 = 02 §2 |
+| M2 | `0002_core.sql` | 2A | — | users(→auth.users), app_config(key PK, value text), markets, state_transitions, workflow_runs | users.app_role NN, state_transitions PK | workflow_runs (entity_type, entity_id, started_at), (status) | — | 활성화만(정책은 M9) | 테이블 존재 |
+| M3 | `0003_master.sql` | 2A | — | brands, segments, vehicles, generations, trims, trim_price_history | UNIQUE 전부(02 §3.1), price CHECK(valid_to ≥ valid_from) | trims (generation_id, market_code), price (trim_id, valid_from DESC) | — | 활성화 | 제약 위반 INSERT 실패 |
+| M4 | `0004_sources_claims.sql` | 2A | — | reviewers, sources, source_snapshots, reviews, claims, claim_evidence, claim_verifications; ALTER trims/trim_price_history에 source FK 추가 | url_hash UNIQUE, excerpt ≤200 CHECK 2개, intensity 1..3, confidence 0..1, polarity NN 트리거(OPINION/COMPARISON) | 02 §3.2 목록 전부 | polarity 트리거 함수 | 활성화 | 200자 초과·polarity NULL·중복 url_hash 실패 |
+| M5 | `0005_mappings.sql` | 2A | — | trim_mappings, trim_mapping_dimensions | partial UNIQUE(CONFIRMED), confidence 0..1, CONFIRMED이면 14행 필수(DEFERRABLE 제약 트리거) | partial unique | 14행 검사 트리거 함수 | 활성화 | 13행 CONFIRMED 실패 |
+| M6 | `0006_contents.sql` | 2A | — | contents, content_claims, assets, publications, approvals, analytics_events, consensus_snapshots | assets.rights_status = 'OWN', canonical_path UNIQUE, idempotency_key UNIQUE, snapshot UNIQUE 2개(partial is_latest 포함) | 02 §3.3 목록 전부 | — | 활성화 | OWN 외 자산 실패, is_latest 중복 실패 |
+| M7 | `0007_seed_static.sql` | 2B | — | (데이터) state_transitions 34행, app_config 9행, markets 4행 | CSV와 같은 값 | — | — | — | 행 수, CSV 비교 |
+| M8 | `0008_functions.sql` | 2B | — | — | — | — | content_hash(), transition() (SECURITY DEFINER, 거부 시도도 workflow_runs에 기록) | 함수 EXECUTE 권한: service_role·authenticated | 릴리스 테스트 2·4(일부), 전이표 순회(허용 34 + 비허용 조합) |
+| M9 | `0009_rls.sql` | 2B | — | storage 버킷 `source-raw`(private) | — | — | is_editor()/is_admin() helper | anon: 테이블 전부 거부 · EDITOR: 02 §7 테이블 SELECT/INSERT/UPDATE(상태 컬럼 UPDATE는 트리거로 차단) · ADMIN: 전체 + approvals INSERT · 버킷: service_role만 | 릴리스 테스트 1, EDITOR approvals INSERT 실패 |
+| M10 | `0010_views.sql` | 2C | — | — | — | — | review_dimension_votes, v_vehicle_hub, v_consensus_latest, v_compare, v_claim_public (`security_invoker` 여부는 C-06 해결 후 결정) | anon: v_*만 SELECT | 릴리스 테스트 6·7, excerpt 컬럼 부재 |
+| M11 | `0011_publish_gate.sql` | 2C | — | — | — | — | check_publish_gate(), publish_gate_report() (app_config에서 임계값 조회) | EXECUTE: service_role·authenticated | 릴리스 테스트 3·13, 게이트 항목별 실패 사유 |
+
+- transition()은 PUBLISHED 시점에 check_publish_gate()를 호출한다. plpgsql은 실행 시점에 바인딩되므로 M8이 M11보다 먼저 와도 된다. 단 M11 전에는 PUBLISHED 테스트를 돌리지 않는다.
+- 시드 역할 분담: 정적 시드 3종(state_transitions, app_config, markets)은 M7 마이그레이션이 정본이다. `scripts/seed.ts`(T3.3)는 이 3종을 쓰지 않고, DB와 CSV가 같은지만 검사한다. 차량 마스터·트림·소스는 seed.ts만 넣는다.
+- 기준안 대비 변경 사항은 §F에 적었다.
 
 ## D. 태스크 로드맵
 
 ### Session 0 — 계획 (Day 1, Plan Mode)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T0.1 | 저장소 번들 배치·커밋, .env.local 작성 | H | git 초기 커밋 | CLAUDE.md, docs/00~05, prompts/, supabase/seed/, .claude/ 존재 | — | todo |
+| T0.1 | 저장소 번들 배치·커밋, .env.local 작성 | H | git 초기 커밋 | CLAUDE.md, docs/00~05, prompts/, supabase/seed/, .claude/ 존재 | — | done (a856a99, 12f1e07. .env.local은 빈 값으로 생성) |
 | T0.2 | Supabase·Anthropic·Vercel 계정과 키 확보 | H | .env.local | 환경변수 8개 값 존재 | — | todo |
-| T0.3 | 로컬 도구 설치 (Node 20, pnpm, Supabase CLI, Docker) | H | — | `supabase start` 성공 | — | todo |
-| T0.4 | `/session 0` 실행 — 저장소·docs 분석, §A·§B 작성 | CC | 이 파일 §A, §B | gap matrix에 docs 섹션별 구현 단위 매핑 | T0.1 | todo |
-| T0.5 | 마이그레이션 순서 확정, 테스트 매트릭스, 위험 목록 | CC | §C 확정, 테스트 매트릭스, DECISION_NEEDED/DOC_CONFLICT 목록 | 사람이 읽고 승인 가능한 상태 | T0.4 | todo |
-| T0.6 | DECISION_NEEDED 처리 → 00_DECISIONS.md 갱신 | H | 00_DECISIONS.md | 미결 0 또는 "의도적 미결"로 표기 | T0.5 | todo |
+| T0.3 | 로컬 도구 설치 (Node 20, pnpm, Supabase CLI, Docker) | H | — | `supabase start` 성공 | — | blocked (Node 24 설치됨, Docker 데몬 미실행) |
+| T0.4 | `/session 0` 실행 — 저장소·docs 분석, §A·§B 작성 | CC | 이 파일 §A, §B | gap matrix에 docs 섹션별 구현 단위 매핑 | T0.1 | done |
+| T0.5 | 마이그레이션 순서 확정, 테스트 매트릭스, 위험 목록 | CC | §C 확정, 테스트 매트릭스, DECISION_NEEDED/DOC_CONFLICT 목록 | 사람이 읽고 승인 가능한 상태 | T0.4 | done (사람 승인 대기) |
+| T0.6 | DECISION_NEEDED 처리 → 00_DECISIONS.md 갱신 | H | 00_DECISIONS.md | 미결 0 또는 "의도적 미결"로 표기 | T0.5 | todo (§K 21건, §L 12건. Session 1 전에 필요한 것: §K S1 표시) |
 
 ### Session 1 — 스캐폴드·도메인 타입 (Day 1~2)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
 | T1.1 | pnpm 모노레포 스캐폴드 (apps/web, packages/schemas, packages/consensus) | CC | package.json, pnpm-workspace.yaml, tsconfig strict | `pnpm install`, `pnpm -r typecheck` 통과 | T0.6 | todo |
 | T1.2 | Next.js App Router + Tailwind 초기화, 빈 레이아웃 | CC | apps/web | `pnpm dev` 기동 | T1.1 | todo |
-| T1.3 | Zod enum 12종 (02_DATA_MODEL §2와 1:1) + 동등성 테스트 | CC | packages/schemas/enums.ts, enums.test.ts | 테스트가 enum 값 목록을 02_DATA_MODEL에서 파싱해 비교 | T1.1 | todo |
+| T1.3 | Zod enum 21종 (02_DATA_MODEL §2와 1:1) + 동등성 테스트 (Session 0 정정: 기준안 "12종"은 오기, §F) | CC | packages/schemas/enums.ts, enums.test.ts | 테스트가 enum 값 목록을 02_DATA_MODEL에서 파싱해 비교 | T1.1 | todo |
 | T1.4 | ExtractorOutput, WriterOutput, EntityParserOutput Zod | CC | packages/schemas/agents.ts | KR 축 4개 입력 시 Zod 거부 테스트 | T1.3 | todo |
 | T1.5 | config/agents.ts, publish-gates.ts, analytics.ts, lint-phrases.ts | CC | config/*.ts | 값이 00_DECISIONS와 일치(수동 확인 + 주석에 key 명시) | T1.3 | todo |
 | T1.6 | packages/consensus 골격 + 픽스처 자리 | CC | index.ts(throw not implemented), fixtures/ | 빌드 통과 | T1.1 | todo |
@@ -59,6 +117,7 @@
 | T2.7 | [2C] v_vehicle_hub, v_consensus_latest, v_compare, v_claim_public | CC | 0008 | v_claim_public에 excerpt 컬럼 없음 테스트 | T2.6 | todo |
 | T2.8 | [2C] check_publish_gate(), publish_gate_report() | CC | 0006 | 테스트 (f): evidence 없는 claim 포함 시 false + 사유 | T2.4, T2.7 | todo |
 | T2.9 | `pnpm db:types` 타입 생성, DB 테스트 러너 스크립트 | CC | src/types/supabase.ts, supabase/tests/*.sql | `pnpm test` + `pnpm db:test` 녹색 | T2.8 | todo |
+| T2.10 | app_config(DB) ↔ config/publish-gates.ts ↔ app_config.csv 값 일치 테스트 (Session 0 추가, §F) | CC | tests/config-parity.test.ts | 세 값이 다르면 실패 | T2.3, T1.5 | todo |
 
 ### Session 3 — 시드·Source Inbox·Ingestion (Day 3~4)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -149,7 +208,168 @@
 ## E. 세션 로그
 | 세션 | 날짜 | 상태 | 변경 요약 | 테스트 | 다음 |
 |---|---|---|---|---|---|
-| 0 | | todo | | | |
+| 0 | 2026-10-02 | done (사람 승인 대기) | Plan Mode. 이 파일만 수정: §A·§B 작성, §C 확정, §G~§M 추가, T0.x 상태 갱신, T1.3 정정, T2.10 추가 | `pnpm test` 건너뜀(package.json 없음) | T0.2·T0.3·T0.6(§K의 S1 항목) 완료 후 Session 1 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
-—
+| 날짜 | 세션 | 변경 | 사유 |
+|---|---|---|---|
+| 2026-10-02 | 0 | §C 순서 변경: users·workflow_runs·state_transitions·app_config·markets를 M2 core로 이동, M3 master / M4 sources_claims(+source FK ALTER) / M5 mappings / M6 contents / M7 정적 시드 / M8 functions / M9 RLS / M10 views / M11 publish_gate로 재배열 | 기준안은 FK가 아직 만들어지지 않은 테이블을 참조함. 티켓 02의 2A/2B/2C 체크포인트와 파일 경계를 맞춤 |
+| 2026-10-02 | 0 | T1.3 "Zod enum 12종" → "21종" | 02 §2의 enum은 21개(기준안 §C의 "20개"도 오기) |
+| 2026-10-02 | 0 | T2.10 추가 | 02 §5가 "두 곳 값 일치는 테스트로 확인"을 요구하는데 담당 태스크가 없었음 |
+| 2026-10-02 | 0 | 정적 시드 정본을 M7 마이그레이션으로 지정, seed.ts는 같은지만 검사 | 티켓 02(transition 테스트에 전이표 필요)와 티켓 03(seed.ts가 state_transitions·app_config 적재)이 겹침 |
+
+## G. 파일·폴더 트리 (목표, V1 범위만)
+
+```
+carlens/
+├─ package.json · pnpm-workspace.yaml · tsconfig.base.json · .nvmrc(20) · vitest.config.ts · playwright.config.ts
+├─ apps/web/                          # Next.js App Router (공개 + /admin + /api/v1)
+│  ├─ middleware.ts                    # /admin 인증·403, preview_token, noindex
+│  ├─ eslint.config.mjs                # server.ts 외 service role·source-raw import 금지
+│  └─ src/
+│     ├─ app/
+│     │  ├─ cars/[brand]/[model]/page.tsx · global-reviews/page.tsx
+│     │  ├─ compare/[pair]/page.tsx    # {a}-vs-{b}, 역순 301
+│     │  ├─ privacy/page.tsx · sitemap.ts · robots.ts
+│     │  ├─ admin/{layout.tsx, sources, claims, vehicles/[generation], mappings, consensus/[generation], publish}
+│     │  └─ api/v1/{vehicles, generations, compare, claims, events, admin/...}/route.ts
+│     ├─ components/                   # DimensionBar, DisagreementBadge, KrBadge, WeightPanel, EvidenceDrawer
+│     ├─ lib/
+│     │  ├─ db/server.ts               # SUPABASE_SERVICE_ROLE_KEY를 읽는 유일한 파일
+│     │  ├─ db/browser.ts              # anon 키만
+│     │  ├─ agents/{client, entity_parser, extractor, matcher, writer}.ts
+│     │  ├─ ingest/{fetch-article, robots, clean, manual}.ts
+│     │  ├─ citations/validate.ts · lint.ts
+│     │  └─ preview/token.ts
+│     └─ types/supabase.ts             # pnpm db:types 생성물
+├─ packages/
+│  ├─ schemas/src/{enums, agents, api}.ts (+ *.test.ts)
+│  └─ consensus/src/{index, gini, grade}.ts · fixtures/*.json (+ *.test.ts)
+├─ config/{agents, publish-gates, lint-phrases, analytics}.ts
+├─ scripts/{seed, recompute, validate-citations, check-bundle}.ts · report-human-time.sql
+├─ supabase/
+│  ├─ config.toml · migrations/0001~0011_*.sql · tests/*.sql(pgTAP) · seed/*.csv
+└─ tests/
+   ├─ fixtures/synthetic/*.md          # 가상 리뷰 4편(en 2, ko 2), synthetic 표기
+   ├─ fixtures/agent-responses/*.json  # LLM mock 응답
+   └─ e2e/publish-flow.spec.ts
+```
+
+- CLAUDE.md의 `src/lib/db/server.ts`는 `apps/web/src/lib/db/server.ts`로 해석한다. 루트 `scripts/*.ts`도 service role이 필요하면 이 모듈을 import하고, 다른 곳에서 키를 읽지 않는다(G1 유지).
+- out-of-scope 시스템(n8n, YouTube API, 결제, 뉴스레터 등)은 폴더도 만들지 않는다.
+
+## H. 세션 의존 그래프
+
+```
+S0 계획 ──(사람 승인 + §K S1 결정)──▶ S1 스캐폴드·enum·Zod·config·픽스처
+S1 ──▶ S2 스키마(2A→2B→2C)  [Docker 필요, §K S2 결정 필요]
+S2 ──▶ S3 시드·Auth·Source Inbox·Ingestion  [trims_kr.csv(H, T3.1) 필요, §K S3 결정 필요]
+S3 ──▶ S4 Agent client·Entity Parser·Extractor·Claim Review  [ANTHROPIC_API_KEY는 수동 확인 때만, 테스트는 mock]
+S4 ──▶ S5 Fact Check·Matcher·Mapping
+S2 ──▶ S6 Consensus 순수 로직(T6.1·T6.2만 S2 이후 가능) ; T6.3·T6.4는 S5 이후
+S6 ──▶ S7 공개 API·페이지 ──▶ S8 Drawer·Analytics ──▶ S9 Writer·승인·게시·E2E ──▶ S10 실제 데이터·배포
+H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabase Cloud(S10 전)
+```
+진행 순서는 CLAUDE.md "Build order"를 그대로 따른다. 병렬로 진행하지 않는다.
+
+## I. 테스트 매트릭스
+
+| # | 릴리스 차단 테스트(티켓 00 §12) | 계층 | 위치 | 세션 |
+|---|---|---|---|---|
+| 1 | anon은 private 테이블 SELECT 불가 | RLS | supabase/tests/rls_anon.sql | S2 |
+| 2 | SERVICE_AGENT는 APPROVED 불가 | transition | supabase/tests/transition_approved.sql | S2 |
+| 3 | evidence 없는 claim은 공개 불가 | DB(gate·전이) | supabase/tests/publish_gate.sql | S2 (claim 전이 쪽은 C-02 해결 후) |
+| 4 | 승인 후 수정하면 해시 불일치로 실패 | transition | supabase/tests/content_hash.sql + API 테스트 | S2, S9 |
+| 5 | 같은 votes → 같은 snapshot | consensus | packages/consensus/*.test.ts | S6 |
+| 6 | review·dimension당 claim이 여러 개여도 vote 1개 | DB view | supabase/tests/votes_view.sql | S2 |
+| 7 | NOT_APPLICABLE은 KR_APPLICABLE에서 제외 | view + consensus | votes_view.sql, consensus test | S2, S6 |
+| 8 | 미인용 Writer 문장 거부 | citation | apps/web/src/lib/citations/*.test.ts | S9 |
+| 9 | client bundle에 service role 키 없음 | build | scripts/check-bundle.ts | S9 (lint는 S3) |
+| 10 | 비공개 콘텐츠는 preview_token 없이 접근 불가 | route/E2E | apps/web tests + Playwright | S7 |
+| 11 | 역순 compare slug 301 | route | compare route test | S7 |
+| 12 | Compare에 승자·총점 없음 | UI/E2E | Playwright + DOM 검사 | S7 |
+| 13 | evidence를 잃은 claim → gate false, PUBLISHED 실패 | DB | publish_gate.sql | S2 |
+| 14 | MAX_AGENT_CALLS_PER_SOURCE에서 중단, NEEDS_HUMAN | agent | src/lib/agents/client.test.ts | S4 |
+
+| 계층 | 도구 | 범위 | 실행 명령 |
+|---|---|---|---|
+| 단위 | Vitest | enum 1:1, Zod, config 값, consensus(≥10, gini 0·1 경계), citation·lint, chunking, matcher threshold | `pnpm test` |
+| DB / RLS / 전이 | pgTAP(supabase test db) | 제약, 전이표 순회(허용 34 + 비허용 조합), APPROVED/PUBLISHED 규칙, RLS 역할별, 뷰 결과, 게이트 항목별 | `pnpm db:test` |
+| API | Vitest + 로컬 Supabase | 409, 422, 403, 429, Idempotency, excerpt 비노출 | `pnpm test` |
+| 설정 일치 | Vitest | app_config ↔ publish-gates.ts ↔ CSV (T2.10) | `pnpm test` |
+| 보안 | 스크립트 | 빌드 산출물 키 grep(G1), lint 금지 import | `pnpm build && tsx scripts/check-bundle.ts` |
+| E2E | Playwright 1 시나리오 | 픽스처→PUBLISHED→공개 200+이벤트, 301, preview 404/noindex, 승자 없음, 이미지 없음 | `pnpm e2e` |
+
+## J. 사람이 사전 준비할 것
+
+| 항목 | 필요 시점 | 비고 |
+|---|---|---|
+| Docker Desktop 실행 | Session 2 시작 전 | 지금 데몬이 꺼져 있음 |
+| Node 20 LTS 사용(nvm 등) 또는 NODE_VERSION 변경 결정 | Session 1 시작 전 | 현재 v24.18.0 (§K D-01) |
+| GitHub 원격 저장소 생성·연결 | Session 1 시작 전 | 세션당 PR 1개 규칙 |
+| §K의 S1 결정 처리 후 00_DECISIONS.md에 반영 | Session 1 시작 전 | |
+| Supabase Cloud 프로젝트, Anthropic API 키, LLM_MODEL_EXTRACT/WRITE 모델 ID, PREVIEW_TOKEN_SECRET | 로컬 개발은 Session 4 수동 확인 전, Cloud는 Session 10 전 | 로컬 Supabase는 `supabase start`가 키를 발급함 |
+| trims_kr.csv 실제 KR 트림·가격·공식 URL (T3.1) | Session 3 전 | CC는 값을 만들지 않음 |
+| 첫 ADMIN 사용자 지정(이메일) | Session 3 | users.app_role 부여 방식은 §K D-16 |
+| sources.csv 16개 URL과 rights_status 판정 (T3.2) | Session 10 전 | |
+| Vercel 프로젝트, Search Console·서치어드바이저 | Session 10 | |
+
+## K. DECISION_NEEDED
+
+필요 시점: S1 = Session 1 시작 전에 필요함. 나머지는 해당 세션 전까지만 정하면 된다.
+
+| ID | key | 필요 시점 | 내용 / 결정할 것 |
+|---|---|---|---|
+| D-01 | NODE_VERSION | S1 | 00은 20 LTS인데 로컬은 v24. `.nvmrc`·`engines`를 20으로 고정하고 사람이 20을 설치할지, 값을 바꿀지 |
+| D-02 | LINT_PHRASES | S1 | `config/lint-phrases.ts` 목록이 00에 없다. 05 §5의 예시 5개("등"으로 열린 목록)와 일반화 표현("해외에서는 모두", "리뷰어들은 전부")을 확정 목록으로 쓸지 |
+| D-03 | LLM_TEMPERATURE_WRITE | S1 | writer.md frontmatter에는 0.2가 있지만 00에는 EXTRACT 온도만 있다 |
+| D-04 | ENTITY_PARSER_OUTPUT_SCHEMA | S1 | §L C-07 참조 |
+| D-05 | DISAGREEMENT_GRADE_CODES | S1 | 03 예시에는 `SOME_DISAGREEMENT`, `DISAGREEMENT`만 있고 "의견 일치" 코드가 없다(예: `AGREEMENT`?) |
+| D-06 | DISAGREEMENT_GRADE_BOUNDARY_RULE | S2 | 구간 0.00–0.33 / 0.34–0.66 / 0.67–1.00 사이에 빈틈이 있다. 흔한 값인 2:1 분포의 지수 0.6667이 0.66과 0.67 사이에 들어간다. "소수 둘째 자리 반올림 후 판정"인지, "< 0.34 / < 0.67" 기준인지 |
+| D-07 | NON_ENUM_STATUS_VALUES | S2 | text 상태 컬럼의 허용 값 집합(§L C-08): generations.status, trim_mappings.status(PROPOSED/CONFIRMED/…?), publications.status, workflow_runs.status |
+| D-08 | CLAIM_APPROVAL_RULE | S2 | §L C-02 참조. claim APPROVED에 approvals 행과 해시가 필요한지, 해시 정의, EDITOR 승인 가능 여부, evidence ≥1 검사 위치 |
+| D-09 | INDEPENDENT_SOURCE_DEFINITION | S2 | MIN_INDEPENDENT_SOURCES 8개를 "서로 다른 source 행"으로 셀지 "서로 다른 publisher"로 셀지, OFFICIAL source를 포함할지, 집계 범위가 generation 전체인지 content가 사용한 claim인지 |
+| D-10 | FACT_VERIFIED_RATIO_SCOPE | S2 | 분모가 generation의 APPROVED FACT 전체인지 content가 쓴 FACT인지. 05 §5에 따라 Writer는 미검증 FACT를 받지 않으므로, content 기준이면 항상 100%가 된다. 같은 claim에 검증이 여러 번 있으면 최신 결과만 볼지 |
+| D-11 | MODEL_PRICING_USD | S4 | workflow_runs.cost_usd와 COST_ALERT 계산에 쓸 모델별 input/output 토큰 단가. 모델 ID가 env 값이라 단가 출처가 없다 |
+| D-12 | MATCHER_PROMPT | S4 | 03은 Matcher를 "코드+LLM, 호출 2회"로 정의하지만 prompts/matcher.md가 없다. 프롬프트를 사람이 작성할지, V1은 코드 매칭만 할지 |
+| D-13 | RETRY_COUNTS_TOWARD_CALL_CAP | S4 | 재시도(≤2)가 MAX_AGENT_CALLS_PER_SOURCE(6)에 포함되는지. 포함하면 청크 2개 이상에서 재시도가 몇 번만 나도 상한에 걸린다. 또 90,000자를 넘는 본문은 청크가 4개 이상이라 "extract ≤3"을 넘는데, 이 경우 NEEDS_HUMAN으로 보낼지 |
+| D-14 | OFFICIAL_SOURCE_RECORD | S3 | trims_kr.csv의 official_source_url로 sources 행을 만들 때 ingestion_method(NN, 3개 중 하나)와 rights_status를 무엇으로 할지 |
+| D-15 | KR_SELF_MAPPING_STATUS | S5 | KR 리뷰의 SAME self-mapping을 자동 생성할 때 CONFIRMED로 둘지 PROPOSED로 두고 사람이 확정할지. review MAPPED는 HUMAN만 가능하다 |
+| D-16 | ADMIN_PROVISIONING | S3 | 첫 ADMIN과 이후 EDITOR의 users 행·app_role 부여 방식(SQL 수동 / 관리 화면 / 초대). V1 관리자 화면 목록에 사용자 관리가 없다 |
+| D-17 | CLAIM_EDIT_AFTER_APPROVAL | S4 | PATCH /admin/claims로 APPROVED claim을 고칠 수 있는지. APPROVED→EXTRACTED 전이가 없어서, 고칠 수 있으면 재검수 없이 공개 문구가 바뀐다 |
+| D-18 | RATE_LIMIT_STORE | S8 | Vercel 서버리스에서는 인스턴스 메모리 카운터가 공유되지 않는다. IP 기준 60/min을 지키려면 IP(또는 해시)를 저장해야 하는데 PII 정책과 충돌한다. 저장소(Postgres 테이블 + 해시 IP + 보존기간, 또는 인스턴스 단위 근사 허용) |
+| D-19 | PREVIEW_TOKEN_SPEC | S7 | contents.preview_token(저장형)과 PREVIEW_TOKEN_SECRET(서명형)이 둘 다 있다. 방식(HMAC(content_id, version) 등), 만료, 재발급 조건 |
+| D-20 | KR_BADGE_RULE | S7 | Compare의 KR 적용 배지(전체/일부/해외 전용)를 applicability 분포에서 어떻게 정할지 |
+| D-21 | TRIM_EXPLAINED_DISAGREEMENT_RULE | S6 | global-reviews의 "트림 차이로 설명되는 이견" 판정 규칙과 consensus_snapshots.trim_split jsonb 형식 |
+
+## L. DOC_CONFLICT
+
+| ID | 파일·절 | 충돌 | 권고 해결 |
+|---|---|---|---|
+| C-01 | 02 §5 transition() 단계 2·3 ↔ 티켓 02 (b), 03 §1 오류 코드 | 02는 전이표 검사를 먼저 하므로 SERVICE_AGENT→APPROVED는 `TRANSITION_NOT_ALLOWED`가 된다. 티켓 02 (b)는 `HUMAN_APPROVAL_REQUIRED`를 기대한다 | transition()이 "to_state=APPROVED이고 actor≠HUMAN"을 먼저 검사해 `HUMAN_APPROVAL_REQUIRED`를 던지게 02 §5 순서를 바꾼다 |
+| C-02 | CLAUDE.md 규칙 1, 02 §5 단계 3 ↔ 02 §6 Claim, 02 §7 RLS, 03 §2, 01 §7 | 규칙 1과 transition()은 APPROVED 전부에 approvals 행과 entity_hash 일치를 요구한다. 그런데 해시는 content_hash만 정의돼 있고, approvals.stage='REVIEW_REQUIRED'는 content 상태다. approvals INSERT는 ADMIN만 가능하지만 claim 승인 API는 EDITOR+다. 또 01 §7의 "evidence 없는 claim은 APPROVED 불가"를 강제하는 위치가 없다 | (안 1) claim 승인에도 approvals를 쓴다: claim_hash() 정의, stage='CLAIM_REVIEW', EDITOR도 claim 대상 INSERT 허용, transition()에 evidence ≥1 검사 추가. (안 2) claim은 HUMAN actor + evidence ≥1만 요구하고, approvals 해시는 content에만 적용하도록 CLAUDE.md 규칙 1을 고친다. 사람이 결정 → D-08 |
+| C-03 | 02 §5 check_publish_gate "content_hash가 승인 해시와 일치" ↔ 04 §2 Publish Queue "승인 버튼은 게이트 통과일 때만 활성" | 승인 전에는 승인 해시가 없어서 게이트가 늘 false다. 그러면 승인 버튼이 절대 켜지지 않는다 | publish_gate_report에서 승인 해시 항목을 따로 분리한다. 버튼은 "승인 항목을 뺀 나머지 전부 통과"로 켜고, PUBLISHED 전이는 전체 게이트로 판단한다 |
+| C-04 | 티켓 03 "robots 불허 URL은 LINK_ONLY로 표시" ↔ 05 §1 "UNKNOWN은 사람이 확정" | 시스템이 rights_status를 자동으로 LINK_ONLY로 바꾸면 사람 권리 확인을 건너뛴다 | fetch_error='ROBOTS_DISALLOWED'만 기록하고 UI에 "LINK_ONLY 권장"으로 표시한다. rights_status 변경은 사람만 한다 |
+| C-05 | 05 §2 "trim_dependent=true claim만 NOT_APPLICABLE이면 KR 집계 제외" ↔ 00 CONSENSUS_SCOPES, 02 §4, 01 §7 (applicability 기준 vote 제외) | 제외 단위가 claim(trim_dependent만)인지 vote(축 전체)인지 다르다 | vote 단위 규칙(00)을 따른다. NOT_APPLICABLE이거나 매핑이 없으면(NULL) KR_APPLICABLE에서 제외한다. 05 §2를 그에 맞춰 고친다 |
+| C-06 | 02 §4 "뷰는 PUBLISHED contents에 연결된 generation만 노출" ↔ 04 §1, 00 PREVIEW (preview_token으로 비공개 콘텐츠 렌더) | 비공개 콘텐츠의 미리보기에 필요한 데이터를 v_*가 돌려주지 않는다. 첫 게시 전 E2E 미리보기가 빈 화면이 된다 | 공개 뷰는 그대로 둔다. 미리보기는 서버에서 preview_token 검증 후 같은 정의의 `v_*_preview`(service_role 전용, anon 권한 없음)를 읽는다. 02 §4에 추가하고 G6 정의를 "공개 요청은 v_*만"으로 명확히 한다 |
+| C-07 | 03 §4 Entity Parser 출력 `{generation_candidate, reviewed_trim_candidate, market, confidence}` ↔ prompts/entity_parser.md `{brand, model, generation_code, reviewed_trim, market_code, confidence, evidence}` | 필드 이름과 구조가 다르다. Zod 스키마의 기준이 없다 | 프롬프트 출력을 Zod 정본으로 삼고 03 표를 맞춘다. evidence 인용(≤120자)은 workflow_runs.metrics에만 저장한다 → D-04 |
+| C-08 | 02 머리말 "상태는 모두 enum, text 저장 금지" ↔ 02 §3 vehicles/generations/trim_mappings/publications/workflow_runs.status (text) | 원칙과 테이블 정의가 다르다 | V1은 text + CHECK(허용 값)으로 두고 머리말에 예외를 명시한다. 값 집합 → D-07 |
+| C-09 | prompts/writer.md 규칙 7 "데이터 부족(리뷰 N편)" 한 문장 ↔ 03 §4 / CLAUDE.md 규칙 4 "모든 문장 인용 필수" | vote가 0인 축은 인용할 claim이 없어서 이 문장이 422가 된다 | 데이터 부족 문장은 해당 축의 claim_ids가 있을 때만 쓰고, 0편이면 섹션을 생략한다고 writer.md에 명시한다 |
+| C-10 | 02 §5 check_publish_gate "각 generation의 모든 review가 MAPPED" ↔ 02 §6 Source(RESTRICTED → ARCHIVED) | ARCHIVED source의 review가 MAPPED가 아니면 그 generation은 영영 게이트를 통과하지 못한다 | 게이트 집계에서 source.status=ARCHIVED인 review를 제외한다 |
+| C-11 | 기준안 §C(M1 "enum 20개"), T1.3 "12종" ↔ 02 §2(21종) | 숫자가 다르다 | 이 파일에서 정정함(§F). docs 변경은 필요 없음 |
+| C-12 | 00 NODE_VERSION 20 ↔ 로컬 환경 v24 | 환경 불일치 | D-01로 처리 |
+
+DOC_CHANGE_PROPOSAL: C-01~C-10의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
+
+## M. 14일 V1을 막을 수 있는 위험
+
+| # | 위험 | 영향 | 완화 |
+|---|---|---|---|
+| R1 | C-02·C-03 미해결 시 transition()/게이트 설계를 확정할 수 없음 | Session 2 전체 블록 | Session 2 전에 D-08과 C-01·C-03 결정 |
+| R2 | 게이트 테스트(티켓 02 d·f)에 독립 소스 8, 국가 2, FACT 70%, MAPPED 100%, 신선도를 모두 만족하는 SQL 픽스처가 필요함 | Session 2 작업량이 커짐 | 게이트 항목별 최소 픽스처 함수 하나(`tests/helpers`)를 만들어 재사용 |
+| R3 | 실제 데이터 부족: trims_kr·sources가 비어 있음. generation당 독립 소스 8개와 FACT 70%를 채우는 데 사람 시간이 4h를 넘을 수 있음 | Session 10 Go 판정 실패 | T3.1·T3.2를 Session 1~3 동안 병행. 소스 선정 시 rights 판정 미리 |
+| R4 | ARTICLE fetch 실패율(robots, paywall, JS 렌더링)이 높으면 MANUAL_TEXT 입력이 사람 시간을 잡아먹음 | 사람 시간 KPI | 소스 선정 단계에서 fetch 가능 여부 확인 |
+| R5 | Extractor 수정·거부율 >30% | 14일 Pivot | 실제 소스 1개로 일찍 확인(T4.8), 프롬프트 version 비교 |
+| R6 | Docker 미실행·Node 버전 차이 | Session 2부터 로컬 DB 테스트 불가 | J 항목 선처리 |
+| R7 | 원격 저장소 없음 | PR 단위 리뷰·rollback 불가 | Session 1 전에 GitHub 연결 |
+| R8 | D-11(단가) 미정이면 cost_usd를 기록할 수 없음 | 규칙 11 위반 | Session 4 전에 결정 |
