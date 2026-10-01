@@ -222,6 +222,7 @@
 | 2026-10-02 | 1 | TypeScript는 latest 7.x 대신 6.0.3 사용 | TS 7은 네이티브 컴파일러로 JS API가 바뀌어 Next.js 16 타입체크 호환이 확인되지 않음. 7 전환은 별도 결정 |
 | 2026-10-02 | 1 | apps/web next.config에 `agentRules: false` | `next dev`가 apps/web에 AGENTS.md·CLAUDE.md를 자동 생성함. 프로젝트 규칙은 루트 CLAUDE.md 하나로 유지 |
 | 2026-10-02 | 1 | consensus 상수(DIMENSIONS 그룹 외 DEFAULT_WEIGHT·MIN_REVIEWS_FOR_DISPLAY·등급 구간)는 Session 6으로 미룸 | D-06(등급 경계) 미결. DIMENSIONS_GLOBAL/KR, REVIEW_MARKETS, 등급 코드(D-05)만 packages/schemas에 둠 |
+| 2026-10-02 | 2 전 | §K D-06·D-07·D-08·D-09·D-10·D-17, §L C-02를 결정됨으로 표기 | 사람이 Session 2 전 결정 5건을 확정(00_DECISIONS 1070fb6). D-08 안 2 채택으로 D-17 함께 해결, CLAUDE.md 규칙 1을 content 해시 / claim HUMAN+evidence로 범위 조정(9f19a49) |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -330,18 +331,18 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-03 | LLM_TEMPERATURE_WRITE | S1 | writer.md frontmatter에는 0.2가 있지만 00에는 EXTRACT 온도만 있다 |
 | D-04 | ENTITY_PARSER_OUTPUT_SCHEMA | S1 | §L C-07 참조 |
 | D-05 | DISAGREEMENT_GRADE_CODES | S1 | 03 예시에는 `SOME_DISAGREEMENT`, `DISAGREEMENT`만 있고 "의견 일치" 코드가 없다(예: `AGREEMENT`?) |
-| D-06 | DISAGREEMENT_GRADE_BOUNDARY_RULE | S2 | 구간 0.00–0.33 / 0.34–0.66 / 0.67–1.00 사이에 빈틈이 있다. 흔한 값인 2:1 분포의 지수 0.6667이 0.66과 0.67 사이에 들어간다. "소수 둘째 자리 반올림 후 판정"인지, "< 0.34 / < 0.67" 기준인지 |
-| D-07 | NON_ENUM_STATUS_VALUES | S2 | text 상태 컬럼의 허용 값 집합(§L C-08): generations.status, trim_mappings.status(PROPOSED/CONFIRMED/…?), publications.status, workflow_runs.status |
-| D-08 | CLAIM_APPROVAL_RULE | S2 | §L C-02 참조. claim APPROVED에 approvals 행과 해시가 필요한지, 해시 정의, EDITOR 승인 가능 여부, evidence ≥1 검사 위치 |
-| D-09 | INDEPENDENT_SOURCE_DEFINITION | S2 | MIN_INDEPENDENT_SOURCES 8개를 "서로 다른 source 행"으로 셀지 "서로 다른 publisher"로 셀지, OFFICIAL source를 포함할지, 집계 범위가 generation 전체인지 content가 사용한 claim인지 |
-| D-10 | FACT_VERIFIED_RATIO_SCOPE | S2 | 분모가 generation의 APPROVED FACT 전체인지 content가 쓴 FACT인지. 05 §5에 따라 Writer는 미검증 FACT를 받지 않으므로, content 기준이면 항상 100%가 된다. 같은 claim에 검증이 여러 번 있으면 최신 결과만 볼지<br>00 §5 MIN_FACT_VERIFIED_RATIO의 '30일부터 0.80' 단서 — 기산점(무엇의 30일인지)과 적용 방식이 문서에 없어 config에 넣지 않음. D-10과 함께 Session 2 전에 결정. |
+| D-06 | DISAGREEMENT_GRADE_BOUNDARY_RULE | S2 | **결정됨** (2026-10-02, 00_DECISIONS 'Session 0 결정' 확정 값 표). 구간 0.00–0.33 / 0.34–0.66 / 0.67–1.00 사이에 빈틈이 있다. 흔한 값인 2:1 분포의 지수 0.6667이 0.66과 0.67 사이에 들어간다. "소수 둘째 자리 반올림 후 판정"인지, "< 0.34 / < 0.67" 기준인지 |
+| D-07 | NON_ENUM_STATUS_VALUES | S2 | **결정됨** (2026-10-02, 00_DECISIONS 'Session 0 결정' 확정 값 표). text 상태 컬럼의 허용 값 집합(§L C-08): generations.status, trim_mappings.status(PROPOSED/CONFIRMED/…?), publications.status, workflow_runs.status |
+| D-08 | CLAIM_APPROVAL_RULE | S2 | **결정됨** (2026-10-02, 00_DECISIONS 'Session 0 결정' 확정 값 표). §L C-02 참조. claim APPROVED에 approvals 행과 해시가 필요한지, 해시 정의, EDITOR 승인 가능 여부, evidence ≥1 검사 위치 |
+| D-09 | INDEPENDENT_SOURCE_DEFINITION | S2 | **결정됨** (2026-10-02, 00_DECISIONS 'Session 0 결정' 확정 값 표). MIN_INDEPENDENT_SOURCES 8개를 "서로 다른 source 행"으로 셀지 "서로 다른 publisher"로 셀지, OFFICIAL source를 포함할지, 집계 범위가 generation 전체인지 content가 사용한 claim인지 |
+| D-10 | FACT_VERIFIED_RATIO_SCOPE | S2 | **결정됨** (2026-10-02, 00_DECISIONS 'Session 0 결정' 확정 값 표). 분모가 generation의 APPROVED FACT 전체인지 content가 쓴 FACT인지. 05 §5에 따라 Writer는 미검증 FACT를 받지 않으므로, content 기준이면 항상 100%가 된다. 같은 claim에 검증이 여러 번 있으면 최신 결과만 볼지<br>00 §5 MIN_FACT_VERIFIED_RATIO의 '30일부터 0.80' 단서 — 기산점(무엇의 30일인지)과 적용 방식이 문서에 없어 config에 넣지 않음. D-10과 함께 Session 2 전에 결정. |
 | D-11 | MODEL_PRICING_USD | S4 | workflow_runs.cost_usd와 COST_ALERT 계산에 쓸 모델별 input/output 토큰 단가. 모델 ID가 env 값이라 단가 출처가 없다 |
 | D-12 | MATCHER_PROMPT | S4 | 03은 Matcher를 "코드+LLM, 호출 2회"로 정의하지만 prompts/matcher.md가 없다. 프롬프트를 사람이 작성할지, V1은 코드 매칭만 할지 |
 | D-13 | RETRY_COUNTS_TOWARD_CALL_CAP | S4 | 재시도(≤2)가 MAX_AGENT_CALLS_PER_SOURCE(6)에 포함되는지. 포함하면 청크 2개 이상에서 재시도가 몇 번만 나도 상한에 걸린다. 또 90,000자를 넘는 본문은 청크가 4개 이상이라 "extract ≤3"을 넘는데, 이 경우 NEEDS_HUMAN으로 보낼지 |
 | D-14 | OFFICIAL_SOURCE_RECORD | S3 | trims_kr.csv의 official_source_url로 sources 행을 만들 때 ingestion_method(NN, 3개 중 하나)와 rights_status를 무엇으로 할지 |
 | D-15 | KR_SELF_MAPPING_STATUS | S5 | KR 리뷰의 SAME self-mapping을 자동 생성할 때 CONFIRMED로 둘지 PROPOSED로 두고 사람이 확정할지. review MAPPED는 HUMAN만 가능하다 |
 | D-16 | ADMIN_PROVISIONING | S3 | 첫 ADMIN과 이후 EDITOR의 users 행·app_role 부여 방식(SQL 수동 / 관리 화면 / 초대). V1 관리자 화면 목록에 사용자 관리가 없다 |
-| D-17 | CLAIM_EDIT_AFTER_APPROVAL | S4 | PATCH /admin/claims로 APPROVED claim을 고칠 수 있는지. APPROVED→EXTRACTED 전이가 없어서, 고칠 수 있으면 재검수 없이 공개 문구가 바뀐다 |
+| D-17 | CLAIM_EDIT_AFTER_APPROVAL | S4 | **결정됨** (2026-10-02, D-08로 해결: APPROVED claim 내용 UPDATE는 트리거로 차단, 변경은 REJECTED 후 새 claim). PATCH /admin/claims로 APPROVED claim을 고칠 수 있는지. APPROVED→EXTRACTED 전이가 없어서, 고칠 수 있으면 재검수 없이 공개 문구가 바뀐다 |
 | D-18 | RATE_LIMIT_STORE | S8 | Vercel 서버리스에서는 인스턴스 메모리 카운터가 공유되지 않는다. IP 기준 60/min을 지키려면 IP(또는 해시)를 저장해야 하는데 PII 정책과 충돌한다. 저장소(Postgres 테이블 + 해시 IP + 보존기간, 또는 인스턴스 단위 근사 허용) |
 | D-19 | PREVIEW_TOKEN_SPEC | S7 | contents.preview_token(저장형)과 PREVIEW_TOKEN_SECRET(서명형)이 둘 다 있다. 방식(HMAC(content_id, version) 등), 만료, 재발급 조건 |
 | D-20 | KR_BADGE_RULE | S7 | Compare의 KR 적용 배지(전체/일부/해외 전용)를 applicability 분포에서 어떻게 정할지 |
@@ -352,7 +353,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | ID | 파일·절 | 충돌 | 권고 해결 |
 |---|---|---|---|
 | C-01 | 02 §5 transition() 단계 2·3 ↔ 티켓 02 (b), 03 §1 오류 코드 | 02는 전이표 검사를 먼저 하므로 SERVICE_AGENT→APPROVED는 `TRANSITION_NOT_ALLOWED`가 된다. 티켓 02 (b)는 `HUMAN_APPROVAL_REQUIRED`를 기대한다 | transition()이 "to_state=APPROVED이고 actor≠HUMAN"을 먼저 검사해 `HUMAN_APPROVAL_REQUIRED`를 던지게 02 §5 순서를 바꾼다 |
-| C-02 | CLAUDE.md 규칙 1, 02 §5 단계 3 ↔ 02 §6 Claim, 02 §7 RLS, 03 §2, 01 §7 | 규칙 1과 transition()은 APPROVED 전부에 approvals 행과 entity_hash 일치를 요구한다. 그런데 해시는 content_hash만 정의돼 있고, approvals.stage='REVIEW_REQUIRED'는 content 상태다. approvals INSERT는 ADMIN만 가능하지만 claim 승인 API는 EDITOR+다. 또 01 §7의 "evidence 없는 claim은 APPROVED 불가"를 강제하는 위치가 없다 | (안 1) claim 승인에도 approvals를 쓴다: claim_hash() 정의, stage='CLAIM_REVIEW', EDITOR도 claim 대상 INSERT 허용, transition()에 evidence ≥1 검사 추가. (안 2) claim은 HUMAN actor + evidence ≥1만 요구하고, approvals 해시는 content에만 적용하도록 CLAUDE.md 규칙 1을 고친다. 사람이 결정 → D-08 |
+| C-02 | CLAUDE.md 규칙 1, 02 §5 단계 3 ↔ 02 §6 Claim, 02 §7 RLS, 03 §2, 01 §7 | 규칙 1과 transition()은 APPROVED 전부에 approvals 행과 entity_hash 일치를 요구한다. 그런데 해시는 content_hash만 정의돼 있고, approvals.stage='REVIEW_REQUIRED'는 content 상태다. approvals INSERT는 ADMIN만 가능하지만 claim 승인 API는 EDITOR+다. 또 01 §7의 "evidence 없는 claim은 APPROVED 불가"를 강제하는 위치가 없다 | (안 1) claim 승인에도 approvals를 쓴다: claim_hash() 정의, stage='CLAIM_REVIEW', EDITOR도 claim 대상 INSERT 허용, transition()에 evidence ≥1 검사 추가. (안 2) claim은 HUMAN actor + evidence ≥1만 요구하고, approvals 해시는 content에만 적용하도록 CLAUDE.md 규칙 1을 고친다. 사람이 결정 → D-08<br>**결정됨** (2026-10-02): 안 2 채택(D-08). CLAUDE.md 규칙 1 수정(9f19a49). |
 | C-03 | 02 §5 check_publish_gate "content_hash가 승인 해시와 일치" ↔ 04 §2 Publish Queue "승인 버튼은 게이트 통과일 때만 활성" | 승인 전에는 승인 해시가 없어서 게이트가 늘 false다. 그러면 승인 버튼이 절대 켜지지 않는다 | publish_gate_report에서 승인 해시 항목을 따로 분리한다. 버튼은 "승인 항목을 뺀 나머지 전부 통과"로 켜고, PUBLISHED 전이는 전체 게이트로 판단한다 |
 | C-04 | 티켓 03 "robots 불허 URL은 LINK_ONLY로 표시" ↔ 05 §1 "UNKNOWN은 사람이 확정" | 시스템이 rights_status를 자동으로 LINK_ONLY로 바꾸면 사람 권리 확인을 건너뛴다 | fetch_error='ROBOTS_DISALLOWED'만 기록하고 UI에 "LINK_ONLY 권장"으로 표시한다. rights_status 변경은 사람만 한다 |
 | C-05 | 05 §2 "trim_dependent=true claim만 NOT_APPLICABLE이면 KR 집계 제외" ↔ 00 CONSENSUS_SCOPES, 02 §4, 01 §7 (applicability 기준 vote 제외) | 제외 단위가 claim(trim_dependent만)인지 vote(축 전체)인지 다르다 | vote 단위 규칙(00)을 따른다. NOT_APPLICABLE이거나 매핑이 없으면(NULL) KR_APPLICABLE에서 제외한다. 05 §2를 그에 맞춰 고친다 |

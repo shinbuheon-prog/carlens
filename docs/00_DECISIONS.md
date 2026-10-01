@@ -154,6 +154,11 @@ PREVIEW_TOKEN_SECRET               # server only
 | LLM_TEMPERATURE_WRITE (D-03) | 0.2 | |
 | ENTITY_PARSER_OUTPUT_SCHEMA (D-04) | `prompts/entity_parser.md` 출력이 정본 | evidence 인용(≤120자)은 `workflow_runs.metrics`에만 저장 |
 | DISAGREEMENT_GRADE_CODES (D-05) | AGREEMENT / SOME_DISAGREEMENT / DISAGREEMENT | 각각 "의견 일치" / "일부 이견" / "의견 갈림" |
+| CLAIM_APPROVAL_RULE (D-08, C-02) | claim APPROVED = actor HUMAN + claim_evidence ≥1. transition()은 actor_user_id가 users에 있고 app_role ∈ (ADMIN, EDITOR)인지 DB에서 검사한다. approvals 행·entity_hash는 content에만 적용. EDITOR는 claim 승인 가능(03 §2). APPROVED claim은 status 변경(APPROVED→REJECTED)만 허용하고 내용 UPDATE는 트리거로 차단. 변경은 REJECTED 후 새 claim | 2026-10-02 결정(Session 2 전). D-17은 이 결정으로 해결. 테스트: actor 위조 승인 시도 실패(#2 확장), 승인된 claim 내용 UPDATE 실패, evidence 0개 승인 실패 |
+| DISAGREEMENT_GRADE_BOUNDARY_RULE (D-06) | 저장된 disagreement_index를 소수 둘째 자리로 반올림(사사오입, numeric 연산)한 값에 DISAGREEMENT_GRADES 구간 적용 | 2026-10-02 결정(Session 2 전). SQL 뷰와 packages/consensus 동일 규칙 + 비교 테스트 |
+| NON_ENUM_STATUS_VALUES (D-07) | vehicles {ACTIVE} / generations {ACTIVE} 기본 ACTIVE / trim_mappings {PROPOSED, CONFIRMED, REJECTED} / publications {SCHEDULED, PUBLISHED, FAILED} / workflow_runs {SUCCEEDED, FAILED, DENIED, NEEDS_HUMAN} | 2026-10-02 결정(Session 2 전). text + CHECK(C-08). 값 추가는 새 마이그레이션으로 CHECK 확장 |
+| INDEPENDENT_SOURCE_DEFINITION (D-09) | generation별로, 해당 generation의 review를 가진 source 중 source_type ∈ {ARTICLE, VIDEO}, status ≠ ARCHIVED, APPROVED claim ≥1인 것의 서로 다른 lower(btrim(publisher)) 수. publisher가 NULL인 source는 제외. 국가 수는 같은 집합의 서로 다른 country_code 수 | 2026-10-02 결정(Session 2 전). COMPARE는 두 generation 각각 충족 |
+| FACT_VERIFIED_RATIO_SCOPE (D-10) | generation별 (최신 claim_verifications.result = VERIFIED인 APPROVED FACT claim 수) / (APPROVED FACT claim 수). UNVERIFIABLE·CONFLICT는 분모에 포함 | 2026-10-02 결정(Session 2 전). MIN_FACT_VERIFIED_RATIO는 V1에서 0.70. '30일부터 0.80'은 자동 전환하지 않고 30일 시점에 사람이 00 수정 → 새 마이그레이션으로 app_config 갱신 + config/publish-gates.ts 동시 변경 |
 
 ### DOC_CONFLICT 해결
 
@@ -175,17 +180,11 @@ C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10은 계획서 §L의 '권고
 
 | ID | key | 결정 필요 시점 |
 |---|---|---|
-| C-02 / D-08 | CLAIM_APPROVAL_RULE | Session 2 전 |
-| D-06 | DISAGREEMENT_GRADE_BOUNDARY_RULE | Session 2 전 |
-| D-07 | NON_ENUM_STATUS_VALUES | Session 2 전 |
-| D-09 | INDEPENDENT_SOURCE_DEFINITION | Session 2 전 |
-| D-10 | FACT_VERIFIED_RATIO_SCOPE | Session 2 전 |
 | D-14 | OFFICIAL_SOURCE_RECORD | Session 3 전 |
 | D-16 | ADMIN_PROVISIONING | Session 3 전 |
 | D-11 | MODEL_PRICING_USD | Session 4 전 |
 | D-12 | MATCHER_PROMPT | Session 4 전 |
 | D-13 | RETRY_COUNTS_TOWARD_CALL_CAP | Session 4 전 |
-| D-17 | CLAIM_EDIT_AFTER_APPROVAL | Session 4 전 |
 | D-15 | KR_SELF_MAPPING_STATUS | Session 5 전 |
 | D-21 | TRIM_EXPLAINED_DISAGREEMENT_RULE | Session 6 전 |
 | D-19 | PREVIEW_TOKEN_SPEC | Session 7 전 |
