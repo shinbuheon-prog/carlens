@@ -19,7 +19,7 @@
 | 코드 | 없음. package.json, apps/, packages/, supabase/migrations/, supabase/config.toml, tests/ 모두 없음. `config/`는 빈 폴더 |
 | .env.local | 생성됨. 8개 키 전부 빈 값(T0.2 미완) |
 | `pnpm test` | package.json이 없어 건너뜀(스킬 규칙 §1-4) |
-| 로컬 도구 | Node v24.18.0(**00_DECISIONS NODE_VERSION = 20 LTS와 다름**) · pnpm 12.8.1 · Supabase CLI 2.119.0 · Docker 29.2.1 설치됨. 단 **Docker 데몬 미실행**이라 `supabase start`를 쓸 수 없음 |
+| 로컬 도구 | Node v24.18.0(NODE_VERSION = 24 LTS(Session 0 결정)와 일치) · pnpm 12.8.1 · Supabase CLI 2.119.0 · Docker 29.2.1 설치됨. 단 **Docker 데몬 미실행**이라 `supabase start`를 쓸 수 없음 |
 | Claude 설정 | .claude/commands/session.md, review-report.md, .claude/skills/carlens-session/SKILL.md |
 
 ## B. Gap matrix (요구사항 → 구현 단위 → 태스크 → 검증)
@@ -88,7 +88,7 @@
 |---|---|---|---|---|---|---|
 | T0.1 | 저장소 번들 배치·커밋, .env.local 작성 | H | git 초기 커밋 | CLAUDE.md, docs/00~05, prompts/, supabase/seed/, .claude/ 존재 | — | done (a856a99, 12f1e07. .env.local은 빈 값으로 생성) |
 | T0.2 | Supabase·Anthropic·Vercel 계정과 키 확보 | H | .env.local | 환경변수 8개 값 존재 | — | todo |
-| T0.3 | 로컬 도구 설치 (Node 20, pnpm, Supabase CLI, Docker) | H | — | `supabase start` 성공 | — | blocked (Node 24 설치됨, Docker 데몬 미실행) |
+| T0.3 | 로컬 도구 설치 (Node 24, pnpm, Supabase CLI, Docker) | H | — | `supabase start` 성공 | — | blocked (Node 24 설치됨, Docker 데몬 미실행) |
 | T0.4 | `/session 0` 실행 — 저장소·docs 분석, §A·§B 작성 | CC | 이 파일 §A, §B | gap matrix에 docs 섹션별 구현 단위 매핑 | T0.1 | done |
 | T0.5 | 마이그레이션 순서 확정, 테스트 매트릭스, 위험 목록 | CC | §C 확정, 테스트 매트릭스, DECISION_NEEDED/DOC_CONFLICT 목록 | 사람이 읽고 승인 가능한 상태 | T0.4 | done (사람 승인 대기) |
 | T0.6 | DECISION_NEEDED 처리 → 00_DECISIONS.md 갱신 | H | 00_DECISIONS.md | 미결 0 또는 "의도적 미결"로 표기 | T0.5 | todo (§K 21건, §L 12건. Session 1 전에 필요한 것: §K S1 표시) |
@@ -223,7 +223,7 @@
 
 ```
 carlens/
-├─ package.json · pnpm-workspace.yaml · tsconfig.base.json · .nvmrc(20) · vitest.config.ts · playwright.config.ts
+├─ package.json · pnpm-workspace.yaml · tsconfig.base.json · .nvmrc(24) · vitest.config.ts · playwright.config.ts
 ├─ apps/web/                          # Next.js App Router (공개 + /admin + /api/v1)
 │  ├─ middleware.ts                    # /admin 인증·403, preview_token, noindex
 │  ├─ eslint.config.mjs                # server.ts 외 service role·source-raw import 금지
@@ -358,7 +358,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | C-09 | prompts/writer.md 규칙 7 "데이터 부족(리뷰 N편)" 한 문장 ↔ 03 §4 / CLAUDE.md 규칙 4 "모든 문장 인용 필수" | vote가 0인 축은 인용할 claim이 없어서 이 문장이 422가 된다 | 데이터 부족 문장은 해당 축의 claim_ids가 있을 때만 쓰고, 0편이면 섹션을 생략한다고 writer.md에 명시한다 |
 | C-10 | 02 §5 check_publish_gate "각 generation의 모든 review가 MAPPED" ↔ 02 §6 Source(RESTRICTED → ARCHIVED) | ARCHIVED source의 review가 MAPPED가 아니면 그 generation은 영영 게이트를 통과하지 못한다 | 게이트 집계에서 source.status=ARCHIVED인 review를 제외한다 |
 | C-11 | 기준안 §C(M1 "enum 20개"), T1.3 "12종" ↔ 02 §2(21종) | 숫자가 다르다 | 이 파일에서 정정함(§F). docs 변경은 필요 없음 |
-| C-12 | 00 NODE_VERSION 20 ↔ 로컬 환경 v24 | 환경 불일치 | D-01로 처리 |
+| C-12 | 00 NODE_VERSION 20 ↔ 로컬 환경 v24 | 환경 불일치 | 해결됨(D-01에서 24 LTS로 정정) |
 
 DOC_CHANGE_PROPOSAL: C-01~C-10의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
 
