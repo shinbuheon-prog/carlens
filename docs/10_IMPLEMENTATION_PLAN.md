@@ -118,6 +118,8 @@
 | T2.8 | [2C] check_publish_gate(), publish_gate_report() | CC | 0006 | 테스트 (f): evidence 없는 claim 포함 시 false + 사유 | T2.4, T2.7 | todo |
 | T2.9 | `pnpm db:types` 타입 생성, DB 테스트 러너 스크립트 | CC | src/types/supabase.ts, supabase/tests/*.sql | `pnpm test` + `pnpm db:test` 녹색 | T2.8 | todo |
 | T2.10 | app_config(DB) ↔ config/publish-gates.ts ↔ app_config.csv 값 일치 테스트 (Session 0 추가, §F) | CC | tests/config-parity.test.ts | 세 값이 다르면 실패 | T2.3, T1.5 | todo |
+| T2.11 | 사용자 JWT 모사 SQL 테스트 헬퍼 (Session 2 전 결정으로 추가, §F) | CC | tests/helpers (pgTAP에서 role·request.jwt.claims 설정) | 헬퍼로 authenticated·service_role 호출을 재현 | T2.4 | todo |
+| T2.12 | role × actor 4종 테스트 (D-22) | CC | supabase/tests/*.sql | service_role+HUMAN 실패, authenticated+SYSTEM/SERVICE_AGENT 실패, authenticated+HUMAN+타인 id 실패, 정상 성공 | T2.11 | todo |
 
 ### Session 3 — 시드·Source Inbox·Ingestion (Day 3~4)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -131,6 +133,8 @@
 | T3.7 | Ingestor: ARTICLE fetch(robots 준수, 1회) → 본문 정제 → Storage `source-raw` → source_snapshots → reviews 행; 실패 시 fetch_error + fallback | CC | src/lib/ingest/*.ts, POST …/ingest | 로컬 정적 파일 URL로 INGESTED; robots 불허 → LINK_ONLY | T3.6 | todo |
 | T3.8 | MANUAL_NOTE / MANUAL_TEXT 입력 경로 | CC | 동일 | 텍스트 입력 → INGESTED | T3.7 | todo |
 | T3.9 | /admin/sources 화면 (등록 폼, 목록, status 필터, Ingest/Extract 버튼, fetch_error와 MANUAL_TEXT 영역) | CC | page.tsx | 수동 E2E | T3.8 | todo |
+| T3.10 | transition() 서버 래퍼: 예외 포착 후 별도 트랜잭션으로 workflow_runs DENIED 기록 + 테스트 (C-13, §F) | CC | src/lib/db/transition.ts | 거부된 전이마다 DENIED 행 1개 | T3.5 | todo |
+| T3.11 | 사용자 세션 DB 클라이언트 (D-22: 사람 전이는 사용자 JWT로 호출, service role 클라이언트와 분리) | CC | src/lib/db/user.ts | 사람 전이가 service role 클라이언트를 쓰지 않음(테스트) | T3.4 | todo |
 
 ### Session 4 — 추출·Claim Review (Day 5~6)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -223,6 +227,7 @@
 | 2026-10-02 | 1 | apps/web next.config에 `agentRules: false` | `next dev`가 apps/web에 AGENTS.md·CLAUDE.md를 자동 생성함. 프로젝트 규칙은 루트 CLAUDE.md 하나로 유지 |
 | 2026-10-02 | 1 | consensus 상수(DIMENSIONS 그룹 외 DEFAULT_WEIGHT·MIN_REVIEWS_FOR_DISPLAY·등급 구간)는 Session 6으로 미룸 | D-06(등급 경계) 미결. DIMENSIONS_GLOBAL/KR, REVIEW_MARKETS, 등급 코드(D-05)만 packages/schemas에 둠 |
 | 2026-10-02 | 2 전 | §K D-06·D-07·D-08·D-09·D-10·D-17, §L C-02를 결정됨으로 표기 | 사람이 Session 2 전 결정 5건을 확정(00_DECISIONS 1070fb6). D-08 안 2 채택으로 D-17 함께 해결, CLAUDE.md 규칙 1을 content 해시 / claim HUMAN+evidence로 범위 조정(9f19a49) |
+| 2026-10-02 | 2 전 | §K D-22·D-23·D-24, §L C-13·C-14 추가(결정됨). 태스크 T2.11·T2.12·T3.10·T3.11 추가 | Session 2 마이그레이션 설계 중 발견한 충돌·미결 5건을 사람이 결정(00_DECISIONS 276c7e0, CLAUDE.md 규칙 1 9abf710). 거부 기록은 서버 래퍼로(C-13), 사람 행위자는 auth.uid()로 확인(D-22)하므로 테스트 헬퍼와 Session 3 래퍼·사용자 클라이언트가 필요 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -347,6 +352,9 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-19 | PREVIEW_TOKEN_SPEC | S7 | contents.preview_token(저장형)과 PREVIEW_TOKEN_SECRET(서명형)이 둘 다 있다. 방식(HMAC(content_id, version) 등), 만료, 재발급 조건 |
 | D-20 | KR_BADGE_RULE | S7 | Compare의 KR 적용 배지(전체/일부/해외 전용)를 applicability 분포에서 어떻게 정할지 |
 | D-21 | TRIM_EXPLAINED_DISAGREEMENT_RULE | S6 | global-reviews의 "트림 차이로 설명되는 이견" 판정 규칙과 consensus_snapshots.trim_split jsonb 형식 |
+| D-22 | HUMAN_ACTOR_AUTH_BINDING | S2 | **결정됨** (2026-10-02, 00_DECISIONS). actor=HUMAN이면 auth.uid() = actor_user_id + users.app_role ∈ (ADMIN, EDITOR). SERVICE_AGENT·SYSTEM은 service_role 호출만. 사람 전이는 로그인 사용자 JWT 클라이언트로 호출 |
+| D-23 | CLAIM_IMMUTABLE_ERROR_CODE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). 승인된 claim 내용 UPDATE 시 `CLAIM_IMMUTABLE` |
+| D-24 | CONTENT_BODY_SHAPE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). contents.body = WriterOutput. kr_delta 검사는 body->'sections'의 section_key만 사용 |
 
 ## L. DOC_CONFLICT
 
@@ -364,6 +372,8 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | C-10 | 02 §5 check_publish_gate "각 generation의 모든 review가 MAPPED" ↔ 02 §6 Source(RESTRICTED → ARCHIVED) | ARCHIVED source의 review가 MAPPED가 아니면 그 generation은 영영 게이트를 통과하지 못한다 | 게이트 집계에서 source.status=ARCHIVED인 review를 제외한다 |
 | C-11 | 기준안 §C(M1 "enum 20개"), T1.3 "12종" ↔ 02 §2(21종) | 숫자가 다르다 | 이 파일에서 정정함(§F). docs 변경은 필요 없음 |
 | C-12 | 00 NODE_VERSION 20 ↔ 로컬 환경 v24 | 환경 불일치 | 해결됨(D-01에서 24 LTS로 정정) |
+| C-13 | 05 §9 "비정상 전이 시도는 workflow_runs에 기록(DB 함수)" ↔ 02 §5·티켓 02 (b) "예외를 던진다" | PL/pgSQL 예외는 같은 트랜잭션의 INSERT를 롤백하므로 둘을 동시에 만족할 수 없음 | **결정됨** (2026-10-02, 00 C-13 TRANSITION_DENIAL_LOGGING): DB는 예외만 던지고, 서버 래퍼가 별도 트랜잭션으로 DENIED 기록(T3.11) |
+| C-14 | 02 §3.1 UNIQUE(review_trim_id, kr_trim_id) WHERE CONFIRMED ↔ 02 §4 "해당 review의 CONFIRMED mapping"(단수) | 리뷰 트림 하나에 CONFIRMED 매핑이 여럿이면 vote가 중복되어 규칙 3·테스트 #6이 깨짐 | **결정됨** (2026-10-02, 00 C-14 MAPPING_UNIQUENESS): partial UNIQUE(review_trim_id) WHERE status='CONFIRMED' 로 대체 |
 
 DOC_CHANGE_PROPOSAL: C-01~C-10의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
 
