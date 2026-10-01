@@ -372,7 +372,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | C-10 | 02 §5 check_publish_gate "각 generation의 모든 review가 MAPPED" ↔ 02 §6 Source(RESTRICTED → ARCHIVED) | ARCHIVED source의 review가 MAPPED가 아니면 그 generation은 영영 게이트를 통과하지 못한다 | 게이트 집계에서 source.status=ARCHIVED인 review를 제외한다 |
 | C-11 | 기준안 §C(M1 "enum 20개"), T1.3 "12종" ↔ 02 §2(21종) | 숫자가 다르다 | 이 파일에서 정정함(§F). docs 변경은 필요 없음 |
 | C-12 | 00 NODE_VERSION 20 ↔ 로컬 환경 v24 | 환경 불일치 | 해결됨(D-01에서 24 LTS로 정정) |
-| C-13 | 05 §9 "비정상 전이 시도는 workflow_runs에 기록(DB 함수)" ↔ 02 §5·티켓 02 (b) "예외를 던진다" | PL/pgSQL 예외는 같은 트랜잭션의 INSERT를 롤백하므로 둘을 동시에 만족할 수 없음 | **결정됨** (2026-10-02, 00 C-13 TRANSITION_DENIAL_LOGGING): DB는 예외만 던지고, 서버 래퍼가 별도 트랜잭션으로 DENIED 기록(T3.11) |
+| C-13 | 05 §9 "비정상 전이 시도는 workflow_runs에 기록(DB 함수)" ↔ 02 §5·티켓 02 (b) "예외를 던진다" | PL/pgSQL 예외는 같은 트랜잭션의 INSERT를 롤백하므로 둘을 동시에 만족할 수 없음 | **결정됨** (2026-10-02, 00 C-13 TRANSITION_DENIAL_LOGGING): DB는 예외만 던지고, 서버 래퍼가 별도 트랜잭션으로 DENIED 기록(T3.10) |
 | C-14 | 02 §3.1 UNIQUE(review_trim_id, kr_trim_id) WHERE CONFIRMED ↔ 02 §4 "해당 review의 CONFIRMED mapping"(단수) | 리뷰 트림 하나에 CONFIRMED 매핑이 여럿이면 vote가 중복되어 규칙 3·테스트 #6이 깨짐 | **결정됨** (2026-10-02, 00 C-14 MAPPING_UNIQUENESS): partial UNIQUE(review_trim_id) WHERE status='CONFIRMED' 로 대체 |
 
 DOC_CHANGE_PROPOSAL: C-01~C-10의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
