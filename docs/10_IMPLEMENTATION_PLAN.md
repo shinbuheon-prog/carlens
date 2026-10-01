@@ -96,14 +96,14 @@
 ### Session 1 — 스캐폴드·도메인 타입 (Day 1~2)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T1.1 | pnpm 모노레포 스캐폴드 (apps/web, packages/schemas, packages/consensus) | CC | package.json, pnpm-workspace.yaml, tsconfig strict | `pnpm install`, `pnpm -r typecheck` 통과 | T0.6 | todo |
-| T1.2 | Next.js App Router + Tailwind 초기화, 빈 레이아웃 | CC | apps/web | `pnpm dev` 기동 | T1.1 | todo |
-| T1.3 | Zod enum 21종 (02_DATA_MODEL §2와 1:1) + 동등성 테스트 (Session 0 정정: 기준안 "12종"은 오기, §F) | CC | packages/schemas/enums.ts, enums.test.ts | 테스트가 enum 값 목록을 02_DATA_MODEL에서 파싱해 비교 | T1.1 | todo |
-| T1.4 | ExtractorOutput, WriterOutput, EntityParserOutput Zod | CC | packages/schemas/agents.ts | KR 축 4개 입력 시 Zod 거부 테스트 | T1.3 | todo |
-| T1.5 | config/agents.ts, publish-gates.ts, analytics.ts, lint-phrases.ts | CC | config/*.ts | 값이 00_DECISIONS와 일치(수동 확인 + 주석에 key 명시) | T1.3 | todo |
-| T1.6 | packages/consensus 골격 + 픽스처 자리 | CC | index.ts(throw not implemented), fixtures/ | 빌드 통과 | T1.1 | todo |
-| T1.7 | synthetic 리뷰 4편 (en 2, ko 2), 리뷰어·매체 가상, 트림명만 실제 | CC | tests/fixtures/synthetic/*.md | 파일명·frontmatter에 synthetic 표기 | T1.1 | todo |
-| T1.8 | Vitest 설정, `pnpm test` 스크립트, CI 없이 로컬만 | CC | vitest.config.ts | `pnpm test` 녹색 | T1.3 | todo |
+| T1.1 | pnpm 모노레포 스캐폴드 (apps/web, packages/schemas, packages/consensus) | CC | package.json, pnpm-workspace.yaml, tsconfig strict | `pnpm install`, `pnpm -r typecheck` 통과 | T0.6 | done |
+| T1.2 | Next.js App Router + Tailwind 초기화, 빈 레이아웃 | CC | apps/web | `pnpm dev` 기동 | T1.1 | done (`next build` 성공, `next dev` → GET / 200) |
+| T1.3 | Zod enum 21종 (02_DATA_MODEL §2와 1:1) + 동등성 테스트 (Session 0 정정: 기준안 "12종"은 오기, §F) | CC | packages/schemas/enums.ts, enums.test.ts | 테스트가 enum 값 목록을 02_DATA_MODEL에서 파싱해 비교 | T1.1 | done |
+| T1.4 | ExtractorOutput, WriterOutput, EntityParserOutput Zod | CC | packages/schemas/agents.ts | KR 축 4개 입력 시 Zod 거부 테스트 | T1.3 | done (KR 축 4개 거부 + 길이·범위 거부 테스트) |
+| T1.5 | config/agents.ts, publish-gates.ts, analytics.ts, lint-phrases.ts | CC | config/*.ts | 값이 00_DECISIONS와 일치(수동 확인 + 주석에 key 명시) | T1.3 | done (00_DECISIONS 표를 파싱해 비교하는 자동 테스트 포함. MIN_FACT_VERIFIED_RATIO는 0.70만 반영, '30일부터 0.80'은 §K D-10 결정 대기) |
+| T1.6 | packages/consensus 골격 + 픽스처 자리 | CC | index.ts(throw not implemented), fixtures/ | 빌드 통과 | T1.1 | done |
+| T1.7 | synthetic 리뷰 4편 (en 2, ko 2), 리뷰어·매체 가상, 트림명만 실제 | CC | tests/fixtures/synthetic/*.md | 파일명·frontmatter에 synthetic 표기 | T1.1 | done |
+| T1.8 | Vitest 설정, `pnpm test` 스크립트, CI 없이 로컬만 | CC | vitest.config.ts | `pnpm test` 녹색 | T1.3 | done (64 tests) |
 
 ### Session 2 — 스키마·RLS·전이 함수·뷰 (Day 2, PR 1개, 체크포인트 3개)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -208,7 +208,8 @@
 ## E. 세션 로그
 | 세션 | 날짜 | 상태 | 변경 요약 | 테스트 | 다음 |
 |---|---|---|---|---|---|
-| 0 | 2026-10-02 | done (사람 승인 대기) | Plan Mode. 이 파일만 수정: §A·§B 작성, §C 확정, §G~§M 추가, T0.x 상태 갱신, T1.3 정정, T2.10 추가 | `pnpm test` 건너뜀(package.json 없음) | T0.2·T0.3·T0.6(§K의 S1 항목) 완료 후 Session 1 |
+| 0 | 2026-10-02 | done (승인됨) | Plan Mode. 이 파일만 수정: §A·§B 작성, §C 확정, §G~§M 추가, T0.x 상태 갱신, T1.3 정정, T2.10 추가 | `pnpm test` 건너뜀(package.json 없음) | T0.2·T0.3·T0.6(§K의 S1 항목) 완료 후 Session 1 |
+| 1 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/01-scaffold. pnpm 모노레포(apps/web, packages/schemas, packages/consensus), TS strict, Node 24 고정, Next.js 16 + Tailwind 4 빈 셸, enum 21종·ExtractorOutput·WriterOutput·EntityParserOutput Zod, config 4종, consensus 골격, synthetic 리뷰 4편 | `pnpm test` 64/64 통과, `pnpm typecheck` 통과, `pnpm build` 성공, dev GET / 200 | Session 2 (Docker 실행 + §K D-06·D-07·D-08·D-09·D-10 결정 필요) |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -218,6 +219,9 @@
 | 2026-10-02 | 0 | T2.10 추가 | 02 §5가 "두 곳 값 일치는 테스트로 확인"을 요구하는데 담당 태스크가 없었음 |
 | 2026-10-02 | 0 | 정적 시드 정본을 M7 마이그레이션으로 지정, seed.ts는 같은지만 검사 | 티켓 02(transition 테스트에 전이표 필요)와 티켓 03(seed.ts가 state_transitions·app_config 적재)이 겹침 |
 | 2026-10-02 | 0 | D-01 NODE_VERSION 20 LTS → 24 LTS로 정정, §J·§K 표기 갱신 | Node 20 EOL(2026-04-30), Vercel이 2026-10-01부터 Node 20 새 배포 차단 |
+| 2026-10-02 | 1 | TypeScript는 latest 7.x 대신 6.0.3 사용 | TS 7은 네이티브 컴파일러로 JS API가 바뀌어 Next.js 16 타입체크 호환이 확인되지 않음. 7 전환은 별도 결정 |
+| 2026-10-02 | 1 | apps/web next.config에 `agentRules: false` | `next dev`가 apps/web에 AGENTS.md·CLAUDE.md를 자동 생성함. 프로젝트 규칙은 루트 CLAUDE.md 하나로 유지 |
+| 2026-10-02 | 1 | consensus 상수(DIMENSIONS 그룹 외 DEFAULT_WEIGHT·MIN_REVIEWS_FOR_DISPLAY·등급 구간)는 Session 6으로 미룸 | D-06(등급 경계) 미결. DIMENSIONS_GLOBAL/KR, REVIEW_MARKETS, 등급 코드(D-05)만 packages/schemas에 둠 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -330,7 +334,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-07 | NON_ENUM_STATUS_VALUES | S2 | text 상태 컬럼의 허용 값 집합(§L C-08): generations.status, trim_mappings.status(PROPOSED/CONFIRMED/…?), publications.status, workflow_runs.status |
 | D-08 | CLAIM_APPROVAL_RULE | S2 | §L C-02 참조. claim APPROVED에 approvals 행과 해시가 필요한지, 해시 정의, EDITOR 승인 가능 여부, evidence ≥1 검사 위치 |
 | D-09 | INDEPENDENT_SOURCE_DEFINITION | S2 | MIN_INDEPENDENT_SOURCES 8개를 "서로 다른 source 행"으로 셀지 "서로 다른 publisher"로 셀지, OFFICIAL source를 포함할지, 집계 범위가 generation 전체인지 content가 사용한 claim인지 |
-| D-10 | FACT_VERIFIED_RATIO_SCOPE | S2 | 분모가 generation의 APPROVED FACT 전체인지 content가 쓴 FACT인지. 05 §5에 따라 Writer는 미검증 FACT를 받지 않으므로, content 기준이면 항상 100%가 된다. 같은 claim에 검증이 여러 번 있으면 최신 결과만 볼지 |
+| D-10 | FACT_VERIFIED_RATIO_SCOPE | S2 | 분모가 generation의 APPROVED FACT 전체인지 content가 쓴 FACT인지. 05 §5에 따라 Writer는 미검증 FACT를 받지 않으므로, content 기준이면 항상 100%가 된다. 같은 claim에 검증이 여러 번 있으면 최신 결과만 볼지<br>00 §5 MIN_FACT_VERIFIED_RATIO의 '30일부터 0.80' 단서 — 기산점(무엇의 30일인지)과 적용 방식이 문서에 없어 config에 넣지 않음. D-10과 함께 Session 2 전에 결정. |
 | D-11 | MODEL_PRICING_USD | S4 | workflow_runs.cost_usd와 COST_ALERT 계산에 쓸 모델별 input/output 토큰 단가. 모델 ID가 env 값이라 단가 출처가 없다 |
 | D-12 | MATCHER_PROMPT | S4 | 03은 Matcher를 "코드+LLM, 호출 2회"로 정의하지만 prompts/matcher.md가 없다. 프롬프트를 사람이 작성할지, V1은 코드 매칭만 할지 |
 | D-13 | RETRY_COUNTS_TOWARD_CALL_CAP | S4 | 재시도(≤2)가 MAX_AGENT_CALLS_PER_SOURCE(6)에 포함되는지. 포함하면 청크 2개 이상에서 재시도가 몇 번만 나도 상한에 걸린다. 또 90,000자를 넘는 본문은 청크가 4개 이상이라 "extract ≤3"을 넘는데, 이 경우 NEEDS_HUMAN으로 보낼지 |
