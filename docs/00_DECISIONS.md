@@ -140,3 +140,54 @@ PREVIEW_TOKEN_SECRET               # server only
 | 유료 플랜 전환 시점 | 미결 | 트래픽 발생 후 결정 |
 | 서비스명·도메인 | 미결 | codename 사용 |
 | 두 번째 세그먼트 | 미결 | 30일 Go 판정 후 |
+
+## Session 0 결정 (2026-10-02)
+
+출처: `docs/10_IMPLEMENTATION_PLAN.md` §K(DECISION_NEEDED), §L(DOC_CONFLICT). 이 절은 위 값들을 바꾸지 않고 추가만 한다.
+
+### 확정 값
+
+| key | value | note |
+|---|---|---|
+| NODE_VERSION (D-01) | 20 LTS 유지 | `.nvmrc`·`engines`는 Session 1에서 20으로 고정 |
+| LINT_PHRASES (D-02) | "직접 타보니", "시승해 보면", "타봤더니", "제가 몰아본", "운전해 보니", "해외에서는 모두", "리뷰어들은 전부" | 05 §5 예시 5개 + 일반화 표현 2개. V1 확정 목록 |
+| LLM_TEMPERATURE_WRITE (D-03) | 0.2 | |
+| ENTITY_PARSER_OUTPUT_SCHEMA (D-04) | `prompts/entity_parser.md` 출력이 정본 | evidence 인용(≤120자)은 `workflow_runs.metrics`에만 저장 |
+| DISAGREEMENT_GRADE_CODES (D-05) | AGREEMENT / SOME_DISAGREEMENT / DISAGREEMENT | 각각 "의견 일치" / "일부 이견" / "의견 갈림" |
+
+### DOC_CONFLICT 해결
+
+C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10은 계획서 §L의 '권고 해결'을 채택한다. **구현할 때는 이 절이 docs/01~05의 해당 부분보다 우선한다.**
+
+| ID | 채택한 해결 |
+|---|---|
+| C-01 | transition()은 "to_state=APPROVED이고 actor≠HUMAN"을 전이표 검사보다 먼저 확인하고 `HUMAN_APPROVAL_REQUIRED`를 던진다 |
+| C-03 | publish_gate_report에서 승인 해시 항목을 따로 분리한다. 승인 버튼은 승인 항목을 뺀 나머지가 전부 통과할 때 켜고, PUBLISHED 전이는 전체 게이트로 판단한다 |
+| C-04 | robots 불허 시 시스템은 fetch_error='ROBOTS_DISALLOWED'만 기록하고 UI에 "LINK_ONLY 권장"을 표시한다. rights_status 변경은 사람만 한다 |
+| C-05 | KR_APPLICABLE 제외는 vote 단위로 한다. applicability가 NOT_APPLICABLE이거나 매핑이 없으면(NULL) 그 vote를 제외한다 |
+| C-06 | 공개 뷰는 그대로 둔다. 미리보기는 서버가 preview_token을 검증한 뒤 같은 정의의 `v_*_preview`(service_role 전용, anon 권한 없음)를 읽는다. "공개 라우트는 v_*만"은 공개 요청에 적용한다 |
+| C-07 | D-04와 같다. 03 §4의 Entity Parser 출력 표기보다 프롬프트 출력이 우선한다 |
+| C-08 | V1에서 text 상태 컬럼(vehicles, generations, trim_mappings, publications, workflow_runs의 status)은 text + CHECK(허용 값)으로 둔다. "상태는 모두 enum" 원칙의 예외로 본다. 허용 값 집합은 D-07(미결) |
+| C-09 | "데이터 부족" 문장은 해당 축의 claim_ids가 있을 때만 쓴다. vote가 0개인 축은 섹션을 생략한다 |
+| C-10 | check_publish_gate의 MAPPED 100% 집계에서 source.status=ARCHIVED인 review는 제외한다 |
+
+### 미결 — 해당 세션 전 결정
+
+| ID | key | 결정 필요 시점 |
+|---|---|---|
+| C-02 / D-08 | CLAIM_APPROVAL_RULE | Session 2 전 |
+| D-06 | DISAGREEMENT_GRADE_BOUNDARY_RULE | Session 2 전 |
+| D-07 | NON_ENUM_STATUS_VALUES | Session 2 전 |
+| D-09 | INDEPENDENT_SOURCE_DEFINITION | Session 2 전 |
+| D-10 | FACT_VERIFIED_RATIO_SCOPE | Session 2 전 |
+| D-14 | OFFICIAL_SOURCE_RECORD | Session 3 전 |
+| D-16 | ADMIN_PROVISIONING | Session 3 전 |
+| D-11 | MODEL_PRICING_USD | Session 4 전 |
+| D-12 | MATCHER_PROMPT | Session 4 전 |
+| D-13 | RETRY_COUNTS_TOWARD_CALL_CAP | Session 4 전 |
+| D-17 | CLAIM_EDIT_AFTER_APPROVAL | Session 4 전 |
+| D-15 | KR_SELF_MAPPING_STATUS | Session 5 전 |
+| D-21 | TRIM_EXPLAINED_DISAGREEMENT_RULE | Session 6 전 |
+| D-19 | PREVIEW_TOKEN_SPEC | Session 7 전 |
+| D-20 | KR_BADGE_RULE | Session 7 전 |
+| D-18 | RATE_LIMIT_STORE | Session 8 전 |
