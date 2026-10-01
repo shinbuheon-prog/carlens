@@ -217,6 +217,7 @@
 | 2026-10-02 | 0 | T1.3 "Zod enum 12종" → "21종" | 02 §2의 enum은 21개(기준안 §C의 "20개"도 오기) |
 | 2026-10-02 | 0 | T2.10 추가 | 02 §5가 "두 곳 값 일치는 테스트로 확인"을 요구하는데 담당 태스크가 없었음 |
 | 2026-10-02 | 0 | 정적 시드 정본을 M7 마이그레이션으로 지정, seed.ts는 같은지만 검사 | 티켓 02(transition 테스트에 전이표 필요)와 티켓 03(seed.ts가 state_transitions·app_config 적재)이 겹침 |
+| 2026-10-02 | 0 | D-01 NODE_VERSION 20 LTS → 24 LTS로 정정, §J·§K 표기 갱신 | Node 20 EOL(2026-04-30), Vercel이 2026-10-01부터 Node 20 새 배포 차단 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -305,7 +306,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | 항목 | 필요 시점 | 비고 |
 |---|---|---|
 | Docker Desktop 실행 | Session 2 시작 전 | 지금 데몬이 꺼져 있음 |
-| Node 20 LTS 사용(nvm 등) 또는 NODE_VERSION 변경 결정 | Session 1 시작 전 | 현재 v24.18.0 (§K D-01) |
+| Node 24 LTS 사용 (D-01 정정: 24 LTS) | Session 1 시작 전 | 현재 v24.18.0으로 충족 (§K D-01) |
 | GitHub 원격 저장소 생성·연결 | Session 1 시작 전 | 세션당 PR 1개 규칙 |
 | §K의 S1 결정 처리 후 00_DECISIONS.md에 반영 | Session 1 시작 전 | |
 | Supabase Cloud 프로젝트, Anthropic API 키, LLM_MODEL_EXTRACT/WRITE 모델 ID, PREVIEW_TOKEN_SECRET | 로컬 개발은 Session 4 수동 확인 전, Cloud는 Session 10 전 | 로컬 Supabase는 `supabase start`가 키를 발급함 |
@@ -320,7 +321,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 
 | ID | key | 필요 시점 | 내용 / 결정할 것 |
 |---|---|---|---|
-| D-01 | NODE_VERSION | S1 | 00은 20 LTS인데 로컬은 v24. `.nvmrc`·`engines`를 20으로 고정하고 사람이 20을 설치할지, 값을 바꿀지 |
+| D-01 | NODE_VERSION | S1 | 결정됨: 24 LTS(정정). `.nvmrc`·`engines`는 Session 1에서 24로 고정 (00_DECISIONS "Session 0 결정" 절) |
 | D-02 | LINT_PHRASES | S1 | `config/lint-phrases.ts` 목록이 00에 없다. 05 §5의 예시 5개("등"으로 열린 목록)와 일반화 표현("해외에서는 모두", "리뷰어들은 전부")을 확정 목록으로 쓸지 |
 | D-03 | LLM_TEMPERATURE_WRITE | S1 | writer.md frontmatter에는 0.2가 있지만 00에는 EXTRACT 온도만 있다 |
 | D-04 | ENTITY_PARSER_OUTPUT_SCHEMA | S1 | §L C-07 참조 |

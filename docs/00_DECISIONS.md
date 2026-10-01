@@ -149,7 +149,7 @@ PREVIEW_TOKEN_SECRET               # server only
 
 | key | value | note |
 |---|---|---|
-| NODE_VERSION (D-01) | 20 LTS 유지 | `.nvmrc`·`engines`는 Session 1에서 20으로 고정 |
+| NODE_VERSION (D-01) | 24 LTS (정정) | 사유: Node 20 EOL(2026-04-30), Vercel Node 20 새 배포 차단(2026-10-01). `.nvmrc`·`engines`는 Session 1에서 24로 고정. **§2의 NODE_VERSION(20 LTS)보다 이 행이 우선한다** |
 | LINT_PHRASES (D-02) | "직접 타보니", "시승해 보면", "타봤더니", "제가 몰아본", "운전해 보니", "해외에서는 모두", "리뷰어들은 전부" | 05 §5 예시 5개 + 일반화 표현 2개. V1 확정 목록 |
 | LLM_TEMPERATURE_WRITE (D-03) | 0.2 | |
 | ENTITY_PARSER_OUTPUT_SCHEMA (D-04) | `prompts/entity_parser.md` 출력이 정본 | evidence 인용(≤120자)은 `workflow_runs.metrics`에만 저장 |
