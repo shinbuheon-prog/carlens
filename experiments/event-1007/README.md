@@ -10,7 +10,7 @@ npm install
 Playwright는 로컬에 설치된 Google Chrome(`channel: 'chrome'`)을 쓴다. 브라우저를 따로 내려받지 않는다.
 
 ## 데이터를 바꾼 뒤
-`data/*.json`(cars, trims_preview, reviews, images)을 고치면 참조 화면에 다시 넣는다.
+`data/*.json`(cars, trims_preview, reviews, images, dimension_labels)을 고치면 참조 화면에 다시 넣는다.
 ```bash
 node scripts/embed-data.mjs
 ```

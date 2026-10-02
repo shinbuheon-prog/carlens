@@ -683,6 +683,24 @@
 <script type="application/json" id="images-data">
 []
 </script>
+<script type="application/json" id="labels-data">
+{
+  "RIDE": "승차감",
+  "HANDLING": "핸들링",
+  "NVH": "정숙성(소음·진동)",
+  "POWERTRAIN": "파워트레인",
+  "EFFICIENCY": "연비·효율",
+  "INTERIOR_QUALITY": "실내 품질",
+  "INFOTAINMENT": "인포테인먼트",
+  "SECOND_ROW": "2열 공간",
+  "CARGO": "적재 공간",
+  "VALUE": "가성비",
+  "AS_NETWORK": "A/S 네트워크",
+  "RESIDUAL": "잔존가치",
+  "PROMOTION_VOLATILITY": "프로모션 변동",
+  "KR_OPTION_FIT": "국내 옵션 적합성"
+}
+</script>
 <script type="application/json" id="reviews-data">
 []
 </script>
@@ -692,12 +710,18 @@
   var trims = JSON.parse(document.getElementById('trims-data').textContent).trims;
   var reviews = JSON.parse(document.getElementById('reviews-data').textContent);
   var images = JSON.parse(document.getElementById('images-data').textContent);
+  // D-49: display labels; stored values stay claim_dimension codes
+  var LABELS = JSON.parse(document.getElementById('labels-data').textContent);
+  function dimLabel(code) { return LABELS[code] || code; }
   // 00 §4 MIN_REVIEWS_FOR_DISPLAY (D-44 references the existing value; checked by tests)
   var MIN_REVIEWS_FOR_DISPLAY = 3;
   // D-45: only human-checked rows of data/images.json are rendered, always with credit
   function imagesFor(slug) {
     return images.filter(function (im) {
-      return im && im.human_checked === true && im.car_slug === slug && typeof im.image_url === 'string';
+      // D-48: only files shipped with the page (relative path or data URI); never external URLs
+      return im && im.human_checked === true && im.car_slug === slug && typeof im.image_url === 'string'
+        && !/^([a-z][a-z0-9+.-]*:)?\/\//i.test(im.image_url)
+        && (/^data:image\//i.test(im.image_url) || !/^[a-z][a-z0-9+.-]*:/i.test(im.image_url));
     });
   }
   function credit(im) {
@@ -841,32 +865,33 @@
   }
 
   // ---------- consensus map from data/reviews.json (human_checked only)
-  // N = distinct sources for the car; one vote per source × dimension (majority of that
-  // source's rows, tie = no vote); M = distinct sources behind a dimension/stance.
+  // N = distinct sources with at least one counted vote; one vote per source × dimension
+  // (majority of that source's rows, tie = excluded from N and M, D-44); M = distinct sources
+  // behind a dimension/stance.
   function consensusFor(slug) {
     var rows = reviews.filter(function (r) {
       return r && r.human_checked === true && r.car_slug === slug && DIMENSIONS.indexOf(r.dimension) >= 0
         && (r.stance === 'positive' || r.stance === 'negative') && typeof r.source_url === 'string';
     });
-    var sources = {};
-    rows.forEach(function (r) { sources[r.source_url] = true; });
-    var N = Object.keys(sources).length;
     var perSourceDim = {};
     rows.forEach(function (r) {
       var k = r.source_url + '|' + r.dimension;
       (perSourceDim[k] = perSourceDim[k] || []).push(r);
     });
     var dims = {};
+    var counted = {};
     Object.keys(perSourceDim).forEach(function (k) {
       var list = perSourceDim[k];
       var pos = list.filter(function (r) { return r.stance === 'positive'; }).length;
       var neg = list.length - pos;
-      if (pos === neg) return;
+      if (pos === neg) return;                       // tie -> excluded from N and M (D-44)
+      counted[list[0].source_url] = true;
       var stance = pos > neg ? 'positive' : 'negative';
       var d = list[0].dimension;
       dims[d] = dims[d] || { positive: [], negative: [] };
       dims[d][stance].push(list.filter(function (r) { return r.stance === stance; })[0]);
     });
+    var N = Object.keys(counted).length;
     var out = { N: N, rows: rows, pros: [], cons: [], mixed: [] };
     DIMENSIONS.forEach(function (d) {
       var v = dims[d];
@@ -897,7 +922,7 @@
   function claimPara(item, N) {
     var common = item.M >= MIN_REVIEWS_FOR_DISPLAY;
     var p = el('div', { 'class': 'cl', 'data-dimension': item.dimension, 'data-kind': common ? 'common' : 'reference' });
-    p.appendChild(el('strong', null, item.dimension));
+    p.appendChild(el('strong', { title: item.dimension }, dimLabel(item.dimension)));
     if (!common) p.appendChild(el('span', { 'class': 'ref-tag' }, ' 참고 의견(출처 ' + item.M + '개)'));
     item.rows.forEach(function (r) {
       var line = el('span', { 'class': 'src' });
@@ -936,7 +961,7 @@
       } else if (def[0] === 'mixed') {
         items.forEach(function (m) {
           var p = el('div', { 'class': 'cl', 'data-dimension': m.dimension });
-          p.appendChild(el('strong', null, m.dimension));
+          p.appendChild(el('strong', { title: m.dimension }, dimLabel(m.dimension)));
           m.positive.concat(m.negative).forEach(function (r) {
             var line = el('span', { 'class': 'src' });
             line.appendChild(document.createTextNode((r.stance === 'positive' ? '좋다: ' : '아쉽다: ') + r.claim_summary_ko + ' · '));

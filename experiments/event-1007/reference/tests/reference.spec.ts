@@ -39,13 +39,15 @@ function fixturePage(outDir: string) {
 
 test.describe('reference page (E-track, D-38~D-43)', () => {
   // ---------- existing 8 (kept; selectors follow the new layout)
-  test('embedded data equals data/cars.json, trims_preview.json, reviews.json and images.json', async ({ page }) => {
+  test('embedded data equals data/cars.json, trims_preview.json, reviews.json, images.json and dimension_labels.json', async ({ page }) => {
     await page.goto(pageUrl);
     const cars = await page.$eval('#cars-data', (e) => JSON.parse(e.textContent || ''));
     const trims = await page.$eval('#trims-data', (e) => JSON.parse(e.textContent || ''));
     const reviews = await page.$eval('#reviews-data', (e) => JSON.parse(e.textContent || ''));
     const images = await page.$eval('#images-data', (e) => JSON.parse(e.textContent || ''));
     expect(images).toEqual(readJson('data/images.json'));
+    const labels = await page.$eval('#labels-data', (e) => JSON.parse(e.textContent || ''));
+    expect(labels).toEqual(readJson('data/dimension_labels.json'));
     expect(cars).toEqual(readJson('data/cars.json'));
     expect(trims).toEqual(readJson('data/trims_preview.json'));
     expect(reviews).toEqual(readJson('data/reviews.json'));
@@ -215,10 +217,15 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     const map = page.locator('#consensus-map');
     await expect(map).not.toContainText('미확인');            // human_checked=false row never shown
     await expect(map).not.toContainText('COMFORT');           // not a claim_dimension value
-    await expect(page.locator('#consensus-meta')).toContainText('출처 6개');
+    await expect(page.locator('#consensus-meta')).toContainText('출처 6개');   // source 9 has only a tie -> not in N (D-44)
+    await expect(page.locator('#consensus-map')).not.toContainText('동률만');
     const pros = page.locator('[data-cell="공통 특장점"]');
     // RIDE: 3 sources positive (source 1 has a POS/NEG tie -> no vote, VOTE_RULE) -> common (3 >= 3)
     await expect(pros.locator('[data-dimension="RIDE"]')).toHaveAttribute('data-kind', 'common');
+    await expect(pros.locator('[data-dimension="RIDE"] strong')).toHaveText('승차감');            // D-49 label
+    await expect(pros.locator('[data-dimension="RIDE"] strong')).toHaveAttribute('title', 'RIDE');
+    await expect(page.locator('[data-cell="엇갈리는 평가"] [data-dimension="HANDLING"] strong')).toHaveText('핸들링');
+    await expect(page.locator('[data-dimension="CARGO"]')).toHaveCount(0);
     await expect(pros.locator('[data-dimension="RIDE"] [data-nm]')).toHaveAttribute('data-nm', '3/6');
     await expect(pros.locator('[data-dimension="RIDE"] .bar i')).toHaveAttribute('style', /width: 50%/);
     await expect(page.locator('#consensus-map')).not.toContainText('딱딱하다');
@@ -319,6 +326,10 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     const w214 = page.locator('#cards .car[data-slug="benz-e-w214"]');
     await expect(w214.locator('img')).toHaveCount(0);
     await expect(page.locator('body')).not.toContainText('FIXTURE 사진가 2');
+    // D-48: human_checked rows with external URLs (https:// and //) are never rendered
+    await expect(page.locator('body')).not.toContainText('FIXTURE 사진가 3');
+    await expect(page.locator('body')).not.toContainText('FIXTURE 사진가 4');
+    await expect(page.locator('img[src^="http"], img[src^="//"]')).toHaveCount(0);
     await expect(page.locator('#media-slot figure.pic img')).toHaveCount(1);
     await expect(page.locator('#media-slot figure.pic')).toContainText('FIXTURE-LICENSE');
     await page.click('#consensus-tabs [data-slug="benz-e-w214"]');
@@ -341,6 +352,29 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     expect(JSON.parse((await page.evaluate(() => localStorage.getItem('carlens.interest.v1')))!)).toEqual({ xc90: true });
     await expect(page.locator('#my-count')).toHaveText('1');
     await expect(page.locator('#cards .car[data-slug="taycan"]')).toContainText('연료 electric (일반 상식, 공식 확인 전)');
+  });
+
+  test('dimension_labels.json keys equal the 14 claim_dimension values and match D-49', async () => {
+    const src = readFileSync(path.join(repo, 'packages', 'schemas', 'src', 'enums.ts'), 'utf8');
+    const block = src.split('export const CLAIM_DIMENSION = [')[1]!.split('] as const')[0]!;
+    const enumValues = [...block.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]);
+    const labels = readJson('data/dimension_labels.json') as Record<string, string>;
+    expect(Object.keys(labels).sort()).toEqual([...enumValues].sort());
+    expect(Object.keys(labels)).toHaveLength(14);
+    for (const v of Object.values(labels)) expect(v.trim().length).toBeGreaterThan(0);
+    const decisions = readFileSync(path.join(repo, 'docs', '00_DECISIONS.md'), 'utf8');
+    const row = decisions.split('\n').find((l) => l.startsWith('| DIMENSION_LABELS_KO (D-49)'))!;
+    for (const [code, label] of Object.entries(labels)) expect(row).toContain(`${code} ${label}`);
+  });
+
+  test('images with http(s) or protocol-relative URLs are not rendered even when human_checked (D-48)', async ({ page }, info) => {
+    const external = trackExternal(page);
+    await page.goto(fixturePage(info.outputDir));
+    await page.click('#consensus-tabs [data-slug="benz-e-w214"]');
+    await expect(page.locator('#cards .car[data-slug="benz-e-w214"] img')).toHaveCount(0);
+    await expect(page.locator('#media-slot img')).toHaveCount(0);
+    await expect(page.locator('#media-slot')).toContainText('차종 이미지 · 영상 영역');
+    expect(external).toEqual([]);
   });
 
   test('page DIMENSIONS equal the claim_dimension enum in packages/schemas', async ({ page }) => {

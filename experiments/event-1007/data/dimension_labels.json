@@ -1,0 +1,16 @@
+{
+  "RIDE": "승차감",
+  "HANDLING": "핸들링",
+  "NVH": "정숙성(소음·진동)",
+  "POWERTRAIN": "파워트레인",
+  "EFFICIENCY": "연비·효율",
+  "INTERIOR_QUALITY": "실내 품질",
+  "INFOTAINMENT": "인포테인먼트",
+  "SECOND_ROW": "2열 공간",
+  "CARGO": "적재 공간",
+  "VALUE": "가성비",
+  "AS_NETWORK": "A/S 네트워크",
+  "RESIDUAL": "잔존가치",
+  "PROMOTION_VOLATILITY": "프로모션 변동",
+  "KR_OPTION_FIT": "국내 옵션 적합성"
+}
