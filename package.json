@@ -22,7 +22,9 @@
     "test:db": "vitest run -c vitest.db.config.ts",
     "seed": "node scripts/seed.ts",
     "dev:env": "node scripts/dev/local-env.mjs",
-    "recompute": "node scripts/recompute.ts"
+    "recompute": "node scripts/recompute.ts",
+    "validate:citations": "node scripts/validate-citations.ts",
+    "check:bundle": "node scripts/check-bundle.ts"
   },
   "devDependencies": {
     "@carlens/consensus": "workspace:*",

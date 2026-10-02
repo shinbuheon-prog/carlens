@@ -9,8 +9,9 @@ import { costUsd } from '../../../../../config/model-pricing';
 import { loadPrompt } from './prompts';
 import { parseJsonOutput, type LlmCall } from './llm';
 
+// per-source agent jobs (counted against MAX_AGENT_CALLS_PER_SOURCE); WRITE runs per content (retries only)
 export const AGENT_JOB_TYPES = ['ENTITY_PARSE', 'EXTRACT'] as const;
-export type AgentJob = (typeof AGENT_JOB_TYPES)[number];
+export type AgentJob = (typeof AGENT_JOB_TYPES)[number] | 'WRITE';
 
 export type AgentUsage = { calls: number; costUsd: number; unpriced: number };
 
@@ -26,7 +27,8 @@ export type AgentResult<T> =
   | { ok: false; reason: 'CALL_CAP' | 'RETRIES_EXHAUSTED' | 'LLM_ERROR'; detail: string; attempts: number };
 
 export async function callAgent<S extends z.ZodType>(opts: {
-  svc: SupabaseClient; llm: LlmCall; agent: 'entity_parser' | 'extractor'; job: AgentJob; sourceId: string;
+  svc: SupabaseClient; llm: LlmCall; agent: 'entity_parser' | 'extractor' | 'writer'; job: AgentJob; sourceId: string;
+  entityType?: 'source' | 'content'; // 'content': the Writer (no per-source cap; retries still bounded)
   input: string; schema: S; maxTokens: number; requestedBy: string | null; chunk?: { index: number; of: number };
 }): Promise<AgentResult<z.infer<S>>> {
   const prompt = loadPrompt(opts.agent);
@@ -34,8 +36,9 @@ export async function callAgent<S extends z.ZodType>(opts: {
   const inputHash = createHash('sha256').update(`${prompt.version}\n${opts.input}`).digest('hex');
   let lastError = '';
   for (let attempt = 1; attempt <= AGENT_LIMITS.MAX_RETRIES + 1; attempt++) {
-    const usage = await sourceUsage(opts.svc, opts.sourceId);
-    if (usage.calls >= AGENT_LIMITS.MAX_AGENT_CALLS_PER_SOURCE) {
+    const perSource = (opts.entityType ?? 'source') === 'source';
+    const usage = perSource ? await sourceUsage(opts.svc, opts.sourceId) : { calls: 0, costUsd: 0, unpriced: 0 };
+    if (perSource && usage.calls >= AGENT_LIMITS.MAX_AGENT_CALLS_PER_SOURCE) {
       return { ok: false, reason: 'CALL_CAP', detail: `${usage.calls} agent calls already made for this source (cap ${AGENT_LIMITS.MAX_AGENT_CALLS_PER_SOURCE})`, attempts: attempt - 1 };
     }
     if (!model) return { ok: false, reason: 'LLM_ERROR', detail: `${prompt.modelEnv} is not set`, attempts: attempt - 1 };
@@ -53,7 +56,7 @@ export async function callAgent<S extends z.ZodType>(opts: {
     const cost = costUsd(model, inTok, outTok);
     const total = usage.costUsd + (cost ?? 0);
     const { data: run } = await opts.svc.from('workflow_runs').insert({
-      job_type: opts.job, entity_type: 'source', entity_id: opts.sourceId, actor_type: 'SERVICE_AGENT',
+      job_type: opts.job, entity_type: opts.entityType ?? 'source', entity_id: opts.sourceId, actor_type: 'SERVICE_AGENT',
       model_provider: 'anthropic', model_id: model, prompt_version: `${prompt.agent}@${prompt.version}`, input_hash: inputHash,
       input_tokens: inTok, output_tokens: outTok, latency_ms: Date.now() - started, cost_usd: cost, status,
       ended_at: new Date().toISOString(), error,
