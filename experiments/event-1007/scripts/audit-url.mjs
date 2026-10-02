@@ -277,8 +277,10 @@ function evaluate(r, ctx) {
   // content
   const missingModels = cars.map((c) => c.model).filter((m) => !text.includes(m));
   add('콘텐츠', `차종 이름 ${cars.length}개`, missingModels.length ? 'FAIL' : 'PASS', missingModels.length ? `없음: ${missingModels.join(', ')}` : '');
-  const missingTrims = trims.map((t) => t.trim_name).filter((n) => !text.includes(n));
-  const perCar = cars.filter((c) => trims.some((t) => t.car_slug === c.slug))
+  // r12 (D-66): trims of consensus_ready cars must be on the page; other cars' trims are checked only where shown
+  const required = (slug) => (cars.find((c) => c.slug === slug) || {}).status === 'consensus_ready';
+  const missingTrims = trims.filter((t) => required(t.car_slug)).map((t) => t.trim_name).filter((n) => !text.includes(n));
+  const perCar = cars.filter((c) => c.status === 'consensus_ready' && trims.some((t) => t.car_slug === c.slug))
     .map((c) => `${c.model} ${trims.filter((t) => t.car_slug === c.slug).length}`).join(' · ');
   add('콘텐츠', `트림 이름 (${perCar})`, missingTrims.length ? 'FAIL' : 'PASS', missingTrims.length ? `없음: ${missingTrims.join(', ')}` : '');
   for (const car of cars) {
@@ -293,11 +295,11 @@ function evaluate(r, ctx) {
         if (nums.length) problems.push(`${t.trim_name}: 데이터는 빈 값인데 ${fmt(nums[0])}원 표시`);
         continue;
       }
-      if (/VAT 여부 미확인/.test(t.price_source_note || '')) vatNeeded = true;
+      if (/VAT 여부 미확인/.test(t.price_source_note || '') && (required(car.slug) || shown.length)) vatNeeded = true;
       if (shown.length) {
         const bad = shown.find((p) => !p.includes(t.price_krw));
         if (bad) problems.push(`${t.trim_name}: ${fmt(t.price_krw)}원이어야 하는데 ${bad.map(fmt).join('/')}원 표시`);
-      } else if (!r.textPrices.includes(t.price_krw)) {
+      } else if (required(car.slug) && !r.textPrices.includes(t.price_krw)) {
         problems.push(`${t.trim_name}: ${fmt(t.price_krw)}원(쉼표 또는 만원 형식)이 화면에 없음`);
       }
     }
@@ -305,7 +307,8 @@ function evaluate(r, ctx) {
       problems.push(`"${rules.vat_unconfirmed_markers.words[0]}" 표기 없음(D-41)`);
     }
     const nullCount = rowsOf.filter((t) => t.price_krw == null).length;
-    const basis = nullCount === rowsOf.length ? '데이터 빈 값 → 숫자 가격 금지(D-35/D-41)' : `${rowsOf.length - nullCount}개 가격 대조`;
+    const basis = nullCount === rowsOf.length ? '데이터 빈 값 → 숫자 가격 금지(D-35/D-41)'
+      : `${rowsOf.length - nullCount}개 가격 대조${required(car.slug) ? '' : ', 화면에 보일 때만'}`;
     add('콘텐츠', `가격: ${car.model} (${basis})`, problems.length ? 'FAIL' : 'PASS', problems.slice(0, 4).join('; ') + (problems.length > 4 ? ` 외 ${problems.length - 4}건` : ''));
   }
 
@@ -504,10 +507,10 @@ const warns = all.filter((x) => x.status === 'WARN').length;
 
 console.log(`audit-url: ${localFile ? path.relative(process.cwd(), localFile) || localFile : url}`);
 console.log(`data: ${path.relative(process.cwd(), dataDir) || '.'} · 확인된 후기 ${checkedReviews}행\n`);
-console.log(`${pad('구분', 10)}${pad('항목', 52)}${WIDTHS.map((w) => pad(w, 7)).join('')}`);
+console.log(`${pad('구분', 10)}${pad('항목', 60)}${WIDTHS.map((w) => pad(w, 7)).join('')}`);
 for (const k of keys) {
   const [g, c] = k.split('|');
-  console.log(`${pad(g, 10)}${pad(c, 52)}${results.map((res) => pad(cell(res, k).status, 7)).join('')}`);
+  console.log(`${pad(g, 10)}${pad(c, 60)}${results.map((res) => pad(cell(res, k).status, 7)).join('')}`);
 }
 console.log('\n세부 (FAIL·WARN)');
 for (const x of all.filter((y) => y.status !== 'PASS')) console.log(`  [${x.status}] ${x.width} ${x.check}: ${x.detail}`);

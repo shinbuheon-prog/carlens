@@ -5,7 +5,7 @@
 //   paste_followups.md carries TRIMS, LABELS and REVIEWS as follow-up messages.
 // REVIEWS: only human_checked:true rows; when there are none the bundle says "후기 데이터 없음, 샘플 모드".
 // Aborts without writing when an email address or key-like string would end up in the bundle.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findSecrets } from './lib/secrets.mjs';
@@ -87,15 +87,29 @@ function doc(title, parts, extra) {
   return { text: `${head.join('\n')}${paste}\n`, chars: n, over };
 }
 
+// --split: the prompt body + CARS first, then follow-up messages packed into as few files as possible,
+// each under the split hint where it can be (TRIMS goes one car per message, r12).
+function followupFiles() {
+  const msgs = [];
+  const bySlug = [...new Set(trims.map((t) => t.car_slug))];
+  bySlug.forEach((slug, i) => {
+    const part = trims.filter((t) => t.car_slug === slug);
+    msgs.push([i === 0
+      ? '후속 A-1. 아래 TRIMS를 코드 상수로 넣고 "한국 트림 · 공식 가격" 섹션과 가격 사다리에 써 줘. 다른 섹션은 바꾸지 마.'
+      : `후속 A-${i + 1}. 아래 행(${slug})을 TRIMS 배열 끝에 이어 붙여 줘. 다른 섹션은 바꾸지 마.`, block(i === 0 ? 'TRIMS' : 'TRIMS (이어서)', rowsJson(part))]);
+  });
+  msgs.push(['후속 B. 아래 LABELS와 REVIEWS를 코드 상수로 넣고 합의 지도 규칙(첫 메시지)에 따라 표시해 줘. 다른 섹션은 바꾸지 마.', labelsBlock, reviewsBlock]);
+  msgs.push(['후속 C. 아래 EDGES를 코드 상수로 넣고 상세 패널의 "다음에 구경할 차"에 써 줘. reason_ko는 그대로 쓴다.', edgesBlock]);
+  const packs = [];
+  for (const m of msgs) {
+    const last = packs[packs.length - 1];
+    if (last && count([...last, ...m].join('\n\n')) <= SPLIT_HINT_CHARS) last.push(...m); else packs.push([...m]);
+  }
+  return packs.map((parts, i) => [i === 0 ? 'paste_followups.md' : `paste_followups_${i + 1}.md`,
+    doc(`Lovable 붙여넣기 번들 (후속 ${i + 1}/${packs.length})`, parts, i + 1 < packs.length ? `다음 파일: paste_followups_${i + 2}.md` : '')]);
+}
 const files = split
-  ? [
-    ['paste_bundle.md', doc('Lovable 붙여넣기 번들 (분할 1/2: 본문 + CARS)', [body, carsBlock], '이어서 paste_followups.md의 후속 메시지를 순서대로 보낸다.')],
-    ['paste_followups.md', doc('Lovable 붙여넣기 번들 (분할 2/2: 후속 데이터)', [
-      '후속 A. 아래 TRIMS를 코드 상수로 넣고 "한국 트림 · 공식 가격" 섹션에 써 줘. 다른 섹션은 바꾸지 마.', trimsBlock,
-      '후속 B. 아래 LABELS와 REVIEWS를 코드 상수로 넣고 합의 지도 규칙(첫 메시지)에 따라 표시해 줘. 다른 섹션은 바꾸지 마.', labelsBlock, reviewsBlock,
-      '후속 C. 아래 EDGES를 코드 상수로 넣고 상세 패널의 "다음에 구경할 차"에 써 줘. reason_ko는 그대로 쓴다.', edgesBlock,
-    ])],
-  ]
+  ? [['paste_bundle.md', doc('Lovable 붙여넣기 번들 (본문 + CARS)', [body, carsBlock], '이어서 paste_followups*.md의 후속 메시지를 순서대로 보낸다.')], ...followupFiles()]
   : [['paste_bundle.md', doc('Lovable 붙여넣기 번들', [body, carsBlock, trimsBlock, labelsBlock, reviewsBlock, edgesBlock])]];
 
 // Stop before writing anything when an address or key would be pasted into Lovable (G1).
@@ -107,7 +121,8 @@ if (hits.length) {
 
 mkdirSync(outDir, { recursive: true });
 // A previous --split run must not leave a stale followups file next to a single bundle.
-if (!split) rmSync(path.join(outDir, 'paste_followups.md'), { force: true });
+// earlier runs must not leave stale follow-up files next to the new ones
+for (const f of existsSync(outDir) ? readdirSync(outDir) : []) if (/^paste_followups(_\d+)?\.md$/.test(f)) rmSync(path.join(outDir, f), { force: true });
 for (const [name, d] of files) {
   writeFileSync(path.join(outDir, name), d.text);
   console.log(`build-lovable-bundle: ${path.relative(process.cwd(), path.join(outDir, name))} — ${d.chars.toLocaleString('ko-KR')}자`);

@@ -1,0 +1,38 @@
+{
+  "_comment": "D-66: E-track 차종·트림·가격을 옮겨 올 수 있는 공식 출처(단일 출처). 사용자가 승인한 한국 공식 홈페이지·가격표만, 사람이 한 번씩 열어 읽는다(자동 수집기·예약 실행 없음, 로그인·차단 우회 없음). trims_preview.json의 price_source_url은 이 목록의 host여야 하고, 사용자가 준 파일은 price_source_file이 이 목록의 file과 같아야 한다.",
+  "sources": [
+    {
+      "brand": "BMW",
+      "host": "bmwfinancial.co.kr",
+      "what": "BMW 코리아 공식 가격표 PDF(bmw.co.kr 상단 '가격표' 링크)",
+      "vat": "가격표에 VAT 포함 명시"
+    },
+    {
+      "brand": "Porsche",
+      "host": "www.porsche.com",
+      "path_prefix": "/korea/ko/",
+      "what": "포르쉐코리아 모델 페이지 권장소비자가격",
+      "vat": "VAT 표기 없음 → VAT 여부 미확인"
+    },
+    {
+      "brand": "Volvo",
+      "host": "www.volvocars.com",
+      "path_prefix": "/kr/",
+      "what": "볼보자동차코리아 모델 페이지 소비자 판매가격",
+      "vat": "VAT 표기 없음 → VAT 여부 미확인"
+    },
+    {
+      "brand": "Lexus",
+      "host": "www.lexus.co.kr",
+      "what": "렉서스코리아 모델 페이지 권장소비자가격",
+      "vat": "VAT 표기 없음 → VAT 여부 미확인"
+    },
+    {
+      "brand": "Land Rover",
+      "file": "260408_RR_PRICE CHART_DX.pdf",
+      "what": "사용자가 제공한 랜드로버 공식 가격표 PDF(2026-04-08 기준, 2026년형). 저장소에는 넣지 않음",
+      "vat": "부가세 포함 명시 · 블랙박스·하이패스·ONE CARE 포함",
+      "not_used": "www.landroverkorea.co.kr 구성기 페이지: \"글로벌 모델 사양 기준, 국내 가격과 다를 수 있음\" 안내가 있어 가격 출처로 쓰지 않음"
+    }
+  ]
+}

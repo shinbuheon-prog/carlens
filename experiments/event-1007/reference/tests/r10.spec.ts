@@ -20,7 +20,7 @@ test.describe('r10 reference page', () => {
     await expect(taycan).toContainText('차체 세단');
     await expect(page.locator('#cards .car[data-slug="taycan"]')).toContainText('전기');   // r11: fuel moved to the line under the photo
     await expect(taycan).toContainText('준비중');
-    await expect(page.locator('#cards .car[data-slug="xc90"]')).toContainText('연료 확인 전');
+    await expect(page.locator('#cards .car[data-slug="xc90"]')).toContainText('마일드 하이브리드·PHEV');   // r12: Volvo page
     await expect(page.locator('#cards .car[data-slug="bmw-5-g60"] .ph')).toContainText('사진 준비중');
     await expect(page.locator('img')).toHaveCount(0);             // all six photos are human_checked:false
   });
@@ -72,7 +72,8 @@ test.describe('r10 reference page', () => {
   test('price ladder: 22 bars from trims_preview.json, BMW blue, Benz hatched, one axis, legend and VAT note', async ({ page }) => {
     await page.goto(pageUrl);
     const trims = readJson('data/trims_preview.json').trims as { car_slug: string; price_krw: number }[];
-    await expect(page.locator('#ladder-chart [data-ladder-trim]')).toHaveCount(trims.length);
+    // r12: the ladder starts with the consensus_ready cars; other priced cars are added with chips
+    await expect(page.locator('#ladder-chart [data-ladder-trim]')).toHaveCount(trims.filter((t) => ['bmw-5-g60', 'benz-e-w214'].includes(t.car_slug)).length);
     await expect(page.locator('#ladder-chart rect[data-car="bmw-5-g60"]')).toHaveCount(13);
     await expect(page.locator('#ladder-chart rect[data-car="bmw-5-g60"]').first()).toHaveAttribute('fill', 'var(--lad-bmw)');
     await expect(page.locator('#ladder-chart rect[data-car="benz-e-w214"]').first()).toHaveAttribute('fill', 'url(#hatch-benz)');

@@ -55,7 +55,7 @@ test.describe('r11 browse strip', () => {
     await expect(x5.locator('[data-spec]')).toContainText('BMW X5');
     await expect(x5.locator('[data-spec]')).toContainText('차체 SUV');
     await expect(x5.locator('[data-spec]')).toContainText('준비중');
-    await expect(x5.locator('.line')).toHaveText('BMW X5 · SUV · 디젤');
+    await expect(x5.locator('.line')).toHaveText('BMW X5 · SUV · 가솔린·디젤·PHEV');   // r12: fuels from the BMW price list (trim-name rule)
     await expect(x5).toContainText('가격·후기 준비중');
     await expect(x5.locator('.pcount')).toBeHidden();
     await expect(x5.locator('[data-interest]')).toHaveText('보고 싶어요');
@@ -109,8 +109,13 @@ test.describe('r11 detail panel and next car (D-63)', () => {
     await expect(d.locator('[data-country-view]')).toHaveCount(0);           // no source_country values -> hidden
   });
 
-  test('coming_soon car: only "가격·후기 준비중", no values', async ({ page }) => {
-    await page.goto(pageUrl);
+  test('coming_soon car without official prices: only "가격·후기 준비중", no values (FIXTURE copy)', async ({ page }, info) => {
+    // r12: every car now has official prices, so a copy without Defender trims stands in for the "no price yet" case
+    const fx = checkedFixture(info.outputDir);
+    const t = readJson('data/trims_preview.json');
+    t.trims = t.trims.filter((x: { car_slug: string }) => x.car_slug !== 'defender');
+    writeFileSync(fx.page, putBlock(readFileSync(fx.page, 'utf8'), 'trims-data', JSON.stringify(t)));
+    await page.goto(pathToFileURL(fx.page).href);
     await page.click('[data-open-detail="defender"]');
     const d = page.locator('#car-detail');
     await expect(d.locator('h4')).toHaveText(['사진', '영상', '후기와 가격', '다음에 구경할 차']);
@@ -127,11 +132,12 @@ test.describe('r11 detail panel and next car (D-63)', () => {
     const nexts = page.locator('#car-detail [data-next]');
     await expect(nexts).toHaveCount(3);
     await expect(page.locator('#car-detail [data-next="benz-e-w214"]')).toContainText('같은 차체(세단)');
-    await expect(page.locator('#car-detail [data-compare-ladder]')).toHaveCount(1);
-    await expect(page.locator('#car-detail [data-compare-ladder="benz-e-w214"]')).toContainText('벤츠 VAT 여부 미확인');
+    await expect(page.locator('#car-detail [data-compare-ladder]')).toHaveCount(3);   // r12: 7시리즈 and Taycan now have official prices
+    await expect(page.locator('#car-detail [data-compare-ladder="benz-e-w214"]')).toContainText('VAT 여부 미확인 포함');
+    await expect(page.locator('#car-detail [data-compare-ladder="bmw-7"]')).not.toContainText('VAT 여부 미확인');
     await page.click('#car-detail [data-next="bmw-7"]');
     await expect(page.locator('#detail-title')).toHaveText('BMW 7시리즈');
-    await expect(page.locator('#car-detail [data-compare-ladder]')).toHaveCount(0);
+    await expect(page.locator('#car-detail [data-compare-ladder]')).toHaveCount(3);
     const names = await page.evaluate(() => (window as unknown as { carlensSignals: { list(): { name: string }[] } }).carlensSignals.list().map((s) => s.name));
     expect(names).toEqual(['VEHICLE_VIEW', 'NEXT_CAR', 'VEHICLE_VIEW']);
     expect(external).toEqual([]);
@@ -256,9 +262,10 @@ test.describe('r11 price bands', () => {
     await expect(page.locator('#band-empty')).toBeHidden();
     await page.click('[data-trim-band="gte100"]');
     await expect(page.locator('#band-results li')).toHaveCount(trims.filter((t) => t.price_krw != null && t.price_krw >= 1e8).length);
+    // every listed row is a trim from trims_preview.json (no other models suggested)
+    for (const name of await page.locator('#band-results li').evaluateAll((ls) => ls.map((l) => l.getAttribute('data-band-trim')))) expect(trims.some((t) => t.trim_name === name)).toBe(true);
     await page.click('[data-trim-band="gte100"]');
     await expect(page.locator('#band-results li')).toHaveCount(0);
-    await expect(page.locator('#by-price')).not.toContainText(/BMW X5|볼보|렉서스/);
     const names = await page.evaluate(() => (window as unknown as { carlensSignals: { list(): { name: string }[] } }).carlensSignals.list().map((s) => s.name));
     expect(names.filter((n) => n === 'DISCOVER').length).toBe(3);
   });

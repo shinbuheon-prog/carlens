@@ -303,9 +303,10 @@
     <p class="sub">제조사 공식 가격표 기준입니다. 가격표 기준월: 2026년 9월.</p>
     <figure class="ladder" id="price-ladder" aria-labelledby="ladder-title">
       <figcaption id="ladder-title">한국 트림 가격 사다리</figcaption>
+      <div class="chips" role="group" aria-label="사다리에 넣을 차종" id="ladder-cars"></div>
       <div class="legend" id="ladder-legend"></div>
       <div id="ladder-chart"></div>
-      <p class="lad-note">막대 길이는 가격만 나타내며 평가가 아닙니다. 단위: 백만원. 벤츠 가격표는 VAT 표기가 없어 VAT 여부 미확인이므로 BMW와 그대로 비교하지 마세요(D-41).</p>
+      <p class="lad-note">막대 길이는 가격만 나타내며 평가가 아닙니다. 단위: 백만원. 사선 막대(벤츠 가격표·포르쉐·볼보·렉서스 홈페이지)는 VAT 표기가 없어 VAT 여부 미확인이므로 VAT 포함 가격(BMW·랜드로버)과 그대로 비교하지 마세요(D-41). 랜드로버 가격에는 블랙박스·하이패스·ONE CARE가 포함되어 있습니다. 차종 칩으로 사다리에 넣을 차를 고릅니다.</p>
     </figure>
     <div class="controls">
       <div class="chips" role="group" aria-label="연료" id="trim-fuel"></div>
@@ -452,7 +453,9 @@
       ],
       "body_status": "사용자 제공 값",
       "fuel": [
-        "diesel"
+        "gasoline",
+        "diesel",
+        "phev"
       ],
       "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
@@ -473,7 +476,9 @@
       ],
       "body_status": "사용자 제공 값",
       "fuel": [
-        "gasoline"
+        "gasoline",
+        "diesel",
+        "phev"
       ],
       "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
@@ -494,7 +499,8 @@
       ],
       "body_status": "사용자 제공 값",
       "fuel": [
-        "gasoline"
+        "gasoline",
+        "diesel"
       ],
       "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
@@ -514,12 +520,15 @@
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
-      "fuel": null,
-      "fuel_status": null,
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel": [
+        "gasoline",
+        "diesel"
+      ],
+      "fuel_status": "엔진 코드 규칙, 공식 확인 전",
+      "price_band": "1억~2억",
+      "entry_trim": "Defender 90 D250 X-Dynamic SE",
+      "entry_price_krw": 111370000,
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -533,12 +542,15 @@
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
-      "fuel": null,
-      "fuel_status": null,
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel": [
+        "gasoline",
+        "phev"
+      ],
+      "fuel_status": "엔진 코드 규칙, 공식 확인 전",
+      "price_band": "1억~2억",
+      "entry_trim": "Range Rover Sport P360 Dynamic SE",
+      "entry_price_krw": 136570000,
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -555,11 +567,11 @@
       "fuel": [
         "electric"
       ],
-      "fuel_status": "일반 상식, 공식 확인 전",
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel_status": "공식 홈페이지 표기",
+      "price_band": "1억~2억",
+      "entry_trim": "Taycan",
+      "entry_price_krw": 134600000,
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -573,12 +585,15 @@
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
-      "fuel": null,
-      "fuel_status": null,
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel": [
+        "mhev",
+        "phev"
+      ],
+      "fuel_status": "공식 홈페이지 표기",
+      "price_band": "1억 미만",
+      "entry_trim": "XC90 Plus (마일드 하이브리드)",
+      "entry_price_krw": 88200000,
+      "price_source_note": "볼보자동차코리아 공식 홈페이지 XC90 페이지 소비자 판매가격(2026년형), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -595,11 +610,11 @@
       "fuel": [
         "hybrid"
       ],
-      "fuel_status": "일반 상식, 공식 확인 전",
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel_status": "공식 홈페이지 표기",
+      "price_band": "1억~2억",
+      "entry_trim": "RX 500h F SPORT Performance",
+      "entry_price_krw": 121100000,
+      "price_source_note": "렉서스코리아 공식 홈페이지 RX 500h 페이지 권장소비자가격, 조회 2026-10-02. VAT 여부 미확인 (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -609,7 +624,7 @@
 </script>
 <script type="application/json" id="trims-data">
 {
-  "_note": "SYNTHETIC 여부: 가격은 실제 공식 가격표 값(D-41), 그 외 문구 없음. E-track 실험 데이터(D-38~D-41). 이미지는 null(D-40).",
+  "_note": "SYNTHETIC 여부: 가격은 실제 공식 가격표 값(D-41), 그 외 문구 없음. E-track 실험 데이터(D-38~D-41). 이미지는 null(D-40). r12(D-66): 준비중 차종 트림은 공식 가격표(BMW)와 공식 홈페이지 모델 페이지(포르쉐·볼보·렉서스)에서 2026-10-02에 한 번 조회해 옮겼다. 출처 URL은 price_source_url. 랜드로버는 사용자가 준 공식 가격표 PDF(2026-04-08, price_source_file)에서 옮겼다(구성기 페이지는 글로벌 사양 기준이라 쓰지 않음).",
   "generated": "2026-10-02",
   "trims": [
     {
@@ -809,6 +824,641 @@
       "drivetrain": "AWD",
       "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
       "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive40i xLine (7인승)",
+      "price_krw": 125200000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive40i M 스포츠",
+      "price_krw": 131900000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive40i M 스포츠 (7인승)",
+      "price_krw": 134900000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 M60i xDrive 프로",
+      "price_krw": 160400000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 M 컴페티션",
+      "price_krw": 193100000,
+      "fuel": null,
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (가격표가 연료를 두 가지로 표기해 비워 둠)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive30d xLine (7인승)",
+      "price_krw": 119200000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive30d M 스포츠",
+      "price_krw": 124300000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive30d M 스포츠 (7인승)",
+      "price_krw": 126800000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive40d M 스포츠 프로",
+      "price_krw": 134400000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive50e xLine",
+      "price_krw": 132500000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x5",
+      "trim_name": "X5 xDrive50e M 스포츠 프로",
+      "price_krw": 139200000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-7",
+      "trim_name": "740i xDrive M 스포츠",
+      "price_krw": 177400000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-7",
+      "trim_name": "740i xDrive M 스포츠 프로",
+      "price_krw": 181000000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-7",
+      "trim_name": "740d xDrive M 스포츠",
+      "price_krw": 152100000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-7",
+      "trim_name": "750e xDrive 디자인 퓨어 엑설런스",
+      "price_krw": 202500000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-7",
+      "trim_name": "750e xDrive M 스포츠",
+      "price_krw": 205500000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 xDrive40i 디자인 퓨어 엑설런스 (7인승)",
+      "price_krw": 154700000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 xDrive40i 디자인 퓨어 엑설런스 (6인승)",
+      "price_krw": 156700000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 xDrive40i M 스포츠 (7인승)",
+      "price_krw": 157800000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 xDrive40i M 스포츠 (6인승)",
+      "price_krw": 159800000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 M60i xDrive M 스포츠 프로",
+      "price_krw": 188000000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 xDrive40d 디자인 퓨어 엑설런스 (7인승)",
+      "price_krw": 155700000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 xDrive40d 디자인 퓨어 엑설런스 (6인승)",
+      "price_krw": 157700000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 xDrive40d M 스포츠 (7인승)",
+      "price_krw": 158800000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "bmw-x7",
+      "trim_name": "X7 xDrive40d M 스포츠 (6인승)",
+      "price_krw": 160800000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "price_source_url": "https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "taycan",
+      "trim_name": "Taycan",
+      "price_krw": 134600000,
+      "fuel": "electric",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.porsche.com/korea/ko/models/taycan/taycan-models/taycan/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "taycan",
+      "trim_name": "Taycan 4",
+      "price_krw": 140500000,
+      "fuel": "electric",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.porsche.com/korea/ko/models/taycan/taycan-models/taycan-4/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "taycan",
+      "trim_name": "Taycan 4S",
+      "price_krw": 158000000,
+      "fuel": "electric",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.porsche.com/korea/ko/models/taycan/taycan-models/taycan-4s/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "taycan",
+      "trim_name": "Taycan GTS",
+      "price_krw": 182200000,
+      "fuel": "electric",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.porsche.com/korea/ko/models/taycan/taycan-models/taycan-gts/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "taycan",
+      "trim_name": "Taycan Turbo",
+      "price_krw": 218400000,
+      "fuel": "electric",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.porsche.com/korea/ko/models/taycan/taycan-models/taycan-turbo/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "taycan",
+      "trim_name": "Taycan Turbo S",
+      "price_krw": 257100000,
+      "fuel": "electric",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.porsche.com/korea/ko/models/taycan/taycan-models/taycan-turbo-s/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "taycan",
+      "trim_name": "Taycan Turbo GT",
+      "price_krw": 297800000,
+      "fuel": "electric",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.porsche.com/korea/ko/models/taycan/taycan-models/taycan-turbo-gt/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "taycan",
+      "trim_name": "Taycan Turbo GT 바이작 패키지",
+      "price_krw": 297800000,
+      "fuel": "electric",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.porsche.com/korea/ko/models/taycan/taycan-models/taycan-turbo-gt-wp/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "xc90",
+      "trim_name": "XC90 Plus (마일드 하이브리드)",
+      "price_krw": 88200000,
+      "fuel": "mhev",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "볼보자동차코리아 공식 홈페이지 XC90 페이지 소비자 판매가격(2026년형), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.volvocars.com/kr/cars/xc90/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "xc90",
+      "trim_name": "XC90 Ultra (마일드 하이브리드)",
+      "price_krw": 99900000,
+      "fuel": "mhev",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "볼보자동차코리아 공식 홈페이지 XC90 페이지 소비자 판매가격(2026년형), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.volvocars.com/kr/cars/xc90/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "xc90",
+      "trim_name": "XC90 Ultra (플러그인 하이브리드)",
+      "price_krw": 116200000,
+      "fuel": "phev",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "볼보자동차코리아 공식 홈페이지 XC90 페이지 소비자 판매가격(2026년형), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.volvocars.com/kr/cars/xc90-hybrid/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "rx-500h",
+      "trim_name": "RX 500h F SPORT Performance",
+      "price_krw": 121100000,
+      "fuel": "hybrid",
+      "drivetrain": null,
+      "spec_status": "공식 홈페이지 모델 페이지 표기만 사용. 구동 방식은 공식 확인 전",
+      "price_source_note": "렉서스코리아 공식 홈페이지 RX 500h 페이지 권장소비자가격, 조회 2026-10-02. VAT 여부 미확인 (D-41)",
+      "price_source_url": "https://www.lexus.co.kr/models/RX-500h/",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 90 D250 X-Dynamic SE",
+      "price_krw": 111370000,
+      "fuel": "diesel",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 90 P400 X",
+      "price_krw": 145070000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 110 D250 X-Dynamic SE",
+      "price_krw": 116570000,
+      "fuel": "diesel",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 110 D300 X-Dynamic HSE",
+      "price_krw": 130770000,
+      "fuel": "diesel",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 110 P300 X-Dynamic SE",
+      "price_krw": 120170000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 110 P400 X",
+      "price_krw": 154870000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 110 P400 Trophy (Yellow)",
+      "price_krw": 147570000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 110 P400 Trophy (Green)",
+      "price_krw": 147570000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 110 P635 OCTA",
+      "price_krw": 230170000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 110 P635 OCTA Black",
+      "price_krw": 245470000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 130 P400 X-Dynamic HSE",
+      "price_krw": 159270000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "defender",
+      "trim_name": "Defender 130 P400 Outbound",
+      "price_krw": 147470000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "range-rover-sport",
+      "trim_name": "Range Rover Sport P360 Dynamic SE",
+      "price_krw": 136570000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "range-rover-sport",
+      "trim_name": "Range Rover Sport P360 Dynamic HSE",
+      "price_krw": 145270000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "range-rover-sport",
+      "trim_name": "Range Rover Sport P400 Autobiography",
+      "price_krw": 161970000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "range-rover-sport",
+      "trim_name": "Range Rover Sport P550e Dynamic HSE",
+      "price_krw": 181670000,
+      "fuel": "phev",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "range-rover-sport",
+      "trim_name": "Range Rover Sport P635 SV",
+      "price_krw": 225670000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "range-rover-sport",
+      "trim_name": "Range Rover Sport P635 SV Black",
+      "price_krw": 235270000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
+    },
+    {
+      "car_slug": "range-rover-sport",
+      "trim_name": "Range Rover Sport P635 SV Carbon",
+      "price_krw": 246870000,
+      "fuel": "gasoline",
+      "drivetrain": null,
+      "spec_status": "공식 사양 확인 전 (엔진 코드 규칙으로 임시 표기: D→diesel, 숫자 뒤 e→phev, 그 외 P→gasoline / 구동 미표기)",
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
+      "price_source_url": null,
+      "price_source_file": "260408_RR_PRICE CHART_DX.pdf",
+      "retrieved_at": "2026-10-02"
     }
   ]
 }
@@ -915,7 +1565,7 @@
     if (im.changes) p.appendChild(document.createTextNode(' · 수정: ' + im.changes));
     return p;
   }
-  var FUEL_KO = { gasoline: '가솔린', diesel: '디젤', phev: 'PHEV', electric: '전기', hybrid: '하이브리드' };
+  var FUEL_KO = { gasoline: '가솔린', diesel: '디젤', phev: 'PHEV', electric: '전기', hybrid: '하이브리드', mhev: '마일드 하이브리드' };
 
   // claim_dimension enum (packages/schemas/src/enums.ts). Rows with any other value are ignored.
   var DIMENSIONS = ['RIDE', 'HANDLING', 'NVH', 'POWERTRAIN', 'EFFICIENCY', 'INTERIOR_QUALITY', 'INFOTAINMENT',
@@ -1176,9 +1826,16 @@
     else box.appendChild(videoPending());
 
     // 3-4 liked / split (consensus data; badge before original-text check)
+    var priced = trimsOf(slug).some(function (t) { return t.price_krw != null; });
     if (c.status !== 'consensus_ready') {
-      box.appendChild(el('h4', null, '후기와 가격'));
-      box.appendChild(el('p', { 'class': 'note', 'data-pending': slug }, '가격·후기 준비중'));
+      if (!priced) {
+        box.appendChild(el('h4', null, '후기와 가격'));
+        box.appendChild(el('p', { 'class': 'note', 'data-pending': slug }, '가격·후기 준비중'));
+      } else {
+        box.appendChild(el('h4', null, '후기'));
+        box.appendChild(el('p', { 'class': 'note', 'data-pending-reviews': slug }, '후기 준비중'));
+        priceBlock(box, slug);
+      }
     } else {
       var res = consensusFor(slug);
       box.appendChild(el('h4', null, '사람들이 좋아한 것'));
@@ -1198,23 +1855,7 @@
         box.appendChild(split);
         countryView(box, res.rows);
       }
-      // 5 KR price (part of the ladder)
-      box.appendChild(el('h4', null, '한국 가격'));
-      var rows = trimsOf(slug).filter(function (t) { return t.price_krw != null; }).sort(function (a, b) { return a.price_krw - b.price_krw; });
-      var max = Math.max.apply(null, trims.map(function (t) { return t.price_krw || 0; }));
-      var hatched = isHatched(slug);
-      var lad = el('div', { 'class': 'mini-ladder', 'data-detail-ladder': slug });
-      rows.forEach(function (t) {
-        var r = el('div', { 'class': 'r' });
-        r.appendChild(el('span', { 'class': 'n' }, t.trim_name));
-        var bar = el('i', { 'class': hatched ? 'h' : '' }); bar.style.width = Math.round(t.price_krw / max * 100) + '%';
-        var cell = el('span'); cell.appendChild(bar); r.appendChild(cell);
-        r.appendChild(el('span', null, (t.price_krw / 1e6).toFixed(1)));
-        lad.appendChild(r);
-      });
-      box.appendChild(lad);
-      box.appendChild(el('p', { 'class': 'note' }, '단위: 백만원 · ' + (rows.length ? rows[0].price_source_note : '') + (hatched ? ' · BMW와 그대로 비교하지 마세요(D-41)' : '')));
-      box.appendChild(el('a', { 'class': 'go', href: '#price-ladder', 'data-ladder-link': slug }, '가격 사다리에서 보기'));
+      if (priced) priceBlock(box, slug);
     }
 
     // 6 next cars (D-63)
@@ -1228,7 +1869,9 @@
       var item = el('div', { 'class': 'next-item' });
       item.appendChild(b);
       if (trimsOf(slug).length && trimsOf(e.to_slug).length) {
-        item.appendChild(el('a', { 'class': 'go', href: '#price-ladder', 'data-compare-ladder': e.to_slug }, '가격 사다리에서 보기' + (isHatched(e.to_slug) || isHatched(slug) ? ' · 벤츠 VAT 여부 미확인' : '')));
+        var cmp = el('a', { 'class': 'go', href: '#price-ladder', 'data-compare-ladder': e.to_slug }, '가격 사다리에서 보기' + (isHatched(e.to_slug) || isHatched(slug) ? ' · VAT 여부 미확인 포함' : ''));
+        cmp.addEventListener('click', function () { showInLadder([slug, e.to_slug]); });
+        item.appendChild(cmp);
       }
       nexts.appendChild(item);
     });
@@ -1237,6 +1880,28 @@
     signal(EVENTS.VEHICLE_VIEW, { slug: slug });
     document.getElementById('detail-title').focus();
   }
+  // 5 KR price: official trims of this car only, part of the ladder (D-41, D-66)
+  function priceBlock(box, slug) {
+    box.appendChild(el('h4', null, '한국 가격'));
+    var rows = trimsOf(slug).filter(function (t) { return t.price_krw != null; }).sort(function (a, b) { return a.price_krw - b.price_krw; });
+    var max = Math.max.apply(null, trims.map(function (t) { return t.price_krw || 0; }));
+    var hatched = isHatched(slug);
+    var lad = el('div', { 'class': 'mini-ladder', 'data-detail-ladder': slug });
+    rows.forEach(function (t) {
+      var r = el('div', { 'class': 'r' });
+      r.appendChild(el('span', { 'class': 'n' }, t.trim_name));
+      var bar = el('i', { 'class': hatched ? 'h' : '' }); bar.style.width = Math.round(t.price_krw / max * 100) + '%';
+      var cell = el('span'); cell.appendChild(bar); r.appendChild(cell);
+      r.appendChild(el('span', null, (t.price_krw / 1e6).toFixed(1)));
+      lad.appendChild(r);
+    });
+    box.appendChild(lad);
+    box.appendChild(el('p', { 'class': 'note' }, '단위: 백만원 · ' + (rows.length ? rows[0].price_source_note : '') + (hatched ? ' · VAT 포함 가격과 그대로 비교하지 마세요(D-41)' : '')));
+    var a = el('a', { 'class': 'go', href: '#price-ladder', 'data-ladder-link': slug }, '가격 사다리에서 보기');
+    a.addEventListener('click', function () { showInLadder([slug]); });
+    box.appendChild(a);
+  }
+
   // D-56/D-59 country view: only when checked rows carry source_country; otherwise hidden
   function countryView(box, rows) {
     var withC = rows.filter(function (r) { return r.source_country === 'KR' || r.source_country === 'INT'; });
@@ -1660,16 +2325,41 @@
     return defs;
   }
   function isHatched(slug) { return /VAT 여부 미확인/.test((trims.filter(function (t) { return t.car_slug === slug; })[0] || {}).price_source_note || ''); }
+  // r12: any car with official trims can be put on the ladder; default = the two consensus_ready cars
+  var ladderSel = null;
+  function pricedCars() { return cars.filter(function (c) { return trims.some(function (t) { return t.car_slug === c.slug && t.price_krw != null; }); }); }
+  function showInLadder(slugs) {
+    ladderSel = ladderSel || ready.map(function (c) { return c.slug; });
+    slugs.forEach(function (sl) { if (ladderSel.indexOf(sl) < 0) ladderSel.push(sl); });
+    renderLadder();
+  }
+  function renderLadderChips() {
+    var row = document.getElementById('ladder-cars');
+    row.innerHTML = '';
+    pricedCars().forEach(function (c) {
+      var b = el('button', { type: 'button', 'class': 'chip', 'data-ladder-car': c.slug, 'aria-pressed': String(ladderSel.indexOf(c.slug) >= 0) }, c.model);
+      b.addEventListener('click', function () {
+        var i = ladderSel.indexOf(c.slug);
+        if (i >= 0) { if (ladderSel.length > 1) ladderSel.splice(i, 1); } else ladderSel.push(c.slug);
+        renderLadder();
+      });
+      row.appendChild(b);
+    });
+  }
   function renderLadder() {
+    ladderSel = ladderSel || ready.map(function (c) { return c.slug; });
+    renderLadderChips();
+    var shown = pricedCars().filter(function (c) { return ladderSel.indexOf(c.slug) >= 0; });
     var legend = document.getElementById('ladder-legend');
     legend.innerHTML = '';
-    ready.forEach(function (c, i) {
+    shown.forEach(function (c, i) {
       var item = el('span', { 'data-legend': c.slug });
       var sw = svg('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' });
       if (isHatched(c.slug)) { sw.appendChild(hatchDefs('hatch-legend-' + i)); sw.appendChild(svg('rect', { width: 14, height: 14, rx: 3, fill: 'url(#hatch-legend-' + i + ')' })); }
       else sw.appendChild(svg('rect', { width: 14, height: 14, rx: 3, fill: 'var(--lad-bmw)' }));
       item.appendChild(sw);
-      item.appendChild(document.createTextNode(c.model + (isHatched(c.slug) ? ' (VAT 여부 미확인)' : ' (VAT 포함)')));
+      var note0 = (trims.filter(function (t) { return t.car_slug === c.slug; })[0] || {}).price_source_note || '';
+      item.appendChild(document.createTextNode(c.model + (isHatched(c.slug) ? ' (VAT 여부 미확인)' : (/ONE CARE/.test(note0) ? ' (VAT 포함·블랙박스 등 포함)' : ' (VAT 포함)'))));
       legend.appendChild(item);
     });
     var wrap = document.getElementById('ladder-chart');
@@ -1678,11 +2368,11 @@
     // narrow screens: trim name on its own line above the bar so long names are never clipped
     var narrow = W < 560;
     var labelW = narrow ? 0 : Math.min(190, Math.round(W * 0.42)), padR = 44, rowH = narrow ? 36 : 22, headH = 26, axisH = 28;
-    var groups = ready.map(function (c) {
+    var groups = shown.map(function (c) {
       return { car: c, rows: trims.filter(function (t) { return t.car_slug === c.slug; }).slice().sort(function (a, b) { return (a.price_krw || 0) - (b.price_krw || 0); }) };
     });
     var max = 0;
-    trims.forEach(function (t) { if (t.price_krw != null && t.price_krw > max) max = t.price_krw; });
+    groups.forEach(function (g) { g.rows.forEach(function (t) { if (t.price_krw != null && t.price_krw > max) max = t.price_krw; }); });
     var top = Math.ceil(max / 2e7) * 20;                        // axis end in 백만원, step 20
     var H = groups.reduce(function (h, g) { return h + headH + g.rows.length * rowH; }, 8) + axisH;
     var chart = svg('svg', { 'class': 'chart', width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img',
