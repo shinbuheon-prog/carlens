@@ -16,6 +16,7 @@
         "gasoline",
         "phev"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억 미만",
       "entry_trim": "520i",
       "entry_price_krw": 72000000,
@@ -38,6 +39,7 @@
         "gasoline",
         "phev"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억 미만",
       "entry_trim": "E 200 AVANTGARDE",
       "entry_price_krw": 77500000,
@@ -58,6 +60,7 @@
       "fuel": [
         "diesel"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
       "entry_trim": "X5 xDrive30d xLine (7인승)",
       "entry_price_krw": 119200000,
@@ -78,6 +81,7 @@
       "fuel": [
         "gasoline"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
       "entry_trim": "740i xDrive M 스포츠",
       "entry_price_krw": 177400000,
@@ -98,6 +102,7 @@
       "fuel": [
         "gasoline"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
       "entry_trim": "X7 xDrive40i 디자인 퓨어 엑설런스 (7인승)",
       "entry_price_krw": 154700000,
@@ -107,15 +112,16 @@
       "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
     },
     {
-      "slug": "defender-rangerover-sport",
+      "slug": "defender",
       "brand": "Land Rover",
-      "model": "랜드로버 디펜더·레인지로버 스포츠",
+      "model": "랜드로버 디펜더",
       "generation": null,
       "body": [
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
       "fuel": null,
+      "fuel_status": null,
       "price_band": null,
       "entry_trim": null,
       "entry_price_krw": null,
@@ -125,16 +131,16 @@
       "spec_status": "확인 전"
     },
     {
-      "slug": "taycan-xc90",
-      "brand": "Porsche·Volvo",
-      "model": "포르쉐 타이칸·볼보 XC90",
+      "slug": "range-rover-sport",
+      "brand": "Land Rover",
+      "model": "랜드로버 레인지로버 스포츠",
       "generation": null,
       "body": [
-        "세단",
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
       "fuel": null,
+      "fuel_status": null,
       "price_band": null,
       "entry_trim": null,
       "entry_price_krw": null,
@@ -144,7 +150,47 @@
       "spec_status": "확인 전"
     },
     {
-      "slug": "lexus-rx500h",
+      "slug": "taycan",
+      "brand": "Porsche",
+      "model": "포르쉐 타이칸",
+      "generation": null,
+      "body": [
+        "세단"
+      ],
+      "body_status": "일반 상식, 공식 확인 전",
+      "fuel": [
+        "electric"
+      ],
+      "fuel_status": "일반 상식, 공식 확인 전",
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    },
+    {
+      "slug": "xc90",
+      "brand": "Volvo",
+      "model": "볼보 XC90",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "body_status": "일반 상식, 공식 확인 전",
+      "fuel": null,
+      "fuel_status": null,
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    },
+    {
+      "slug": "rx-500h",
       "brand": "Lexus",
       "model": "렉서스 RX 500h",
       "generation": null,
@@ -152,7 +198,10 @@
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
-      "fuel": null,
+      "fuel": [
+        "hybrid"
+      ],
+      "fuel_status": "일반 상식, 공식 확인 전",
       "price_band": null,
       "entry_trim": null,
       "entry_price_krw": null,
