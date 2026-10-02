@@ -90,6 +90,11 @@
   .cl:last-child { border: 0; margin: 0; padding: 0; }
   .src { display: block; font-size: 12px; color: var(--mu); margin-top: 2px; }
   .src a { color: var(--mu); }
+  .claim { display: block; margin-top: 6px; }
+  .claim .sum { display: block; color: var(--soft); font-size: 13px; }
+  .stance { display: inline-block; font-size: 11px; border-radius: 6px; padding: 0 6px; margin-right: 6px; border: 1px solid; }
+  .stance.pos { color: var(--ac); border-color: #2c6f52; }
+  .stance.neg { color: var(--wa); border-color: #6b5420; }
   .smp { font-size: 11px; color: var(--wa); border: 1px solid #6b5420; border-radius: 6px; padding: 0 6px; margin-right: 6px; white-space: nowrap; }
   .bar { height: 6px; border-radius: 99px; background: #232b3a; margin-top: 6px; overflow: hidden; }
   .bar i { display: block; height: 100%; width: 0; background: var(--ac); }
@@ -906,8 +911,20 @@
   }
 
   function sourceLink(r) {
-    return el('a', { href: r.source_url, rel: 'noopener noreferrer', target: '_blank' },
-      (r.source_title || r.source_url) + (r.source_author ? ' — ' + r.source_author : ''));
+    return el('a', { href: r.source_url, rel: 'noopener noreferrer', target: '_blank' }, r.source_title || r.source_url);
+  }
+  // one claim: summary line, then "출처: title · author"
+  function claimLine(r, prefix) {
+    var box = el('span', { 'class': 'claim' });
+    var sum = el('span', { 'class': 'sum' });
+    if (prefix) sum.appendChild(el('span', { 'class': 'stance ' + (r.stance === 'positive' ? 'pos' : 'neg') }, prefix));
+    sum.appendChild(document.createTextNode(r.claim_summary_ko));
+    box.appendChild(sum);
+    var src = el('span', { 'class': 'src' }, '출처: ');
+    src.appendChild(sourceLink(r));
+    if (r.source_author) src.appendChild(document.createTextNode(' · ' + r.source_author));
+    box.appendChild(src);
+    return box;
   }
   function samplePara(text, src) {
     var p = el('p', { 'class': 'cl' });
@@ -924,12 +941,7 @@
     var p = el('div', { 'class': 'cl', 'data-dimension': item.dimension, 'data-kind': common ? 'common' : 'reference' });
     p.appendChild(el('strong', { title: item.dimension }, dimLabel(item.dimension)));
     if (!common) p.appendChild(el('span', { 'class': 'ref-tag' }, ' 참고 의견(출처 ' + item.M + '개)'));
-    item.rows.forEach(function (r) {
-      var line = el('span', { 'class': 'src' });
-      line.appendChild(document.createTextNode(r.claim_summary_ko + ' · '));
-      line.appendChild(sourceLink(r));
-      p.appendChild(line);
-    });
+    item.rows.forEach(function (r) { p.appendChild(claimLine(r)); });
     p.appendChild(el('span', { 'class': 'src', 'data-nm': item.M + '/' + N }, '출처 ' + N + '개 중 ' + item.M + '개'));
     var bar = el('div', { 'class': 'bar', role: 'img', 'aria-label': '출처 ' + N + '개 중 ' + item.M + '개' });
     var fill = el('i');
@@ -955,21 +967,21 @@
       var card = el('div', { 'class': 'card ' + def[1], 'data-cell': def[2] });
       card.appendChild(el('h3', null, def[2]));
       var items = res[def[0]] || [];
-      if (!items.length) {
+      if (!items.length && res.N) {
+        card.appendChild(el('p', { 'class': 'src none' }, '사람이 확인한 후기 중 이 칸에 해당하는 항목이 없습니다.'));
+      } else if (!items.length) {
         card.appendChild(samplePara(def[0] === 'mixed' ? '(A는 좋다 / B는 별로다 자리)' : '(한 줄 요약 자리)',
           def[0] === 'mixed' ? '출처 링크 자리' : '출처 ○개 중 ○개 · 출처 링크 자리'));
       } else if (def[0] === 'mixed') {
         items.forEach(function (m) {
           var p = el('div', { 'class': 'cl', 'data-dimension': m.dimension });
           p.appendChild(el('strong', { title: m.dimension }, dimLabel(m.dimension)));
-          m.positive.concat(m.negative).forEach(function (r) {
-            var line = el('span', { 'class': 'src' });
-            line.appendChild(document.createTextNode((r.stance === 'positive' ? '좋다: ' : '아쉽다: ') + r.claim_summary_ko + ' · '));
-            line.appendChild(sourceLink(r));
-            p.appendChild(line);
-          });
+          // split summary right under the heading, then each source's line
           p.appendChild(el('span', { 'class': 'src', 'data-split': m.positive.length + '/' + m.negative.length },
             '좋다 출처 ' + m.positive.length + '개 · 아쉽다 출처 ' + m.negative.length + '개 (전체 ' + res.N + '개)'));
+          m.positive.concat(m.negative).forEach(function (r) {
+            p.appendChild(claimLine(r, r.stance === 'positive' ? '좋다' : '아쉽다'));
+          });
           card.appendChild(p);
         });
       } else {
