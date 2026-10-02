@@ -1,0 +1,60 @@
+[
+  {
+    "car_slug": "bmw-5-g60",
+    "source_author": "FIXTURE 채널 가",
+    "source_title": "FIXTURE 시승 영상 가",
+    "source_url": "https://www.youtube.com/watch?v=FIXTUREA01",
+    "timestamp_sec": 95,
+    "dimension": "RIDE",
+    "stance": "positive",
+    "source_country": "KR",
+    "claim_summary_ko": "FIXTURE 저속 요철에서 충격을 부드럽게 걸러 준다고 봄",
+    "source_type": "youtube",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": true
+  },
+  {
+    "car_slug": "bmw-5-g60",
+    "source_author": "FIXTURE Channel B",
+    "source_title": "FIXTURE test drive B",
+    "source_url": "https://www.youtube.com/watch?v=FIXTUREB02",
+    "dimension": "RIDE",
+    "stance": "negative",
+    "source_country": "INT",
+    "claim_summary_ko": "FIXTURE 큰 휠 사양은 노면 충격이 실내로 전해진다고 봄",
+    "source_type": "youtube",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": true
+  },
+  {
+    "car_slug": "benz-e-w214",
+    "source_author": "FIXTURE 채널 다",
+    "source_title": "FIXTURE 시승 영상 다",
+    "source_url": "https://www.youtube.com/watch?v=FIXTUREC03",
+    "timestamp_sec": 30,
+    "dimension": "INTERIOR_QUALITY",
+    "stance": "positive",
+    "source_country": "KR",
+    "claim_summary_ko": "FIXTURE 실내 소재와 마감이 꼼꼼하다고 봄",
+    "source_type": "youtube",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": true
+  },
+  {
+    "car_slug": "benz-e-w214",
+    "source_author": "FIXTURE Channel D",
+    "source_title": "FIXTURE test drive D",
+    "source_url": "https://www.youtube.com/watch?v=FIXTURED04",
+    "dimension": "NVH",
+    "stance": "negative",
+    "source_country": "INT",
+    "claim_summary_ko": "FIXTURE 고속에서 바람 소리가 들린다고 봄",
+    "source_type": "youtube",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": true
+  }
+]
