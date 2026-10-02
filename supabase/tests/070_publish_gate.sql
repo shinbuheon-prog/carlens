@@ -96,25 +96,25 @@ insert into fx values ('no_fact', pg_temp.fresh());
 select tests.force_status('claims', cl.id, 'REJECTED')
 from claims cl join reviews r on r.id = cl.review_id join contents c on r.generation_id = any (c.generation_ids)
 where c.id = pg_temp.f('no_fact') and cl.claim_type = 'FACT';
-select is(tests.gate_check(pg_temp.f('no_fact'), 'FACT_VERIFIED') ->> 'reason', 'EMPTY_SET',
+select is((select (x ->> 'passed') || '/' || (x ->> 'reason') from tests.gate_check(pg_temp.f('no_fact'), 'FACT_VERIFIED') x), 'false/EMPTY_SET',
   'D-25: no APPROVED FACT claim -> EMPTY_SET');
 
 insert into fx values ('no_trim', pg_temp.fresh());
 update trims set active = false
 where generation_id = (select generation_ids[1] from contents where id = pg_temp.f('no_trim'));
-select is(tests.gate_check(pg_temp.f('no_trim'), 'FRESHNESS') ->> 'reason', 'EMPTY_SET',
+select is((select (x ->> 'passed') || '/' || (x ->> 'reason') from tests.gate_check(pg_temp.f('no_trim'), 'FRESHNESS') x), 'false/EMPTY_SET',
   'D-25: no active KR trim -> EMPTY_SET');
 
 insert into fx values ('no_claims', pg_temp.fresh());
 delete from content_claims where content_id = pg_temp.f('no_claims');
-select is(tests.gate_check(pg_temp.f('no_claims'), 'CLAIMS_APPROVED') ->> 'reason', 'EMPTY_SET',
+select is((select (x ->> 'passed') || '/' || (x ->> 'reason') from tests.gate_check(pg_temp.f('no_claims'), 'CLAIMS_APPROVED') x), 'false/EMPTY_SET',
   'D-25: no content_claims -> EMPTY_SET');
 
 insert into fx values ('no_reviews', pg_temp.fresh());
 select tests.force_status('sources', r.source_id, 'ARCHIVED')
 from reviews r join contents c on r.generation_id = any (c.generation_ids)
 where c.id = pg_temp.f('no_reviews');
-select is(tests.gate_check(pg_temp.f('no_reviews'), 'MAPPING') ->> 'reason', 'EMPTY_SET',
+select is((select (x ->> 'passed') || '/' || (x ->> 'reason') from tests.gate_check(pg_temp.f('no_reviews'), 'MAPPING') x), 'false/EMPTY_SET',
   'D-25 / C-10: all reviews from ARCHIVED sources -> EMPTY_SET');
 
 select * from finish();
