@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -147,7 +147,8 @@ test.describe('build-lovable-bundle (D-52)', () => {
     const b = readFileSync(path.join(out, 'paste_bundle.md'), 'utf8');
     expect(b).toContain('후기 데이터 없음, 샘플 모드');
     expect(b).toMatch(/- 글자 수: [\d,]+자 \(붙여 넣을 부분, 분할 권장 기준\(임의\) 12,000자/);
-    expect(b).toContain('CARS 10행 · TRIMS 22행 · LABELS 14개 · REVIEWS 0행 (샘플 모드)');
+    const trimRows = JSON.parse(readFileSync(path.join(root, 'data', 'trims_preview.json'), 'utf8')).trims.length;   // r12: grows with official trims
+    expect(b).toContain(`CARS 10행 · TRIMS ${trimRows}행 · LABELS 14개 · REVIEWS 0행 (샘플 모드)`);
     expect(b).toContain('CARS =\n```json');
     expect(b).toContain('TRIMS =\n```json');
     expect(b).toContain('LABELS =\n```json');
@@ -191,7 +192,11 @@ test.describe('build-lovable-bundle (D-52)', () => {
     const r = run('build-lovable-bundle.mjs', ['--split', '--out', out]);
     expect(r.code, r.out).toBe(0);
     const b = readFileSync(path.join(out, 'paste_bundle.md'), 'utf8');
-    const f = readFileSync(path.join(out, 'paste_followups.md'), 'utf8');
+    // r12: follow-ups are packed into paste_followups.md, paste_followups_2.md, ... each under the split hint
+    const names = readdirSync(out).filter((n) => /^paste_followups(_\d+)?\.md$/.test(n)).sort();
+    expect(names[0]).toBe('paste_followups.md');
+    for (const n of [...names, 'paste_bundle.md']) expect(Number(readFileSync(path.join(out, n), 'utf8').match(/글자 수: ([\d,]+)자/)![1].replace(/,/g, '')), n).toBeLessThanOrEqual(12000);
+    const f = names.map((n) => readFileSync(path.join(out, n), 'utf8')).join('\n');
     expect(b).toContain('한국어 단일 페이지 웹앱을 만들어 줘.');
     expect(b).toContain('CARS =\n```json');
     expect(b).not.toContain('TRIMS =');

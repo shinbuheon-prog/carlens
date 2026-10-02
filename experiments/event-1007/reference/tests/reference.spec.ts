@@ -79,11 +79,11 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     await page.click('[data-chip="body"][data-value="SUV"]');
     expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'bmw-x7', 'defender', 'range-rover-sport', 'rx-500h', 'xc90']);
     await page.click('[data-chip="band"][data-value="1억~2억"]');
-    expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'bmw-x7']);
+    expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'bmw-x7', 'defender', 'range-rover-sport', 'rx-500h']);   // r12: price_band from official prices
     await page.click('#filter-reset');
     await page.click('[data-chip="band"][data-value="1억 미만"]');
-    expect(await visibleSlugs(page)).toEqual(['benz-e-w214', 'bmw-5-g60']);
-    await expect(page.locator('#result-count')).toHaveText('2개 차종');
+    expect(await visibleSlugs(page)).toEqual(['benz-e-w214', 'bmw-5-g60', 'xc90']);   // r12: XC90 from the Volvo page
+    await expect(page.locator('#result-count')).toHaveText('3개 차종');
     await page.click('[data-chip="band"][data-value="2억 이상"]');
     expect(await visibleSlugs(page)).toEqual([]);
   });
@@ -168,9 +168,9 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
 
     await page.click('[data-chip="body"][data-value="세단"]');
     await page.click('[data-chip="fuel"][data-value="electrified"]');
-    expect(await visibleSlugs(page)).toEqual(['benz-e-w214', 'bmw-5-g60', 'taycan']);
+    expect(await visibleSlugs(page)).toEqual(['benz-e-w214', 'bmw-5-g60', 'bmw-7', 'taycan']);   // r12: 750e (phev) in the price list
     await page.click('[data-chip="body"][data-value="SUV"]');
-    expect(await visibleSlugs(page)).toEqual(['rx-500h']);            // xc90 fuel is null -> excluded (D-47)
+    expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'range-rover-sport', 'rx-500h', 'xc90']);   // r12: X5 50e, RRS P550e, XC90 plug-in hybrid are phev
     await page.click('[data-chip="band"][data-value="2억 이상"]');
     expect(await visibleSlugs(page)).toEqual([]);
     await expect(page.locator('#empty-msg')).toBeVisible();
