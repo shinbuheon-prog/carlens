@@ -1,0 +1,6 @@
+{
+  "_comment": "D-74: 관계 공개 문구(단일 출처). '이렇게 만듭니다' 섹션에 그대로 표시하고, audit-url은 문구가 없으면 FAIL, 문구 주변에 광고성 단정 표현(최고·1위·추천 등)이 붙으면 FAIL. confirmed_by_user가 false이면 공개 전 사용자 확정이 필요하다는 WARN을 낸다.",
+  "text": "영상 요약은 LilysAI로 정리하고 직접 확인합니다. 작성자는 LilysAI 앰배서더입니다.",
+  "confirmed_by_user": false,
+  "promo_words": ["최고", "1위", "추천", "인기", "최초", "유일", "완벽", "강력"]
+}

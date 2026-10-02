@@ -16,6 +16,9 @@ export const SOURCE_TYPES = ['blog', 'youtube', 'community', 'article', 'survey'
 // D-56: optional source_country next to source_type. Only these values; a missing field is allowed
 // (the page then counts the source as "국가 미기재" and never guesses).
 export const SOURCE_COUNTRIES = ['KR', 'INT'];
+// D-70: summaries are paraphrases only. Double quotes / angle-bracket quote marks mean a direct quote -> error.
+export const QUOTE_MARKS = /["“”「」『』<>‹›«»〈〉《》]/;
+export const SUMMARY_WARN_CHARS = 80;
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
@@ -55,12 +58,24 @@ export function validateRows(rows, ctx) {
       errors.push(`${at}: claim_summary_ko must be a single line`);
     } else if ([...r.claim_summary_ko].length > SUMMARY_MAX_CHARS) {
       errors.push(`${at}: claim_summary_ko is ${[...r.claim_summary_ko].length} chars (max ${SUMMARY_MAX_CHARS})`);
+    } else if ([...r.claim_summary_ko].length > SUMMARY_WARN_CHARS) {
+      warnings.push(`${at}: claim_summary_ko is ${[...r.claim_summary_ko].length} chars (over ${SUMMARY_WARN_CHARS}, D-70)`);
+    }
+    if (typeof r.claim_summary_ko === 'string' && QUOTE_MARKS.test(r.claim_summary_ko)) {
+      errors.push(`${at}: claim_summary_ko contains a quotation mark; paraphrase instead of quoting (D-70)`);
+    }
+    if (r.source_type === 'youtube' && !(typeof r.source_author === 'string' && r.source_author.trim())) {
+      errors.push(`${at}: youtube rows need the channel name in source_author (expert cards show it, D-70)`);
+    }
+    if ('timestamp_sec' in r && r.timestamp_sec !== null && !(Number.isInteger(r.timestamp_sec) && r.timestamp_sec >= 0)) {
+      errors.push(`${at}: timestamp_sec must be a whole number of seconds >= 0`);
     }
     if (typeof r.human_checked !== 'boolean') errors.push(`${at}: human_checked must be true or false`);
     if ('source_type' in r && !SOURCE_TYPES.includes(r.source_type)) {
       errors.push(`${at}: source_type ${JSON.stringify(r.source_type)} must be one of ${SOURCE_TYPES.join('|')} (D-51)`);
     }
-    if ('source_country' in r && !SOURCE_COUNTRIES.includes(r.source_country)) {
+    // null means "not filled yet", same as a missing optional field
+    if ('source_country' in r && r.source_country !== null && !SOURCE_COUNTRIES.includes(r.source_country)) {
       errors.push(`${at}: source_country ${JSON.stringify(r.source_country)} must be one of ${SOURCE_COUNTRIES.join('|')} (D-56)`);
     }
   });

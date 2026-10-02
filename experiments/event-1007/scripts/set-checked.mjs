@@ -10,6 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadContext, sourceList } from './lib/reviews.mjs';
 import { validateFile } from './validate-reviews.mjs';
+import { parseVerified } from './lib/verified.mjs';
 
 function fail(msg) { console.error(`set-checked: ${msg}`); process.exit(1); }
 
@@ -31,12 +32,10 @@ if (fileIdx >= 0) {
   if (!existsSync(f)) fail(`sources file not found: ${f}`);
   let list;
   try { list = JSON.parse(readFileSync(f, 'utf8')); } catch (e) { fail(`sources file is not valid JSON: ${e.message}`); }
-  if (!Array.isArray(list)) fail('sources file must be a JSON array of source URLs or numbers');
-  for (const v of list) {
-    if (typeof v === 'number' && Number.isInteger(v)) picks.push(String(v));
-    else if (typeof v === 'string' && v.trim()) picks.push(v.trim());
-    else fail(`sources file entry must be a URL string or an integer: ${JSON.stringify(v)}`);
-  }
+  // entries: URL, source number, or {url, summary_tool?, summary_note_url?} (D-73)
+  let parsed;
+  try { parsed = parseVerified(list); } catch (e) { fail(e.message); }
+  for (const v of parsed) picks.push(v.ref);
 }
 if (!picks.length) fail('no sources selected (the sources list is empty); nothing written');
 
