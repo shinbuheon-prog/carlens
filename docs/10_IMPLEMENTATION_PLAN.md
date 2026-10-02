@@ -209,6 +209,11 @@
 | T10.7 | 운영 배포, 게시, Search Console·서치어드바이저 사이트맵 제출 | H | 공개 URL | compare 페이지 PUBLISHED, 색인 요청 | T10.4, T10.6 | todo |
 | T10.8 | 14일 Go/Pivot/No-Go 판정 (01_PRD §6) | H | 이 파일 §E | 판정 기록 | T10.7 | todo |
 
+### 보류 — 지금 구현 금지
+| # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
+|---|---|---|---|---|---|---|
+| T-L1 | Lovable 스파이크: 공개 비교 페이지 1개를 Lovable(TanStack Start, SSR)로 만들어 SSR 출력·메타·sitemap·JSON-LD·301·재검증(ISR 대체 가능 여부) 확인 (D-27) | CC + H | 스파이크 보고서, 공개 사이트 이전 여부 결정(D-xx) | 30일 게이트 통과 후에만 착수. 로컬 또는 별도 스테이징 Supabase에서만, 운영 프로젝트 공유 금지 | 30일 Go 판정 | blocked (30일 게이트 대기) |
+
 ## E. 세션 로그
 | 세션 | 날짜 | 상태 | 변경 요약 | 테스트 | 다음 |
 |---|---|---|---|---|---|
@@ -235,6 +240,7 @@
 | 2026-10-02 | 2 | 게이트 비율 계산을 NULLIF + plpgsql IF로 작성, transition()의 게이트 호출은 중첩 IF | CASE·AND만으로는 계획 단계 상수 접기 시 0 나누기·미존재 함수 해석을 막지 못함. EMPTY_SET(D-25)을 분모 사용 전에 판정 |
 | 2026-10-02 | 2 | 513개 조합 테스트의 기대값을 테스트 안의 docs/02 §6 전이표 사본에서 생성, Vitest가 docs/02 원문을 파싱해 사본·CSV·0007과 대조 | 기대값이 구현(transition())이나 시드 테이블에서 오지 않도록 |
 | 2026-10-02 | 2 | 공유 DB 테스트 헬퍼 위치 supabase/tests/000_helpers.sql (계획의 tests/helpers 대신) | supabase test db는 supabase/tests만 실행. 헬퍼는 tests 스키마에 커밋되고 이후 파일이 재사용 |
+| 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -364,6 +370,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-24 | CONTENT_BODY_SHAPE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). contents.body = WriterOutput. kr_delta 검사는 body->'sections'의 section_key만 사용 |
 | D-25 | GATE_EMPTY_SET_RULE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). 게이트의 비율·"모두 만족" 조건에서 대상이 0개이면 실패, 리포트 사유 EMPTY_SET |
 | D-26 | CLAIM_VERIFICATIONS_RLS | S2 | **결정됨** (2026-10-02, 00_DECISIONS). EDITOR·ADMIN은 SELECT·INSERT만, verified_by = auth.uid() WITH CHECK, 사용자 JWT 클라이언트로 기록 |
+| D-27 | LOVABLE_ROLE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). V1은 Next.js 단일 앱(관리자 포함, CC 구현), Lovable은 시안 도구. 30일 게이트 후 스파이크(T-L1). Lovable은 스키마·RLS·마이그레이션 변경 금지, 운영 Supabase 공유 금지, service-role 키 사용 금지. Session 3~10 범위 변경 없음 |
 
 ## L. DOC_CONFLICT
 
