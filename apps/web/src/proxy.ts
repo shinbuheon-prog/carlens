@@ -1,0 +1,52 @@
+// Next 16 proxy (formerly middleware): refreshes the Supabase session cookie and guards /admin and /api/v1/admin.
+// Signed out -> /login (pages) or 401 (API). Signed in without app_role ADMIN/EDITOR -> 403 (T3.4).
+// The role comes from the DB (current_app_role()), never from a client-supplied value.
+import { NextResponse, type NextRequest } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
+import { sameOrigin } from './lib/http';
+
+const FORBIDDEN_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>권한 없음 · carlens</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem"><h1>403 · 권한이 없습니다</h1>
+<p>관리자 화면은 편집자(EDITOR)나 관리자(ADMIN) 역할이 있는 계정만 쓸 수 있습니다. 역할은 운영자가 부여합니다.</p>
+<p><a href="/auth/signout">로그아웃</a></p></body></html>`;
+
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anon) return new NextResponse('Supabase is not configured', { status: 500 });
+
+  const supabase = createServerClient(url, anon, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        for (const { name, value } of list) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of list) response.cookies.set(name, value, options);
+      },
+    },
+  });
+  const { data: { user } } = await supabase.auth.getUser();
+  const path = request.nextUrl.pathname;
+  const isApi = path.startsWith('/api/');
+  const guarded = path.startsWith('/admin') || path.startsWith('/api/v1/admin');
+  if (!guarded) return response;
+
+  if (!user) {
+    if (isApi) return NextResponse.json({ error: { code: 'UNAUTHENTICATED', message: 'sign in first' } }, { status: 401 });
+    const login = sameOrigin(request, '/login');
+    login.searchParams.set('next', path);
+    return NextResponse.redirect(login);
+  }
+  const { data: role } = await supabase.rpc('current_app_role');
+  if (role !== 'ADMIN' && role !== 'EDITOR') {
+    if (isApi) return NextResponse.json({ error: { code: 'FORBIDDEN', message: 'editor role required' } }, { status: 403 });
+    // a direct 403 (a rewrite to a page would render with status 200)
+    return new NextResponse(FORBIDDEN_HTML, { status: 403, headers: { 'content-type': 'text/html; charset=utf-8', 'x-robots-tag': 'noindex' } });
+  }
+  return response;
+}
+
+export const config = {
+  matcher: ['/admin/:path*', '/api/v1/admin/:path*'],
+};

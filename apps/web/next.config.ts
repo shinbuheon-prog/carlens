@@ -1,9 +1,14 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@carlens/schemas'],
   // Project agent rules live in the repo-root CLAUDE.md; stop `next dev` from writing its own.
   agentRules: false,
+  // no floating dev badge over the before/after screenshots
+  devIndicators: false,
+  // monorepo root, so app code can import the shared config/*.ts (values from docs/00)
+  turbopack: { root: path.resolve(import.meta.dirname, '../..') },
 };
 
 export default nextConfig;
