@@ -167,6 +167,15 @@ PREVIEW_TOKEN_SECRET               # server only
 | TRANSITION_IMPLEMENTATION (Session 2 구현 확인) | 호출자 확인 실패 = `FORBIDDEN`, evidence 0개 claim 승인 = `VALIDATION_FAILED`, transition 성공 기록 workflow_runs.job_type = `TRANSITION`. transition() 검사 순서 = ① 호출자 확인(FORBIDDEN) → ② 비HUMAN의 APPROVED 시도(HUMAN_APPROVAL_REQUIRED, C-01) → ③ 전이표(TRANSITION_NOT_ALLOWED) → ④ evidence·approvals 검사 → ⑤ 게이트 | 2026-10-02 결정(Session 2 중). 순서를 함수 주석과 테스트에 명시 |
 | LOVABLE_ROLE (D-27) | V1(14일)은 Next.js 단일 앱으로 구현하고 관리자 화면도 Claude Code가 구현한다. Lovable은 화면 시안 도구로만 쓴다(기존 ADMIN_UI_TOOL 결정 유지). 30일 게이트 통과 후 Lovable 평가 스파이크를 연다. 스파이크는 공개 비교 페이지 1개를 Lovable(TanStack Start, SSR)로 만들어 SSR 출력·메타·sitemap·JSON-LD·301·재검증(ISR 대체 가능 여부)을 확인하고, 통과 시 공개 사이트 이전 여부를 별도 결정(D-xx)으로 정한다. B2B 고객용 앱은 B2B 게이트(30일 인터뷰 5명 중 2명 이상 지불의사, 90일 유료 1건 이상) 이후 Lovable 후보로 평가한다 | 2026-10-02 결정(Session 2 후). 이 결정은 Session 3~10의 범위를 바꾸지 않는다 |
 | LOVABLE_OPERATING_RULES (D-27) | Lovable은 스키마·RLS·마이그레이션을 변경하지 않는다(마이그레이션은 저장소에서만 만들고 로컬 테스트 후 push). Lovable 프로젝트는 carlens 운영 Supabase 프로젝트와 공유하지 않고, 스파이크는 로컬 또는 별도 스테이징 프로젝트에서만 한다(Lovable 문서: 프로젝트가 Supabase를 공유하면 secrets를 서로 덮어쓸 수 있음). Lovable 화면은 사용자 JWT + RLS + transition() RPC만 사용하고 service-role 키를 쓰지 않는다(D-22, D-26 유지) | 2026-10-02 결정(Session 2 후) |
+| OFFICIAL_SOURCE_RECORD (D-14) | trims_kr.csv의 official_source_url로 만드는 sources 행은 source_type=OFFICIAL, ingestion_method=MANUAL_NOTE, rights_status=LINK_ONLY | 2026-10-02 결정(Session 3 전). D-09대로 독립 소스 수에서 제외 |
+| ADMIN_PROVISIONING (D-16) | 매직링크 가입 후 사람이 SQL로 users 행과 app_role을 부여한다. 실제 이메일은 마이그레이션·시드·저장소에 넣지 않고, 환경변수를 읽는 로컬 스크립트로 처리한다 | 2026-10-02 결정(Session 3 전) |
+| URL_HASH_RULE (D-28) | 정규화 후 sha256. 호스트 소문자, fragment 제거, 끝 슬래시 제거, 쿼리 파라미터 정렬, 추적 파라미터(utm_*, fbclid, gclid)만 제거하고 식별 파라미터(YouTube v 등)는 유지 | 2026-10-02 결정(Session 3 전). 제거 목록은 config에 둔다 |
+| FETCH_POLICY (D-29) | User-Agent는 carlens-bot/0.1 + 선택적 연락처(환경변수, 개인 이메일 금지), 타임아웃 10초, 최대 본문 2MiB | 2026-10-02 결정(Session 3 전). 값은 config로 분리 |
+| TEXT_SEGMENTATION (D-30) | HTML 블록 요소 단위 문단, 번호는 1부터. source_snapshots.parser_version과 함께 저장하고, 정제 방식이 바뀌면 버전을 올린다 | 2026-10-02 결정(Session 3 전). Session 4 PARAGRAPH locator의 기준 |
+| SOURCE_INTAKE_FLOW (D-31) | 등록은 NEW. 사람이 rights를 확인한 뒤 전이한다. 행위자는 docs/02 전이표를 따른다. 자동 전이 없음 | 2026-10-02 결정(Session 3 전) |
+| INGEST_EXECUTION_ROLE (D-32) | API가 사용자 JWT로 EDITOR를 확인한 뒤 수집은 service role(SYSTEM)로 실행한다. 요청자는 workflow_runs에 기록하되 HUMAN 행위자로 표시하지 않는다(D-22 유지). service role 클라이언트는 서버 모듈 한 곳에만 둔다 | 2026-10-02 결정(Session 3 전) |
+| SEED_EMPTY_PRICE (D-33) | seed.ts는 가격이 빈 trims_kr 행도 trim은 넣고 trim_price_history 행만 건너뛰며 경고한다 | 2026-10-02 결정(Session 3 전) |
+| RAW_RETENTION_ENFORCEMENT (D-34) | V1은 retention_until이 지난 source_snapshots 목록을 출력하는 수동 스크립트로 처리한다 | 2026-10-02 결정(Session 3 전). 예약 작업 없음 |
 
 ### DOC_CONFLICT 해결
 
@@ -185,13 +194,13 @@ C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10은 계획서 §L의 '권고
 | C-10 | check_publish_gate의 MAPPED 100% 집계에서 source.status=ARCHIVED인 review는 제외한다 |
 | C-13 TRANSITION_DENIAL_LOGGING | (2026-10-02 결정) transition()은 비정상 전이 시도에 예외(TRANSITION_NOT_ALLOWED, HUMAN_APPROVAL_REQUIRED, VALID_APPROVAL_NOT_FOUND, PUBLISH_GATE_FAILED, CLAIM_IMMUTABLE 등)를 던진다. 거부 기록(workflow_runs.status='DENIED')은 transition()을 호출하는 서버 래퍼가 예외를 받아 별도 트랜잭션으로 쓴다(05 §9는 이 방식으로 충족). Session 2 DB 테스트는 예외 코드만 검증하고, 래퍼의 DENIED 기록은 Session 3 태스크로 추가한다 |
 | C-14 MAPPING_UNIQUENESS | (2026-10-02 결정) review_trim_id당 CONFIRMED trim_mappings는 최대 1개. partial UNIQUE(review_trim_id) WHERE status='CONFIRMED'가 02 §3.1의 UNIQUE(review_trim_id, kr_trim_id) WHERE CONFIRMED를 대체한다 |
+| SEED_SCOPE (Session 3 전) | (2026-10-02 결정) scripts/seed.ts는 state_transitions·app_config·markets를 쓰지 않고, DB 값이 마이그레이션 0007(정본)과 같은지만 검사해 다르면 실패한다. 티켓 03의 해당 문구보다 계획서 §C·§F가 정본이다 |
+| C-04 재확인 (Session 3 전) | (2026-10-02 결정) robots 불허 시 00 C-04대로 fetch_error 기록과 "LINK_ONLY 권장" 표시만 한다. rights_status 변경은 사람만 한다 |
 
 ### 미결 — 해당 세션 전 결정
 
 | ID | key | 결정 필요 시점 |
 |---|---|---|
-| D-14 | OFFICIAL_SOURCE_RECORD | Session 3 전 |
-| D-16 | ADMIN_PROVISIONING | Session 3 전 |
 | D-11 | MODEL_PRICING_USD | Session 4 전 |
 | D-12 | MATCHER_PROMPT | Session 4 전 |
 | D-13 | RETRY_COUNTS_TOWARD_CALL_CAP | Session 4 전 |
