@@ -1,6 +1,6 @@
 // Before/after screenshots for one goal session.
 // Usage: node scripts/goal/snap.mjs --session S3 --phase before|after [--base http://localhost:3100]
-//   Without --base it starts `next dev` on port 3100 for the run and stops it afterwards.
+//   Without --base it starts `next dev` on port 3100 (from --root <checkout>, default this repo) and stops it afterwards.
 //   Shots: every route of the session in goal/goal.json at 1280 and 390 wide, full page,
 //   saved to docs/screens/<session>/<phase>-<route>-<width>.png, then docs/screens/<session>/README.md
 //   is rewritten with a before/after table. A route that does not exist yet is shot as it is (404).
@@ -43,8 +43,10 @@ async function waitFor(url, ms) {
   return false;
 }
 if (!base) {
-  base = 'http://localhost:3100';
-  server = spawn('pnpm', ['--filter', '@carlens/web', 'exec', 'next', 'dev', '-p', '3100'], { cwd: ROOT, shell: process.platform === 'win32', stdio: 'ignore' });
+  base = 'http://127.0.0.1:3100';
+  // --root <checkout>: serve another checkout (e.g. the before worktree); the whole process tree is stopped at the end
+  const serveRoot = opt('--root', ROOT);
+  server = spawn('pnpm', ['--filter', '@carlens/web', 'exec', 'next', 'dev', '-p', '3100', '-H', '127.0.0.1'], { cwd: serveRoot, shell: process.platform === 'win32', stdio: 'ignore' });
   if (!(await waitFor(base, 120000))) { console.error('next dev did not start on :3100'); server.kill(); process.exit(1); }
 }
 
