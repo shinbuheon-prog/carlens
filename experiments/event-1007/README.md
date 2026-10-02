@@ -45,5 +45,8 @@ source_type은 blog, youtube, community, article, survey 중 하나여야 한다
 
 국내 항목(AS_NETWORK, RESIDUAL, PROMOTION_VOLATILITY, KR_OPTION_FIT)은 `data/kr_source_hosts.json`에 있는 호스트의 출처에서만 허용된다.
 
+## 리허설 절차 (D-52)
+(1) 번들 생성: `node scripts/build-lovable-bundle.mjs`로 `lovable/dist/paste_bundle.md`를 만든다(커밋하지 않음). 맨 위 요약에서 글자 수와 데이터 행 수를 확인하고, 분할 권장 기준(임의) 12,000자를 넘는다는 경고가 나오면 `--split`으로 다시 만들어 `paste_followups.md`를 함께 쓴다. 이메일·키 형식 문자열이 들어가면 파일을 만들지 않고 중단한다. (2) Lovable에 붙여넣기: 번들의 `---` 아래를 그대로 붙여 넣고, 분할했다면 후속 메시지를 순서대로 보낸다. (3) 배포 URL 검사: `node scripts/audit-url.mjs <배포 URL> --out audit-out`을 실행한다. 폭 1280/768/390에서 레이아웃·메타·콘텐츠 일치·가드레일·표기·상호작용을 검사하고 `audit-out/audit-report.md`와 폭별 스크린샷을 남긴다. FAIL이 하나라도 있으면 종료 코드 1이며 공개하지 않는다. 허용 외부 호스트는 `data/audit_allowed_hosts.json`, 금지어·예외 문장·표기 검사어는 `data/audit_rules.json`만 고친다. (4) 수정 요청: 보고서의 FAIL은 반드시, WARN은 사용자가 확인한 뒤 필요한 것만 `lovable/followups.md` 형식의 후속 프롬프트로 Lovable에 수정 요청하고 (3)을 다시 실행한다. 진행 시각과 막힌 점은 `lovable/timeline_2h.md` 기록표에 사람이 적는다.
+
 ## 실데이터 미리보기 스크린샷: 초안 데이터, 원문 대조 전, 공개 금지
 `reference/screens/realdata-draft-unverified-DO-NOT-PUBLISH-*.png`는 초안 45행을 임시 사본에서 모두 확인된 것으로 가정해 렌더링한 화면이다. **초안 데이터, 원문 대조 전, 공개 금지.** 화면 깨짐 점검용으로만 쓴다. 저장소의 `data/reviews.json`은 비어 있다.
