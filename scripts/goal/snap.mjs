@@ -6,7 +6,8 @@
 //   is rewritten with a before/after table. A route that does not exist yet is shot as it is (404).
 //   Admin routes: SNAP_STORAGE=.auth/editor.json (from node scripts/dev/login-state.ts) shows the signed-in pages;
 //   SNAP_COOKIE="name=value; …" also works.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync, openSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,8 +47,15 @@ if (!base) {
   base = 'http://127.0.0.1:3100';
   // --root <checkout>: serve another checkout (e.g. the before worktree); the whole process tree is stopped at the end
   const serveRoot = opt('--root', ROOT);
-  server = spawn('pnpm', ['--filter', '@carlens/web', 'exec', 'next', 'dev', '-p', '3100', '-H', '127.0.0.1'], { cwd: serveRoot, shell: process.platform === 'win32', stdio: 'ignore' });
-  if (!(await waitFor(base, 120000))) { console.error('next dev did not start on :3100'); server.kill(); process.exit(1); }
+  const logFile = path.join(tmpdir(), `carlens-snap-${sessionId}-${phase}.log`);
+  const log = openSync(logFile, 'w');
+  // next directly from apps/web: pnpm's task-state file breaks on long Windows paths (worktrees in the scratchpad)
+  server = spawn('npx', ['next', 'dev', '-p', '3100', '-H', '127.0.0.1'], { cwd: path.join(serveRoot, 'apps', 'web'), shell: process.platform === 'win32', stdio: ['ignore', log, log] });
+  if (!(await waitFor(`${base}/login`, 240000))) {
+    console.error(`next dev did not start on :3100 (log: ${logFile})`);
+    if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/t', '/f']); else server.kill();
+    process.exit(1);
+  }
 }
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });

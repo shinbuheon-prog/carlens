@@ -1,6 +1,8 @@
 // Next 16 proxy (formerly middleware): refreshes the Supabase session cookie and guards /admin and /api/v1/admin.
 // Signed out -> /login (pages) or 401 (API). Signed in without app_role ADMIN/EDITOR -> 403 (T3.4).
 // The role comes from the DB (current_app_role()), never from a client-supplied value.
+// Public pages (no session work): /compare/{b}-vs-{a} -> 301 to dictionary order (release test 11);
+// "<public page>?preview=<token>" -> rewrite to /preview/<path> with X-Robots-Tag noindex (00 PREVIEW, test 10).
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { sameOrigin } from './lib/http';
@@ -10,7 +12,32 @@ const FORBIDDEN_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-
 <p>관리자 화면은 편집자(EDITOR)나 관리자(ADMIN) 역할이 있는 계정만 쓸 수 있습니다. 역할은 운영자가 부여합니다.</p>
 <p><a href="/auth/signout">로그아웃</a></p></body></html>`;
 
+function publicPages(request: NextRequest): NextResponse | null {
+  const { pathname, searchParams } = request.nextUrl;
+  const pair = pathname.match(/^\/compare\/(.+?)-vs-(.+)$/);
+  if (pair && pair[1]! > pair[2]!) {
+    const to = sameOrigin(request, `/compare/${pair[2]}-vs-${pair[1]}`);
+    to.search = request.nextUrl.search;
+    return NextResponse.redirect(to, 301);
+  }
+  if (pathname.startsWith('/preview/')) {
+    const res = NextResponse.next();
+    res.headers.set('x-robots-tag', 'noindex, nofollow');
+    return res;
+  }
+  if ((pathname.startsWith('/compare/') || pathname.startsWith('/cars/')) && searchParams.has('preview')) {
+    const to = sameOrigin(request, `/preview${pathname}`);
+    to.search = request.nextUrl.search;
+    const res = NextResponse.rewrite(to);
+    res.headers.set('x-robots-tag', 'noindex, nofollow');
+    return res;
+  }
+  return pathname.startsWith('/compare/') || pathname.startsWith('/cars/') ? NextResponse.next() : null;
+}
+
 export async function proxy(request: NextRequest) {
+  const pub = publicPages(request);
+  if (pub) return pub;
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -48,5 +75,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/v1/admin/:path*'],
+  matcher: ['/admin/:path*', '/api/v1/admin/:path*', '/compare/:path*', '/cars/:path*', '/preview/:path*'],
 };

@@ -169,12 +169,12 @@
 ### Session 7 — 공개 API·페이지 (Day 9~10)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T7.1 | 공개 GET 3개 (vehicles, consensus, compare) — v_* 뷰만, compare 파라미터 사전순 정규화 | CC | routes | 테스트: 테이블 직접 쿼리 없음(grep) | T6.3 | todo |
-| T7.2 | preview_token 발급·검증 미들웨어, noindex, sitemap(PUBLISHED만) | CC | middleware, sitemap.ts | 테스트 10 | T7.1 | todo |
-| T7.3 | /compare/{a}-vs-{b}: 가중치 7축 슬라이더(URL query), 축별 바, 이견 등급, KR 배지, 소스 수, verified_at, scope 토글, 역순 301 | CC | page.tsx, 컴포넌트 | 테스트 11·12 | T7.2 | todo |
-| T7.4 | /cars/{brand}/{model} 허브 (KR 트림·가격·verified_at 배지, 요약, 강약점, 경쟁 링크) | CC | page.tsx | SSR 렌더 | T7.2 | todo |
-| T7.5 | /cars/{brand}/{model}/global-reviews (14축, 리뷰어 표, 이견 분리) | CC | page.tsx | SSR 렌더 | T7.4 | todo |
-| T7.6 | generateMetadata, BreadcrumbList JSON-LD, ISR revalidate 훅 | CC | 공통 | Lighthouse SEO 경고 0 | T7.5 | todo |
+| T7.1 | 공개 GET 3개 (vehicles, consensus, compare) — v_* 뷰만, compare 파라미터 사전순 정규화 | CC | routes | 테스트: 테이블 직접 쿼리 없음(grep) | T6.3 | done (S7: GET vehicles·generations/{slug}/consensus·compare, anon 키·v_* 뷰만, compare는 사전순 정규화. G6 검사 테스트(변수 뷰 이름 포함)) |
+| T7.2 | preview_token 발급·검증 미들웨어, noindex, sitemap(PUBLISHED만) | CC | middleware, sitemap.ts | 테스트 10 | T7.1 | done (S7: D-19 HMAC 토큰(7일, sha256 저장으로 재발급 시 이전 링크 무효), proxy가 ?preview=를 /preview/*로 rewrite + X-Robots-Tag noindex, v_*_preview(service_role 전용, 0015), sitemap은 v_published_contents만. 테스트 10) |
+| T7.3 | /compare/{a}-vs-{b}: 가중치 7축 슬라이더(URL query), 축별 바, 이견 등급, KR 배지, 소스 수, verified_at, scope 토글, 역순 301 | CC | page.tsx, 컴포넌트 | 테스트 11·12 | T7.2 | done (S7: 7축 슬라이더(URL w), 범위 토글(URL scope, KR 데이터 없으면 전체로 시작), 축별 절대 수 막대, 이견 등급·지수, KR 배지(D-20), 출처 수, 마지막 검증일, 갈림 상위 3, KR delta 표, 역순 301(proxy). 테스트 11·12) |
+| T7.4 | /cars/{brand}/{model} 허브 (KR 트림·가격·verified_at 배지, 요약, 강약점, 경쟁 링크) | CC | page.tsx | SSR 렌더 | T7.2 | done (S7: KR 트림·가격·확인 배지(30일), KR 기준 요약 막대, 가장 모인/갈린 항목, 긍정·아쉬운 항목 상위 3 + 대표 claim·출처, 경쟁 비교 링크) |
+| T7.5 | /cars/{brand}/{model}/global-reviews (14축, 리뷰어 표, 이견 분리) | CC | page.tsx | SSR 렌더 | T7.4 | done (S7: 14축 범위 토글, 리뷰 출처 표(매체·국가·리뷰 트림·관계·원문), 이견과 "트림 차이로 설명되는 이견"(D-21) 분리) |
+| T7.6 | generateMetadata, BreadcrumbList JSON-LD, ISR revalidate 훅 | CC | 공통 | Lighthouse SEO 경고 0 | T7.5 | done (S7: generateMetadata(title·description·canonical·OG), BreadcrumbList JSON-LD, ISR revalidate 3600 + revalidateContent() 훅(S9 게시에서 호출), robots.txt. Lighthouse는 미설치로 미실행 — 같은 SEO 항목을 E2E로 검사) |
 
 ### Session 8 — Evidence drawer·Analytics (Day 11)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -233,6 +233,7 @@
 | 4 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s04-extractor. Entity Parser·Extractor(상한·재시도·청크·비용), POST …/sources/{id}/extract, PATCH /admin/claims/{id}, POST …/transition, /admin/claims. 사람 차례: T4.8(실제 소스 1개, API 키 필요) | `pnpm test` 97 · `pnpm test:db` 21 · `pnpm e2e` 4 · `supabase test db` 128 · `pnpm build` | S5 |
 | 5 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s05-mapping. matcher.ts(코드), KR self-mapping, mappings/service(확정 → MAPPED), vehicles/service(트림·가격·확인·FACT 검증), API: reviews/{id}/match, mappings, trims, trims/{id}, trims/{id}/prices, claims/{id}/verify. 화면 /admin/vehicles/{generation}, /admin/mappings | `pnpm test` 100 · `pnpm test:db` 26 · `pnpm e2e` 5 · `supabase test db` 128 · `pnpm build` | S6 |
 | 6 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s06-consensus. packages/consensus(계산·재계산), 마이그레이션 0014(replace_consensus_snapshots, service_role 전용), scripts/recompute.ts, POST /api/v1/admin/consensus/recompute, /admin/consensus/{generation} | `pnpm test` 115 · `pnpm test:db` 29 · `pnpm e2e` 6 · `supabase test db` 137 · `pnpm build` | S7 |
+| 7 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s07-public. 마이그레이션 0015(v_published_contents, v_trim_deltas, v_*_preview, v_consensus_latest.trim_split), 공개 API 3개, /compare·/cars 허브·global-reviews(ISR), 미리보기(토큰·rewrite·noindex), sitemap·robots | `pnpm test` 120 · `pnpm test:db` 29 · `pnpm e2e` 12 · `supabase test db` 149 · `pnpm build` · Lighthouse 미실행 | S8 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -260,6 +261,7 @@
 | 2026-10-03 | 4 | 리뷰 트림 후보를 reviews.test_conditions.reviewed_trim_candidate에 저장 | 02 §3.2 reviews에 후보 텍스트 컬럼이 없음. 스키마 변경 없이 S5 Matcher가 읽는다 |
 | 2026-10-03 | 5 | 해외 리뷰의 리뷰 시장 트림 행은 매핑 확정 때 사람이 리뷰 표기대로 만든다(에이전트는 trims를 쓰지 않음). 편집자가 읽지 못하는 마스터 테이블(generations 등)은 서버에서 service 클라이언트로 읽기 전용 조회 | 규칙 7(트림을 지어내지 않음)과 02 §7 RLS(편집자 목록에 generations 없음)를 지키기 위함. RLS 변경 없이 화면 표시만 해결 |
 | 2026-10-03 | 6 | 마이그레이션 0014 추가(replace_consensus_snapshots), 080 함수 감사 목록에 등록. ReviewDimensionVote 입력에 source_id·kr_trim_id 추가 | 최신 스냅샷 교체가 REST 호출 두 번이면 중간 실패 시 최신 행이 없어짐 → 한 트랜잭션 함수로. source_ids(02 §3.2)와 trim_split(D-21)에 필요한 값이 votes 뷰에 없어 재계산 때 reviews·trim_mappings에서 붙임(뷰는 그대로). PARTIAL 개수는 스냅샷에 칸이 없어 KR 배지는 D-20 규칙(표 수 비교)으로 표시 |
+| 2026-10-03 | 7 | 마이그레이션 0015 추가. 미리보기는 proxy rewrite로 별도 동적 라우트(/preview/*)에서 처리. POST /api/v1/admin/contents/{id}/preview-token 추가 | 공개 페이지를 ISR로 두면서 ?preview=를 읽으려면 같은 라우트에서 searchParams를 쓸 수 없음. KR delta·published 목록·trim_split은 기존 v_*에 없어 공개 뷰를 추가(C-06 미리보기 쌍 포함). 토큰 발급 API가 03 §2 표에 없어 같은 세션 범위로 추가 |
 | 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
 | 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 | 2026-10-02 | E-track r2 | T-E3 결과 갱신(참조 화면 전 섹션 구현, reviews.json 렌더링 규칙, 목업 비교 5라운드) | Lovable 리허설 기준 화면을 명세 전 섹션으로 완성. 목업 v2 모바일 PNG가 없어 v2 HTML을 390px로 렌더링해 대신 비교 |

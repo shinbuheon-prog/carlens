@@ -63,3 +63,13 @@ export function ensureSeeded(): void {
   if (r.status !== 0) throw new Error(`seed failed: ${r.stdout}${r.stderr}`);
   seeded = true;
 }
+
+// Local DB superuser SQL (docker exec psql) for test-only steps that the app never does directly,
+// e.g. moving a SYNTHETIC content to PUBLISHED without the full S9 flow. Local container only.
+export function sqlLocal(sql: string): string {
+  return execFileSync('docker', ['exec', '-i', 'supabase_db_carlens', 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At', '-c', sql], { encoding: 'utf8' });
+}
+export function forceContentStatus(contentId: string, status: string): void {
+  if (!/^[0-9a-f-]{36}$/.test(contentId) || !/^[A-Z_]+$/.test(status)) throw new Error('bad args');
+  sqlLocal(`begin; set local carlens.in_transition = 'on'; update contents set status = '${status}', published_at = case when '${status}' = 'PUBLISHED' then now() else published_at end where id = '${contentId}'; commit;`);
+}
