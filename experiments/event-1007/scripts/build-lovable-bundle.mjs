@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findSecrets } from './lib/secrets.mjs';
+import { commentList } from './lib/comments.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Split hint only. Lovable's actual prompt limit is not confirmed; this number is an arbitrary threshold.
@@ -56,6 +57,11 @@ const labelsBlock = block('LABELS', JSON.stringify(labels));
 // r11 (D-63): next-car edges, hand-written; reasons are pasted as they are
 const edges = (() => { try { return readJson('discovery_edges.json').edges || []; } catch { return []; } })();
 const edgesBlock = block('EDGES', rowsJson(edges));
+// r14 (D-70~D-74): checked expert comments and the disclosure line
+const comments = commentList(path.dirname(dataDir));
+const commentsBlock = comments.length ? block('COMMENTS', rowsJson(comments)) : 'COMMENTS = []\n확인된 영상 후기 없음. 상세 패널에는 "영상 후기 준비중"만 보인다(D-72).';
+const disclosureText = (() => { try { return readJson('disclosure.json').text || ''; } catch { return ''; } })();
+const disclosureBlock = block('DISCLOSURE', JSON.stringify({ text: disclosureText }));
 // (c) reviews
 const reviewsBlock = reviews.length
   ? block('REVIEWS', rowsJson(reviews))
@@ -103,6 +109,7 @@ function followupFiles() {
   });
   msgs.push(['후속 B. 아래 LABELS와 REVIEWS를 코드 상수로 넣고 합의 지도 규칙(첫 메시지)에 따라 표시해 줘. 다른 섹션은 바꾸지 마.', labelsBlock, reviewsBlock]);
   msgs.push(['후속 C. 아래 EDGES를 코드 상수로 넣고 상세 패널의 "다음에 구경할 차"에 써 줘. reason_ko는 그대로 쓴다.', edgesBlock]);
+  msgs.push(['후속 D. 아래 COMMENTS와 DISCLOSURE를 코드 상수로 넣고 "전문가는 이렇게 봤어요"와 "이렇게 만듭니다"의 공개 문구에 써 줘.', commentsBlock, disclosureBlock]);
   const packs = [];
   for (const m of msgs) {
     const last = packs[packs.length - 1];
@@ -113,7 +120,7 @@ function followupFiles() {
 }
 const files = split
   ? [['paste_bundle.md', doc(`Lovable 붙여넣기 번들 (본문${carsFits ? ' + CARS' : ''})`, carsFits ? [body, carsBlock] : [body], '이어서 paste_followups*.md의 후속 메시지를 순서대로 보낸다.')], ...followupFiles()]
-  : [['paste_bundle.md', doc('Lovable 붙여넣기 번들', [body, carsBlock, trimsBlock, labelsBlock, reviewsBlock, edgesBlock])]];
+  : [['paste_bundle.md', doc('Lovable 붙여넣기 번들', [body, carsBlock, trimsBlock, labelsBlock, reviewsBlock, edgesBlock, commentsBlock, disclosureBlock])]];
 
 // Stop before writing anything when an address or key would be pasted into Lovable (G1).
 const hits = files.flatMap(([name, d]) => findSecrets(d.text).map((h) => `${name}: ${h.kind} ${h.sample}`));

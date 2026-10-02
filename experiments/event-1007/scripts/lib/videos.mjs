@@ -3,7 +3,7 @@
 // No thumbnails are stored; the page shows a title card and loads youtube-nocookie only after a click.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { sourceList } from './reviews.mjs';
+import { parseVerified } from './verified.mjs';
 
 export function youtubeId(url) {
   try {
@@ -20,8 +20,7 @@ export function videoList(root) {
   const draft = read('data/reviews.draft.json', []);
   const reviews = read('data/reviews.json', []);
   const rows = [...reviews, ...draft].filter((r) => r && typeof r.source_url === 'string');
-  const numbered = sourceList(draft);
-  const urls = verified.map((v) => (typeof v === 'number' ? (numbered.find((s) => s.no === v) || {}).url : v)).filter(Boolean);
+  const urls = parseVerified(verified, draft).map((v) => v.url).filter(Boolean);
   const seen = new Set();
   const out = [];
   for (const url of urls) {

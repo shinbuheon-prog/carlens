@@ -86,6 +86,24 @@
   .d-thumb[aria-pressed="true"] { border-color: var(--ac); }
   .d-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
   .d-thumb .tc { display: block; font-size: 11px; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* r14 expert comment cards (D-70~D-72) */
+  .ex-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .ex-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #121721; min-width: 0; }
+  .ex-card .ex-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ex-card .ex-head b { color: var(--tx); }
+  .ex-card .ex-line { margin: 6px 0 4px; color: var(--soft); font-size: 14px; word-break: keep-all; }
+  .ex-card ul { margin: 0 0 6px; padding-left: 18px; color: var(--mu); font-size: 13px; }
+  .ex-card .ex-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--bl); font-size: 13px; }
+  .ex-vote { display: inline-block; font-size: 11px; border-radius: 6px; padding: 0 6px; border: 1px solid; }
+  .ex-vote.pos { color: #199e70; border-color: #199e70; } .ex-vote.neg { color: #c98500; border-color: #c98500; }
+  .ex-ai { margin: 0 0 4px; font-size: 11px; color: var(--mu); }
+  .ex-ai a { color: var(--mu); display: inline-flex; align-items: center; min-height: 44px; }
+  .disclosure { border-left: 3px solid var(--line); padding-left: 10px; }
+  .ex-mixed { margin-top: 10px; border: 1px dashed var(--chip-on-line); border-radius: 12px; padding: 10px; }
+  .ex-mixed h5 { margin: 0 0 8px; font-size: 14px; color: var(--soft); }
+  .ex-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .ex-cols > div > b { display: block; font-size: 12px; color: var(--mu); margin-bottom: 4px; }
+  @media (max-width: 560px) { .ex-cols { grid-template-columns: minmax(0, 1fr); } }
   .d-price summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--soft); font-size: 14px; }
   .filter-title { margin: 18px 0 8px; font-size: 15px; color: var(--soft); }
   .detail .d-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -334,6 +352,7 @@
       <li><b>3 사람 확인</b>요약과 출처가 일치하는지 사람이 확인한 것만 보여 줍니다.</li>
       <li><b>4 게시·갱신</b>가격표·후기가 바뀌면 다시 확인합니다. 출처 하나는 항목당 한 표입니다.</li>
     </ol>
+    <p class="note disclosure" id="disclosure" data-disclosure></p>
   </section>
 
   <section id="demo" aria-labelledby="demo-title">
@@ -1862,6 +1881,17 @@
   ]
 }
 </script>
+<script type="application/json" id="disclosure-data">
+{
+  "_comment": "D-74: 관계 공개 문구(단일 출처). '이렇게 만듭니다' 섹션에 그대로 표시하고, audit-url은 문구가 없으면 FAIL, 문구 주변에 광고성 단정 표현(최고·1위·추천 등)이 붙으면 FAIL. confirmed_by_user가 false이면 공개 전 사용자 확정이 필요하다는 WARN을 낸다.",
+  "text": "영상 요약은 LilysAI로 정리하고 직접 확인합니다. 작성자는 LilysAI 앰배서더입니다.",
+  "confirmed_by_user": false,
+  "promo_words": ["최고", "1위", "추천", "인기", "최초", "유일", "완벽", "강력"]
+}
+</script>
+<script type="application/json" id="comments-data">
+[]
+</script>
 <script type="application/json" id="videos-data">
 []
 </script>
@@ -1876,6 +1906,8 @@
   var images = JSON.parse(document.getElementById('images-data').textContent);
   // D-55: videos come only from verified_sources.json YouTube rows (computed by embed-data)
   var videos = JSON.parse(document.getElementById('videos-data').textContent);
+  // D-70~D-72: checked YouTube rows of reviews.json whose source is in verified_sources.json (embed-data)
+  var comments = (JSON.parse(document.getElementById('comments-data').textContent) || []).filter(function (r) { return r && r.human_checked === true; });
   // D-63: "다음에 구경할 차" edges, written by hand in data/discovery_edges.json
   var edges = (JSON.parse(document.getElementById('edges-data').textContent).edges) || [];
   // D-64: event names are defined and recorded in memory only. Nothing is sent until the D-53 backend is checked.
@@ -2179,6 +2211,11 @@
     if (vids.length) vids.forEach(function (v) { box.appendChild(videoCard(v)); });
     else box.appendChild(videoPending());
 
+    // 2-1 expert comments (D-70~D-72): hidden as a section when there is no checked row for this car
+    var ex = expertCards(slug, null);
+    if (ex) { box.appendChild(el('h4', null, '전문가는 이렇게 봤어요')); box.appendChild(ex); }
+    else box.appendChild(el('p', { 'class': 'note', 'data-expert-pending': slug }, '영상 후기 준비중'));
+
     // 3-4 liked / split (consensus data; badge before original-text check)
     var priced = trimsOf(slug).some(function (t) { return t.price_krw != null; });
     if (c.status !== 'consensus_ready') {
@@ -2399,6 +2436,89 @@
     return p;
   }
 
+  // ---------- expert comment cards (D-70 paraphrase only, D-71 fixed order, D-72 hidden when empty)
+  function josa(word, pair) {
+    var ch = (word.match(/[가-힣](?=[^가-힣]*$)/) || [''])[0];
+    var batchim = ch ? (ch.charCodeAt(0) - 0xac00) % 28 !== 0 : /[0-9]$/.test(word) ? false : false;
+    return word + (batchim ? pair[0] : pair[1]);
+  }
+  function videoAt(url, sec) {
+    if (sec == null) return url;
+    try { var u = new URL(url); u.searchParams.set('t', sec + 's'); return u.toString(); } catch (e) { return url; }
+  }
+  function mmss(sec) { return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  var byChannel = function (a, b) { return a.author.localeCompare(b.author, 'ko') || DIMENSIONS.indexOf(a.dimension) - DIMENSIONS.indexOf(b.dimension); };
+  function expertGroups(slug, dimension) {
+    var rows = comments.filter(function (r) { return r.car_slug === slug && (!dimension || r.dimension === dimension); });
+    var by = {};
+    rows.forEach(function (r) {
+      var k = r.source_author + '|' + r.dimension;
+      (by[k] = by[k] || { author: r.source_author, dimension: r.dimension, rows: [] }).rows.push(r);
+    });
+    return Object.keys(by).map(function (k) {
+      var g = by[k];
+      var pos = g.rows.filter(function (r) { return r.stance === 'positive'; }).length;
+      var neg = g.rows.length - pos;
+      g.stance = pos > neg ? 'positive' : neg > pos ? 'negative' : 'tie';   // one channel x item = one vote (D-44)
+      return g;
+    }).sort(byChannel);
+  }
+  function expertCard(g) {
+    var first = g.rows[0];
+    var card = el('div', { 'class': 'ex-card', 'data-expert-card': '', 'data-channel': g.author, 'data-dimension': g.dimension });
+    var head = el('div', { 'class': 'ex-head' });
+    head.appendChild(el('b', null, g.author));
+    if (first.source_country) head.appendChild(el('span', { 'class': 'country', 'data-country': first.source_country }, first.source_country === 'KR' ? '국내' : '해외'));
+    if (g.stance !== 'tie') head.appendChild(el('span', { 'class': 'ex-vote ' + (g.stance === 'positive' ? 'pos' : 'neg') }, (g.stance === 'positive' ? '좋다' : '아쉽다') + ' 1표'));
+    else head.appendChild(el('span', { 'class': 'ex-vote' }, '좋다·아쉽다 동률 (0표)'));
+    card.appendChild(head);
+    var label = dimLabel(g.dimension);
+    card.appendChild(el('p', { 'class': 'ex-line' }, g.stance === 'tie'
+      ? josa(g.author, ['은', '는']) + ' ' + josa(label, ['에', '에']) + ' 대해 좋은 점과 아쉬운 점을 함께 말했어요'
+      : josa(g.author, ['은', '는']) + ' ' + josa(label, ['을', '를']) + (g.stance === 'positive' ? ' 좋게 봤어요' : ' 아쉽게 봤어요')));
+    var ul = el('ul');
+    g.rows.forEach(function (r) { ul.appendChild(el('li', null, r.claim_summary_ko)); });
+    card.appendChild(ul);
+    // D-73: how the summary was made; the note link opens in a new tab and nothing from it is stored here
+    var lab = el('p', { 'class': 'ex-ai', 'data-ai-label': '' }, 'AI 요약 · 사람이 확인' + (first.summary_tool ? ' · ' + first.summary_tool : ''));
+    if (first.summary_note_url) {
+      lab.appendChild(document.createTextNode(' · '));
+      lab.appendChild(el('a', { href: first.summary_note_url, target: '_blank', rel: 'noopener noreferrer', 'data-summary-note': '' }, '요약 노트'));
+    }
+    card.appendChild(lab);
+    var a = el('a', { 'class': 'ex-link', href: videoAt(first.source_url, first.timestamp_sec), target: '_blank', rel: 'noopener noreferrer', 'data-expert-link': first.source_url },
+      '영상 보기' + (first.timestamp_sec != null ? ' (' + mmss(first.timestamp_sec) + '부터)' : '') + ' · ' + (first.source_title || 'YouTube'));
+    card.appendChild(a);
+    return card;
+  }
+  function expertCards(slug, dimension) {
+    var groups = expertGroups(slug, dimension);
+    if (!groups.length) return null;
+    var wrap = el('div', { 'data-expert-section': slug });
+    // items where channels disagree go to "엇갈린 시선", both sides side by side, no verdict
+    var mixedDims = DIMENSIONS.filter(function (d) {
+      var gs = groups.filter(function (g) { return g.dimension === d; });
+      return gs.some(function (g) { return g.stance === 'positive'; }) && gs.some(function (g) { return g.stance === 'negative'; });
+    });
+    var list = el('div', { 'class': 'ex-list' });
+    groups.filter(function (g) { return mixedDims.indexOf(g.dimension) < 0; }).forEach(function (g) { list.appendChild(expertCard(g)); });
+    if (list.children.length) wrap.appendChild(list);
+    mixedDims.forEach(function (d) {
+      var box = el('div', { 'class': 'ex-mixed', 'data-expert-mixed': d });
+      box.appendChild(el('h5', null, dimLabel(d) + ' · 엇갈린 시선'));
+      var cols = el('div', { 'class': 'ex-cols' });
+      [['positive', '좋게 본 채널'], ['negative', '아쉽게 본 채널']].forEach(function (side) {
+        var col = el('div', { 'data-side': side[0] });
+        col.appendChild(el('b', null, side[1]));
+        groups.filter(function (g) { return g.dimension === d && g.stance === side[0]; }).forEach(function (g) { col.appendChild(expertCard(g)); });
+        cols.appendChild(col);
+      });
+      box.appendChild(cols);
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+
   // ---------- D-56: source country, only from values present in reviews.json (never guessed)
   function countryLine(rows) {
     var by = {};
@@ -2454,6 +2574,9 @@
       list.appendChild(li);
     });
     box.appendChild(list);
+    // same car + dimension expert comments, joined as they are (no new judgement)
+    var exj = expertCards(slug, dimension);
+    if (exj) { box.appendChild(el('h4', null, '이 항목에 대한 전문가 코멘트')); box.appendChild(exj); }
     box.hidden = false;
     close.focus();
   }
@@ -2800,6 +2923,9 @@
   syncChips();
   applyFilter();
   renderMyList();
+  // D-74: affiliation disclosure from data/disclosure.json (value confirmed by the user)
+  var disclosure = JSON.parse(document.getElementById('disclosure-data').textContent) || {};
+  document.getElementById('disclosure').textContent = disclosure.text || '';
   renderSampleFlag();
   if (ready.length) selectConsensus(ready[0].slug);
   renderTrims();

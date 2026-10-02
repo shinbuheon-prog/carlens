@@ -1,4 +1,4 @@
-// Card news (D-57): 5 PNGs at 1080x1350 built from data with Playwright (local Chrome).
+// Card news (D-57): 5 PNGs (6 with the expert card, D-70~D-72) at 1080x1350 built from data with Playwright (local Chrome).
 // Usage: [CARLENS_URL=https://...] node scripts/build-cardnews.mjs [--out <dir>] [--data <dir>]
 //   default --out dist/cardnews (git-ignored). Cards: cover / BMW common / BMW mixed / Benz / price ladder + link.
 //   Reviews: human_checked:true rows of reviews.json; when there are none, reviews.draft.json is used and every
@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import { loadContext, summarize } from './lib/reviews.mjs';
+import { commentList } from './lib/comments.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BADGE = '예시 · 원문 대조 전';
@@ -58,11 +59,13 @@ function bars(lines, N) {
       <div class="split"><i class="p" style="width:${Math.round(l.positive / tot * 100)}%"></i><i class="n" style="width:${Math.round(l.negative / tot * 100)}%"></i></div></div>`;
   }).join('');
 }
-function card(id, n, kicker, title, body, sources) {
-  return `<section class="card" data-card="${id}" data-verified="${verified}">
-    ${verified ? '' : `<span class="badge">${BADGE}</span>`}
+// checkedOnly: the card is built from human-checked rows only (expert card), so it needs no badge
+function card(id, n, kicker, title, body, sources, checkedOnly = false) {
+  const ok = verified || checkedOnly;
+  return `<section class="card" data-card="${id}" data-verified="${ok}">
+    ${ok ? '' : `<span class="badge">${BADGE}</span>`}
     <p class="kicker">${esc(kicker)}</p><h1>${title}</h1>${body}
-    <footer><span>carlens beta · 출처 ${sources}개</span><span>${n}/5</span></footer></section>`;
+    <footer><span>carlens beta · 출처 ${sources}개</span><span>${n}/__TOTAL__</span></footer></section>`;
 }
 
 const bmw = sumFor('bmw-5-g60');
@@ -94,6 +97,19 @@ const cards = [
     bars([...common(benz), ...mixed(benz)].slice(0, 3), benz.N) + refNote(benz), benz.N),
   card('price', 5, '한국 트림 · 공식 가격 (백만원)', '트림별 가격과<br>후기 출처는 링크에서', `${ladder()}<p class="cta">${siteUrl ? esc(siteUrl) : 'carlens 보러 가기 → [행사 후 링크]'}</p>`, sourcesTotal),
 ];
+// D-70~D-72: one extra card from checked YouTube rows only, and only when there are at least two of them.
+// Wording is generated from channel name + item label + stance; summaries are not copied onto the card.
+const expert = commentList(path.dirname(dataDir));
+if (expert.length >= 2) {
+  const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  const obj = (w) => { const ch = [...w].reverse().find((c) => c >= '가' && c <= '힣'); return w + (ch && (ch.charCodeAt(0) - 0xac00) % 28 ? '을' : '를'); };
+  const lines = expert.slice().sort((a, b) => a.source_author.localeCompare(b.source_author, 'ko')).slice(0, 4).map((r) => `<div class="ex">
+      <b>${esc(r.source_author)}</b> <span class="dom">${esc(host(r.source_url))}</span>
+      <p>${esc(topic(r.source_author))} ${esc(obj(label(r.dimension)))} ${r.stance === 'positive' ? '좋게 봤어요' : '아쉽게 봤어요'} <span class="v ${r.stance === 'positive' ? 'p' : 'n'}">${r.stance === 'positive' ? '좋다' : '아쉽다'} 1표</span></p></div>`).join('');
+  cards.push(card('expert', 6, '전문가는 이렇게 봤어요', '영상 리뷰어가<br>짚은 포인트', `${lines}<p class="note">문장은 재서술이며 원문은 각 채널 영상에서 확인할 수 있어요.</p>`,
+    new Set(expert.map((r) => r.source_url)).size, true));
+}
+const total = cards.length;
 
 const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>carlens 카드뉴스</title><style>
 body{margin:0;background:#0f1218;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
@@ -109,9 +125,11 @@ h1{font-size:76px;line-height:1.25;margin:0 0 36px;letter-spacing:-1px;word-brea
 .ladder{margin:6px 0 10px}.lrow{display:flex;align-items:center;gap:16px;margin:0 0 16px}.ln{width:300px;text-align:right;font-size:24px;color:#cfd6e4}
 .lb{height:26px;border-radius:6px;display:block}.lb.bmw{background:#3987e5}.lb.benz{background:repeating-linear-gradient(45deg,#d95926 0 8px,#7a2a0d 8px 12px)}
 .lv{font-size:24px;color:#eef1f6}.gap{height:22px}
+.ex{border:2px solid #2a3140;border-radius:18px;padding:20px 24px;margin:0 0 18px}.ex b{font-size:30px}.ex .dom{font-size:22px;color:#a3adbf;margin-left:8px}.ex p{font-size:28px;margin:8px 0 0;color:#cfd6e4}
+.v{font-size:22px;border:2px solid;border-radius:8px;padding:0 8px;margin-left:8px}.v.p{color:#199e70}.v.n{color:#c98500}
 .cta{margin-top:auto;margin-bottom:40px;background:#4cc38a;color:#06130d;font-weight:800;font-size:34px;text-align:center;border-radius:18px;padding:26px}
 footer{position:absolute;left:80px;right:80px;bottom:60px;display:flex;justify-content:space-between;color:#a3adbf;font-size:24px}
-</style></head><body>${cards.join('\n')}</body></html>`;
+</style></head><body>${cards.map((c) => c.replace('__TOTAL__', String(total))).join('\n')}</body></html>`;
 
 mkdirSync(outDir, { recursive: true });
 for (const f of ['cardnews.html']) rmSync(path.join(outDir, f), { force: true });

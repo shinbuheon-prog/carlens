@@ -4,12 +4,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { videoList } from './lib/videos.mjs';
+import { commentList } from './lib/comments.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const page = path.join(root, 'reference', 'index.html');
-const blocks = { 'cars-data': 'data/cars.json', 'trims-data': 'data/trims_preview.json', 'reviews-data': 'data/reviews.json', 'images-data': 'data/images.json', 'labels-data': 'data/dimension_labels.json', 'edges-data': 'data/discovery_edges.json' };
+const blocks = { 'cars-data': 'data/cars.json', 'trims-data': 'data/trims_preview.json', 'reviews-data': 'data/reviews.json', 'images-data': 'data/images.json', 'labels-data': 'data/dimension_labels.json', 'edges-data': 'data/discovery_edges.json', 'disclosure-data': 'data/disclosure.json' };
 // videos-data is computed (D-55): YouTube rows of data/verified_sources.json only.
-const computed = { 'videos-data': JSON.stringify(videoList(root), null, 2) };
+// comments-data (D-70~D-72): checked YouTube rows of reviews.json whose source is in verified_sources.json.
+const computed = { 'videos-data': JSON.stringify(videoList(root), null, 2), 'comments-data': JSON.stringify(commentList(root), null, 2) };
 
 const before = readFileSync(page, 'utf8');
 let html = before;
