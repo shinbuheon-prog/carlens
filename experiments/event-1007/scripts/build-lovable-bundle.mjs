@@ -53,6 +53,9 @@ const block = (name, value) => `${name} =\n\`\`\`json\n${value}\n\`\`\``;
 const carsBlock = block('CARS', rowsJson(cars));
 const trimsBlock = block('TRIMS', rowsJson(trims));
 const labelsBlock = block('LABELS', JSON.stringify(labels));
+// r11 (D-63): next-car edges, hand-written; reasons are pasted as they are
+const edges = (() => { try { return readJson('discovery_edges.json').edges || []; } catch { return []; } })();
+const edgesBlock = block('EDGES', rowsJson(edges));
 // (c) reviews
 const reviewsBlock = reviews.length
   ? block('REVIEWS', rowsJson(reviews))
@@ -61,7 +64,8 @@ const reviewsBlock = reviews.length
 const count = (s) => [...s].length;
 const summaryLine = `CARS ${cars.length}행 · TRIMS ${trims.length}행 · LABELS ${Object.keys(labels).length}개 · REVIEWS ${reviews.length}행`
   + `${reviewsAll.length !== reviews.length ? `(human_checked:false ${reviewsAll.length - reviews.length}행 제외)` : ''}`
-  + `${reviews.length ? '' : ' (샘플 모드)'}`;
+  + `${reviews.length ? '' : ' (샘플 모드)'}`
+  + ` · EDGES ${edges.length}행`;
 
 function doc(title, parts, extra) {
   const paste = parts.join('\n\n');
@@ -89,9 +93,10 @@ const files = split
     ['paste_followups.md', doc('Lovable 붙여넣기 번들 (분할 2/2: 후속 데이터)', [
       '후속 A. 아래 TRIMS를 코드 상수로 넣고 "한국 트림 · 공식 가격" 섹션에 써 줘. 다른 섹션은 바꾸지 마.', trimsBlock,
       '후속 B. 아래 LABELS와 REVIEWS를 코드 상수로 넣고 합의 지도 규칙(첫 메시지)에 따라 표시해 줘. 다른 섹션은 바꾸지 마.', labelsBlock, reviewsBlock,
+      '후속 C. 아래 EDGES를 코드 상수로 넣고 상세 패널의 "다음에 구경할 차"에 써 줘. reason_ko는 그대로 쓴다.', edgesBlock,
     ])],
   ]
-  : [['paste_bundle.md', doc('Lovable 붙여넣기 번들', [body, carsBlock, trimsBlock, labelsBlock, reviewsBlock])]];
+  : [['paste_bundle.md', doc('Lovable 붙여넣기 번들', [body, carsBlock, trimsBlock, labelsBlock, reviewsBlock, edgesBlock])]];
 
 // Stop before writing anything when an address or key would be pasted into Lovable (G1).
 const hits = files.flatMap(([name, d]) => findSecrets(d.text).map((h) => `${name}: ${h.kind} ${h.sample}`));
