@@ -2,12 +2,12 @@
 
 > 기준 화면: `reference/index.html`, 스크린샷 `reference/screens/desktop-1280.png`·`tablet-768.png`·`mobile-390.png`.
 > 데이터: `data/cars.json`(차종 10개), `data/trims_preview.json`(D-41 공식 가격표), `data/reviews.json`·`data/images.json`(지금은 빈 배열).
-> 규칙: D-38~D-47. Supabase·로그인·서버 저장을 쓰지 않는다(D-27, D-40, D-42). 아래 ``` 블록 안만 복사한다.
+> 규칙: D-38~D-49. Supabase·로그인·서버 저장을 쓰지 않는다(D-27, D-40, D-42). 아래 ``` 블록 안만 복사한다.
 
 ```
 한국어 단일 페이지 웹앱을 만들어 줘. 제목 "carlens · 시승후기 합의 지도 (베타 실험)".
 금지: Supabase, 로그인, 서버 저장, 외부 API·폰트·이미지 CDN, 이미지 생성, 애니메이션, 총점·순위·승자·추천 표현.
-첫 로드에서 외부 네트워크 요청은 0건이어야 해(IMAGES가 비어 있는 지금 기준. 폰트도 시스템 폰트만). 모든 데이터는 아래 JSON을 코드 상수로 넣어.
+첫 로드에서 외부 네트워크 요청은 0건이어야 해(폰트도 시스템 폰트만, 이미지는 프로젝트에 포함한 파일만). 모든 데이터는 아래 JSON을 코드 상수로 넣어.
 <html lang="ko">, <meta name="robots" content="noindex">, description, og:title, og:description, og:type=website(og:image 없음).
 
 디자인: 다크. 배경 #0f1218, 카드 #171c26, 선 #2a3140, 글자 #eef1f6, 보조 #a3adbf, 강조(초록) #4cc38a, 경고(노랑) #f2b84b, 파랑 #7fb4ff. 카드 둥근 모서리 14px. 최대 폭 1120px.
@@ -21,7 +21,7 @@
    - 금액대 매칭은 price_band 값("1억 미만","1억~2억","2억 이상"), 차체는 body 배열 포함, 전기·하이브리드는 fuel 배열에 phev·electric·hybrid가 있는 차. fuel이 null인 차는 연료 필터에서 제외(D-47).
    - "N개 차종" 표시, 0개면 "조건에 맞는 차종이 없습니다. 다른 금액대를 고르거나 필터를 초기화해 보세요." 상자.
    - 카드 10개(차종 하나당 카드 하나, 합치지 마. D-46). 4열, 1000px 이하 2열.
-     위쪽 110px 칸: IMAGES에 그 차의 human_checked=true 사진이 있으면 그 사진(loading=lazy)과 카드 안에 "사진: 작성자 · 라이선스 · 출처(링크)" 표기, 없으면 회색 그라데이션 칸에 "이미지 영역 (라이선스 확인)" 글자만.
+     위쪽 110px 칸: IMAGES에 그 차의 human_checked=true 사진이 있고 image_url이 프로젝트 안 파일(상대경로 또는 data:image)이면 그 사진(loading=lazy)과 카드 안에 "사진: 작성자 · 라이선스 · 출처(링크)" 표기, 없으면 회색 그라데이션 칸에 "이미지 영역 (라이선스 확인)" 글자만.
      모델명(+세대), "시작 트림 가격원부터"(준비 중 차는 "~", 가격 null이면 "가격표 수집 전").
      consensus_ready 차: 초록 배지 "합의 보기 가능" + 짧은 출처 "공식 가격표 · 2026.09 · VAT 포함"(벤츠는 "· 2026.09.10 · VAT 미확인", 전체 문구는 title 속성) + "합의 지도 보기" 링크(#consensus로 가며 해당 탭 선택).
      coming_soon 차: 노란 테두리 버튼 "보고 싶어요 · 0" ↔ "보고 싶어요 · 1 (눌렀어요)" 토글(aria-pressed). localStorage 키 "carlens.interest.v1"에 {slug:true}, 해제하면 키 삭제(멱등). 접근 오류여도 메모리로 동작. 서버로 보내지 마.
@@ -29,9 +29,9 @@
    - 안내 문구: "보고 싶어요"는 개인 식별 없이 차종별 익명 집계로만 쓰이며 합의 결과에 영향을 주지 않는다. 숫자와 목록은 이 브라우저에만 저장된다.
    - 접이식 <details> "내 구경 목록 (N)": 내가 누른 차 이름 목록, 없으면 "아직 누른 차가 없습니다."
 3) 합의 지도(#consensus): 탭 2개(BMW 5시리즈 G60 / 벤츠 E클래스 W214, role=tab, aria-selected, ←/→ 키로 이동).
-   - 미디어 칸: 그 차의 human_checked=true IMAGES는 사진 + "사진: 작성자 · 라이선스 · 출처" 표기. REVIEWS의 source_type="youtube" 행은 "▶ 영상 불러오기: 제목 — 채널" 버튼과 출처 링크만 두고, 누른 뒤에만 https://www.youtube-nocookie.com/embed/{id} iframe을 넣어(누르기 전 YouTube 요청 금지). 둘 다 없으면 "차종 이미지 · 영상 영역 / 라이선스가 확인된 사진 또는 유튜브 임베드만" 점선 상자.
+   - 미디어 칸: 그 차의 human_checked=true IMAGES(상대경로·data:image만)는 사진 + "사진: 작성자 · 라이선스 · 출처" 표기. image_url이 http(s):// 또는 //로 시작하면 human_checked여도 그리지 마(D-48). REVIEWS의 source_type="youtube" 행은 "▶ 영상 불러오기: 제목 — 채널" 버튼과 출처 링크만 두고, 누른 뒤에만 https://www.youtube-nocookie.com/embed/{id} iframe을 넣어(누르기 전 YouTube 요청 금지). 둘 다 없으면 "차종 이미지 · 영상 영역 / 라이선스가 확인된 사진 또는 유튜브 임베드만" 점선 상자.
    - 카드 3칸: 공통 특장점(초록) / 공통 아쉬운 점(노랑) / 엇갈리는 평가(파랑). "이런 분께 맞음" 칸은 판정 규칙이 정해질 때까지 데이터가 있어도 만들지 마(D-44).
-   - REVIEWS 규칙: human_checked=true 행만 사용(false는 어디에도 표시 금지). dimension은 [RIDE, HANDLING, NVH, POWERTRAIN, EFFICIENCY, INTERIOR_QUALITY, INFOTAINMENT, SECOND_ROW, CARGO, VALUE, AS_NETWORK, RESIDUAL, PROMOTION_VOLATILITY, KR_OPTION_FIT] 중 하나만(그 외 무시). 화면에도 이 코드값을 그대로 표시(한글 이름을 만들지 마). N = 그 차의 서로 다른 source_url 수. 출처 1개 × dimension 1개 = 1표(같은 출처의 여러 행은 다수결, 동률이면 표 없음).
+   - REVIEWS 규칙: human_checked=true 행만 사용(false는 어디에도 표시 금지). dimension은 [RIDE, HANDLING, NVH, POWERTRAIN, EFFICIENCY, INTERIOR_QUALITY, INFOTAINMENT, SECOND_ROW, CARGO, VALUE, AS_NETWORK, RESIDUAL, PROMOTION_VOLATILITY, KR_OPTION_FIT] 중 하나만(그 외 무시). 화면에는 LABELS의 한글 표기를 쓰고(코드값은 title 속성에), 저장·비교는 코드값으로 해(D-49). LABELS에 없는 값은 만들지 말고 코드값을 그대로 보여 줘. 출처 1개 × dimension 1개 = 1표(같은 출처의 여러 행은 다수결). 같은 출처×dimension이 긍정·부정 동률이면 N·M 집계에서 모두 빼(동률만 낸 출처는 N에도 넣지 마, D-44). N = 표가 하나라도 있는 서로 다른 source_url 수.
      dimension에 positive 표만 있으면 특장점, negative만 있으면 아쉬운 점. M = 그 dimension의 서로 다른 출처 수. M ≥ 3(MIN_REVIEWS_FOR_DISPLAY)이면 "공통"으로 "출처 N개 중 M개"와 M/N 비율 막대, 각 출처의 한 줄 요약과 원문 링크. M < 3이면 "참고 의견 (출처 3개 미만)" 소제목 아래에 "참고 의견(출처 M개)"로 따로 표시. 공통이 하나도 없으면 "출처 3개 이상이 같은 평가를 한 항목이 아직 없습니다."
      positive와 negative가 서로 다른 출처에서 모두 있으면 엇갈리는 평가에 "좋다 출처 a개 · 아쉽다 출처 b개 (전체 N개)".
      표시할 행이 없으면 각 칸에 노란 "샘플" 배지 + "(한 줄 요약 자리)" + "출처 ○개 중 ○개 · 출처 링크 자리" + 빈 막대. 리뷰처럼 보이는 문장을 지어내지 마.
@@ -92,4 +92,7 @@ REVIEWS = []
 
 IMAGES = []
 // 한 행(D-45): {"car_slug","image_url","license","author","source_page_url","retrieved_at","human_checked":true|false}
+// D-48: 재배포를 허용하는 라이선스의 이미지만, 파일은 Lovable 에셋으로 직접 올리고 그 경로를 image_url에 쓴다. 외부 URL은 넣지 않는다. 라이선스가 불명확하면 넣지 않는다.
+
+LABELS = {"RIDE": "승차감", "HANDLING": "핸들링", "NVH": "정숙성(소음·진동)", "POWERTRAIN": "파워트레인", "EFFICIENCY": "연비·효율", "INTERIOR_QUALITY": "실내 품질", "INFOTAINMENT": "인포테인먼트", "SECOND_ROW": "2열 공간", "CARGO": "적재 공간", "VALUE": "가성비", "AS_NETWORK": "A/S 네트워크", "RESIDUAL": "잔존가치", "PROMOTION_VOLATILITY": "프로모션 변동", "KR_OPTION_FIT": "국내 옵션 적합성"}
 ```
