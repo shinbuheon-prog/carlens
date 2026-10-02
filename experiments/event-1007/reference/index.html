@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>carlens 구경 (실험)</title>
+<!-- E-track reference (D-38~D-41). Single file, no build, no network requests.
+     Data blocks below must equal ../data/cars.json and ../data/trims_preview.json (checked by tests). -->
+<style>
+  :root {
+    --bg: #ffffff; --fg: #111827; --muted: #6b7280; --line: #e5e7eb; --soft: #f9fafb;
+    --accent: #1f2937; --pos: #15803d; --neg: #b91c1c; --neu: #6b7280; --ad: #92400e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main, header, footer { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  section { padding: 40px 0; border-top: 1px solid var(--line); }
+  h1 { font-size: 28px; line-height: 1.3; margin: 0 0 12px; word-break: keep-all; }
+  h2 { font-size: 20px; margin: 0 0 16px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; word-break: keep-all; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--soft); white-space: nowrap; }
+  .badge.sample { border-color: #d1d5db; color: var(--muted); }
+  .badge.ad { border-color: var(--ad); color: var(--ad); }
+  .hero { padding: 48px 0 32px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .chip { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .card[hidden] { display: none; }
+  .card > .badge { align-self: flex-start; }
+  .card .price { font-variant-numeric: tabular-nums; }
+  .card button, .btn { font: inherit; font-size: 14px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 6px; background: #fff; cursor: pointer; align-self: flex-start; }
+  .card button[disabled], .btn[disabled] { opacity: .6; cursor: default; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab { font: inherit; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+  .tab[aria-selected="true"] { border-color: var(--accent); font-weight: 600; }
+  .map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cell { border: 1px dashed #d1d5db; border-radius: 8px; padding: 14px; min-height: 120px; }
+  .cell ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+  .media { margin-top: 12px; border: 1px dashed #d1d5db; border-radius: 8px; padding: 24px; text-align: center; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
+  .steps li { border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+  .forms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  form, .contact { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  a.btn { color: var(--fg); text-decoration: none; }
+  input[type="email"] { font: inherit; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%; }
+  label.consent { font-size: 13px; display: flex; gap: 6px; align-items: flex-start; }
+  .consent-text { font-size: 12px; color: var(--muted); background: var(--soft); padding: 8px; border-radius: 6px; }
+  .form-msg { font-size: 13px; min-height: 1em; }
+  footer { padding: 32px 16px 48px; border-top: 1px solid var(--line); }
+  @media (max-width: 760px) {
+    h1 { font-size: 22px; }
+    .map, .steps, .forms { grid-template-columns: minmax(0, 1fr); }
+    th.hide-sm, td.hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <span class="badge">실험 화면 · 서버 전송 없음</span>
+  <h1>후기마다 말이 다르다면, 공통과 엇갈림만 보세요</h1>
+  <p>국내외 리뷰를 출처와 함께 한 줄 주장으로 정리해, 리뷰어들이 어디에 동의하고 어디에서 갈리는지 보여 줍니다. 사지 않아도 괜찮아요. 차를 돌려 보며 구경하세요.</p>
+</header>
+
+<main>
+  <section id="browse" aria-labelledby="browse-title">
+    <h2 id="browse-title">구경하기</h2>
+    <div class="chips" role="group" aria-label="금액대" id="band-chips"></div>
+    <div class="chips" role="group" aria-label="차체" id="body-chips"></div>
+    <p class="muted" id="result-count" aria-live="polite"></p>
+    <div class="grid" id="cards"></div>
+    <p class="muted">"보고 싶어요"는 차종별 익명 집계로만 쓰이며 합의 결과에 영향을 주지 않습니다(D-39). 이 화면의 숫자는 이 브라우저에만 저장됩니다.</p>
+  </section>
+
+  <section id="consensus" aria-labelledby="consensus-title">
+    <h2 id="consensus-title">합의 지도</h2>
+    <div class="tabs" role="tablist" id="consensus-tabs"></div>
+    <div class="map" id="consensus-map"></div>
+    <div class="media" id="media-slot">이미지·영상 자리 — 라이선스가 확인된 이미지 또는 유튜브 임베드만 사용합니다(D-40)</div>
+  </section>
+
+  <section id="trims" aria-labelledby="trims-title">
+    <h2 id="trims-title">한국 트림·공식 가격</h2>
+    <div class="tabs" role="tablist" id="trim-tabs"></div>
+    <table>
+      <thead><tr><th>트림</th><th class="hide-sm">연료</th><th class="hide-sm">구동</th><th class="num">가격(원)</th></tr></thead>
+      <tbody id="trim-rows"></tbody>
+    </table>
+    <p class="muted" id="trim-source"></p>
+    <p class="muted">연료·구동은 공식 사양 확인 전 임시 표기입니다(트림명 규칙: xDrive·4MATIC→AWD, 그 외 RWD).</p>
+  </section>
+
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">만드는 방식</h2>
+    <ol class="steps">
+      <li><h3>1. 출처 모으기</h3><p class="muted">국내외 리뷰의 원문 링크를 등록합니다. 원문은 공개하지 않습니다.</p></li>
+      <li><h3>2. 한 줄 주장</h3><p class="muted">리뷰를 승차감·정숙성 같은 축별 한 줄 주장으로 나누고, 사람이 검수합니다.</p></li>
+      <li><h3>3. 한국 트림 연결</h3><p class="muted">해외 리뷰 차량과 한국 판매 트림의 차이를 확인합니다.</p></li>
+      <li><h3>4. 공통·엇갈림</h3><p class="muted">리뷰 한 편당 한 표로 집계해 공통점과 엇갈림을 나눕니다. 총점은 만들지 않습니다.</p></li>
+    </ol>
+  </section>
+
+  <section id="join" aria-labelledby="join-title">
+    <h2 id="join-title">함께하기</h2>
+    <div class="forms">
+      <form data-form="notify" novalidate>
+        <h3>새 차종 알림 신청</h3>
+        <input type="email" name="email" placeholder="이메일" aria-label="이메일" required>
+        <div class="consent-text">수집 항목: 이메일 · 이용 목적: 알림 발송 · 수집 주체: carlens 베타 운영자(개인 명의) · 연락처: [행사 전용 이메일 — 화면에서 입력] · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기) · 동의하지 않으면 신청할 수 없지만 합의·구경 화면은 그대로 이용할 수 있습니다.</div>
+        <label class="consent"><input type="checkbox" name="consent"> 개인정보 수집·이용에 동의합니다</label>
+        <button class="btn" type="submit">신청</button>
+        <p class="form-msg" role="status"></p>
+        <p class="muted">실제 수집은 외부 폼 링크 또는 운영과 분리된 새 Supabase 프로젝트로만 합니다(D-42). 이 참조 화면은 전송하지 않습니다.</p>
+      </form>
+      <div class="contact" data-contact="dealer">
+        <h3>딜러·메이커 문의</h3>
+        <p class="muted">메일로 보내 주세요. 이 페이지는 이메일을 수집하지 않습니다(D-42).</p>
+        <div class="consent-text">받은 메일 주소는 문의 응대에만 씁니다 · 수집 주체: carlens 베타 운영자(개인 명의) · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기).</div>
+        <a class="btn" data-mailto="dealer" href="mailto:EVENT_EMAIL_PLACEHOLDER?subject=%5Bcarlens%5D%20%EB%94%9C%EB%9F%AC%C2%B7%EB%A9%94%EC%9D%B4%EC%BB%A4%20%EB%AC%B8%EC%9D%98">메일로 문의</a>
+      </div>
+      <div class="contact" data-contact="partner">
+        <h3>튜닝·용품 업체 소개 <span class="badge ad">광고</span></h3>
+        <p class="muted">이 영역은 광고이며 합의 지도와 분리됩니다. 메일로 보내 주세요.</p>
+        <div class="consent-text">받은 메일 주소는 문의 응대에만 씁니다 · 수집 주체: carlens 베타 운영자(개인 명의) · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기).</div>
+        <a class="btn" data-mailto="partner" href="mailto:EVENT_EMAIL_PLACEHOLDER?subject=%5Bcarlens%5D%20%ED%8A%9C%EB%8B%9D%C2%B7%EC%9A%A9%ED%92%88%20%EC%97%85%EC%B2%B4%20%EC%86%8C%EA%B0%9C%20(%EA%B4%91%EA%B3%A0)">메일로 소개 문의</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="muted">광고·제휴 영역은 리뷰 합의 지도와 분리되어 있으며 합의 결과·순서에 영향을 주지 않습니다.</p>
+  <p class="muted">가격: BMW 코리아 공식 가격표 2026년 9월(VAT 포함·옵션·등록비 제외), 벤츠코리아 공식 가격표 2026.09.10(26년식, VAT 여부 미확인).</p>
+  <p class="muted">합의 지도의 내용은 모두 샘플 자리이며 실제 리뷰 문장이 아닙니다.</p>
+</footer>
+
+<script type="application/json" id="cars-data">
+{
+  "_note": "SYNTHETIC 여부: 가격은 실제 공식 가격표 값(D-41), 그 외 문구 없음. E-track 실험 데이터(D-38~D-41). 이미지는 null(D-40).",
+  "generated": "2026-10-02",
+  "cars": [
+    {
+      "slug": "bmw-5-g60",
+      "brand": "BMW",
+      "model": "BMW 5시리즈",
+      "generation": "G60",
+      "body": [
+        "세단"
+      ],
+      "body_status": "사용자 제공 값",
+      "fuel": [
+        "diesel",
+        "gasoline",
+        "phev"
+      ],
+      "price_band": "1억 미만",
+      "entry_trim": "520i",
+      "entry_price_krw": 72000000,
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "status": "consensus_ready",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "benz-e-w214",
+      "brand": "Mercedes-Benz",
+      "model": "벤츠 E클래스",
+      "generation": "W214",
+      "body": [
+        "세단"
+      ],
+      "body_status": "사용자 제공 값",
+      "fuel": [
+        "diesel",
+        "gasoline",
+        "phev"
+      ],
+      "price_band": "1억 미만",
+      "entry_trim": "E 200 AVANTGARDE",
+      "entry_price_krw": 77500000,
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)",
+      "status": "consensus_ready",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "bmw-x5",
+      "brand": "BMW",
+      "model": "BMW X5",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "body_status": "사용자 제공 값",
+      "fuel": [
+        "diesel"
+      ],
+      "price_band": "1억~2억",
+      "entry_trim": "X5 xDrive30d xLine (7인승)",
+      "entry_price_krw": 119200000,
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "bmw-7",
+      "brand": "BMW",
+      "model": "BMW 7시리즈",
+      "generation": null,
+      "body": [
+        "세단"
+      ],
+      "body_status": "사용자 제공 값",
+      "fuel": [
+        "gasoline"
+      ],
+      "price_band": "1억~2억",
+      "entry_trim": "740i xDrive M 스포츠",
+      "entry_price_krw": 177400000,
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "bmw-x7",
+      "brand": "BMW",
+      "model": "BMW X7",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "body_status": "사용자 제공 값",
+      "fuel": [
+        "gasoline"
+      ],
+      "price_band": "1억~2억",
+      "entry_trim": "X7 xDrive40i 디자인 퓨어 엑설런스 (7인승)",
+      "entry_price_krw": 154700000,
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "defender-rangerover-sport",
+      "brand": "Land Rover",
+      "model": "랜드로버 디펜더·레인지로버 스포츠",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "body_status": "일반 상식, 공식 확인 전",
+      "fuel": null,
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    },
+    {
+      "slug": "taycan-xc90",
+      "brand": "Porsche·Volvo",
+      "model": "포르쉐 타이칸·볼보 XC90",
+      "generation": null,
+      "body": [
+        "세단",
+        "SUV"
+      ],
+      "body_status": "일반 상식, 공식 확인 전",
+      "fuel": null,
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    },
+    {
+      "slug": "lexus-rx500h",
+      "brand": "Lexus",
+      "model": "렉서스 RX 500h",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "body_status": "일반 상식, 공식 확인 전",
+      "fuel": null,
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    }
+  ]
+}
+</script>
+<script type="application/json" id="trims-data">
+{
+  "_note": "SYNTHETIC 여부: 가격은 실제 공식 가격표 값(D-41), 그 외 문구 없음. E-track 실험 데이터(D-38~D-41). 이미지는 null(D-40).",
+  "generated": "2026-10-02",
+  "trims": [
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "520i",
+      "price_krw": 72000000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "520i M 스포츠",
+      "price_krw": 76100000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530i xDrive",
+      "price_krw": 86500000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530i xDrive M 스포츠",
+      "price_krw": 91200000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "523d",
+      "price_krw": 79100000,
+      "fuel": "diesel",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "523d M 스포츠",
+      "price_krw": 83300000,
+      "fuel": "diesel",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "523d xDrive",
+      "price_krw": 82200000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "523d xDrive M 스포츠",
+      "price_krw": 86300000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530e",
+      "price_krw": 91500000,
+      "fuel": "phev",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530e M 스포츠",
+      "price_krw": 94800000,
+      "fuel": "phev",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530e xDrive M 스포츠",
+      "price_krw": 98000000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530e xDrive M 스포츠 프로",
+      "price_krw": 101200000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "550e xDrive M 스포츠 프로",
+      "price_krw": 116700000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 200 AVANTGARDE",
+      "price_krw": 77500000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 200 EXCLUSIVE",
+      "price_krw": 77500000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 200 AMG Line",
+      "price_krw": 81000000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 220 d 4MATIC EXCLUSIVE",
+      "price_krw": 87200000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 300 4MATIC EXCLUSIVE",
+      "price_krw": 94800000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 300 4MATIC AMG Line",
+      "price_krw": 99000000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 350 e 4MATIC EXCLUSIVE",
+      "price_krw": 100000000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 450 4MATIC AMG Line",
+      "price_krw": 116000000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 450 4MATIC EXCLUSIVE",
+      "price_krw": 129600000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  var cars = JSON.parse(document.getElementById('cars-data').textContent).cars;
+  var trims = JSON.parse(document.getElementById('trims-data').textContent).trims;
+
+  // ---------- storage (D-39: per browser, per car, once). Works even if storage throws.
+  var KEY = 'carlens.interest.v1';
+  var memory = {};
+  function loadInterest() {
+    try { return JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return memory; }
+  }
+  function saveInterest(state) {
+    memory = state;
+    try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* keep in memory */ }
+  }
+
+  function won(n) { return n == null ? '가격표 수집 전' : n.toLocaleString('ko-KR') + '원'; }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ---------- browse: chips + cards
+  var BANDS = ['전체', '1억 미만', '1억~2억', '2억 이상'];
+  var BODIES = ['전체', '세단', 'SUV'];
+  var filter = { band: '전체', body: '전체' };
+
+  function chipRow(container, values, key) {
+    values.forEach(function (v) {
+      var b = el('button', { type: 'button', 'class': 'chip', 'data-chip': key, 'data-value': v, 'aria-pressed': String(v === filter[key]) }, v);
+      b.addEventListener('click', function () {
+        filter[key] = v;
+        container.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.value === v)); });
+        applyFilter();
+      });
+      container.appendChild(b);
+    });
+  }
+
+  function renderCards() {
+    var wrap = document.getElementById('cards');
+    var interest = loadInterest();
+    cars.forEach(function (c) {
+      var card = el('article', { 'class': 'card', 'data-slug': c.slug, 'data-band': c.price_band || '', 'data-body': (c.body || []).join(',') });
+      card.appendChild(el('span', { 'class': 'badge' }, c.status === 'consensus_ready' ? '합의 지도 있음' : '정리 예정'));
+      card.appendChild(el('h3', null, c.model + (c.generation ? ' (' + c.generation + ')' : '')));
+      card.appendChild(el('p', { 'class': 'muted' }, (c.body || []).join('·') + (c.entry_trim ? ' · 시작 트림 ' + c.entry_trim : '')));
+      card.appendChild(el('p', { 'class': 'price' }, c.entry_price_krw == null ? '가격표 수집 전' : '시작가 ' + won(c.entry_price_krw)));
+      card.appendChild(el('p', { 'class': 'muted' }, c.price_source_note));
+      if (c.status === 'coming_soon') {
+        var pressed = !!interest[c.slug];
+        var btn = el('button', { type: 'button', 'data-interest': c.slug }, pressed ? '보고 싶어요 · 1 (눌렀어요)' : '보고 싶어요 · 0');
+        if (pressed) btn.disabled = true;
+        btn.addEventListener('click', function () {
+          var state = loadInterest();
+          if (state[c.slug]) return;
+          state[c.slug] = true;
+          saveInterest(state);
+          btn.textContent = '보고 싶어요 · 1 (눌렀어요)';
+          btn.disabled = true;
+          console.log('[local interest]', c.slug, 1);
+        });
+        card.appendChild(btn);
+      } else {
+        var a = el('a', { href: '#consensus', 'data-open': c.slug }, '합의 지도 보기');
+        a.addEventListener('click', function () { selectConsensus(c.slug); });
+        card.appendChild(a);
+      }
+      wrap.appendChild(card);
+    });
+  }
+
+  function applyFilter() {
+    var shown = 0;
+    document.querySelectorAll('#cards .card').forEach(function (card) {
+      var okBand = filter.band === '전체' || card.dataset.band === filter.band;
+      var okBody = filter.body === '전체' || card.dataset.body.split(',').indexOf(filter.body) >= 0;
+      card.hidden = !(okBand && okBody);
+      if (!card.hidden) shown++;
+    });
+    document.getElementById('result-count').textContent = shown + '개 차종';
+  }
+
+  // ---------- consensus map (all SAMPLE placeholders, no review text)
+  var ready = cars.filter(function (c) { return c.status === 'consensus_ready'; });
+  var CELLS = ['공통 특장점', '공통 아쉬운 점', '엇갈리는 평가', '이런 분께 맞음'];
+  function selectConsensus(slug) {
+    document.querySelectorAll('#consensus-tabs .tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.slug === slug)); });
+    var map = document.getElementById('consensus-map');
+    map.innerHTML = '';
+    var car = ready.filter(function (c) { return c.slug === slug; })[0];
+    CELLS.forEach(function (title) {
+      var cell = el('div', { 'class': 'cell', 'data-cell': title });
+      var h = el('h3', null, title + ' ');
+      h.appendChild(el('span', { 'class': 'badge sample' }, '샘플'));
+      cell.appendChild(h);
+      cell.appendChild(el('p', { 'class': 'muted' }, car.model + ' — 승인된 리뷰 주장이 연결되면 출처 링크와 함께 표시됩니다.'));
+      var ul = el('ul');
+      ul.appendChild(el('li', null, '샘플 자리'));
+      ul.appendChild(el('li', null, '샘플 자리'));
+      cell.appendChild(ul);
+      map.appendChild(cell);
+    });
+  }
+  ready.forEach(function (c, i) {
+    var t = el('button', { type: 'button', role: 'tab', 'class': 'tab', 'data-slug': c.slug, 'aria-selected': String(i === 0) }, c.model);
+    t.addEventListener('click', function () { selectConsensus(c.slug); });
+    document.getElementById('consensus-tabs').appendChild(t);
+  });
+
+  // ---------- KR trims and official prices
+  function selectTrims(slug) {
+    document.querySelectorAll('#trim-tabs .tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.slug === slug)); });
+    var body = document.getElementById('trim-rows');
+    body.innerHTML = '';
+    var rows = trims.filter(function (t) { return t.car_slug === slug; });
+    rows.forEach(function (t) {
+      var tr = el('tr', { 'data-trim': t.trim_name });
+      tr.appendChild(el('td', null, t.trim_name));
+      tr.appendChild(el('td', { 'class': 'hide-sm' }, t.fuel));
+      tr.appendChild(el('td', { 'class': 'hide-sm' }, t.drivetrain));
+      tr.appendChild(el('td', { 'class': 'num' }, won(t.price_krw)));
+      body.appendChild(tr);
+    });
+    document.getElementById('trim-source').textContent = rows.length ? '출처: ' + rows[0].price_source_note : '';
+  }
+  ready.forEach(function (c, i) {
+    var t = el('button', { type: 'button', role: 'tab', 'class': 'tab', 'data-slug': c.slug, 'aria-selected': String(i === 0) }, c.model);
+    t.addEventListener('click', function () { selectTrims(c.slug); });
+    document.getElementById('trim-tabs').appendChild(t);
+  });
+
+  // ---------- forms: validate locally, never send
+  document.querySelectorAll('form[data-form]').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = f.querySelector('.form-msg');
+      var email = f.email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = '이메일 형식을 확인해 주세요.'; return; }
+      if (!f.consent.checked) { msg.textContent = '개인정보 수집·이용에 동의해야 신청할 수 있습니다.'; return; }
+      msg.textContent = '리허설 화면입니다. 서버로 전송되지 않았습니다.';
+    });
+  });
+
+  chipRow(document.getElementById('band-chips'), BANDS, 'band');
+  chipRow(document.getElementById('body-chips'), BODIES, 'body');
+  renderCards();
+  applyFilter();
+  if (ready.length) { selectConsensus(ready[0].slug); selectTrims(ready[0].slug); }
+})();
+</script>
+</body>
+</html>

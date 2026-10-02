@@ -214,6 +214,15 @@
 |---|---|---|---|---|---|---|
 | T-L1 | Lovable 스파이크: 공개 비교 페이지 1개를 Lovable(TanStack Start, SSR)로 만들어 SSR 출력·메타·sitemap·JSON-LD·301·재검증(ISR 대체 가능 여부) 확인 (D-27) | CC + H | 스파이크 보고서, 공개 사이트 이전 여부 결정(D-xx) | 30일 게이트 통과 후에만 착수. 로컬 또는 별도 스테이징 Supabase에서만, 운영 프로젝트 공유 금지 | 30일 Go 판정 | blocked (30일 게이트 대기) |
 
+#### E-track (행사 실험, Phase 2+, D-38~D-41) — V1 범위 밖, experiments/event-1007/ 에만
+| # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
+|---|---|---|---|---|---|---|
+| T-E1 | 실험 결정 기록 + 데이터(cars.json 8행, trims_preview.json BMW 13·벤츠 9행) | CC | docs/00 D-38~D-41, experiments/event-1007/data/*.json | 가격은 D-41 공식 가격표 값만, 이미지 null | — | done |
+| T-E2 | 참조 구현(단일 HTML, 빌드 없음) + Playwright 스크린샷·동작 테스트 | CC | experiments/event-1007/reference/ | 1280·390에서 가로 스크롤 없음, 칩 필터·보고 싶어요 테스트 통과, 서버 전송 없음 | T-E1 | done |
+| T-E3 | Lovable 프롬프트 팩(첫 프롬프트, 후속 5, 대체 2, 2시간 진행표, 선택 백엔드 안) | CC | experiments/event-1007/lovable/*.md | D-27·D-40 규칙 반영(운영 Supabase 미공유, service-role 미사용) | T-E1 | done |
+| T-E4 | 리허설 1회(프롬프트 팩으로 2시간 안에 구현·배포 가능한지) | H | timeline_2h.md 리허설 기록 표 | 막힌 점 기록 | T-E3 | hold (사람 리허설 대기) |
+| T-E5 | 10/07 Bloom x Lovable 행사 구현·배포 | H | Lovable 공개 URL | D-40 위반 0(가짜 후기·AI 차량 이미지·광고 미표기 없음) | T-E4 | hold (10/07 행사 대기) |
+
 ## E. 세션 로그
 | 세션 | 날짜 | 상태 | 변경 요약 | 테스트 | 다음 |
 |---|---|---|---|---|---|
@@ -244,6 +253,7 @@
 | 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
 | 2026-10-02 | 3 전 | §K D-14·D-16 결정됨, D-28~D-34 추가(결정됨), §L C-15 추가, T3.3 seed.ts 범위 정정, T3.4·§G middleware.ts → proxy.ts | Session 3 사전 점검 결정 승인(00_DECISIONS ba442a2). Next.js 16에서 middleware.ts 파일 규약이 proxy.ts로 바뀜(설치된 Next 문서 확인). 티켓 03의 seed 범위 문구보다 계획서 §C·§F가 정본 |
 | 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
+| 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -381,9 +391,9 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-32 | INGEST_EXECUTION_ROLE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 사용자 JWT로 EDITOR 확인 후 수집은 service role(SYSTEM), 요청자는 workflow_runs에 기록하되 HUMAN 아님 |
 | D-33 | SEED_EMPTY_PRICE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim은 넣고 가격 행만 건너뛰며 경고 |
 | D-34 | RAW_RETENTION_ENFORCEMENT | S3 | **결정됨** (2026-10-02, 00_DECISIONS). V1은 만료 목록 출력 수동 스크립트 |
-| D-35 | PRICE_BASIS | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 공식 권장소비자가격, VAT 포함, 원 단위 정수, KRW. 옵션·등록비용·프로모션 제외. valid_from = 가격표 기준월 1일 |
+| D-35 | PRICE_BASIS | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 공식 권장소비자가격, 원 단위 정수, KRW. 옵션·등록비용·프로모션 제외. valid_from = 가격표 기준월 1일. VAT는 가격표에 명시된 경우에만 포함으로 기록, 미명시(벤츠 2026.09.10)는 확인 전 가격 빈칸(D-33) |
 | D-36 | V1_SEED_SCOPE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). G60 세단 내연·PHEV 13개 트림(520i~550e) + W214 세단 트림. i5·M5·투어링은 V1 시드 제외(30일 확장 후보) |
-| D-37 | TRIM_ATTRIBUTE_RULE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim_name 공식 표기 그대로, powertrain_json은 fuel만, drivetrain은 xDrive 유무로 임시 판정(verified_at 전 확인), 패키지는 trim_name에만, 가격 행 source_id·verified_at은 trim과 동일 |
+| D-37 | TRIM_ATTRIBUTE_RULE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim_name 공식 표기 그대로, powertrain_json은 fuel만, drivetrain은 xDrive 또는 4MATIC이면 AWD 그 외 RWD(공식 사양 확인 전 임시, verified_at 전 확인), 패키지는 trim_name에만, 가격 행 source_id·verified_at은 trim과 동일 |
 
 ## L. DOC_CONFLICT
 

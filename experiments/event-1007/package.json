@@ -1,0 +1,12 @@
+{
+  "name": "carlens-event-1007",
+  "private": true,
+  "type": "module",
+  "description": "E-track experiment (D-38~D-41). Isolated from the pnpm workspace; uses npm in this folder only.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}
