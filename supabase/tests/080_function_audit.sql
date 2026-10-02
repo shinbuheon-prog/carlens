@@ -2,7 +2,7 @@
 -- Structural checks catch new functions/attachments; behavioural checks fire every
 -- shared trigger on every table it is attached to.
 begin;
-select plan(16);
+select plan(19);
 
 -- 1) SECURITY DEFINER functions: fixed search_path, no EXECUTE for anon / PUBLIC
 create temp table secdef as
@@ -14,9 +14,16 @@ select set_eq('select proname::text from secdef',
   array['app_config_num', 'check_publish_gate', 'content_hash', 'current_app_role',
         'is_admin', 'is_editor', 'publish_gate_report', 'transition'],
   'known SECURITY DEFINER functions (a new one must be reviewed and added here)');
+-- 0013: search_path = public, pg_temp (pg_temp explicitly last)
 select is((select count(*)::int from secdef s join pg_proc p on p.oid = s.oid
-           where not coalesce(p.proconfig @> array['search_path=public'], false)),
-  0, 'every SECURITY DEFINER function pins search_path=public');
+           where not coalesce(p.proconfig @> array['search_path=public, pg_temp'], false)),
+  0, 'every SECURITY DEFINER function pins search_path = public, pg_temp');
+select is((select count(*)::int from secdef s join pg_proc p on p.oid = s.oid
+           cross join lateral (select c from unnest(p.proconfig) c where c like 'search_path=%') sp
+           where (string_to_array(replace(substr(sp.c, length('search_path=') + 1), ' ', ''), ','))[
+                   cardinality(string_to_array(replace(substr(sp.c, length('search_path=') + 1), ' ', ''), ','))]
+                 <> 'pg_temp'),
+  0, 'pg_temp is the last search_path entry of every SECURITY DEFINER function');
 select is((select count(*)::int from secdef where has_function_privilege('anon', oid, 'execute')),
   0, 'anon has no EXECUTE on any SECURITY DEFINER function');
 select is((select count(*)::int from secdef s join pg_proc p on p.oid = s.oid
@@ -135,6 +142,26 @@ select throws_ok(
 select lives_ok(
   format($$delete from trim_mappings where id = %L$$, (select v from fx where k = 'mapping')),
   'deleting the whole mapping cascades its rows without a trigger error');
+
+-- 0013 behaviour: a caller's temp `approvals` cannot shadow the real table inside transition()
+insert into fx values ('shadow_editor', tests.create_user('EDITOR'));
+insert into contents (page_type, generation_ids, slug, canonical_path, body)
+  values ('VEHICLE_HUB', array[(select v from fx where k = 'gen')], 's', '/syn/shadow', '{"sections":[]}');
+insert into fx select 'shadow_content', id from contents where canonical_path = '/syn/shadow';
+select tests.force_status('contents', (select v from fx where k = 'shadow_content'), 'REVIEW_REQUIRED');
+select is(
+  tests.run_as('authenticated', (select v from fx where k = 'shadow_editor'), format(
+    $$create temp table approvals (entity_type text, entity_id uuid, stage text,
+                                   decision approval_decision, entity_hash text, created_at timestamptz);
+      insert into approvals values ('content', %1$L, 'REVIEW_REQUIRED', 'APPROVE', %2$L, now());
+      select transition('content', %1$L, 'APPROVED', 'HUMAN', %3$L)$$,
+    (select v from fx where k = 'shadow_content'),
+    content_hash((select v from fx where k = 'shadow_content')),
+    (select v from fx where k = 'shadow_editor'))),
+  'VALID_APPROVAL_NOT_FOUND',
+  'EDITOR''s temp table `approvals` with a matching APPROVE is ignored; transition() reads public.approvals');
+select is((select status::text from contents where id = (select v from fx where k = 'shadow_content')),
+  'REVIEW_REQUIRED', 'content was not approved through the shadow table');
 
 select * from finish();
 rollback;
