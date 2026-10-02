@@ -1,0 +1,204 @@
+{
+  "_note": "SYNTHETIC 여부: 가격은 실제 공식 가격표 값(D-41), 그 외 문구 없음. E-track 실험 데이터(D-38~D-41). 이미지는 null(D-40).",
+  "generated": "2026-10-02",
+  "trims": [
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "520i",
+      "price_krw": 72000000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "520i M 스포츠",
+      "price_krw": 76100000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530i xDrive",
+      "price_krw": 86500000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530i xDrive M 스포츠",
+      "price_krw": 91200000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "523d",
+      "price_krw": 79100000,
+      "fuel": "diesel",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "523d M 스포츠",
+      "price_krw": 83300000,
+      "fuel": "diesel",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "523d xDrive",
+      "price_krw": 82200000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "523d xDrive M 스포츠",
+      "price_krw": 86300000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530e",
+      "price_krw": 91500000,
+      "fuel": "phev",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530e M 스포츠",
+      "price_krw": 94800000,
+      "fuel": "phev",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530e xDrive M 스포츠",
+      "price_krw": 98000000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "530e xDrive M 스포츠 프로",
+      "price_krw": 101200000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "bmw-5-g60",
+      "trim_name": "550e xDrive M 스포츠 프로",
+      "price_krw": 116700000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 200 AVANTGARDE",
+      "price_krw": 77500000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 200 EXCLUSIVE",
+      "price_krw": 77500000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 200 AMG Line",
+      "price_krw": 81000000,
+      "fuel": "gasoline",
+      "drivetrain": "RWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 220 d 4MATIC EXCLUSIVE",
+      "price_krw": 87200000,
+      "fuel": "diesel",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 300 4MATIC EXCLUSIVE",
+      "price_krw": 94800000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 300 4MATIC AMG Line",
+      "price_krw": 99000000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 350 e 4MATIC EXCLUSIVE",
+      "price_krw": 100000000,
+      "fuel": "phev",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 450 4MATIC AMG Line",
+      "price_krw": 116000000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    },
+    {
+      "car_slug": "benz-e-w214",
+      "trim_name": "E 450 4MATIC EXCLUSIVE",
+      "price_krw": 129600000,
+      "fuel": "gasoline",
+      "drivetrain": "AWD",
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)",
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"
+    }
+  ]
+}

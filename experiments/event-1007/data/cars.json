@@ -1,0 +1,157 @@
+{
+  "_note": "SYNTHETIC 여부: 가격은 실제 공식 가격표 값(D-41), 그 외 문구 없음. E-track 실험 데이터(D-38~D-41). 이미지는 null(D-40).",
+  "generated": "2026-10-02",
+  "cars": [
+    {
+      "slug": "bmw-5-g60",
+      "brand": "BMW",
+      "model": "BMW 5시리즈",
+      "generation": "G60",
+      "body": [
+        "세단"
+      ],
+      "fuel": [
+        "diesel",
+        "gasoline",
+        "phev"
+      ],
+      "price_band": "1억 미만",
+      "entry_trim": "520i",
+      "entry_price_krw": 72000000,
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "status": "consensus_ready",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "benz-e-w214",
+      "brand": "Mercedes-Benz",
+      "model": "벤츠 E클래스",
+      "generation": "W214",
+      "body": [
+        "세단"
+      ],
+      "fuel": [
+        "diesel",
+        "gasoline",
+        "phev"
+      ],
+      "price_band": "1억 미만",
+      "entry_trim": "E 200 AVANTGARDE",
+      "entry_price_krw": 77500000,
+      "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)",
+      "status": "consensus_ready",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "bmw-x5",
+      "brand": "BMW",
+      "model": "BMW X5",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "fuel": [
+        "diesel"
+      ],
+      "price_band": "1억~2억",
+      "entry_trim": "X5 xDrive30d xLine (7인승)",
+      "entry_price_krw": 119200000,
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "bmw-7",
+      "brand": "BMW",
+      "model": "BMW 7시리즈",
+      "generation": null,
+      "body": [
+        "세단"
+      ],
+      "fuel": [
+        "gasoline"
+      ],
+      "price_band": "1억~2억",
+      "entry_trim": "740i xDrive M 스포츠",
+      "entry_price_krw": 177400000,
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "bmw-x7",
+      "brand": "BMW",
+      "model": "BMW X7",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "fuel": [
+        "gasoline"
+      ],
+      "price_band": "1억~2억",
+      "entry_trim": "X7 xDrive40i 디자인 퓨어 엑설런스 (7인승)",
+      "entry_price_krw": 154700000,
+      "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
+    },
+    {
+      "slug": "defender-rangerover-sport",
+      "brand": "Land Rover",
+      "model": "랜드로버 디펜더·레인지로버 스포츠",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "fuel": null,
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    },
+    {
+      "slug": "taycan-xc90",
+      "brand": "Porsche·Volvo",
+      "model": "포르쉐 타이칸·볼보 XC90",
+      "generation": null,
+      "body": [
+        "세단",
+        "SUV"
+      ],
+      "fuel": null,
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    },
+    {
+      "slug": "lexus-rx500h",
+      "brand": "Lexus",
+      "model": "렉서스 RX 500h",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "fuel": null,
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    }
+  ]
+}
