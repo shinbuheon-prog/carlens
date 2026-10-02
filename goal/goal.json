@@ -79,7 +79,7 @@
       "id": "S8",
       "ticket": "08",
       "branch": "v1/s08-evidence",
-      "status": "todo",
+      "status": "done",
       "title": "근거 서랍 · 이벤트",
       "routes": [
         "/compare/g60-vs-w214",

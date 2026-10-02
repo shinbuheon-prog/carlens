@@ -1,0 +1,26 @@
+[
+  {
+    "route": "/compare/g60-vs-w214",
+    "w": 1280,
+    "status": 200,
+    "file": "after-compare_g60_vs_w214-1280.png"
+  },
+  {
+    "route": "/privacy",
+    "w": 1280,
+    "status": 200,
+    "file": "after-privacy-1280.png"
+  },
+  {
+    "route": "/compare/g60-vs-w214",
+    "w": 390,
+    "status": 200,
+    "file": "after-compare_g60_vs_w214-390.png"
+  },
+  {
+    "route": "/privacy",
+    "w": 390,
+    "status": 200,
+    "file": "after-privacy-390.png"
+  }
+]
