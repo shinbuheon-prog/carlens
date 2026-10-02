@@ -1,7 +1,7 @@
 // Validate reviews.json / reviews.draft.json (D-44, D-50).
 // Usage: node scripts/validate-reviews.mjs [file ...] [--checked-only]
 //   no file -> data/reviews.json and data/reviews.draft.json (if present)
-// Exit code 1 when any file has errors. Warnings (ties, source_type format) do not fail.
+// Exit code 1 when any file has errors. Warnings (same-source ties) do not fail.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -11,8 +11,8 @@ export const REQUIRED = ['car_slug', 'claim_summary_ko', 'dimension', 'stance', 
   'source_title', 'source_author', 'published_at', 'retrieved_at', 'human_checked'];
 export const KR_DIMENSIONS = ['AS_NETWORK', 'RESIDUAL', 'PROMOTION_VOLATILITY', 'KR_OPTION_FIT'];
 export const SUMMARY_MAX_CHARS = 120;
-// reviews.json format in lovable/first_prompt.md (blog | youtube); others are reported as warnings.
-export const KNOWN_SOURCE_TYPES = ['blog', 'youtube'];
+// D-51: allowed source_type values; anything else is an error.
+export const SOURCE_TYPES = ['blog', 'youtube', 'community', 'article', 'survey'];
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
@@ -54,17 +54,10 @@ export function validateRows(rows, ctx) {
       errors.push(`${at}: claim_summary_ko is ${[...r.claim_summary_ko].length} chars (max ${SUMMARY_MAX_CHARS})`);
     }
     if (typeof r.human_checked !== 'boolean') errors.push(`${at}: human_checked must be true or false`);
-  });
-  // source_type format note, one line per value
-  const otherTypes = new Map();
-  rows.forEach((r) => {
-    if (r && r.source_type !== undefined && !KNOWN_SOURCE_TYPES.includes(r.source_type)) {
-      otherTypes.set(r.source_type, (otherTypes.get(r.source_type) || 0) + 1);
+    if ('source_type' in r && !SOURCE_TYPES.includes(r.source_type)) {
+      errors.push(`${at}: source_type ${JSON.stringify(r.source_type)} must be one of ${SOURCE_TYPES.join('|')} (D-51)`);
     }
   });
-  for (const [t, n] of otherTypes) {
-    warnings.push(`source_type ${JSON.stringify(t)} in ${n} row(s) is not blog|youtube (format note, not an error)`);
-  }
   // tie warning: same (source_url, dimension) has both stances
   const byKey = new Map();
   rows.forEach((r) => {
