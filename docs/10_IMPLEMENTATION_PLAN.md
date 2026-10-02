@@ -219,7 +219,7 @@
 |---|---|---|---|---|---|---|
 | T-E1 | 실험 결정 기록 + 데이터(cars.json 8행, trims_preview.json BMW 13·벤츠 9행) | CC | docs/00 D-38~D-41, experiments/event-1007/data/*.json | 가격은 D-41 공식 가격표 값만, 이미지 null | — | done |
 | T-E2 | 참조 구현(단일 HTML, 빌드 없음) + Playwright 스크린샷·동작 테스트 | CC | experiments/event-1007/reference/ | 1280·390에서 가로 스크롤 없음, 칩 필터·보고 싶어요 테스트 통과, 서버 전송 없음 | T-E1 | done |
-| T-E3 | Lovable 프롬프트 팩(첫 프롬프트, 후속 5, 대체 2, 2시간 진행표, 선택 백엔드 안) | CC | experiments/event-1007/lovable/*.md | D-27·D-40 규칙 반영(운영 Supabase 미공유, service-role 미사용) | T-E1 | done (r2: 참조 화면 전 섹션 + 목업 비교 5라운드, Playwright 19/19 / r3: D-44~D-47 반영, 카드 10개, 참고 의견·이미지 렌더링, Playwright 22/22) |
+| T-E3 | Lovable 프롬프트 팩(첫 프롬프트, 후속 5, 대체 2, 2시간 진행표, 선택 백엔드 안) | CC | experiments/event-1007/lovable/*.md | D-27·D-40 규칙 반영(운영 Supabase 미공유, service-role 미사용) | T-E1 | done (r2: 참조 화면 전 섹션 + 목업 비교 5라운드, Playwright 19/19 / r3: D-44~D-47 반영, 카드 10개, 참고 의견·이미지 렌더링, Playwright 22/22 / r4: D-48·D-49 반영, 한글 표기, 외부 URL 이미지 차단, 동률 출처 N 제외, Playwright 24/24) |
 | T-E4 | 리허설 1회(프롬프트 팩으로 2시간 안에 구현·배포 가능한지) | H | timeline_2h.md 리허설 기록 표 | 막힌 점 기록 | T-E3 | hold (사람 리허설 대기) |
 | T-E5 | 10/07 Bloom x Lovable 행사 구현·배포 | H | Lovable 공개 URL | D-40 위반 0(가짜 후기·AI 차량 이미지·광고 미표기 없음) | T-E4 | hold (10/07 행사 대기) |
 
@@ -256,6 +256,7 @@
 | 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 | 2026-10-02 | E-track r2 | T-E3 결과 갱신(참조 화면 전 섹션 구현, reviews.json 렌더링 규칙, 목업 비교 5라운드) | Lovable 리허설 기준 화면을 명세 전 섹션으로 완성. 목업 v2 모바일 PNG가 없어 v2 HTML을 390px로 렌더링해 대신 비교 |
 | 2026-10-02 | E-track r3 | 00에 D-44~D-47 추가, T-E3 결과 갱신 | 공통 표시 기준(MIN_REVIEWS_FOR_DISPLAY 재사용)·이미지 형식·차종 단위 관심·연료 규칙을 사람이 결정. 합친 카드 2개를 차종별로 분리해 10개 |
+| 2026-10-02 | E-track r4 | 00 D-44·D-47 문구 보정, D-48·D-49 추가, T-E3 결과 갱신 | 동률 처리를 화면 기준으로 명확히(N·M 모두 제외), 이미지는 재배포 허용 파일만 포함(첫 로드 외부 요청 0건 유지), dimension 한글 표기 확정 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
