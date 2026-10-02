@@ -1,0 +1,111 @@
+// Build the Lovable paste bundle from lovable/first_prompt.md and the current data files (D-52 rehearsal).
+// Usage: node scripts/build-lovable-bundle.mjs [--split] [--prompt <file>] [--data <dir>] [--out <dir>]
+//   default: --prompt lovable/first_prompt.md --data data --out lovable/dist (git-ignored, never committed)
+//   writes paste_bundle.md; with --split, paste_bundle.md keeps the prompt body + CARS and
+//   paste_followups.md carries TRIMS, LABELS and REVIEWS as follow-up messages.
+// REVIEWS: only human_checked:true rows; when there are none the bundle says "후기 데이터 없음, 샘플 모드".
+// Aborts without writing when an email address or key-like string would end up in the bundle.
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { findSecrets } from './lib/secrets.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Split hint only. Lovable's actual prompt limit is not confirmed; this number is an arbitrary threshold.
+const SPLIT_HINT_CHARS = 12000;
+
+function fail(msg) { console.error(`build-lovable-bundle: ${msg}`); process.exit(1); }
+function opt(args, name, fallback) {
+  const i = args.indexOf(name);
+  if (i < 0) return fallback;
+  if (!args[i + 1] || args[i + 1].startsWith('--')) fail(`${name} needs a value`);
+  return args[i + 1];
+}
+
+const args = process.argv.slice(2);
+const split = args.includes('--split');
+const promptFile = path.resolve(opt(args, '--prompt', path.join(ROOT, 'lovable', 'first_prompt.md')));
+const dataDir = path.resolve(opt(args, '--data', path.join(ROOT, 'data')));
+const outDir = path.resolve(opt(args, '--out', path.join(ROOT, 'lovable', 'dist')));
+const readJson = (f) => JSON.parse(readFileSync(path.join(dataDir, f), 'utf8'));
+
+// (a) prompt body: the first ``` block of first_prompt.md, up to its embedded data (the "CARS =" line).
+const promptSrc = readFileSync(promptFile, 'utf8').replace(/\r\n/g, '\n');
+const fence = promptSrc.match(/```\n([\s\S]*?)\n```/);
+if (!fence) fail(`no \`\`\` block in ${promptFile}`);
+const body = fence[1].split(/\n(?=CARS =)/)[0].trimEnd();
+
+// (b) data blocks. Same fields as first_prompt.md uses.
+const CAR_FIELDS = ['slug', 'model', 'generation', 'body', 'body_status', 'fuel', 'fuel_status', 'price_band',
+  'entry_trim', 'entry_price_krw', 'price_source_note', 'status'];
+const TRIM_FIELDS = ['car_slug', 'trim_name', 'price_krw', 'fuel', 'drivetrain', 'price_source_note'];
+const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k] ?? null]));
+const rowsJson = (rows) => `[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]`;
+
+const cars = readJson('cars.json').cars.map((c) => pick(c, CAR_FIELDS));
+const trims = readJson('trims_preview.json').trims.map((t) => pick(t, TRIM_FIELDS));
+const labels = readJson('dimension_labels.json');
+const reviewsAll = readJson('reviews.json');
+if (!Array.isArray(reviewsAll)) fail('data/reviews.json must be a JSON array');
+const reviews = reviewsAll.filter((r) => r && r.human_checked === true);
+
+const block = (name, value) => `${name} =\n\`\`\`json\n${value}\n\`\`\``;
+const carsBlock = block('CARS', rowsJson(cars));
+const trimsBlock = block('TRIMS', rowsJson(trims));
+const labelsBlock = block('LABELS', JSON.stringify(labels));
+// (c) reviews
+const reviewsBlock = reviews.length
+  ? block('REVIEWS', rowsJson(reviews))
+  : 'REVIEWS = []\n후기 데이터 없음, 샘플 모드. 합의 지도의 각 칸은 "샘플" 자리로 둔다(D-50).';
+
+const count = (s) => [...s].length;
+const summaryLine = `CARS ${cars.length}행 · TRIMS ${trims.length}행 · LABELS ${Object.keys(labels).length}개 · REVIEWS ${reviews.length}행`
+  + `${reviewsAll.length !== reviews.length ? `(human_checked:false ${reviewsAll.length - reviews.length}행 제외)` : ''}`
+  + `${reviews.length ? '' : ' (샘플 모드)'}`;
+
+function doc(title, parts, extra) {
+  const paste = parts.join('\n\n');
+  const n = count(paste);
+  const over = n > SPLIT_HINT_CHARS;
+  const head = [
+    `<!-- ${title} · scripts/build-lovable-bundle.mjs가 만든 파일. 커밋하지 않는다(lovable/dist/는 .gitignore). -->`,
+    `# ${title}`,
+    '',
+    `- 글자 수: ${n.toLocaleString('ko-KR')}자 (붙여 넣을 부분, 분할 권장 기준(임의) ${SPLIT_HINT_CHARS.toLocaleString('ko-KR')}자${over ? ' 초과' : ' 이하'})`,
+    `- 데이터: ${summaryLine}`,
+    ...(extra ? [`- ${extra}`] : []),
+    '',
+    '아래 선 다음부터 끝까지 그대로 붙여 넣는다.',
+    '',
+    '---',
+    '',
+  ];
+  return { text: `${head.join('\n')}${paste}\n`, chars: n, over };
+}
+
+const files = split
+  ? [
+    ['paste_bundle.md', doc('Lovable 붙여넣기 번들 (분할 1/2: 본문 + CARS)', [body, carsBlock], '이어서 paste_followups.md의 후속 메시지를 순서대로 보낸다.')],
+    ['paste_followups.md', doc('Lovable 붙여넣기 번들 (분할 2/2: 후속 데이터)', [
+      '후속 A. 아래 TRIMS를 코드 상수로 넣고 "한국 트림 · 공식 가격" 섹션에 써 줘. 다른 섹션은 바꾸지 마.', trimsBlock,
+      '후속 B. 아래 LABELS와 REVIEWS를 코드 상수로 넣고 합의 지도 규칙(첫 메시지)에 따라 표시해 줘. 다른 섹션은 바꾸지 마.', labelsBlock, reviewsBlock,
+    ])],
+  ]
+  : [['paste_bundle.md', doc('Lovable 붙여넣기 번들', [body, carsBlock, trimsBlock, labelsBlock, reviewsBlock])]];
+
+// Stop before writing anything when an address or key would be pasted into Lovable (G1).
+const hits = files.flatMap(([name, d]) => findSecrets(d.text).map((h) => `${name}: ${h.kind} ${h.sample}`));
+if (hits.length) {
+  hits.forEach((h) => console.error(`  ✗ ${h}`));
+  fail(`email or key pattern found (${hits.length}); nothing written`);
+}
+
+mkdirSync(outDir, { recursive: true });
+// A previous --split run must not leave a stale followups file next to a single bundle.
+if (!split) rmSync(path.join(outDir, 'paste_followups.md'), { force: true });
+for (const [name, d] of files) {
+  writeFileSync(path.join(outDir, name), d.text);
+  console.log(`build-lovable-bundle: ${path.relative(process.cwd(), path.join(outDir, name))} — ${d.chars.toLocaleString('ko-KR')}자`);
+  if (d.over) console.warn(`  ! 분할 권장 기준(임의) ${SPLIT_HINT_CHARS.toLocaleString('ko-KR')}자를 넘는다${split ? '' : '. --split 사용을 고려'}. Lovable 한도는 확인되지 않은 값이다.`);
+}
+console.log(`  ${summaryLine}`);
