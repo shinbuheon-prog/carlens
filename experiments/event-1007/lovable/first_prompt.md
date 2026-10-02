@@ -1,70 +1,87 @@
 # 첫 프롬프트 (Lovable에 그대로 붙여 넣기)
 
-> 출처: `experiments/event-1007/data/cars.json`, `trims_preview.json` (D-41 공식 가격표). 참조 화면: `reference/index.html`, `reference/screens/*.png`.
-> 이 프롬프트는 Supabase·로그인·서버 저장을 쓰지 않는다(D-27, D-40). 아래 ``` 블록 안만 복사한다.
+> 기준 화면: `reference/index.html`, 스크린샷 `reference/screens/desktop-1280.png`·`tablet-768.png`·`mobile-390.png`.
+> 데이터: `data/cars.json`, `data/trims_preview.json`(D-41 공식 가격표), `data/reviews.json`(지금은 빈 배열).
+> Supabase·로그인·서버 저장을 쓰지 않는다(D-27, D-40, D-42). 아래 ``` 블록 안만 복사한다.
 
 ```
-한국어 단일 페이지 웹앱을 만들어 줘. 이름: "carlens 구경 (실험)". 차를 살 생각이 없어도 돌려 보며 구경하는 페이지야.
-Supabase, 로그인, 서버 저장, 외부 API, 이미지 생성은 쓰지 마. 모든 데이터는 아래 JSON을 코드에 상수로 넣어.
-차량 사진·AI 생성 이미지·아이콘 일러스트를 넣지 마. 애니메이션 없이 깔끔한 데이터 화면(흰 배경, 회색 선, 둥근 칩)으로.
-<head>에 <meta name="robots" content="noindex">를 넣어.
+한국어 단일 페이지 웹앱을 만들어 줘. 제목 "carlens · 시승후기 합의 지도 (베타 실험)".
+금지: Supabase, 로그인, 서버 저장, 외부 API·폰트·이미지 CDN, 이미지 생성, 차량 사진, 애니메이션, 총점·순위·승자·추천 표현.
+첫 로드에서 외부 네트워크 요청은 0건이어야 해(폰트도 시스템 폰트만). 모든 데이터는 아래 JSON을 코드 상수로 넣어.
+<html lang="ko">, <meta name="robots" content="noindex">, description, og:title, og:description, og:type=website(og:image 없음).
 
-섹션 순서(위에서 아래):
-1) 히어로: 제목 "후기마다 말이 다르다면, 공통과 엇갈림만 보세요". 부제 1문장: 국내외 리뷰를 출처와 함께 한 줄 주장으로 정리해 어디에 동의하고 어디에서 갈리는지 보여 준다. 작은 배지 "실험 화면 · 서버 전송 없음".
-2) 구경하기: 칩 두 줄. 금액대 [전체, 1억 미만, 1억~2억, 2억 이상], 차체 [전체, 세단, SUV]. 두 필터는 AND로 동작하고 "N개 차종"을 표시.
-   카드 8개(CARS). 카드: 상태 배지(consensus_ready="합의 지도 있음", coming_soon="정리 예정"), 모델명(+세대), 차체·시작 트림, "시작가 72,000,000원" 형식(가격 null이면 "가격표 수집 전"), price_source_note를 작은 회색 글씨로.
-   coming_soon 카드에는 "보고 싶어요 · 0" 버튼. 누르면 "보고 싶어요 · 1 (눌렀어요)"로 바뀌고 비활성. 브라우저당 차종별 1회만, localStorage 키 "carlens.interest.v1"에 {slug:true} 저장. localStorage 접근이 실패해도 화면은 정상이고 메모리로만 동작.
-   카드 아래 안내: "보고 싶어요"는 차종별 익명 집계로만 쓰이며 합의 결과에 영향을 주지 않는다. 숫자는 이 브라우저에만 저장된다.
-   consensus_ready 카드에는 "합의 지도 보기" 링크(아래 합의 지도 섹션으로 이동하고 해당 탭 선택).
-3) 합의 지도: consensus_ready 차종 2개 탭. 2x2 칸: 공통 특장점 / 공통 아쉬운 점 / 엇갈리는 평가 / 이런 분께 맞음. 각 칸 제목 옆에 "샘플" 배지, 본문은 "{모델} — 승인된 리뷰 주장이 연결되면 출처 링크와 함께 표시됩니다." 와 "샘플 자리" 2줄. 실제 리뷰처럼 보이는 문장을 지어내지 마.
-   아래에 점선 상자: "이미지·영상 자리 — 라이선스가 확인된 이미지 또는 유튜브 임베드만 사용합니다".
-4) 한국 트림·공식 가격: 같은 2개 탭. 표 [트림, 연료, 구동, 가격(원)] — TRIMS에서 car_slug로 거른다. 표 아래 출처(해당 차종 price_source_note)와 "연료·구동은 공식 사양 확인 전 임시 표기입니다". 모바일(<760px)에서는 연료·구동 열을 숨긴다.
-5) 만드는 방식 4단계 카드: 출처 모으기 → 한 줄 주장(사람 검수) → 한국 트림 연결 → 공통·엇갈림(리뷰 한 편당 한 표, 총점 없음).
-6) 함께하기: 카드 3개.
-   (a) 새 차종 알림 신청: 이메일 입력, 동의 안내 박스("수집 항목: 이메일 · 이용 목적: 알림 발송 · 수집 주체: carlens 베타 운영자(개인 명의) · 연락처: [행사 전용 이메일 — Lovable 화면에서 입력] · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기) · 동의하지 않으면 신청할 수 없지만 합의·구경 화면은 그대로 이용할 수 있습니다"), "개인정보 수집·이용에 동의합니다" 체크박스, 신청 버튼. 제출 시 이메일 형식과 동의를 검사하고, 통과하면 "리허설 화면입니다. 서버로 전송되지 않았습니다."만 표시. 아무 데도 보내지 마.
-       서버 수집은 운영과 분리된 새 Supabase 프로젝트 또는 외부 폼 링크로만 한다. 리허설 1차는 카드 아래에 "외부 폼 링크 자리(EVENT_FORM_URL_PLACEHOLDER)" 텍스트만 둔다.
-   (b) 딜러·메이커 문의: 이메일 입력칸 없이 "메일로 문의" 버튼 하나. 링크는 mailto:EVENT_EMAIL_PLACEHOLDER?subject=[carlens] 딜러·메이커 문의 (제목은 URL 인코딩). 안내: "받은 메일 주소는 문의 응대에만 씁니다 · 수집 주체: carlens 베타 운영자(개인 명의) · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기)".
-   (c) 튜닝·용품 업체 소개: 제목 옆 "광고" 배지, 이메일 입력칸 없이 "메일로 소개 문의" 버튼. 링크는 mailto:EVENT_EMAIL_PLACEHOLDER?subject=[carlens] 튜닝·용품 업체 소개 (광고). (b)와 같은 안내 + "이 영역은 광고이며 합의 지도와 분리됩니다".
-   EVENT_EMAIL_PLACEHOLDER는 그대로 두고, 실제 주소는 나중에 화면에서 직접 바꾼다.
-7) 푸터: "광고·제휴 영역은 리뷰 합의 지도와 분리되어 있으며 합의 결과·순서에 영향을 주지 않습니다." / 가격 출처 2줄 / "합의 지도의 내용은 모두 샘플 자리이며 실제 리뷰 문장이 아닙니다."
+디자인: 다크. 배경 #0f1218, 카드 #171c26, 선 #2a3140, 글자 #eef1f6, 보조 #a3adbf, 강조(초록) #4cc38a, 경고(노랑) #f2b84b, 파랑 #7fb4ff. 카드 둥근 모서리 14px. 최대 폭 1120px.
+접근성: 모든 버튼·칩·탭·링크 버튼은 높이 44px 이상, :focus-visible 초록 3px 외곽선, 이메일 입력에 보이는 <label>.
 
-반응형: 1280px과 390px 모두 가로 스크롤이 없어야 해. 카드는 auto-fill 그리드(최소 240px), 모바일에서 2x2 칸·4단계·폼은 1열.
+섹션 순서:
+0) 상단 네비: 로고 "car"+초록 "lens"(#top), 링크 구경(#browse)·합의 지도(#consensus)·공식 가격(#trims)·함께하기(#join).
+1) 히어로: 배지 "베타 실험 · BMW 5시리즈(G60) · 벤츠 E클래스(W214) · 서버 전송 없음", 제목 "후기마다 말이 다르다면,<br><초록>공통과 엇갈림</초록>만 보세요", 설명 1문장(출처와 함께 한 줄씩 정리, 사람이 확인한 것만). CTA 2개: "차종 구경하기"→#browse(초록), "새 후기 알림 받기"→#notify.
+2) 구경(#browse): 제목 "오늘은 어떤 차를 구경할까요?". 칩 한 줄: [1억원 미만][1억~2억원][2억원 이상] | [SUV][세단][전기·하이브리드] + "필터 초기화" 링크 버튼.
+   - 금액대는 하나만 선택(다시 누르면 해제), 차체도 하나만, 전기·하이브리드는 켜고 끄기. 세 조건은 AND. 칩은 aria-pressed로 상태 표시.
+   - 금액대 매칭은 price_band 값("1억 미만","1억~2억","2억 이상"), 차체는 body 배열 포함, 전기·하이브리드는 fuel 배열에 phev/ev/hybrid가 있는 차.
+   - "N개 차종" 표시, 0개면 "조건에 맞는 차종이 없습니다. 다른 금액대를 고르거나 필터를 초기화해 보세요." 상자 표시.
+   - 카드(4열, 1000px 이하 2열): 위쪽 110px 회색 그라데이션 칸에 "이미지 영역 (라이선스 확인)" 글자만, 모델명(+세대), "시작 트림 가격원부터"(준비 중 차는 "~", 가격 null이면 "가격표 수집 전").
+     consensus_ready 차: 초록 배지 "합의 보기 가능" + 짧은 출처 "공식 가격표 · 2026.09 · VAT 포함"(벤츠는 "· 2026.09.10 · VAT 미확인", 전체 문구는 title 속성) + "합의 지도 보기" 링크(#consensus로 가며 해당 탭 선택).
+     coming_soon 차: 노란 테두리 버튼 "보고 싶어요 · 0" ↔ "보고 싶어요 · 1 (눌렀어요)" 토글(aria-pressed). localStorage 키 "carlens.interest.v1"에 {slug:true}. 접근 오류여도 메모리로 동작하고 화면이 깨지지 않아야 해. 서버로 보내지 마.
+     body_status가 "일반 상식, 공식 확인 전"이면 "차체 SUV (일반 상식, 공식 확인 전)"처럼 작은 글씨로.
+   - 안내 문구: "보고 싶어요"는 개인 식별 없이 차종별 익명 집계로만 쓰이며 합의 결과에 영향을 주지 않는다. 숫자와 목록은 이 브라우저에만 저장된다.
+   - 접이식 <details> "내 구경 목록 (N)": 내가 누른 차 이름 목록, 없으면 "아직 누른 차가 없습니다."
+3) 합의 지도(#consensus): 탭 2개(BMW 5시리즈 G60 / 벤츠 E클래스 W214, role=tab, aria-selected, ←/→ 키로 이동).
+   - 영상 칸: REVIEWS 중 해당 차의 source_type="youtube" 행이 있으면 "▶ 영상 불러오기: 제목 — 채널" 버튼과 출처 링크만 보여 주고, 버튼을 누른 뒤에만 https://www.youtube-nocookie.com/embed/{id} iframe을 넣어. 누르기 전에는 YouTube에 요청하지 마. 없으면 "차종 이미지 · 영상 영역 / 라이선스가 확인된 사진 또는 유튜브 임베드만" 점선 상자.
+   - 카드 4칸: 공통 특장점(초록) / 공통 아쉬운 점(노랑) / 엇갈리는 평가(파랑) / 이런 분께 맞음.
+   - REVIEWS 규칙: human_checked=true 행만 사용(false는 어디에도 표시 금지). dimension은 [RIDE, HANDLING, NVH, POWERTRAIN, EFFICIENCY, INTERIOR_QUALITY, INFOTAINMENT, SECOND_ROW, CARGO, VALUE, AS_NETWORK, RESIDUAL, PROMOTION_VOLATILITY, KR_OPTION_FIT] 중 하나만(그 외 무시). N = 그 차의 서로 다른 source_url 수. 출처 1개 × dimension 1개 = 1표(같은 출처의 여러 행은 다수결, 동률이면 표 없음).
+     dimension에 positive 표만 있으면 공통 특장점, negative만 있으면 공통 아쉬운 점에 "출처 N개 중 M개"(M = 그 dimension의 서로 다른 출처 수)와 M/N 비율 막대, 각 출처의 한 줄 요약과 원문 링크. positive와 negative가 서로 다른 출처에서 모두 있으면 엇갈리는 평가에 "좋다 출처 a개 · 아쉽다 출처 b개 (전체 N개)".
+     표시할 행이 없으면 각 칸에 노란 "샘플" 배지 + "(한 줄 요약 자리)" + "출처 ○개 중 ○개 · 출처 링크 자리" + 빈 막대. "이런 분께 맞음"은 아직 규칙이 없어 항상 샘플 자리. 리뷰처럼 보이는 문장을 지어내지 마.
+4) 한국 트림 · 공식 가격(#trims): "가격표 기준월: 2026년 9월". 연료 칩 [전체][가솔린][디젤][PHEV] + "가격 낮은 순" 토글. 두 차 표를 나란히(820px 이하 1열): 트림 / 연료 / 구동 / 가격(원). 560px 이하에서 연료·구동 열 숨김. 표 아래 각 차 price_source_note. 전체 주석: 옵션·등록비 제외 · 사전 예고 없이 변경될 수 있음 · 벤츠 가격표는 VAT 표기가 없어 VAT 여부 미확인 · 연료·구동은 공식 사양 확인 전 임시 표기.
+5) 이렇게 만듭니다: 4단계 카드 1 수집 / 2 구조화 / 3 사람 확인 / 4 게시·갱신(출처 하나는 항목당 한 표, 총점 없음).
+6) 함께하기(#join): 카드 3개.
+   (a) #notify 새 후기 알림: <label>이메일</label> 입력, 동의 상자("수집 항목: 이메일 · 이용 목적: 알림 발송 · 수집 주체: carlens 베타 운영자(개인 명의) · 연락처: [행사 전용 이메일 — 화면에서 입력] · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기) · 동의하지 않으면 신청할 수 없지만 합의·구경 화면은 그대로 이용할 수 있습니다" + "개인정보 안내 전문" #privacy 링크), "개인정보 수집·이용에 동의합니다" 체크박스, "알림 신청" 버튼. 제출 시 형식·동의만 검사하고 "리허설 화면입니다. 서버로 전송되지 않았습니다."만 표시. 카드 아래: 실제 수집은 외부 폼 링크(EVENT_FORM_URL_PLACEHOLDER) 또는 운영과 분리된 새 Supabase 프로젝트로만.
+   (b) 딜러·메이커 문의: 입력칸 없음. "메일로 문의" 버튼 = mailto:EVENT_EMAIL_PLACEHOLDER?subject=[carlens] 딜러·메이커 문의(URL 인코딩). 안내: 받은 메일 주소는 문의 응대에만 · 수집 주체 carlens 베타 운영자(개인 명의) · 보유 기간 [결정 필요].
+   (c) 튜닝·용품 업체 소개 + 노란 "광고" 배지: 입력칸 없음. "메일로 소개 문의" 버튼 = mailto:EVENT_EMAIL_PLACEHOLDER?subject=[carlens] 튜닝·용품 업체 소개 (광고). (b)와 같은 안내 + "광고는 합의 결과와 분리됩니다".
+   EVENT_EMAIL_PLACEHOLDER는 그대로 둬. 실제 주소는 나중에 화면에서 직접 바꾼다.
+7) 개인정보 안내(#privacy): 수집 항목(이메일, 알림 신청에서만) / 수집·이용 목적(알림 발송과 문의 응대) / 수집 주체(carlens 베타 운영자, 개인 명의, 회사 명의 아님) / 연락처([행사 전용 이메일 — 화면에서 입력]) / 보유 기간([결정 필요] — 베타 종료 시 또는 수신 거부 시 즉시 파기) / 동의 거부(합의·구경 화면 이용 가능) / 연결 범위(V1 서비스 DB와 연결하지 않음, 문의는 메일로만).
+8) 푸터: "합의 결과는 광고·제휴와 무관하게 같은 규칙으로 산출합니다. 광고 영역은 합의 지도와 분리되어 있으며 결과·순서에 영향을 주지 않습니다." / 원문 복사 없이 요약과 링크만, 사람이 확인하지 않은 요약은 표시하지 않음 / 가격 출처 2줄 / 개인정보 안내 링크 · © carlens beta.
+
+반응형: 1280·768·390px 모두 가로 스크롤 없음.
 
 CARS =
 [
-{"slug": "bmw-5-g60", "model": "BMW 5시리즈", "generation": "G60", "body": ["세단"], "price_band": "1억 미만", "entry_trim": "520i", "entry_price_krw": 72000000, "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)", "status": "consensus_ready"},
-{"slug": "benz-e-w214", "model": "벤츠 E클래스", "generation": "W214", "body": ["세단"], "price_band": "1억 미만", "entry_trim": "E 200 AVANTGARDE", "entry_price_krw": 77500000, "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)", "status": "consensus_ready"},
-{"slug": "bmw-x5", "model": "BMW X5", "generation": null, "body": ["SUV"], "price_band": "1억~2억", "entry_trim": "X5 xDrive30d xLine (7인승)", "entry_price_krw": 119200000, "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)", "status": "coming_soon"},
-{"slug": "bmw-7", "model": "BMW 7시리즈", "generation": null, "body": ["세단"], "price_band": "1억~2억", "entry_trim": "740i xDrive M 스포츠", "entry_price_krw": 177400000, "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)", "status": "coming_soon"},
-{"slug": "bmw-x7", "model": "BMW X7", "generation": null, "body": ["SUV"], "price_band": "1억~2억", "entry_trim": "X7 xDrive40i 디자인 퓨어 엑설런스 (7인승)", "entry_price_krw": 154700000, "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)", "status": "coming_soon"},
-{"slug": "defender-rangerover-sport", "model": "랜드로버 디펜더·레인지로버 스포츠", "generation": null, "body": ["SUV"], "price_band": null, "entry_trim": null, "entry_price_krw": null, "price_source_note": "가격표 수집 전", "status": "coming_soon"},
-{"slug": "taycan-xc90", "model": "포르쉐 타이칸·볼보 XC90", "generation": null, "body": ["세단", "SUV"], "price_band": null, "entry_trim": null, "entry_price_krw": null, "price_source_note": "가격표 수집 전", "status": "coming_soon"},
-{"slug": "lexus-rx500h", "model": "렉서스 RX 500h", "generation": null, "body": ["SUV"], "price_band": null, "entry_trim": null, "entry_price_krw": null, "price_source_note": "가격표 수집 전", "status": "coming_soon"}
+{"slug": "bmw-5-g60", "model": "BMW 5시리즈", "generation": "G60", "body": ["세단"], "body_status": "사용자 제공 값", "fuel": ["diesel", "gasoline", "phev"], "price_band": "1억 미만", "entry_trim": "520i", "entry_price_krw": 72000000, "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)", "status": "consensus_ready"},
+{"slug": "benz-e-w214", "model": "벤츠 E클래스", "generation": "W214", "body": ["세단"], "body_status": "사용자 제공 값", "fuel": ["diesel", "gasoline", "phev"], "price_band": "1억 미만", "entry_trim": "E 200 AVANTGARDE", "entry_price_krw": 77500000, "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)", "status": "consensus_ready"},
+{"slug": "bmw-x5", "model": "BMW X5", "generation": null, "body": ["SUV"], "body_status": "사용자 제공 값", "fuel": ["diesel"], "price_band": "1억~2억", "entry_trim": "X5 xDrive30d xLine (7인승)", "entry_price_krw": 119200000, "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)", "status": "coming_soon"},
+{"slug": "bmw-7", "model": "BMW 7시리즈", "generation": null, "body": ["세단"], "body_status": "사용자 제공 값", "fuel": ["gasoline"], "price_band": "1억~2억", "entry_trim": "740i xDrive M 스포츠", "entry_price_krw": 177400000, "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)", "status": "coming_soon"},
+{"slug": "bmw-x7", "model": "BMW X7", "generation": null, "body": ["SUV"], "body_status": "사용자 제공 값", "fuel": ["gasoline"], "price_band": "1억~2억", "entry_trim": "X7 xDrive40i 디자인 퓨어 엑설런스 (7인승)", "entry_price_krw": 154700000, "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)", "status": "coming_soon"},
+{"slug": "defender-rangerover-sport", "model": "랜드로버 디펜더·레인지로버 스포츠", "generation": null, "body": ["SUV"], "body_status": "일반 상식, 공식 확인 전", "fuel": null, "price_band": null, "entry_trim": null, "entry_price_krw": null, "price_source_note": "가격표 수집 전", "status": "coming_soon"},
+{"slug": "taycan-xc90", "model": "포르쉐 타이칸·볼보 XC90", "generation": null, "body": ["세단", "SUV"], "body_status": "일반 상식, 공식 확인 전", "fuel": null, "price_band": null, "entry_trim": null, "entry_price_krw": null, "price_source_note": "가격표 수집 전", "status": "coming_soon"},
+{"slug": "lexus-rx500h", "model": "렉서스 RX 500h", "generation": null, "body": ["SUV"], "body_status": "일반 상식, 공식 확인 전", "fuel": null, "price_band": null, "entry_trim": null, "entry_price_krw": null, "price_source_note": "가격표 수집 전", "status": "coming_soon"}
 ]
 
 TRIMS =
 [
-{"car_slug": "bmw-5-g60", "trim_name": "520i", "price_krw": 72000000, "fuel": "gasoline", "drivetrain": "RWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "520i M 스포츠", "price_krw": 76100000, "fuel": "gasoline", "drivetrain": "RWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "530i xDrive", "price_krw": 86500000, "fuel": "gasoline", "drivetrain": "AWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "530i xDrive M 스포츠", "price_krw": 91200000, "fuel": "gasoline", "drivetrain": "AWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "523d", "price_krw": 79100000, "fuel": "diesel", "drivetrain": "RWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "523d M 스포츠", "price_krw": 83300000, "fuel": "diesel", "drivetrain": "RWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "523d xDrive", "price_krw": 82200000, "fuel": "diesel", "drivetrain": "AWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "523d xDrive M 스포츠", "price_krw": 86300000, "fuel": "diesel", "drivetrain": "AWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "530e", "price_krw": 91500000, "fuel": "phev", "drivetrain": "RWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "530e M 스포츠", "price_krw": 94800000, "fuel": "phev", "drivetrain": "RWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "530e xDrive M 스포츠", "price_krw": 98000000, "fuel": "phev", "drivetrain": "AWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "530e xDrive M 스포츠 프로", "price_krw": 101200000, "fuel": "phev", "drivetrain": "AWD"},
-{"car_slug": "bmw-5-g60", "trim_name": "550e xDrive M 스포츠 프로", "price_krw": 116700000, "fuel": "phev", "drivetrain": "AWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 200 AVANTGARDE", "price_krw": 77500000, "fuel": "gasoline", "drivetrain": "RWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 200 EXCLUSIVE", "price_krw": 77500000, "fuel": "gasoline", "drivetrain": "RWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 200 AMG Line", "price_krw": 81000000, "fuel": "gasoline", "drivetrain": "RWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 220 d 4MATIC EXCLUSIVE", "price_krw": 87200000, "fuel": "diesel", "drivetrain": "AWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 300 4MATIC EXCLUSIVE", "price_krw": 94800000, "fuel": "gasoline", "drivetrain": "AWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 300 4MATIC AMG Line", "price_krw": 99000000, "fuel": "gasoline", "drivetrain": "AWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 350 e 4MATIC EXCLUSIVE", "price_krw": 100000000, "fuel": "phev", "drivetrain": "AWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 450 4MATIC AMG Line", "price_krw": 116000000, "fuel": "gasoline", "drivetrain": "AWD"},
-{"car_slug": "benz-e-w214", "trim_name": "E 450 4MATIC EXCLUSIVE", "price_krw": 129600000, "fuel": "gasoline", "drivetrain": "AWD"}
+{"car_slug": "bmw-5-g60", "trim_name": "520i", "price_krw": 72000000, "fuel": "gasoline", "drivetrain": "RWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "520i M 스포츠", "price_krw": 76100000, "fuel": "gasoline", "drivetrain": "RWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "530i xDrive", "price_krw": 86500000, "fuel": "gasoline", "drivetrain": "AWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "530i xDrive M 스포츠", "price_krw": 91200000, "fuel": "gasoline", "drivetrain": "AWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "523d", "price_krw": 79100000, "fuel": "diesel", "drivetrain": "RWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "523d M 스포츠", "price_krw": 83300000, "fuel": "diesel", "drivetrain": "RWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "523d xDrive", "price_krw": 82200000, "fuel": "diesel", "drivetrain": "AWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "523d xDrive M 스포츠", "price_krw": 86300000, "fuel": "diesel", "drivetrain": "AWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "530e", "price_krw": 91500000, "fuel": "phev", "drivetrain": "RWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "530e M 스포츠", "price_krw": 94800000, "fuel": "phev", "drivetrain": "RWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "530e xDrive M 스포츠", "price_krw": 98000000, "fuel": "phev", "drivetrain": "AWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "530e xDrive M 스포츠 프로", "price_krw": 101200000, "fuel": "phev", "drivetrain": "AWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "bmw-5-g60", "trim_name": "550e xDrive M 스포츠 프로", "price_krw": 116700000, "fuel": "phev", "drivetrain": "AWD", "price_source_note": "BMW 코리아 공식 가격표 2026년 9월. VAT 포함·옵션·등록비 제외 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 200 AVANTGARDE", "price_krw": 77500000, "fuel": "gasoline", "drivetrain": "RWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 200 EXCLUSIVE", "price_krw": 77500000, "fuel": "gasoline", "drivetrain": "RWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 200 AMG Line", "price_krw": 81000000, "fuel": "gasoline", "drivetrain": "RWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 220 d 4MATIC EXCLUSIVE", "price_krw": 87200000, "fuel": "diesel", "drivetrain": "AWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 300 4MATIC EXCLUSIVE", "price_krw": 94800000, "fuel": "gasoline", "drivetrain": "AWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 300 4MATIC AMG Line", "price_krw": 99000000, "fuel": "gasoline", "drivetrain": "AWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 350 e 4MATIC EXCLUSIVE", "price_krw": 100000000, "fuel": "phev", "drivetrain": "AWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 450 4MATIC AMG Line", "price_krw": 116000000, "fuel": "gasoline", "drivetrain": "AWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"},
+{"car_slug": "benz-e-w214", "trim_name": "E 450 4MATIC EXCLUSIVE", "price_krw": 129600000, "fuel": "gasoline", "drivetrain": "AWD", "price_source_note": "벤츠코리아 공식 가격표 2026.09.10, 26년식. VAT 여부 미확인 (D-41)"}
 ]
+
+REVIEWS = []
+// 형식(한 행): {"car_slug","claim_summary_ko"(원문 복사 없이 한 줄 요약),"dimension","stance":"positive|negative","source_url","source_type":"blog|youtube","source_title","source_author","published_at","retrieved_at","human_checked":true|false}
 ```
