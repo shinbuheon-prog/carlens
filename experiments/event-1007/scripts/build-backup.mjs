@@ -1,7 +1,9 @@
 // Backup deploy file for when the Lovable deploy fails (D-53): reference/index.html as one self-contained HTML.
-// Usage: [EVENT_EMAIL=...] [BETA_END=...] node scripts/build-backup.mjs [--out <file>]
+// Usage: [EVENT_EMAIL=...] [BETA_END=...] node scripts/build-backup.mjs [--out <file>] [--page <html> --data <dir>]
 //   default --out dist/carlens-single.html (dist/ is git-ignored, never committed)
-//   1. runs embed-data.mjs so the current data/*.json is in the page
+//   --page/--data: build from another page and audit against another data folder (tests use FIXTURE copies)
+//   1. runs embed-data.mjs so the current data/*.json is in the page (skipped with --page)
+//      Photos with human_checked:true and a relative path are inlined as data: URIs so the file stays single.
 //   2. EVENT_EMAIL replaces EVENT_EMAIL_PLACEHOLDER and the contact slot "[행사 전용 이메일 — 화면에서 입력]".
 //      The value is never printed; logs show it masked. Unset -> placeholder stays, warning only.
 //   3. BETA_END replaces the "[결정 필요]" slot (retention until the beta ends, D-43). Unset -> warning only.
@@ -21,14 +23,44 @@ const args = process.argv.slice(2);
 const outIdx = args.indexOf('--out');
 if (outIdx >= 0 && (!args[outIdx + 1] || args[outIdx + 1].startsWith('--'))) fail('--out needs a file path');
 const out = path.resolve(outIdx >= 0 ? args[outIdx + 1] : path.join(ROOT, 'dist', 'carlens-single.html'));
+const optArg = (name) => {
+  const i = args.indexOf(name);
+  if (i < 0) return null;
+  if (!args[i + 1] || args[i + 1].startsWith('--')) fail(`${name} needs a path`);
+  return path.resolve(args[i + 1]);
+};
+const pageArg = optArg('--page');
+const dataArg = optArg('--data');
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const count = (s, sub) => s.split(sub).length - 1;
 
-const embed = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'embed-data.mjs')], { cwd: ROOT, encoding: 'utf8' });
-if (embed.status !== 0) fail(`embed-data failed: ${(embed.stderr || embed.stdout).trim()}`);
-console.log(`build-backup: ${embed.stdout.trim()}`);
+const pagePath = pageArg || path.join(ROOT, 'reference', 'index.html');
+if (!pageArg) {
+  const embed = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'embed-data.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  if (embed.status !== 0) fail(`embed-data failed: ${(embed.stderr || embed.stdout).trim()}`);
+  console.log(`build-backup: ${embed.stdout.trim()}`);
+}
 
-let html = readFileSync(path.join(ROOT, 'reference', 'index.html'), 'utf8');
+let html = readFileSync(pagePath, 'utf8');
+
+// D-54: checked photos become data: URIs (unchecked rows stay as they are and are never rendered).
+const imgRe = /(<script type="application\/json" id="images-data">\r?\n)([\s\S]*?)(\r?\n<\/script>)/;
+const imgBlock = html.match(imgRe);
+if (imgBlock) {
+  const rows = JSON.parse(imgBlock[2]);
+  let inlined = 0;
+  for (const r of rows) {
+    if (r && r.human_checked === true && typeof r.image_url === 'string' && !/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(r.image_url)) {
+      const file = path.resolve(path.dirname(pagePath), r.image_url);
+      const type = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' }[path.extname(file).toLowerCase()];
+      if (!type) fail(`unsupported image type: ${r.image_url}`);
+      r.image_url = `data:${type};base64,${readFileSync(file).toString('base64')}`;
+      inlined++;
+    }
+  }
+  html = html.replace(imgRe, (_, a, _b, c) => a + JSON.stringify(rows, null, 2) + c);
+  console.log(`  ✓ 확인된 사진 ${inlined}장을 파일 안에 포함`);
+}
 
 const email = (process.env.EVENT_EMAIL || '').trim();
 if (email) {
@@ -64,7 +96,7 @@ writeFileSync(out, html);
 console.log(`build-backup: ${path.relative(process.cwd(), out)} (${[...html].length.toLocaleString('ko-KR')}자)`);
 
 const auditDir = path.join(path.dirname(out), 'audit');
-const audit = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'audit-url.mjs'), out, '--out', auditDir], {
+const audit = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'audit-url.mjs'), out, '--out', auditDir, ...(dataArg ? ['--data', dataArg] : [])], {
   cwd: ROOT, encoding: 'utf8', env: { ...process.env, AUDIT_ALLOW_EMAIL: email },
 });
 const auditOut = (audit.stdout || '') + (audit.stderr || '');
