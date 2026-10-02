@@ -124,10 +124,52 @@
   .privacy dd { margin: 0; color: var(--soft); word-break: keep-all; }
   footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 22px 0 40px; font-size: 13px; color: var(--mu); }
   footer p { margin: 0 0 6px; word-break: keep-all; }
+  /* r10: sample flag, spec cards, evidence path, split bars, video cards, price ladder, demo flow */
+  .sample-flag { display: inline-block; font-size: 13px; color: var(--wa); border: 1px dashed #6b5420; background: #2a2312; border-radius: 99px; padding: 4px 12px; margin: 0 0 12px; word-break: keep-all; }
+  .sample-flag[hidden] { display: none; }
+  .car .ph.spec { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 14px; text-align: left; background: linear-gradient(135deg, #1a2030, #202838); }
+  .spec .spec-name { color: var(--tx); font-size: 14px; font-weight: 700; }
+  .spec .spec-row { font-size: 12px; color: var(--mu); }
+  .spec .pill { margin-top: 4px; }
+  .ev-btn { min-height: 44px; padding: 6px 0; border: 0; background: transparent; color: var(--bl); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+  .evidence { margin-top: 14px; background: var(--card); border: 1px solid var(--chip-on-line); border-radius: 14px; padding: 16px; }
+  .evidence[hidden] { display: none; }
+  .evidence .ev-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .evidence h3 { margin: 0; }
+  .ev-path { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+  .ev-path > li { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .ev-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--soft); }
+  .ev-steps li { position: relative; padding: 8px 10px; background: #121721; border-radius: 8px; word-break: keep-all; min-width: 0; overflow-wrap: anywhere; }
+  .ev-steps li b { display: block; font-size: 11px; color: var(--mu); font-weight: 600; }
+  .ev-steps a { color: var(--bl); }
+  .country { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; margin-left: 6px; color: var(--soft); }
+  .status-ok { color: var(--ac); } .status-pending { color: var(--wa); }
+  .split { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: #232b3a; margin-top: 6px; }
+  .split .p { background: #199e70; } .split .n { background: #c98500; }
+  .num-label { font-size: 12px; color: var(--soft); font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .card.g .bar i { background: #199e70; } .card.y .bar i { background: #c98500; }
+  .vid-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card); color: var(--soft); font-size: 14px; }
+  .vid-card b { display: block; color: var(--tx); font-size: 15px; }
+  .ladder { margin: 0 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    --lad-tx: #eef1f6; --lad-mu: #a3adbf; --lad-grid: #2a3140; --lad-bmw: #3987e5; --lad-benz: #d95926; --lad-hatch: #7a2a0d; }
+  .ladder[data-theme="light"] { background: #ffffff; border-color: #d5dae3; color: #1b2230;
+    --lad-tx: #1b2230; --lad-mu: #5a6475; --lad-grid: #e3e7ee; --lad-hatch: #ffd9c7; }
+  .ladder figcaption { color: var(--lad-tx); font-weight: 700; }
+  .ladder .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--lad-mu); margin: 6px 0 8px; }
+  .ladder .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .ladder .legend svg { width: 14px; height: 14px; }
+  .ladder .lad-note { font-size: 12px; color: var(--lad-mu); margin: 8px 0 0; word-break: keep-all; }
+  .ladder svg.chart { display: block; width: 100%; height: auto; }
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; padding: 0; margin: 0 0 12px; list-style: none; }
+  .flow li { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 14px; color: var(--soft); word-break: keep-all; }
+  .flow li b { display: block; color: var(--tx); margin-bottom: 4px; }
+  .flow li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--mu); }
   @media (max-width: 1000px) { .cars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 820px) {
     h1 { font-size: 30px; } .lead { font-size: 16px; }
-    .steps, .join, .two, .grid { grid-template-columns: minmax(0, 1fr); }
+    .steps, .join, .two, .grid, .flow { grid-template-columns: minmax(0, 1fr); }
+    .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -20px; transform: translateX(-50%); }
+    .ev-steps { grid-template-columns: minmax(0, 1fr); }
     nav .links a { margin-left: 12px; }
   }
   @media (max-width: 560px) {
@@ -181,17 +223,25 @@
   <section id="consensus" aria-labelledby="consensus-title">
     <h2 id="consensus-title">시승후기 합의 지도</h2>
     <p class="sub">여러 후기에서 공통으로 나온 평가와 엇갈린 평가를 나눠서 보여 줍니다. 총점·순위는 만들지 않습니다.</p>
+    <p class="sample-flag" id="sample-flag" data-sample-flag hidden></p>
     <div class="tabs" role="tablist" aria-label="합의 지도 차종" id="consensus-tabs"></div>
     <div id="consensus-panel" role="tabpanel">
       <div class="media" id="media-slot"></div>
       <p class="note" id="consensus-meta"></p>
       <div class="grid" id="consensus-map"></div>
+      <aside class="evidence" id="evidence" aria-labelledby="evidence-title" hidden></aside>
     </div>
   </section>
 
   <section id="trims" aria-labelledby="trims-title">
     <h2 id="trims-title">한국 트림 · 공식 가격</h2>
     <p class="sub">제조사 공식 가격표 기준입니다. 가격표 기준월: 2026년 9월.</p>
+    <figure class="ladder" id="price-ladder" aria-labelledby="ladder-title">
+      <figcaption id="ladder-title">한국 트림 가격 사다리</figcaption>
+      <div class="legend" id="ladder-legend"></div>
+      <div id="ladder-chart"></div>
+      <p class="lad-note">막대 길이는 가격만 나타내며 평가가 아닙니다. 단위: 백만원. 벤츠 가격표는 VAT 표기가 없어 VAT 여부 미확인이므로 BMW와 그대로 비교하지 마세요(D-41).</p>
+    </figure>
     <div class="controls">
       <div class="chips" role="group" aria-label="연료" id="trim-fuel"></div>
       <button type="button" class="chip" id="trim-sort" aria-pressed="false">가격 낮은 순</button>
@@ -209,6 +259,19 @@
       <li><b>3 사람 확인</b>요약과 출처가 일치하는지 사람이 확인한 것만 보여 줍니다.</li>
       <li><b>4 게시·갱신</b>가격표·후기가 바뀌면 다시 확인합니다. 출처 하나는 항목당 한 표입니다.</li>
     </ol>
+  </section>
+
+  <section id="demo" aria-labelledby="demo-title">
+    <h2 id="demo-title">이 화면은 이렇게 만들어집니다</h2>
+    <p class="sub">사업자·딜러용 설명입니다. 한 줄 요약마다 아래 경로를 거슬러 올라가 원문까지 확인할 수 있습니다.</p>
+    <ol class="flow">
+      <li><b>출처</b>블로그·유튜브·커뮤니티 후기를 원문 링크와 함께 모읍니다.</li>
+      <li><b>주장</b>후기 한 편을 평가 항목별 한 줄 요약으로 나눕니다.</li>
+      <li><b>근거</b>요약마다 원문 링크와 사람 확인 상태(원문 대조 전/후)를 붙입니다.</li>
+      <li><b>한국 트림</b>국내 공식 가격표의 트림과 연결합니다.</li>
+      <li><b>합의</b>출처 하나는 항목당 한 표로 세어 공통과 엇갈림을 나눕니다.</li>
+    </ol>
+    <p class="note">도입·제휴 문의는 <a href="#join">함께하기</a>의 메일 버튼으로만 받습니다(D-42).</p>
   </section>
 
   <section id="join" aria-labelledby="join-title">
@@ -686,7 +749,14 @@
 }
 </script>
 <script type="application/json" id="images-data">
-[]
+[
+  {"car_slug": "bmw-5-g60", "image_url": "assets/bmw-g60-520i-1x7a2443.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Alexander-93", "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2443.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
+  {"car_slug": "bmw-5-g60", "image_url": "assets/bmw-g60-520i-1x7a2446.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Alexander-93", "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2446.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
+  {"car_slug": "bmw-5-g60", "image_url": "assets/bmw-g60-520i-interior.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Ethan Llamas", "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_520i_G60_Oxide_Grey_Metallic_03.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
+  {"car_slug": "benz-e-w214", "image_url": "assets/benz-w214-1x7a1841.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Alexander-93", "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W214_1X7A1841.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
+  {"car_slug": "benz-e-w214", "image_url": "assets/benz-w214-1x7a0885.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Alexander Migl", "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W214_1X7A0885.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
+  {"car_slug": "benz-e-w214", "image_url": "assets/benz-w214-e200-interior.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Tokumeigakarinoaoshima", "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_E_200_AVANTGARDE_(4AA-214050C)_interior.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false}
+]
 </script>
 <script type="application/json" id="labels-data">
 {
@@ -706,6 +776,9 @@
   "KR_OPTION_FIT": "국내 옵션 적합성"
 }
 </script>
+<script type="application/json" id="videos-data">
+[]
+</script>
 <script type="application/json" id="reviews-data">
 []
 </script>
@@ -715,6 +788,8 @@
   var trims = JSON.parse(document.getElementById('trims-data').textContent).trims;
   var reviews = JSON.parse(document.getElementById('reviews-data').textContent);
   var images = JSON.parse(document.getElementById('images-data').textContent);
+  // D-55: videos come only from verified_sources.json YouTube rows (computed by embed-data)
+  var videos = JSON.parse(document.getElementById('videos-data').textContent);
   // D-49: display labels; stored values stay claim_dimension codes
   var LABELS = JSON.parse(document.getElementById('labels-data').textContent);
   function dimLabel(code) { return LABELS[code] || code; }
@@ -729,11 +804,14 @@
         && (/^data:image\//i.test(im.image_url) || !/^[a-z][a-z0-9+.-]*:/i.test(im.image_url));
     });
   }
+  // D-54: author and license are always shown next to a photo (CC BY-SA needs both, plus changes)
   function credit(im) {
     var p = el('span', { 'class': 'src credit' }, '사진: ' + (im.author || '작성자 미상') + ' · ' + (im.license || '라이선스 미상') + ' · ');
     p.appendChild(el('a', { href: im.source_page_url, rel: 'noopener noreferrer', target: '_blank' }, '출처'));
+    if (im.changes) p.appendChild(document.createTextNode(' · 수정: ' + im.changes));
     return p;
   }
+  var FUEL_KO = { gasoline: '가솔린', diesel: '디젤', phev: 'PHEV', electric: '전기', hybrid: '하이브리드' };
 
   // claim_dimension enum (packages/schemas/src/enums.ts). Rows with any other value are ignored.
   var DIMENSIONS = ['RIDE', 'HANDLING', 'NVH', 'POWERTRAIN', 'EFFICIENCY', 'INTERIOR_QUALITY', 'INFOTAINMENT',
@@ -826,9 +904,17 @@
       var ph = el('div', { 'class': 'ph' });
       if (pics.length) {
         ph.appendChild(el('img', { src: pics[0].image_url, alt: c.model + ' 사진', loading: 'lazy', 'data-image': c.slug }));
+      } else if (c.status === 'coming_soon') {
+        // r10: spec card instead of the grey image area (data fields only, nothing guessed)
+        ph.className = 'ph spec';
+        ph.setAttribute('data-spec', c.slug);
+        ph.appendChild(el('span', { 'class': 'spec-name' }, c.model + (c.generation ? ' ' + c.generation : '')));
+        ph.appendChild(el('span', { 'class': 'spec-row' }, '차체 ' + ((c.body || []).join('·') || '확인 전')));
+        ph.appendChild(el('span', { 'class': 'spec-row' }, '연료 ' + (c.fuel ? c.fuel.map(function (f) { return FUEL_KO[f] || f; }).join('·') : '확인 전')));
+        ph.appendChild(el('span', { 'class': 'pill wt' }, '준비중'));
       } else {
         ph.setAttribute('aria-hidden', 'true');
-        ph.textContent = '이미지 영역 (라이선스 확인)';
+        ph.textContent = '사진 확인 대기 (작성자·라이선스 표기 후 공개)';
       }
       card.appendChild(ph);
       var bd = el('div', { 'class': 'bd' });
@@ -942,13 +1028,88 @@
     p.appendChild(el('strong', { title: item.dimension }, dimLabel(item.dimension)));
     if (!common) p.appendChild(el('span', { 'class': 'ref-tag' }, ' 참고 의견(출처 ' + item.M + '개)'));
     item.rows.forEach(function (r) { p.appendChild(claimLine(r)); });
-    p.appendChild(el('span', { 'class': 'src', 'data-nm': item.M + '/' + N }, '출처 ' + N + '개 중 ' + item.M + '개'));
+    var nm = el('span', { 'class': 'src', 'data-nm': item.M + '/' + N });
+    nm.appendChild(el('span', { 'class': 'num-label' }, (item.rows[0].stance === 'positive' ? '좋다 ' : '아쉽다 ') + item.M));
+    nm.appendChild(document.createTextNode('출처 ' + N + '개 중 ' + item.M + '개'));
+    p.appendChild(nm);
     var bar = el('div', { 'class': 'bar', role: 'img', 'aria-label': '출처 ' + N + '개 중 ' + item.M + '개' });
     var fill = el('i');
     fill.style.width = Math.round((item.M / N) * 100) + '%';
     bar.appendChild(fill);
     p.appendChild(bar);
+    p.appendChild(evidenceButton(item.dimension));
     return p;
+  }
+
+  // ---------- D-56: source country, only from values present in reviews.json (never guessed)
+  function countryLine(rows) {
+    var by = {};
+    rows.forEach(function (r) { if (!(r.source_url in by)) by[r.source_url] = r.source_country || null; });
+    var kr = 0, intl = 0, none = 0;
+    Object.keys(by).forEach(function (u) { if (by[u] === 'KR') kr++; else if (by[u] === 'INT') intl++; else none++; });
+    if (!kr && !intl) return '';
+    return ' · 국내 ' + kr + ' · 해외 ' + intl + (none ? ' · 국가 미기재 ' + none : '');
+  }
+
+  // ---------- evidence path panel: claim -> source -> original link -> check status (reviews.json only)
+  var currentSlug = null;
+  function evidenceButton(dimension) {
+    var b = el('button', { type: 'button', 'class': 'ev-btn', 'data-evidence': dimension, 'aria-controls': 'evidence' }, '근거 경로 보기');
+    b.addEventListener('click', function () { openEvidence(currentSlug, dimension); });
+    return b;
+  }
+  function closeEvidence() {
+    var box = document.getElementById('evidence');
+    box.hidden = true;
+    box.innerHTML = '';
+  }
+  function openEvidence(slug, dimension) {
+    var rows = reviews.filter(function (r) {
+      return r && r.human_checked === true && r.car_slug === slug && r.dimension === dimension;
+    });
+    var box = document.getElementById('evidence');
+    box.innerHTML = '';
+    var head = el('div', { 'class': 'ev-head' });
+    head.appendChild(el('h3', { id: 'evidence-title', 'data-evidence-for': dimension }, '근거 경로 · ' + dimLabel(dimension)));
+    var close = el('button', { type: 'button', 'class': 'btn' }, '닫기');
+    close.addEventListener('click', closeEvidence);
+    head.appendChild(close);
+    box.appendChild(head);
+    box.appendChild(el('p', { 'class': 'note' }, '주장 → 출처 → 원문 링크 → 확인 상태 순서로 보여 줍니다. 사람이 확인한 행(reviews.json)만 씁니다.'));
+    var list = el('ol', { 'class': 'ev-path' });
+    rows.forEach(function (r) {
+      var li = el('li', { 'data-evidence-source': r.source_url });
+      var steps = el('ol', { 'class': 'ev-steps' });
+      var s1 = el('li'); s1.appendChild(el('b', null, '주장'));
+      s1.appendChild(el('span', { 'class': 'stance ' + (r.stance === 'positive' ? 'pos' : 'neg') }, r.stance === 'positive' ? '좋다' : '아쉽다'));
+      s1.appendChild(document.createTextNode(r.claim_summary_ko));
+      var s2 = el('li'); s2.appendChild(el('b', null, '출처'));
+      s2.appendChild(document.createTextNode((r.source_title || r.source_url) + (r.source_author ? ' · ' + r.source_author : '') + (r.source_type ? ' · ' + r.source_type : '')));
+      if (r.source_country) s2.appendChild(el('span', { 'class': 'country', 'data-country': r.source_country }, r.source_country === 'KR' ? '국내' : '해외'));
+      var s3 = el('li'); s3.appendChild(el('b', null, '원문 링크'));
+      s3.appendChild(sourceLink(r));
+      var s4 = el('li', { 'data-check': r.human_checked === true ? 'after' : 'before' }); s4.appendChild(el('b', null, '확인 상태'));
+      s4.appendChild(el('span', { 'class': r.human_checked === true ? 'status-ok' : 'status-pending' },
+        r.human_checked === true ? '원문 대조 후 (사람 확인' + (r.retrieved_at ? ' · ' + r.retrieved_at : '') + ')' : '원문 대조 전'));
+      [s1, s2, s3, s4].forEach(function (x) { steps.appendChild(x); });
+      li.appendChild(steps);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+    box.hidden = false;
+    close.focus();
+  }
+
+  // ---------- "예시 · 원문 대조 전" flag while any car has no human-checked review (audit blocks publishing)
+  function renderSampleFlag() {
+    var pending = ready.filter(function (c) {
+      return !reviews.some(function (r) { return r && r.human_checked === true && r.car_slug === c.slug; });
+    });
+    var flag = document.getElementById('sample-flag');
+    flag.hidden = !pending.length;
+    flag.textContent = pending.length
+      ? '예시 · 원문 대조 전 — ' + pending.map(function (c) { return c.model; }).join(', ') + ': 사람이 원문과 대조한 후기가 아직 없습니다. 공개 전에 대조가 필요합니다.'
+      : '';
   }
 
   // D-44: "이런 분께 맞음" stays hidden until its rule is decided
@@ -961,8 +1122,10 @@
     var map = document.getElementById('consensus-map');
     map.innerHTML = '';
     document.getElementById('consensus-meta').textContent = res.N
-      ? car.model + ' · 사람이 확인한 출처 ' + res.N + '개 기준'
+      ? car.model + ' · 사람이 확인한 출처 ' + res.N + '개 기준' + countryLine(res.rows)
       : car.model + ' · 아직 사람이 확인한 후기가 없어 샘플 자리를 보여 줍니다.';
+    closeEvidence();
+    currentSlug = slug;
     CARDS.forEach(function (def) {
       var card = el('div', { 'class': 'card ' + def[1], 'data-cell': def[2] });
       card.appendChild(el('h3', null, def[2]));
@@ -979,9 +1142,18 @@
           // split summary right under the heading, then each source's line
           p.appendChild(el('span', { 'class': 'src', 'data-split': m.positive.length + '/' + m.negative.length },
             '좋다 출처 ' + m.positive.length + '개 · 아쉽다 출처 ' + m.negative.length + '개 (전체 ' + res.N + '개)'));
+          // colour plus number labels (never colour alone)
+          var total = m.positive.length + m.negative.length;
+          var split = el('div', { 'class': 'split', role: 'img', 'aria-label': '좋다 ' + m.positive.length + ' · 아쉽다 ' + m.negative.length });
+          var sp = el('span', { 'class': 'p' }); sp.style.width = Math.round(m.positive.length / total * 100) + '%';
+          var sn = el('span', { 'class': 'n' }); sn.style.width = Math.round(m.negative.length / total * 100) + '%';
+          split.appendChild(sp); split.appendChild(sn);
+          p.appendChild(split);
+          p.appendChild(el('span', { 'class': 'num-label' }, '좋다 ' + m.positive.length + ' · 아쉽다 ' + m.negative.length));
           m.positive.concat(m.negative).forEach(function (r) {
             p.appendChild(claimLine(r, r.stance === 'positive' ? '좋다' : '아쉽다'));
           });
+          p.appendChild(evidenceButton(m.dimension));
           card.appendChild(p);
         });
       } else {
@@ -996,7 +1168,7 @@
       }
       map.appendChild(card);
     });
-    renderMedia(car, res.rows);
+    renderMedia(car);
   }
 
   // ---------- media: YouTube loads only after a click (no request before)
@@ -1008,14 +1180,13 @@
     } catch (e) { return null; }
     return null;
   }
-  function renderMedia(car, rows) {
+  function videoPending() {
+    return el('div', { 'class': 'vid-card', 'data-video-pending': '' }, '영상 준비중 · 원문 대조를 마친 유튜브 출처가 생기면 제목 카드로 표시합니다. 누르기 전에는 YouTube에 연결하지 않습니다.');
+  }
+  function renderMedia(car) {
     var slot = document.getElementById('media-slot');
     slot.innerHTML = '';
-    var seen = {};
-    var vids = rows.filter(function (r) {
-      if (r.source_type !== 'youtube' || seen[r.source_url] || !youtubeId(r.source_url)) return false;
-      seen[r.source_url] = true; return true;
-    });
+    var vids = videos.filter(function (v) { return v && v.car_slug === car.slug && youtubeId(v.url); });
     var pics = imagesFor(car.slug);
     if (!vids.length && !pics.length) {
       var left = el('div');
@@ -1024,6 +1195,7 @@
       left.appendChild(document.createTextNode('라이선스가 확인된 사진 또는 유튜브 임베드만 넣습니다(D-40)'));
       slot.appendChild(left);
       slot.appendChild(el('div', { 'class': 'right' }, '출처·라이선스 표기 자리'));
+      slot.appendChild(videoPending());
       return;
     }
     var box = el('div', { 'class': 'videos' });
@@ -1035,25 +1207,28 @@
       fig.appendChild(cap);
       box.appendChild(fig);
     });
-    vids.forEach(function (r) {
-      var wrap = el('div', { 'data-video': r.source_url });
-      var btn = el('button', { type: 'button', 'class': 'btn', 'data-load-video': youtubeId(r.source_url) },
-        '▶ 영상 불러오기: ' + (r.source_title || '유튜브') + (r.source_author ? ' — ' + r.source_author : ''));
+    // title card only (no stored thumbnail); youtube-nocookie loads after the click (D-55)
+    vids.forEach(function (v) {
+      var wrap = el('div', { 'class': 'vid-card', 'data-video': v.url });
+      wrap.appendChild(el('b', null, v.title || '유튜브 영상'));
+      if (v.channel) wrap.appendChild(el('span', { 'class': 'src' }, v.channel));
+      var btn = el('button', { type: 'button', 'class': 'btn', 'data-load-video': youtubeId(v.url) }, '▶ 영상 불러오기');
       btn.addEventListener('click', function () {
         var frame = el('iframe', {
-          src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtubeId(r.source_url)),
-          title: (r.source_title || '유튜브 영상') + ' (출처: ' + (r.source_author || 'YouTube') + ')',
+          src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtubeId(v.url)),
+          title: (v.title || '유튜브 영상') + ' (출처: ' + (v.channel || 'YouTube') + ')',
           allow: 'encrypted-media; picture-in-picture', allowfullscreen: '', loading: 'lazy',
         });
         wrap.replaceChild(frame, btn);
       });
       wrap.appendChild(btn);
       var cap = el('span', { 'class': 'src' }, '출처: ');
-      cap.appendChild(sourceLink(r));
+      cap.appendChild(el('a', { href: v.url, rel: 'noopener noreferrer', target: '_blank' }, v.title || v.url));
       cap.appendChild(document.createTextNode(' · 누르기 전에는 YouTube에 연결하지 않습니다'));
       wrap.appendChild(cap);
       box.appendChild(wrap);
     });
+    if (!vids.length) box.appendChild(videoPending());
     slot.appendChild(box);
   }
 
@@ -1133,6 +1308,85 @@
     renderTrims();
   });
 
+  // ---------- price ladder: data-driven SVG, BMW blue / Benz orange + hatch, single axis (r10)
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, text) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function hatchDefs(id) {
+    var defs = svg('defs');
+    var pat = svg('pattern', { id: id, patternUnits: 'userSpaceOnUse', width: 6, height: 6, patternTransform: 'rotate(45)' });
+    pat.appendChild(svg('rect', { width: 6, height: 6, fill: 'var(--lad-benz)' }));
+    pat.appendChild(svg('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'var(--lad-hatch)', 'stroke-width': 2 }));
+    defs.appendChild(pat);
+    return defs;
+  }
+  function isHatched(slug) { return /VAT 여부 미확인/.test((trims.filter(function (t) { return t.car_slug === slug; })[0] || {}).price_source_note || ''); }
+  function renderLadder() {
+    var legend = document.getElementById('ladder-legend');
+    legend.innerHTML = '';
+    ready.forEach(function (c, i) {
+      var item = el('span', { 'data-legend': c.slug });
+      var sw = svg('svg', { viewBox: '0 0 14 14', 'aria-hidden': 'true' });
+      if (isHatched(c.slug)) { sw.appendChild(hatchDefs('hatch-legend-' + i)); sw.appendChild(svg('rect', { width: 14, height: 14, rx: 3, fill: 'url(#hatch-legend-' + i + ')' })); }
+      else sw.appendChild(svg('rect', { width: 14, height: 14, rx: 3, fill: 'var(--lad-bmw)' }));
+      item.appendChild(sw);
+      item.appendChild(document.createTextNode(c.model + (isHatched(c.slug) ? ' (VAT 여부 미확인)' : ' (VAT 포함)')));
+      legend.appendChild(item);
+    });
+    var wrap = document.getElementById('ladder-chart');
+    wrap.innerHTML = '';
+    var W = Math.max(280, wrap.clientWidth || 800);
+    // narrow screens: trim name on its own line above the bar so long names are never clipped
+    var narrow = W < 560;
+    var labelW = narrow ? 0 : Math.min(190, Math.round(W * 0.42)), padR = 44, rowH = narrow ? 36 : 22, headH = 26, axisH = 28;
+    var groups = ready.map(function (c) {
+      return { car: c, rows: trims.filter(function (t) { return t.car_slug === c.slug; }).slice().sort(function (a, b) { return (a.price_krw || 0) - (b.price_krw || 0); }) };
+    });
+    var max = 0;
+    trims.forEach(function (t) { if (t.price_krw != null && t.price_krw > max) max = t.price_krw; });
+    var top = Math.ceil(max / 2e7) * 20;                        // axis end in 백만원, step 20
+    var H = groups.reduce(function (h, g) { return h + headH + g.rows.length * rowH; }, 8) + axisH;
+    var chart = svg('svg', { 'class': 'chart', width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+      'aria-label': '한국 트림 공식 가격 막대. 막대 길이는 가격만 나타냅니다.' });
+    chart.appendChild(hatchDefs('hatch-benz'));
+    var x0 = narrow ? 0 : labelW + 8, x1 = W - padR, step = narrow ? 40 : 20;
+    var sx = function (v) { return x0 + (v / top) * (x1 - x0); };
+    for (var tick = 0; tick <= top; tick += step) {
+      chart.appendChild(svg('line', { x1: sx(tick), x2: sx(tick), y1: 4, y2: H - axisH, stroke: 'var(--lad-grid)' }));
+      chart.appendChild(svg('text', { x: sx(tick), y: H - axisH + 16, 'text-anchor': tick === 0 && narrow ? 'start' : 'middle', 'font-size': 11, fill: 'var(--lad-mu)' }, String(tick)));
+    }
+    var y = 8;
+    groups.forEach(function (g) {
+      var hatched = isHatched(g.car.slug);
+      chart.appendChild(svg('text', { x: 0, y: y + 17, 'font-size': 13, 'font-weight': 700, fill: 'var(--lad-tx)' },
+        g.car.model + (g.car.generation ? ' ' + g.car.generation : '') + (hatched ? ' · VAT 여부 미확인' : '')));
+      y += headH;
+      g.rows.forEach(function (t) {
+        var row = svg('g', { 'data-ladder-trim': t.trim_name });
+        var by = narrow ? y + 16 : y;                          // bar row top
+        row.appendChild(svg('text', narrow ? { x: 0, y: y + 12, 'font-size': 12, fill: 'var(--lad-mu)' }
+          : { x: labelW, y: y + 15, 'text-anchor': 'end', 'font-size': 12, fill: 'var(--lad-mu)' }, t.trim_name));
+        if (t.price_krw == null) {
+          row.appendChild(svg('text', { x: x0, y: by + 15, 'font-size': 12, fill: 'var(--lad-mu)' }, '가격 확인 전'));
+        } else {
+          var v = t.price_krw / 1e6;
+          row.appendChild(svg('rect', { x: x0, y: by + 4, width: Math.max(1, sx(v) - x0), height: (narrow ? 22 : rowH) - 8, rx: 3,
+            fill: hatched ? 'url(#hatch-benz)' : 'var(--lad-bmw)', 'data-car': g.car.slug }));
+          row.appendChild(svg('text', { x: sx(v) + 4, y: by + 15, 'font-size': 11, fill: 'var(--lad-tx)' }, v.toFixed(1)));
+        }
+        chart.appendChild(row);
+        y += rowH;
+      });
+    });
+    wrap.appendChild(chart);
+  }
+  var ladderTimer = null;
+  window.addEventListener('resize', function () { clearTimeout(ladderTimer); ladderTimer = setTimeout(renderLadder, 150); });
+
   // ---------- notify form: validate locally, never send (D-42)
   document.querySelectorAll('form[data-form]').forEach(function (f) {
     f.addEventListener('submit', function (e) {
@@ -1159,8 +1413,10 @@
   syncChips();
   applyFilter();
   renderMyList();
+  renderSampleFlag();
   if (ready.length) selectConsensus(ready[0].slug);
   renderTrims();
+  renderLadder();
 })();
 </script>
 </body>

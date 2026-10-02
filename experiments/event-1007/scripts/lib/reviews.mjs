@@ -13,6 +13,9 @@ export const KR_DIMENSIONS = ['AS_NETWORK', 'RESIDUAL', 'PROMOTION_VOLATILITY', 
 export const SUMMARY_MAX_CHARS = 120;
 // D-51: allowed source_type values; anything else is an error.
 export const SOURCE_TYPES = ['blog', 'youtube', 'community', 'article', 'survey'];
+// D-56: optional source_country next to source_type. Only these values; a missing field is allowed
+// (the page then counts the source as "국가 미기재" and never guesses).
+export const SOURCE_COUNTRIES = ['KR', 'INT'];
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
@@ -56,6 +59,9 @@ export function validateRows(rows, ctx) {
     if (typeof r.human_checked !== 'boolean') errors.push(`${at}: human_checked must be true or false`);
     if ('source_type' in r && !SOURCE_TYPES.includes(r.source_type)) {
       errors.push(`${at}: source_type ${JSON.stringify(r.source_type)} must be one of ${SOURCE_TYPES.join('|')} (D-51)`);
+    }
+    if ('source_country' in r && !SOURCE_COUNTRIES.includes(r.source_country)) {
+      errors.push(`${at}: source_country ${JSON.stringify(r.source_country)} must be one of ${SOURCE_COUNTRIES.join('|')} (D-56)`);
     }
   });
   // tie warning: same (source_url, dimension) has both stances

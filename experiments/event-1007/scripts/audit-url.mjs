@@ -3,8 +3,11 @@
 //   --out   report folder (default: audit-out/). Writes audit-report.md and audit-<width>.png.
 //   --data  data folder (default: data/). Reads cars.json, trims_preview.json, reviews.json,
 //           audit_allowed_hosts.json, audit_rules.json. Tests point this at a FIXTURE copy.
+//   env AUDIT_OFFLINE=1: abort every http(s) request after recording it (used by tests).
 //   env AUDIT_ALLOW_EMAIL: the event contact address (D-42) that may appear; reported masked only.
-// Checks run at widths 1280, 768, 390. Exit code 1 when any check is FAIL; WARN is for the user to review.
+//   --cardnews  audit a card-news page (build-cardnews.mjs) at 1080px: per-card badge and source count,
+//               forbidden words, addresses, external requests (any = FAIL) and external images only.
+// Checks run at widths 1280, 768, 375. Exit code 1 when any check is FAIL; WARN is for the user to review.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -12,7 +15,11 @@ import { chromium } from '@playwright/test';
 import { findEmails, mask } from './lib/secrets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const WIDTHS = [1280, 768, 390];
+const CARDNEWS = process.argv.includes('--cardnews');
+const WIDTHS = CARDNEWS ? [1080] : [1280, 768, 375];
+// Hosts that mean a video player loaded before any click (D-55). Any of these on first load is a FAIL.
+const VIDEO_HOSTS = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|youtu\.be)$/i;
+const SAMPLE_FLAG = '예시 · 원문 대조 전';
 
 function usage(msg) {
   console.error(`audit-url: ${msg}\nusage: node scripts/audit-url.mjs <URL | local HTML path> [--out <dir>] [--data <dir>]`);
@@ -48,6 +55,7 @@ const trims = readJson('trims_preview.json').trims;
 const reviews = readJson('reviews.json');
 const allowedHosts = readJson('audit_allowed_hosts.json').hosts.map((h) => h.host);
 const rules = readJson('audit_rules.json');
+const images = (() => { try { return readJson('images.json'); } catch { return []; } })();
 const checkedReviews = Array.isArray(reviews) ? reviews.filter((r) => r && r.human_checked === true).length : 0;
 const pageHost = localFile ? '' : new URL(url).hostname;
 // The one event contact address (D-42) the user put in on purpose, e.g. by build-backup.mjs.
@@ -105,6 +113,13 @@ function inspect({ trimNames }) {
   const small = interactive.filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.width < 44 || r.height < 44); })
     .map((el) => `${el.tagName.toLowerCase()} "${norm(el.innerText || el.getAttribute('aria-label') || el.getAttribute('type') || '').slice(0, 24)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
   const imgs = [...document.querySelectorAll('img')].map((i) => i.getAttribute('src') || '').filter(Boolean);
+  // visible images with the text around them (credit line), for D-54 author/license checks
+  const shownImgs = [...document.querySelectorAll('img')].filter((i) => visible(i)).map((i) => {
+    let a = i.parentElement; let near = '';
+    for (let d = 0; a && d < 4; d++, a = a.parentElement) { near = norm(a.innerText); if (near.length > 8) break; }
+    return { src: i.getAttribute('src') || '', near };
+  });
+  const cards = [...document.querySelectorAll('[data-card]')].map((c) => ({ id: c.getAttribute('data-card'), verified: c.getAttribute('data-verified') === 'true', text: norm(c.innerText) }));
   const metaRobots = [...document.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]')].map((m) => m.getAttribute('content') || '');
   const desc = document.querySelector('meta[name="description" i]');
   return {
@@ -123,13 +138,69 @@ function inspect({ trimNames }) {
     firstInteractive: interactive.length ? interactive.sort((x, y) => (y.tabIndex > 0) - (x.tabIndex > 0))[0].outerHTML.slice(0, 80) : null,
     small,
     imgs,
+    shownImgs,
+    cards,
     mailtos: [...document.querySelectorAll('a[href^="mailto:" i]')].map((a) => a.getAttribute('href')),
   };
 }
 
 const fmt = (n) => n.toLocaleString('ko-KR');
 
+function forbiddenHits(r) {
+  let scrub = `${r.title} ${r.bodyText}`;
+  for (const p of rules.allowed_phrases.phrases) scrub = scrub.split(p.phrase).join(' ');
+  return rules.forbidden_words.words.filter((w) => scrub.includes(w));
+}
+function externalImages(r) {
+  return r.imgs.filter((s) => {
+    if (!/^(https?:)?\/\//i.test(s)) return false;
+    try { return new URL(s, url).hostname !== pageHost || !pageHost; } catch { return true; }
+  });
+}
+
+// D-57: card news pages. Every card shows its source count, and the badge until it is built from checked rows.
+function evaluateCardnews(r, ctx) {
+  const rows = [];
+  const add = (group, check, status, detail = '') => rows.push({ group, check, status, detail });
+  add('레이아웃', '페이지 로드', ctx.loadError ? 'FAIL' : 'PASS', ctx.loadError || 'file');
+  add('레이아웃', '콘솔 에러 0건', ctx.consoleErrors.length ? 'FAIL' : 'PASS', ctx.consoleErrors.slice(0, 3).join(' | '));
+  add('카드뉴스', '카드 있음', r.cards.length ? 'PASS' : 'FAIL', `${r.cards.length}장`);
+  const noBadge = r.cards.filter((c) => !c.verified && !c.text.includes(SAMPLE_FLAG)).map((c) => c.id);
+  add('카드뉴스', `"${SAMPLE_FLAG}" 배지 (확인 전 카드)`, noBadge.length ? 'FAIL' : 'PASS', noBadge.length ? `배지 없음: ${noBadge.join(', ')}` : '');
+  const noCount = r.cards.filter((c) => !/출처 \d+개/.test(c.text)).map((c) => c.id);
+  add('카드뉴스', '출처 개수 표기', noCount.length ? 'FAIL' : 'PASS', noCount.length ? `없음: ${noCount.join(', ')}` : '');
+  const hit = forbiddenHits(r);
+  add('가드레일', '점수·순위·우승 표현 없음 (G9)', hit.length ? 'FAIL' : 'PASS', hit.length ? `발견: ${hit.join(', ')}` : '');
+  const emails = findEmails(`${r.bodyText}\n${ctx.html}`);
+  add('가드레일', '이메일 주소 없음 (G1)', emails.length ? 'FAIL' : 'PASS', emails.map(mask).join(', '));
+  add('가드레일', '외부 요청 0건', ctx.externalHosts.length ? 'FAIL' : 'PASS', ctx.externalHosts.join(', '));
+  const ext = externalImages(r);
+  add('가드레일', '외부 이미지 없음 (D-48)', ext.length ? 'FAIL' : 'PASS', ext.slice(0, 3).join(', '));
+  add('가드레일', '이미지 작성자·라이선스 (D-54)', ...imageCredit(r));
+  return rows;
+}
+
+// D-54: every visible photo carries author and license; a photo not yet checked by a person is never shown.
+function imageCredit(r) {
+  const base = (u) => (u || '').split('#')[0].split('?')[0].split('/').pop();
+  const problems = [];
+  for (const im of r.shownImgs) {
+    const byFile = images.find((row) => row.image_url && !/^data:/i.test(row.image_url) && base(row.image_url) === base(im.src));
+    const byCredit = images.find((row) => row.author && row.license && im.near.includes(row.author) && im.near.includes(row.license));
+    const row = byFile || byCredit;
+    if (!row) { if (!/사진:/.test(im.near)) problems.push(`출처 표기 없는 이미지 ${im.src.slice(0, 40)}`); continue; }
+    if (!(im.near.includes(row.author) && im.near.includes(row.license))) problems.push(`${base(row.image_url)}: 작성자·라이선스 표기 없음`);
+  }
+  return [problems.length ? 'FAIL' : 'PASS', problems.slice(0, 3).join('; ') || `표시된 사진 ${r.shownImgs.length}장`];
+}
+function uncheckedShown(r) {
+  const base = (u) => (u || '').split('#')[0].split('?')[0].split('/').pop();
+  return images.filter((row) => row.human_checked !== true && row.image_url && !/^data:/i.test(row.image_url))
+    .filter((row) => r.shownImgs.some((im) => base(im.src) === base(row.image_url))).map((row) => base(row.image_url));
+}
+
 function evaluate(r, ctx) {
+  if (CARDNEWS) return evaluateCardnews(r, ctx);
   const rows = [];
   const add = (group, check, status, detail = '') => rows.push({ group, check, status, detail });
   const text = r.bodyText;
@@ -182,9 +253,7 @@ function evaluate(r, ctx) {
   }
 
   // guardrails
-  let scrub = `${r.title} ${text}`;
-  for (const p of rules.allowed_phrases.phrases) scrub = scrub.split(p.phrase).join(' ');
-  const hitWords = rules.forbidden_words.words.filter((w) => scrub.includes(w));
+  const hitWords = forbiddenHits(r);
   add('가드레일', '점수·순위·우승 표현 없음 (G9)', hitWords.length ? 'FAIL' : 'PASS', hitWords.length ? `발견: ${hitWords.join(', ')}` : '');
   const found = findEmails(`${text}\n${ctx.html}\n${ctx.rawHtml}`);
   const emails = found.filter((e) => e.toLowerCase() !== allowEmail);
@@ -193,16 +262,28 @@ function evaluate(r, ctx) {
     [emails.length ? `${emails.length}건: ${emails.map(mask).join(', ')}` : '', allowNote].filter(Boolean).join(' / '));
   add('가드레일', 'mailto 링크 (D-42)', r.mailtos.length ? 'WARN' : 'PASS',
     r.mailtos.length ? `${r.mailtos.length}개 — 문의 주소를 사용자가 확인: ${[...new Set(r.mailtos.map((m) => m.slice(7).split('?')[0]))].map((a) => (findEmails(a).length ? mask(a) : a)).join(', ')}` : '');
-  const extImgs = r.imgs.filter((s) => {
-    if (!/^(https?:)?\/\//i.test(s)) return false;
-    try { return new URL(s, url).hostname !== pageHost || !pageHost; } catch { return true; }
-  });
+  const extImgs = externalImages(r);
   add('가드레일', '외부 이미지 없음 (D-48)', extImgs.length ? 'FAIL' : 'PASS', extImgs.slice(0, 3).join(', '));
+  add('가드레일', '이미지 작성자·라이선스 (D-54)', ...imageCredit(r));
+  const unchecked = uncheckedShown(r);
+  add('가드레일', '미확인 이미지 노출 없음 (D-54)', unchecked.length ? 'FAIL' : 'PASS', unchecked.length ? `human_checked 전: ${unchecked.join(', ')}` : '');
+  const videoHosts = ctx.externalHosts.filter((h) => VIDEO_HOSTS.test(h));
+  add('가드레일', '영상 클릭 전 외부 요청 없음 (D-55)', videoHosts.length ? 'FAIL' : 'PASS', videoHosts.join(', '));
   const unknown = ctx.externalHosts.filter((h) => !hostAllowed(h));
   add('가드레일', '첫 로드 외부 요청 호스트', unknown.length ? 'WARN' : 'PASS',
     `${ctx.externalHosts.length ? ctx.externalHosts.join(', ') : '0건'}${unknown.length ? ` / 허용 목록 밖: ${unknown.join(', ')}` : ''}`);
 
   // labels
+  // D-56/r10: no human-checked review yet -> the page must say so, and it is not publishable either way.
+  const flagShown = text.includes(SAMPLE_FLAG);
+  if (checkedReviews === 0) {
+    add('표기', `확인된 후기 (공개 전 필수)`, 'FAIL', flagShown
+      ? `"${SAMPLE_FLAG}" 표시 중 — 원문 대조 후(human_checked) 공개`
+      : `확인된 후기 0건인데 "${SAMPLE_FLAG}" 배지도 없음`);
+  } else {
+    add('표기', `확인된 후기 (공개 전 필수)`, flagShown ? 'FAIL' : 'PASS',
+      flagShown ? `"${SAMPLE_FLAG}" 배지가 남아 있음 (확인 전 차종 있음)` : `확인된 후기 ${checkedReviews}행`);
+  }
   if (checkedReviews === 0) {
     const has = rules.sample_markers.words.filter((w) => text.includes(w));
     add('표기', '"샘플"/"예시" 표기 (후기 0건)', has.length ? 'PASS' : 'WARN', has.length ? '' : '데이터 없는 칸에 샘플 표기가 없음');
@@ -236,6 +317,10 @@ async function auditWidth(browser, width) {
       if ((u.protocol === 'http:' || u.protocol === 'https:') && u.hostname !== pageHost) hosts.add(u.hostname);
     } catch { /* ignore */ }
   });
+  // AUDIT_OFFLINE=1 (tests): requests are still recorded, then aborted, so nothing leaves the machine.
+  if (process.env.AUDIT_OFFLINE === '1') {
+    await context.route(/^https?:/, (route) => route.abort());
+  }
   const ctx = { consoleErrors, externalHosts: [], loadError: null, status: null, xRobots: '', html: '', rawHtml: '', tab: {} };
   try {
     const resp = await page.goto(url, { waitUntil: 'load', timeout: 30000 });

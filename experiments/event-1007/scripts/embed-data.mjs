@@ -3,20 +3,22 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { videoList } from './lib/videos.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const page = path.join(root, 'reference', 'index.html');
 const blocks = { 'cars-data': 'data/cars.json', 'trims-data': 'data/trims_preview.json', 'reviews-data': 'data/reviews.json', 'images-data': 'data/images.json', 'labels-data': 'data/dimension_labels.json' };
+// videos-data is computed (D-55): YouTube rows of data/verified_sources.json only.
+const computed = { 'videos-data': JSON.stringify(videoList(root), null, 2) };
 
 const before = readFileSync(page, 'utf8');
 let html = before;
-for (const [id, file] of Object.entries(blocks)) {
-  const json = readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n').trim();
-  if (json.includes('</')) throw new Error(`${file} contains "</"`);
+for (const [id, value] of [...Object.entries(blocks).map(([k, f]) => [k, readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n').trim()]), ...Object.entries(computed)]) {
+  if (value.includes('</')) throw new Error(`${id} contains "</"`);
   const re = new RegExp(String.raw`(<script type="application/json" id="${id}">\r?\n)[\s\S]*?(\r?\n</script>)`);
   if (!re.test(html)) throw new Error(`block ${id} not found`);
-  html = html.replace(re, (_, a, b) => a + json + b);
+  html = html.replace(re, (_, a, b) => a + value + b);
 }
 // Skip the write when nothing changed, so tests reading the page are never handed a half-written file.
 if (html !== before) writeFileSync(page, html);
-console.log(html !== before ? 'embedded' : 'already up to date:', Object.keys(blocks).join(', '));
+console.log(html !== before ? 'embedded' : 'already up to date:', [...Object.keys(blocks), ...Object.keys(computed)].join(', '));
