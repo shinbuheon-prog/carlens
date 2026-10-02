@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const page = path.join(root, 'reference', 'index.html');
-const blocks = { 'cars-data': 'data/cars.json', 'trims-data': 'data/trims_preview.json', 'reviews-data': 'data/reviews.json' };
+const blocks = { 'cars-data': 'data/cars.json', 'trims-data': 'data/trims_preview.json', 'reviews-data': 'data/reviews.json', 'images-data': 'data/images.json' };
 
 let html = readFileSync(page, 'utf8');
 for (const [id, file] of Object.entries(blocks)) {

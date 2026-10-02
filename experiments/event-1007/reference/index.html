@@ -79,7 +79,11 @@
   .media .right { text-align: right; }
   .media .videos { display: flex; flex-direction: column; gap: 10px; width: 100%; }
   .media iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; }
-  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .ref-head { font-size: 12px; color: var(--mu); margin: 12px 0 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .ref-tag { font-size: 12px; color: var(--mu); font-weight: 400; }
+  .car .ph img, .media .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media .pic { margin: 0; } .media .pic img { height: auto; border-radius: 10px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
   .card.g h3 { color: var(--ac); } .card.y h3 { color: var(--wa); } .card.b h3 { color: var(--bl); }
   .cl { font-size: 14px; color: var(--soft); margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); word-break: keep-all; }
@@ -115,10 +119,10 @@
   .privacy dd { margin: 0; color: var(--soft); word-break: keep-all; }
   footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 22px 0 40px; font-size: 13px; color: var(--mu); }
   footer p { margin: 0 0 6px; word-break: keep-all; }
-  @media (max-width: 1000px) { .cars, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1000px) { .cars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 820px) {
     h1 { font-size: 30px; } .lead { font-size: 16px; }
-    .steps, .join, .two { grid-template-columns: minmax(0, 1fr); }
+    .steps, .join, .two, .grid { grid-template-columns: minmax(0, 1fr); }
     nav .links a { margin-left: 12px; }
   }
   @media (max-width: 560px) {
@@ -273,6 +277,7 @@
         "gasoline",
         "phev"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억 미만",
       "entry_trim": "520i",
       "entry_price_krw": 72000000,
@@ -295,6 +300,7 @@
         "gasoline",
         "phev"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억 미만",
       "entry_trim": "E 200 AVANTGARDE",
       "entry_price_krw": 77500000,
@@ -315,6 +321,7 @@
       "fuel": [
         "diesel"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
       "entry_trim": "X5 xDrive30d xLine (7인승)",
       "entry_price_krw": 119200000,
@@ -335,6 +342,7 @@
       "fuel": [
         "gasoline"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
       "entry_trim": "740i xDrive M 스포츠",
       "entry_price_krw": 177400000,
@@ -355,6 +363,7 @@
       "fuel": [
         "gasoline"
       ],
+      "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
       "entry_trim": "X7 xDrive40i 디자인 퓨어 엑설런스 (7인승)",
       "entry_price_krw": 154700000,
@@ -364,15 +373,16 @@
       "spec_status": "공식 사양 확인 전 (트림명 규칙으로 임시 표기: xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline)"
     },
     {
-      "slug": "defender-rangerover-sport",
+      "slug": "defender",
       "brand": "Land Rover",
-      "model": "랜드로버 디펜더·레인지로버 스포츠",
+      "model": "랜드로버 디펜더",
       "generation": null,
       "body": [
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
       "fuel": null,
+      "fuel_status": null,
       "price_band": null,
       "entry_trim": null,
       "entry_price_krw": null,
@@ -382,16 +392,16 @@
       "spec_status": "확인 전"
     },
     {
-      "slug": "taycan-xc90",
-      "brand": "Porsche·Volvo",
-      "model": "포르쉐 타이칸·볼보 XC90",
+      "slug": "range-rover-sport",
+      "brand": "Land Rover",
+      "model": "랜드로버 레인지로버 스포츠",
       "generation": null,
       "body": [
-        "세단",
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
       "fuel": null,
+      "fuel_status": null,
       "price_band": null,
       "entry_trim": null,
       "entry_price_krw": null,
@@ -401,7 +411,47 @@
       "spec_status": "확인 전"
     },
     {
-      "slug": "lexus-rx500h",
+      "slug": "taycan",
+      "brand": "Porsche",
+      "model": "포르쉐 타이칸",
+      "generation": null,
+      "body": [
+        "세단"
+      ],
+      "body_status": "일반 상식, 공식 확인 전",
+      "fuel": [
+        "electric"
+      ],
+      "fuel_status": "일반 상식, 공식 확인 전",
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    },
+    {
+      "slug": "xc90",
+      "brand": "Volvo",
+      "model": "볼보 XC90",
+      "generation": null,
+      "body": [
+        "SUV"
+      ],
+      "body_status": "일반 상식, 공식 확인 전",
+      "fuel": null,
+      "fuel_status": null,
+      "price_band": null,
+      "entry_trim": null,
+      "entry_price_krw": null,
+      "price_source_note": "가격표 수집 전",
+      "status": "coming_soon",
+      "image": null,
+      "spec_status": "확인 전"
+    },
+    {
+      "slug": "rx-500h",
       "brand": "Lexus",
       "model": "렉서스 RX 500h",
       "generation": null,
@@ -409,7 +459,10 @@
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
-      "fuel": null,
+      "fuel": [
+        "hybrid"
+      ],
+      "fuel_status": "일반 상식, 공식 확인 전",
       "price_band": null,
       "entry_trim": null,
       "entry_price_krw": null,
@@ -627,6 +680,9 @@
   ]
 }
 </script>
+<script type="application/json" id="images-data">
+[]
+</script>
 <script type="application/json" id="reviews-data">
 []
 </script>
@@ -635,6 +691,20 @@
   var cars = JSON.parse(document.getElementById('cars-data').textContent).cars;
   var trims = JSON.parse(document.getElementById('trims-data').textContent).trims;
   var reviews = JSON.parse(document.getElementById('reviews-data').textContent);
+  var images = JSON.parse(document.getElementById('images-data').textContent);
+  // 00 §4 MIN_REVIEWS_FOR_DISPLAY (D-44 references the existing value; checked by tests)
+  var MIN_REVIEWS_FOR_DISPLAY = 3;
+  // D-45: only human-checked rows of data/images.json are rendered, always with credit
+  function imagesFor(slug) {
+    return images.filter(function (im) {
+      return im && im.human_checked === true && im.car_slug === slug && typeof im.image_url === 'string';
+    });
+  }
+  function credit(im) {
+    var p = el('span', { 'class': 'src credit' }, '사진: ' + (im.author || '작성자 미상') + ' · ' + (im.license || '라이선스 미상') + ' · ');
+    p.appendChild(el('a', { href: im.source_page_url, rel: 'noopener noreferrer', target: '_blank' }, '출처'));
+    return p;
+  }
 
   // claim_dimension enum (packages/schemas/src/enums.ts). Rows with any other value are ignored.
   var DIMENSIONS = ['RIDE', 'HANDLING', 'NVH', 'POWERTRAIN', 'EFFICIENCY', 'INTERIOR_QUALITY', 'INFOTAINMENT',
@@ -702,7 +772,7 @@
     });
   }
   function isElectrified(c) {
-    return (c.fuel || []).some(function (f) { return f === 'phev' || f === 'ev' || f === 'hybrid'; });
+    return (c.fuel || []).some(function (f) { return f === 'phev' || f === 'electric' || f === 'hybrid'; });
   }
   function applyFilter() {
     var shown = 0;
@@ -723,7 +793,15 @@
     var state = loadInterest();
     cars.forEach(function (c) {
       var card = el('article', { 'class': 'car', 'data-slug': c.slug, 'data-band': c.price_band || '', 'data-body': (c.body || []).join(',') });
-      card.appendChild(el('div', { 'class': 'ph', 'aria-hidden': 'true' }, c.image ? '' : '이미지 영역 (라이선스 확인)'));
+      var pics = imagesFor(c.slug);
+      var ph = el('div', { 'class': 'ph' });
+      if (pics.length) {
+        ph.appendChild(el('img', { src: pics[0].image_url, alt: c.model + ' 사진', loading: 'lazy', 'data-image': c.slug }));
+      } else {
+        ph.setAttribute('aria-hidden', 'true');
+        ph.textContent = '이미지 영역 (라이선스 확인)';
+      }
+      card.appendChild(ph);
       var bd = el('div', { 'class': 'bd' });
       bd.appendChild(el('h3', null, c.model + (c.generation ? ' ' + c.generation : '')));
       var pr = el('p', { 'class': 'pr' });
@@ -736,6 +814,8 @@
       if (c.status === 'consensus_ready') bd.appendChild(el('span', { 'class': 'pill ok' }, '합의 보기 가능'));
       if (c.entry_price_krw == null) bd.appendChild(el('p', { 'class': 'mini' }, '준비 중 · 눌러 주신 만큼 참고해 정리합니다'));
       else bd.appendChild(el('p', { 'class': 'mini', title: c.price_source_note }, shortSource(c.price_source_note)));
+      if (pics.length) bd.appendChild(el('p', { 'class': 'mini' }, '')).appendChild(credit(pics[0]));
+      if (c.fuel_status && c.fuel_status.indexOf('일반 상식') === 0) bd.appendChild(el('p', { 'class': 'mini' }, '연료 ' + c.fuel.join('·') + ' (' + c.fuel_status + ')'));
       if (c.body_status !== '사용자 제공 값') bd.appendChild(el('p', { 'class': 'mini' }, '차체 ' + (c.body || []).join('·') + ' (' + c.body_status + ')'));
       var act = el('div', { 'class': 'act' });
       if (c.status === 'coming_soon') {
@@ -815,8 +895,10 @@
     return p;
   }
   function claimPara(item, N) {
-    var p = el('div', { 'class': 'cl', 'data-dimension': item.dimension });
+    var common = item.M >= MIN_REVIEWS_FOR_DISPLAY;
+    var p = el('div', { 'class': 'cl', 'data-dimension': item.dimension, 'data-kind': common ? 'common' : 'reference' });
     p.appendChild(el('strong', null, item.dimension));
+    if (!common) p.appendChild(el('span', { 'class': 'ref-tag' }, ' 참고 의견(출처 ' + item.M + '개)'));
     item.rows.forEach(function (r) {
       var line = el('span', { 'class': 'src' });
       line.appendChild(document.createTextNode(r.claim_summary_ko + ' · '));
@@ -832,8 +914,9 @@
     return p;
   }
 
+  // D-44: "이런 분께 맞음" stays hidden until its rule is decided
   var CARDS = [
-    ['pros', 'g', '공통 특장점'], ['cons', 'y', '공통 아쉬운 점'], ['mixed', 'b', '엇갈리는 평가'], ['fit', '', '이런 분께 맞음'],
+    ['pros', 'g', '공통 특장점'], ['cons', 'y', '공통 아쉬운 점'], ['mixed', 'b', '엇갈리는 평가'],
   ];
   function renderConsensus(slug) {
     var car = bySlug(slug);
@@ -847,7 +930,7 @@
       var card = el('div', { 'class': 'card ' + def[1], 'data-cell': def[2] });
       card.appendChild(el('h3', null, def[2]));
       var items = res[def[0]] || [];
-      if (def[0] === 'fit' || !items.length) {
+      if (!items.length) {
         card.appendChild(samplePara(def[0] === 'mixed' ? '(A는 좋다 / B는 별로다 자리)' : '(한 줄 요약 자리)',
           def[0] === 'mixed' ? '출처 링크 자리' : '출처 ○개 중 ○개 · 출처 링크 자리'));
       } else if (def[0] === 'mixed') {
@@ -865,7 +948,14 @@
           card.appendChild(p);
         });
       } else {
-        items.forEach(function (it) { card.appendChild(claimPara(it, res.N)); });
+        var commons = items.filter(function (it) { return it.M >= MIN_REVIEWS_FOR_DISPLAY; });
+        var refs = items.filter(function (it) { return it.M < MIN_REVIEWS_FOR_DISPLAY; });
+        commons.forEach(function (it) { card.appendChild(claimPara(it, res.N)); });
+        if (!commons.length) card.appendChild(el('p', { 'class': 'src' }, '출처 ' + MIN_REVIEWS_FOR_DISPLAY + '개 이상이 같은 평가를 한 항목이 아직 없습니다.'));
+        if (refs.length) {
+          card.appendChild(el('p', { 'class': 'ref-head' }, '참고 의견 (출처 ' + MIN_REVIEWS_FOR_DISPLAY + '개 미만)'));
+          refs.forEach(function (it) { card.appendChild(claimPara(it, res.N)); });
+        }
       }
       map.appendChild(card);
     });
@@ -889,7 +979,8 @@
       if (r.source_type !== 'youtube' || seen[r.source_url] || !youtubeId(r.source_url)) return false;
       seen[r.source_url] = true; return true;
     });
-    if (!vids.length) {
+    var pics = imagesFor(car.slug);
+    if (!vids.length && !pics.length) {
       var left = el('div');
       left.appendChild(el('b', null, '차종 이미지 · 영상 영역'));
       left.appendChild(el('br'));
@@ -899,6 +990,14 @@
       return;
     }
     var box = el('div', { 'class': 'videos' });
+    pics.forEach(function (im) {
+      var fig = el('figure', { 'class': 'pic', 'data-media-image': im.image_url });
+      fig.appendChild(el('img', { src: im.image_url, alt: car.model + ' 사진', loading: 'lazy' }));
+      var cap = el('figcaption');
+      cap.appendChild(credit(im));
+      fig.appendChild(cap);
+      box.appendChild(fig);
+    });
     vids.forEach(function (r) {
       var wrap = el('div', { 'data-video': r.source_url });
       var btn = el('button', { type: 'button', 'class': 'btn', 'data-load-video': youtubeId(r.source_url) },
