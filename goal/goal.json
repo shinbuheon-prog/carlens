@@ -43,7 +43,7 @@
       "id": "S5",
       "ticket": "05",
       "branch": "v1/s05-mapping",
-      "status": "todo",
+      "status": "done",
       "title": "사실 검증 · 트림 매핑",
       "routes": [
         "/admin/vehicles/g60",
