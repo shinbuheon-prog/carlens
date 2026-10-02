@@ -228,6 +228,7 @@
 | 2026-10-02 | 1 | consensus 상수(DIMENSIONS 그룹 외 DEFAULT_WEIGHT·MIN_REVIEWS_FOR_DISPLAY·등급 구간)는 Session 6으로 미룸 | D-06(등급 경계) 미결. DIMENSIONS_GLOBAL/KR, REVIEW_MARKETS, 등급 코드(D-05)만 packages/schemas에 둠 |
 | 2026-10-02 | 2 전 | §K D-06·D-07·D-08·D-09·D-10·D-17, §L C-02를 결정됨으로 표기 | 사람이 Session 2 전 결정 5건을 확정(00_DECISIONS 1070fb6). D-08 안 2 채택으로 D-17 함께 해결, CLAUDE.md 규칙 1을 content 해시 / claim HUMAN+evidence로 범위 조정(9f19a49) |
 | 2026-10-02 | 2 전 | §K D-22·D-23·D-24, §L C-13·C-14 추가(결정됨). 태스크 T2.11·T2.12·T3.10·T3.11 추가 | Session 2 마이그레이션 설계 중 발견한 충돌·미결 5건을 사람이 결정(00_DECISIONS 276c7e0, CLAUDE.md 규칙 1 9abf710). 거부 기록은 서버 래퍼로(C-13), 사람 행위자는 auth.uid()로 확인(D-22)하므로 테스트 헬퍼와 Session 3 래퍼·사용자 클라이언트가 필요 |
+| 2026-10-02 | 2 | §K D-25·D-26 추가(결정됨), transition() 검사 순서 확정 | Session 2 게이트 설계 중 대상 0개 처리가 미정(D-25), 02 §7 EDITOR 목록에 claim_verifications 누락(D-26). 사람이 결정(00_DECISIONS) |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -355,6 +356,8 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-22 | HUMAN_ACTOR_AUTH_BINDING | S2 | **결정됨** (2026-10-02, 00_DECISIONS). actor=HUMAN이면 auth.uid() = actor_user_id + users.app_role ∈ (ADMIN, EDITOR). SERVICE_AGENT·SYSTEM은 service_role 호출만. 사람 전이는 로그인 사용자 JWT 클라이언트로 호출 |
 | D-23 | CLAIM_IMMUTABLE_ERROR_CODE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). 승인된 claim 내용 UPDATE 시 `CLAIM_IMMUTABLE` |
 | D-24 | CONTENT_BODY_SHAPE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). contents.body = WriterOutput. kr_delta 검사는 body->'sections'의 section_key만 사용 |
+| D-25 | GATE_EMPTY_SET_RULE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). 게이트의 비율·"모두 만족" 조건에서 대상이 0개이면 실패, 리포트 사유 EMPTY_SET |
+| D-26 | CLAIM_VERIFICATIONS_RLS | S2 | **결정됨** (2026-10-02, 00_DECISIONS). EDITOR·ADMIN은 SELECT·INSERT만, verified_by = auth.uid() WITH CHECK, 사용자 JWT 클라이언트로 기록 |
 
 ## L. DOC_CONFLICT
 
