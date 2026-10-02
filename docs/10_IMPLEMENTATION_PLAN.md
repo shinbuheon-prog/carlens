@@ -217,11 +217,11 @@
 #### E-track (행사 실험, Phase 2+, D-38~D-41) — V1 범위 밖, experiments/event-1007/ 에만
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T-E1 | 실험 결정 기록 + 데이터(cars.json 8행, trims_preview.json BMW 13·벤츠 9행) | CC | docs/00 D-38~D-41, experiments/event-1007/data/*.json | 가격은 D-41 공식 가격표 값만, 이미지 null | — | doing |
-| T-E2 | 참조 구현(단일 HTML, 빌드 없음) + Playwright 스크린샷·동작 테스트 | CC | experiments/event-1007/reference/ | 1280·390에서 가로 스크롤 없음, 칩 필터·보고 싶어요 테스트 통과, 서버 전송 없음 | T-E1 | doing |
-| T-E3 | Lovable 프롬프트 팩(첫 프롬프트, 후속 5, 대체 2, 2시간 진행표, 선택 백엔드 안) | CC | experiments/event-1007/lovable/*.md | D-27·D-40 규칙 반영(운영 Supabase 미공유, service-role 미사용) | T-E1 | doing |
-| T-E4 | 리허설 1회(프롬프트 팩으로 2시간 안에 구현·배포 가능한지) | H | timeline_2h.md 리허설 기록 표 | 막힌 점 기록 | T-E3 | todo |
-| T-E5 | 10/07 Bloom x Lovable 행사 구현·배포 | H | Lovable 공개 URL | D-40 위반 0(가짜 후기·AI 차량 이미지·광고 미표기 없음) | T-E4 | todo |
+| T-E1 | 실험 결정 기록 + 데이터(cars.json 8행, trims_preview.json BMW 13·벤츠 9행) | CC | docs/00 D-38~D-41, experiments/event-1007/data/*.json | 가격은 D-41 공식 가격표 값만, 이미지 null | — | done |
+| T-E2 | 참조 구현(단일 HTML, 빌드 없음) + Playwright 스크린샷·동작 테스트 | CC | experiments/event-1007/reference/ | 1280·390에서 가로 스크롤 없음, 칩 필터·보고 싶어요 테스트 통과, 서버 전송 없음 | T-E1 | done |
+| T-E3 | Lovable 프롬프트 팩(첫 프롬프트, 후속 5, 대체 2, 2시간 진행표, 선택 백엔드 안) | CC | experiments/event-1007/lovable/*.md | D-27·D-40 규칙 반영(운영 Supabase 미공유, service-role 미사용) | T-E1 | done |
+| T-E4 | 리허설 1회(프롬프트 팩으로 2시간 안에 구현·배포 가능한지) | H | timeline_2h.md 리허설 기록 표 | 막힌 점 기록 | T-E3 | hold (사람 리허설 대기) |
+| T-E5 | 10/07 Bloom x Lovable 행사 구현·배포 | H | Lovable 공개 URL | D-40 위반 0(가짜 후기·AI 차량 이미지·광고 미표기 없음) | T-E4 | hold (10/07 행사 대기) |
 
 ## E. 세션 로그
 | 세션 | 날짜 | 상태 | 변경 요약 | 테스트 | 다음 |
