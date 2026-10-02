@@ -89,8 +89,11 @@ function doc(title, parts, extra) {
 
 // --split: the prompt body + CARS first, then follow-up messages packed into as few files as possible,
 // each under the split hint where it can be (TRIMS goes one car per message, r12).
+// CARS rides with the prompt body when both fit under the hint; otherwise it becomes the first follow-up.
+const carsFits = count([body, carsBlock].join('\n\n')) <= SPLIT_HINT_CHARS;
 function followupFiles() {
   const msgs = [];
+  if (!carsFits) msgs.push(['후속 0. 아래 CARS를 코드 상수로 넣고 구경 띠·필터에 써 줘. 다른 섹션은 바꾸지 마.', carsBlock]);
   const bySlug = [...new Set(trims.map((t) => t.car_slug))];
   bySlug.forEach((slug, i) => {
     const part = trims.filter((t) => t.car_slug === slug);
@@ -109,7 +112,7 @@ function followupFiles() {
     doc(`Lovable 붙여넣기 번들 (후속 ${i + 1}/${packs.length})`, parts, i + 1 < packs.length ? `다음 파일: paste_followups_${i + 2}.md` : '')]);
 }
 const files = split
-  ? [['paste_bundle.md', doc('Lovable 붙여넣기 번들 (본문 + CARS)', [body, carsBlock], '이어서 paste_followups*.md의 후속 메시지를 순서대로 보낸다.')], ...followupFiles()]
+  ? [['paste_bundle.md', doc(`Lovable 붙여넣기 번들 (본문${carsFits ? ' + CARS' : ''})`, carsFits ? [body, carsBlock] : [body], '이어서 paste_followups*.md의 후속 메시지를 순서대로 보낸다.')], ...followupFiles()]
   : [['paste_bundle.md', doc('Lovable 붙여넣기 번들', [body, carsBlock, trimsBlock, labelsBlock, reviewsBlock, edgesBlock])]];
 
 // Stop before writing anything when an address or key would be pasted into Lovable (G1).

@@ -65,6 +65,9 @@ r10부터 사람이 확인한 후기가 없는 차종이 있으면 화면에 "�
 ## 구경 띠 (D-61~D-65)
 "오늘은 어떤 차를 구경할까요?" 아래 카드 10장은 가로로 넘겨 보는 띠다(1280px 3열, 768px 2열, 375px 1.2열). 사진 칸을 누르면 상세 패널(사진 → 영상 → 좋아한 것 → 갈린 것 → 한국 가격 → 다음에 구경할 차)이 열린다. 다음 차 규칙은 `data/discovery_edges.json`에 사람이 적고, 이유는 cars.json에서 확인되는 사실(같은 브랜드·차체·연료·금액대)만 쓴다(테스트가 대조). 카드의 저장 버튼은 "나의 차고"(localStorage `carlens.garage.v1`)에만 저장되고 서버로 보내지 않으며 합계 금액은 만들지 않는다. "가격대로 구경"은 트림 가격으로만 거른다. 이벤트 이름(DISCOVER, VEHICLE_VIEW, SAVE, NEXT_CAR)은 메모리에만 기록하고 보내지 않는다(D-64).
 
+## 사진 우선 구경 (D-67)
+`reference/assets/`에 10개 차종 모두 Commons 사진이 3장 이상 있다(차종당 외관 2·실내 1, 레인지로버 스포츠는 실내 사진이 없어 외관 3). 모두 `human_checked:false`라 사용자가 사진과 표기를 확인해 `true`로 바꾸고 embed-data를 실행해야 화면에 나온다. 사진을 켰을 때의 모습은 `reference/screens/photos-preview-unchecked-DO-NOT-PUBLISH-*.png`(임시 사본에서 모두 확인됨으로 가정, 공개 금지)로 미리 볼 수 있다. 전시차 사진 6장은 `photo_note`에 장소가 적혀 있다. 다채널 후기 축적·크롤링은 `proposals/source_collection_review.md`에서 검토 중이며 결정 전까지 하지 않는다.
+
 ## 차종·가격 추가 (D-66)
 준비중 차종의 트림·가격은 `data/official_price_sources.json`에 적힌 한국 공식 가격표·공식 홈페이지 모델 페이지에서 사람이 한 번씩 열어 옮긴다(자동 수집 없음). 행마다 `price_source_url`·`retrieved_at`을 남기고, VAT 포함이 적혀 있지 않으면 "VAT 여부 미확인", 가격이 없으면 빈 값이다. 2026-10-02 기준 BMW X5·7시리즈·X7(공식 가격표), 포르쉐 타이칸·볼보 XC90·렉서스 RX 500h(공식 홈페이지)를 채웠고, 랜드로버 디펜더·레인지로버 스포츠는 사이트(landrover.co.kr)에 접속되지 않아, 사용자가 준 공식 가격표 PDF(2026-04-08, 부가세 포함·블랙박스·하이패스·ONE CARE 포함)에서 옮겼다(행의 `price_source_file`). landroverkorea.co.kr 구성기 페이지는 글로벌 사양 기준이라는 안내가 있어 쓰지 않았다. 차종을 새로 넣을 때도 같은 방식으로 cars.json·trims_preview.json에 추가하고 `node scripts/embed-data.mjs`를 실행한다.
 

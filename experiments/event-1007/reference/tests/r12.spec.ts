@@ -75,6 +75,8 @@ test.describe('r12 page', () => {
     await expect(d.locator('[data-pending-reviews="xc90"]')).toHaveText('후기 준비중');
     await expect(d.locator('[data-detail-ladder="xc90"] .r')).toHaveCount(3);
     await expect(d).toContainText('VAT 여부 미확인');
+    await expect(d.locator('[data-price-fold="xc90"]')).not.toHaveAttribute('open', '');   // r13: folded by default
+    await d.locator('[data-price-fold="xc90"] summary').click();
     await d.locator('[data-ladder-link="xc90"]').click();
     await expect(page.locator('#ladder-cars [data-ladder-car="xc90"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#ladder-chart rect[data-car="xc90"]')).toHaveCount(3);

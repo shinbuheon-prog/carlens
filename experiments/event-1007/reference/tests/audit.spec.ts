@@ -198,12 +198,14 @@ test.describe('build-lovable-bundle (D-52)', () => {
     for (const n of [...names, 'paste_bundle.md']) expect(Number(readFileSync(path.join(out, n), 'utf8').match(/글자 수: ([\d,]+)자/)![1].replace(/,/g, '')), n).toBeLessThanOrEqual(12000);
     const f = names.map((n) => readFileSync(path.join(out, n), 'utf8')).join('\n');
     expect(b).toContain('한국어 단일 페이지 웹앱을 만들어 줘.');
-    expect(b).toContain('CARS =\n```json');
+    // r13: CARS stays with the body when both fit under the hint, otherwise it is the first follow-up — never both
+    const carsInBody = b.includes('CARS =\n```json');
+    expect(carsInBody || f.indexOf('CARS =\n```json') < f.indexOf('TRIMS =')).toBe(true);
+    expect(carsInBody && f.includes('CARS =')).toBe(false);
     expect(b).not.toContain('TRIMS =');
     expect(b).not.toContain('LABELS =');
     expect(f).toContain('TRIMS =\n```json');
     expect(f).toContain('LABELS =\n```json');
     expect(f).toContain('후기 데이터 없음, 샘플 모드');
-    expect(f).not.toContain('CARS =');
   });
 });

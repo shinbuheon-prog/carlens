@@ -80,6 +80,14 @@
   .detail[hidden] { display: none; }
   .detail h3 { font-size: 20px; margin: 0; }
   .detail h4 { font-size: 15px; margin: 16px 0 8px; color: var(--soft); }
+  .d-hero { margin: 0; } .d-hero img { width: 100%; max-height: 70vh; object-fit: cover; border-radius: 12px; display: block; }
+  .d-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+  .d-thumb { padding: 0; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--mu); cursor: pointer; text-align: left; font: inherit; overflow: hidden; }
+  .d-thumb[aria-pressed="true"] { border-color: var(--ac); }
+  .d-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .d-thumb .tc { display: block; font-size: 11px; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-price summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--soft); font-size: 14px; }
+  .filter-title { margin: 18px 0 8px; font-size: 15px; color: var(--soft); }
   .detail .d-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
   .detail .d-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
   .detail .d-pics figure { margin: 0; } .detail .d-pics img { width: 100%; border-radius: 10px; display: block; }
@@ -251,7 +259,11 @@
 <main id="main" class="w">
   <section id="browse" aria-labelledby="browse-title">
     <h2 id="browse-title">오늘은 어떤 차를 구경할까요?</h2>
-    <p class="sub">금액대를 고르고, 마음 가는 차를 눌러 보세요. 준비 중인 차는 "보고 싶어요"를 참고해 정리 순서를 정합니다.</p>
+    <p class="sub">마음 가는 차를 옆으로 넘겨 보고, 사진을 눌러 자세히 보세요. 준비 중인 차는 "보고 싶어요"를 참고해 정리 순서를 정합니다.</p>
+    <div class="strip-nav"><button type="button" id="strip-prev" aria-label="이전 차종 보기">◀</button><button type="button" id="strip-next" aria-label="다음 차종 보기">▶</button></div>
+    <div class="cars" id="cards" role="list" aria-label="구경할 차종 (옆으로 넘겨 보기)"></div>
+    <aside class="detail" id="car-detail" aria-labelledby="detail-title" hidden></aside>
+    <h3 class="filter-title">조건으로 골라 보기</h3>
     <div class="chips" id="filters">
       <span class="chips" role="group" aria-label="금액대 (하나만 선택)" id="band-chips"></span>
       <span class="chip-sep" aria-hidden="true"></span>
@@ -260,9 +272,6 @@
     </div>
     <p class="count" id="result-count" aria-live="polite"></p>
     <p class="empty" id="empty-msg" hidden>조건에 맞는 차종이 없습니다. 다른 금액대를 고르거나 필터를 초기화해 보세요.</p>
-    <div class="strip-nav"><button type="button" id="strip-prev" aria-label="이전 차종 보기">◀</button><button type="button" id="strip-next" aria-label="다음 차종 보기">▶</button></div>
-    <div class="cars" id="cards" role="list" aria-label="구경할 차종 (옆으로 넘겨 보기)"></div>
-    <aside class="detail" id="car-detail" aria-labelledby="detail-title" hidden></aside>
     <p class="note">"보고 싶어요"는 개인 식별 없이 차종별 익명 집계로만 쓰이며 합의 결과에 영향을 주지 않습니다(D-39). 이 화면의 숫자와 목록은 이 브라우저에만 저장됩니다.</p>
     <details class="mine" id="my-list">
       <summary>내 구경 목록 (<span id="my-count">0</span>)</summary>
@@ -1465,12 +1474,342 @@
 </script>
 <script type="application/json" id="images-data">
 [
-  {"car_slug": "bmw-5-g60", "image_url": "assets/bmw-g60-520i-1x7a2443.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Alexander-93", "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2443.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
-  {"car_slug": "bmw-5-g60", "image_url": "assets/bmw-g60-520i-1x7a2446.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Alexander-93", "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2446.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
-  {"car_slug": "bmw-5-g60", "image_url": "assets/bmw-g60-520i-interior.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Ethan Llamas", "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_520i_G60_Oxide_Grey_Metallic_03.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
-  {"car_slug": "benz-e-w214", "image_url": "assets/benz-w214-1x7a1841.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Alexander-93", "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W214_1X7A1841.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
-  {"car_slug": "benz-e-w214", "image_url": "assets/benz-w214-1x7a0885.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Alexander Migl", "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W214_1X7A0885.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false},
-  {"car_slug": "benz-e-w214", "image_url": "assets/benz-w214-e200-interior.webp", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "Tokumeigakarinoaoshima", "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_E_200_AVANTGARDE_(4AA-214050C)_interior.jpg", "changes": "1600px로 축소, WebP 변환", "retrieved_at": "2026-10-02", "human_checked": false}
+  {
+    "car_slug": "bmw-5-g60",
+    "image_url": "assets/bmw-g60-520i-1x7a2443.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Alexander-93",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2443.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-5-g60",
+    "image_url": "assets/bmw-g60-520i-1x7a2446.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Alexander-93",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2446.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-5-g60",
+    "image_url": "assets/bmw-g60-520i-interior.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_520i_G60_Oxide_Grey_Metallic_03.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "benz-e-w214",
+    "image_url": "assets/benz-w214-1x7a1841.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Alexander-93",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W214_1X7A1841.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "benz-e-w214",
+    "image_url": "assets/benz-w214-1x7a0885.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Alexander Migl",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W214_1X7A0885.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "benz-e-w214",
+    "image_url": "assets/benz-w214-e200-interior.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Tokumeigakarinoaoshima",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_E_200_AVANTGARDE_(4AA-214050C)_interior.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-x5",
+    "image_url": "assets/bmw-x5-bmw-x5-g05-lci-xdrive50e-phev-m-sport-pa-lic-01.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_X5_G05_LCI_xDrive50e_PHEV_M_Sport_Package_Brooklyn_Grey_Metallic_01.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false,
+    "photo_note": "판매 행사장 전시차 (모터쇼 아님, 사용자 승인 2026-10-02)"
+  },
+  {
+    "car_slug": "bmw-x5",
+    "image_url": "assets/bmw-x5-bmw-x5-g05-lci-xdrive50e-phev-m-sport-pa-lic-02.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_X5_G05_LCI_xDrive50e_PHEV_M_Sport_Package_Brooklyn_Grey_Metallic_02.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false,
+    "photo_note": "판매 행사장 전시차 (모터쇼 아님, 사용자 승인 2026-10-02)"
+  },
+  {
+    "car_slug": "bmw-x5",
+    "image_url": "assets/bmw-x5-bmw-x5-g05-lci-xdrive50e-phev-m-sport-pa-lic-03.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_X5_G05_LCI_xDrive50e_PHEV_M_Sport_Package_Brooklyn_Grey_Metallic_03.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-7",
+    "image_url": "assets/bmw-7-bmw-7-series-g70-750e-1x7a1893-7a1893.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Alexander-93",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_7-Series_(G70)_750e_1X7A1893.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-7",
+    "image_url": "assets/bmw-7-bmw-7-series-g70-750e-1x7a2460-7a2460.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Alexander-93",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_7-Series_(G70)_750e_1X7A2460.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-7",
+    "image_url": "assets/bmw-7-bmw-g70-bmw-individual-merino-leather-am-rone-1.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Damian B Oh",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_G70_BMW_Individual_Merino_Leather_Amarone_(1).jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false,
+    "photo_note": "BMW 드라이빙 센터 전시차 (모터쇼 아님, 사용자 승인 2026-10-02)"
+  },
+  {
+    "car_slug": "bmw-x7",
+    "image_url": "assets/bmw-x7-bmw-x7-g07-lci-xdrive40d-mineral-white-m-tallic.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_X7_G07_LCI_xDrive40d_Mineral_White_Metallic.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-x7",
+    "image_url": "assets/bmw-x7-bmw-x7-xdrive40d-m-sport-24-1-t-24-1.webp",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Oq10pass",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:BMW_X7_xDrive40d_M_Sport_%2724_(1).jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-x7",
+    "image_url": "assets/bmw-x7-2025-bmw-x7-m60i-interior-terior.webp",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "author": "Pixelatedfacealex",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:2025_BMW_X7_M60i_Interior.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "defender",
+    "image_url": "assets/defender-land-rover-defender-110-l663-135851566-851566.webp",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Trop86",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Land_Rover_Defender_110_(L663)_135851566.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "defender",
+    "image_url": "assets/defender-land-rover-defender-90-l663-082925852-925852.webp",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Trop86",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Land_Rover_Defender_90_(L663)_082925852.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "defender",
+    "image_url": "assets/defender-2023-land-rover-defender-interior-terior.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "deathpallie325",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:2023_Land_Rover_Defender_interior.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "range-rover-sport",
+    "image_url": "assets/range-rover-sport-land-rover-range-rover-sport-dynamic-hse-front.webp",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Tokumeigakarinoaoshima",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Land_Rover_RANGE_ROVER_SPORT_DYNAMIC_HSE_D300_(L461)_front.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "range-rover-sport",
+    "image_url": "assets/range-rover-sport-land-rover-range-rover-sport-dynamic-hse-1-rear.webp",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "author": "Tokumeigakarinoaoshima",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Land_Rover_RANGE_ROVER_SPORT_DYNAMIC_HSE_D300_(L461)_rear.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "range-rover-sport",
+    "image_url": "assets/range-rover-sport-range-rover-sport-series-iii-dsc-2959-c-2959.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Alexander Migl",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Range_Rover_Sport_Series_III_DSC_2959.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "taycan",
+    "image_url": "assets/taycan-newone-porsche-taycan-hanoi-01-noi-01.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Newone",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Newone_-_Porsche_Taycan_Hanoi_01.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "taycan",
+    "image_url": "assets/taycan-newone-porsche-taycan-hanoi-03-noi-03.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Newone",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Newone_-_Porsche_Taycan_Hanoi_03.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "taycan",
+    "image_url": "assets/taycan-porsche-taycan-gts-interior-taken-in-202-japan.webp",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "author": "Aos.1905",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Porsche_Taycan_GTS_(interior)_(taken_in_2022)_(Kyoto,_Japan).jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false,
+    "photo_note": "거리 전시차 (모터쇼 아님, 사용자 승인 2026-10-02)"
+  },
+  {
+    "car_slug": "xc90",
+    "image_url": "assets/xc90-volvo-xc90-ii-fl2-t8-awd-recharge-phev-c-arl-01.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Volvo_XC90_II_FL2_T8_AWD_Recharge_PHEV_Crystal_White_Pearl_01.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false,
+    "photo_note": "쇼핑몰 전시차 (모터쇼 아님, 사용자 승인 2026-10-02)"
+  },
+  {
+    "car_slug": "xc90",
+    "image_url": "assets/xc90-volvo-xc90-ii-fl2-t8-awd-recharge-phev-c-arl-02.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Volvo_XC90_II_FL2_T8_AWD_Recharge_PHEV_Crystal_White_Pearl_02.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false,
+    "photo_note": "쇼핑몰 전시차 (모터쇼 아님, 사용자 승인 2026-10-02)"
+  },
+  {
+    "car_slug": "xc90",
+    "image_url": "assets/xc90-volvo-xc90-ii-fl2-t8-awd-recharge-phev-i-terior.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Volvo_XC90_II_FL2_T8_AWD_Recharge_PHEV_interior.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "rx-500h",
+    "image_url": "assets/rx-500h-lexus-rx-500h-f-sport-performance-talh17-ome-01.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Lexus_RX_500h_F_Sport_Performance_TALH17_DIRECT4_Sonic_Chrome_01.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "rx-500h",
+    "image_url": "assets/rx-500h-lexus-rx-500h-f-sport-performance-talh17-ome-02.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Lexus_RX_500h_F_Sport_Performance_TALH17_DIRECT4_Sonic_Chrome_02.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "rx-500h",
+    "image_url": "assets/rx-500h-lexus-rx-500h-f-sport-performance-talh17-terior.webp",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "author": "Ethan Llamas",
+    "source_page_url": "https://commons.wikimedia.org/wiki/File:Lexus_RX_500h_F_Sport_Performance_TALH17_DIRECT-4_interior.jpg",
+    "changes": "1600px로 축소, WebP 변환",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  }
 ]
 </script>
 <script type="application/json" id="labels-data">
@@ -1809,14 +2148,29 @@
     box.appendChild(el('h4', null, '사진'));
     var pics = imagesFor(slug);
     if (pics.length) {
-      var grid = el('div', { 'class': 'd-pics' });
-      pics.forEach(function (im) {
-        var fig = el('figure', { 'data-detail-photo': im.image_url });
-        fig.appendChild(el('img', { src: im.image_url, alt: name + ' 사진', loading: 'lazy' }));
-        var cap = el('figcaption'); cap.appendChild(credit(im)); fig.appendChild(cap);
-        grid.appendChild(fig);
-      });
-      box.appendChild(grid);
+      // r13 gallery: one large photo (full 1600px file) + thumbnails; every photo keeps its credit (D-54)
+      var hero = el('figure', { 'class': 'd-hero', 'data-detail-photo': pics[0].image_url });
+      var heroImg = el('img', { src: pics[0].image_url, alt: name + ' 사진 1', loading: 'lazy' });
+      var heroCap = el('figcaption');
+      heroCap.appendChild(credit(pics[0]));
+      hero.appendChild(heroImg); hero.appendChild(heroCap);
+      box.appendChild(hero);
+      if (pics.length > 1) {
+        var thumbs = el('div', { 'class': 'd-thumbs', role: 'group', 'aria-label': name + ' 사진 고르기' });
+        pics.forEach(function (im, i) {
+          var t = el('button', { type: 'button', 'class': 'd-thumb', 'data-thumb': String(i), 'aria-pressed': String(i === 0), 'aria-label': name + ' 사진 ' + (i + 1) + ' 크게 보기' });
+          t.appendChild(el('img', { src: im.image_url, alt: '' }));
+          t.appendChild(el('span', { 'class': 'tc' }, (im.author || '작성자 미상') + ' · ' + (im.license || '라이선스 미상')));
+          t.addEventListener('click', function () {
+            heroImg.src = im.image_url; heroImg.alt = name + ' 사진 ' + (i + 1);
+            hero.setAttribute('data-detail-photo', im.image_url);
+            heroCap.innerHTML = ''; heroCap.appendChild(credit(im));
+            thumbs.querySelectorAll('.d-thumb').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+          });
+          thumbs.appendChild(t);
+        });
+        box.appendChild(thumbs);
+      }
     } else box.appendChild(el('p', { 'class': 'note', 'data-detail-nophoto': '' }, '사진 준비중 · 작성자·라이선스를 확인한 사진만 넣습니다.'));
 
     // 2 video (click-to-load, D-55)
@@ -1884,6 +2238,11 @@
   function priceBlock(box, slug) {
     box.appendChild(el('h4', null, '한국 가격'));
     var rows = trimsOf(slug).filter(function (t) { return t.price_krw != null; }).sort(function (a, b) { return a.price_krw - b.price_krw; });
+    // r13: photos and reviews lead; the price list stays folded until asked for
+    var fold = el('details', { 'class': 'd-price', 'data-price-fold': slug });
+    fold.appendChild(el('summary', null, '공식 가격 펼치기 (트림 ' + rows.length + '개)'));
+    box.appendChild(fold);
+    box = fold;
     var max = Math.max.apply(null, trims.map(function (t) { return t.price_krw || 0; }));
     var hatched = isHatched(slug);
     var lad = el('div', { 'class': 'mini-ladder', 'data-detail-ladder': slug });
