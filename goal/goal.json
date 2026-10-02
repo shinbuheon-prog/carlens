@@ -91,7 +91,7 @@
       "id": "S9",
       "ticket": "09",
       "branch": "v1/s09-writer",
-      "status": "todo",
+      "status": "done",
       "title": "Writer · 게시 관문",
       "routes": [
         "/admin/publish"
@@ -102,7 +102,7 @@
       "id": "S10",
       "ticket": "10",
       "branch": "v1/s10-real-data",
-      "status": "todo",
+      "status": "human_wait",
       "title": "실데이터 · 배포",
       "routes": [
         "/compare/g60-vs-w214"
@@ -111,6 +111,14 @@
         "Supabase 원격 프로젝트 생성·로그인, Vercel 로그인(계정 작업은 사용자만)",
         "실제 소스 16개 등록과 claim 검수·트림 매핑 확정·콘텐츠 승인(HUMAN 전이)",
         "원격 마이그레이션 push와 배포 명령 실행 직전 확인"
+      ],
+      "pending_human": [
+        "T3.1·T3.2 실제 트림·소스 CSV",
+        "T4.8 ANTHROPIC_API_KEY·LLM_MODEL_*",
+        "Supabase 원격 프로젝트·Vercel 연결(README 배포 체크리스트 1~2절)",
+        "README 3절 7~9단계 원격 push(실행 직전 확인)",
+        "T10.1~T10.4 실데이터 검수·매핑·승인, T10.7 게시·사이트맵 제출, T10.8 판정",
+        "report-human-time.sql 결과를 docs/10 §N에 기록"
       ]
     }
   ]

@@ -7,12 +7,12 @@ export const metadata: Metadata = { title: '관리자 · carlens', robots: { ind
 export const dynamic = 'force-dynamic';
 
 const NAV = [
-  { href: '/admin/sources', label: 'Source Inbox' },
+  { href: '/admin/sources', label: 'Source Inbox' } as { href: string; label: string; soon?: string },
   { href: '/admin/claims', label: 'Claim Review' },
   { href: '/admin/vehicles/g60', label: 'Fact Check' },
   { href: '/admin/mappings', label: 'Trim Mapping' },
   { href: '/admin/consensus/g60', label: 'Consensus' },
-  { href: '/admin/publish', label: 'Publish Queue', soon: 'S9' },
+  { href: '/admin/publish', label: 'Publish Queue' },
 ];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {

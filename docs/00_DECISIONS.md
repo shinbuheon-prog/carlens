@@ -228,6 +228,15 @@ C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10은 계획서 §L의 '권고
 | KR_BADGE_RULE (D-20) | 축별로 GLOBAL vote 수 = KR_APPLICABLE vote 수(>0)이면 "전체 적용", 0 < KR_APPLICABLE < GLOBAL이면 "일부 적용", KR_APPLICABLE = 0이면 "해외 전용" | C-05의 vote 단위 제외 규칙 위에서 계산 |
 | TRIM_EXPLAINED_DISAGREEMENT_RULE (D-21) | 축의 GLOBAL 등급이 SOME_DISAGREEMENT 또는 DISAGREEMENT이고, vote를 매핑된 KR 트림별로 묶었을 때 vote 2개 이상인 묶음이 모두 한 입장(만장일치)이며 묶음끼리 입장이 다르면 "트림 차이로 설명되는 이견". consensus_snapshots.trim_split = [{"trim_id","pos","neu","neg"}] | 묶음이 2개 미만이면 해당 없음 |
 
+### V1 Session 10 결정 (2026-10-03, 사용자 승인: 권장안 일괄 채택)
+
+이 절은 앞의 값을 바꾸지 않고 추가만 한다. 번호는 E-track(D-38~D-77) 다음부터.
+
+| key | value | note |
+|---|---|---|
+| HUMAN_TIME_METHOD (D-78) | 01 §6 "차량 1대당 사람 시간" = workflow_runs의 actor_type=HUMAN 행을 사람별 시간순으로 묶어, 앞 행과 15분 넘게 떨어지면 새 작업 구간으로 본다. 구간의 첫 행은 2분, 나머지 행은 앞 행과의 간격을 그 행의 시간으로 친다. 행은 entity로 세대에 배분한다(claim→review, review, source→그 review들, content→generation_ids 균등 분할). 집계 기간 기본 14일 | `scripts/report-human-time.sql`(SELECT만). V1에서 workflow_runs에 HUMAN 행이 남지 않는 작업(트림·가격 편집, FACT 검증 폼, 화면 밖 읽기)은 빠지므로 하한값이다 |
+| EVENT_RETENTION_EXECUTION (D-79) | EVENT_RETENTION_MONTHS(13)는 V1에서 자동 작업 없이 사람이 월 1회 README의 DELETE 문을 실행해 지킨다 | 예약 작업(cron)은 V1 범위에 넣지 않는다(S10 "새 기능 금지") |
+
 ### E-track 결정 (Phase 2+ 실험, 2026-10-02)
 
 번호는 PR #5(D-28~D-37)와 겹치지 않도록 D-38부터 부여한다. 이 절은 V1 범위·값을 바꾸지 않는다.

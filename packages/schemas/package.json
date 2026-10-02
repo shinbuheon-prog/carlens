@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./url": "./src/url.ts",
-    "./csv": "./src/csv.ts"
+    "./csv": "./src/csv.ts",
+    "./citations": "./src/citations.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
