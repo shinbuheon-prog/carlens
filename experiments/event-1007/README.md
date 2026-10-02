@@ -65,6 +65,9 @@ r10부터 사람이 확인한 후기가 없는 차종이 있으면 화면에 "�
 ## 구경 띠 (D-61~D-65)
 "오늘은 어떤 차를 구경할까요?" 아래 카드 10장은 가로로 넘겨 보는 띠다(1280px 3열, 768px 2열, 375px 1.2열). 사진 칸을 누르면 상세 패널(사진 → 영상 → 좋아한 것 → 갈린 것 → 한국 가격 → 다음에 구경할 차)이 열린다. 다음 차 규칙은 `data/discovery_edges.json`에 사람이 적고, 이유는 cars.json에서 확인되는 사실(같은 브랜드·차체·연료·금액대)만 쓴다(테스트가 대조). 카드의 저장 버튼은 "나의 차고"(localStorage `carlens.garage.v1`)에만 저장되고 서버로 보내지 않으며 합계 금액은 만들지 않는다. "가격대로 구경"은 트림 가격으로만 거른다. 이벤트 이름(DISCOVER, VEHICLE_VIEW, SAVE, NEXT_CAR)은 메모리에만 기록하고 보내지 않는다(D-64).
 
+## 전문가 코멘트 카드 (D-70~D-74)
+상세 패널의 "전문가는 이렇게 봤어요"는 `data/verified_sources.json`에 넣은 유튜브 출처의 `reviews.json` 확인 행(`human_checked:true`)만 쓴다(embed-data가 `comments-data`로 넣음). `verified_sources.json` 항목은 URL·번호 외에 `{"url": "...", "summary_tool": "LilysAI", "summary_note_url": "https://..."}`도 된다. 요약은 재서술만 하고 따옴표 인용은 validate-reviews에서 오류다. 유튜브 행은 채널명이 필수다. 카드에는 "AI 요약 · 사람이 확인"과 도구명이 붙고, 요약 노트는 새 탭 링크로만 연결한다(본문·캡처·인포그래픽은 저장소에 복사하지 않음). 관계 공개 문구는 `data/disclosure.json`에서 바꾸고 `confirmed_by_user`를 `true`로 두면 audit WARN이 없어진다.
+
 ## 사진 우선 구경 (D-67)
 `reference/assets/`에 10개 차종 모두 Commons 사진이 3장 이상 있다(차종당 외관 2·실내 1, 레인지로버 스포츠는 실내 사진이 없어 외관 3). 모두 `human_checked:false`라 사용자가 사진과 표기를 확인해 `true`로 바꾸고 embed-data를 실행해야 화면에 나온다. 사진을 켰을 때의 모습은 `reference/screens/photos-preview-unchecked-DO-NOT-PUBLISH-*.png`(임시 사본에서 모두 확인됨으로 가정, 공개 금지)로 미리 볼 수 있다. 전시차 사진 6장은 `photo_note`에 장소가 적혀 있다. 다채널 후기 축적·크롤링은 `proposals/source_collection_review.md`에서 검토 중이며 결정 전까지 하지 않는다.
 
