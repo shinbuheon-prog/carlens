@@ -159,6 +159,9 @@ PREVIEW_TOKEN_SECRET               # server only
 | NON_ENUM_STATUS_VALUES (D-07) | vehicles {ACTIVE} / generations {ACTIVE} 기본 ACTIVE / trim_mappings {PROPOSED, CONFIRMED, REJECTED} / publications {SCHEDULED, PUBLISHED, FAILED} / workflow_runs {SUCCEEDED, FAILED, DENIED, NEEDS_HUMAN} | 2026-10-02 결정(Session 2 전). text + CHECK(C-08). 값 추가는 새 마이그레이션으로 CHECK 확장 |
 | INDEPENDENT_SOURCE_DEFINITION (D-09) | generation별로, 해당 generation의 review를 가진 source 중 source_type ∈ {ARTICLE, VIDEO}, status ≠ ARCHIVED, APPROVED claim ≥1인 것의 서로 다른 lower(btrim(publisher)) 수. publisher가 NULL인 source는 제외. 국가 수는 같은 집합의 서로 다른 country_code 수 | 2026-10-02 결정(Session 2 전). COMPARE는 두 generation 각각 충족 |
 | FACT_VERIFIED_RATIO_SCOPE (D-10) | generation별 (최신 claim_verifications.result = VERIFIED인 APPROVED FACT claim 수) / (APPROVED FACT claim 수). UNVERIFIABLE·CONFLICT는 분모에 포함 | 2026-10-02 결정(Session 2 전). MIN_FACT_VERIFIED_RATIO는 V1에서 0.70. '30일부터 0.80'은 자동 전환하지 않고 30일 시점에 사람이 00 수정 → 새 마이그레이션으로 app_config 갱신 + config/publish-gates.ts 동시 변경 |
+| HUMAN_ACTOR_AUTH_BINDING (D-22) | actor=HUMAN이면 auth.uid() = actor_user_id 이고 users.app_role ∈ (ADMIN, EDITOR)여야 한다. actor=SERVICE_AGENT 또는 SYSTEM이면 service_role 호출일 때만 허용. 사람 전이는 서버가 로그인 사용자의 JWT 클라이언트로 호출한다(service role 클라이언트로 사람 전이 금지) | 2026-10-02 결정(Session 2 전). 테스트: role × actor 조합 4종(service_role+HUMAN 실패, authenticated+SYSTEM/SERVICE_AGENT 실패, authenticated+HUMAN+타인 id 실패, 정상 성공) |
+| CLAIM_IMMUTABLE_ERROR_CODE (D-23) | 승인된 claim 내용 UPDATE 시 오류 코드 `CLAIM_IMMUTABLE` | 2026-10-02 결정(Session 2 전). HTTP 상태는 03 §1의 기존 전이 오류와 같은 계열 |
+| CONTENT_BODY_SHAPE (D-24) | contents.body는 packages/schemas WriterOutput 그대로(`{sections:[{section_key,text,claim_ids,trim_ids}]}`). kr_delta 검사는 body->'sections'에 section_key='kr_delta'가 있는지로 판단 | 2026-10-02 결정(Session 2 전). 구조가 바뀌어도 이 검사는 section_key에만 의존하도록 유지 |
 
 ### DOC_CONFLICT 해결
 
@@ -175,6 +178,8 @@ C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10은 계획서 §L의 '권고
 | C-08 | V1에서 text 상태 컬럼(vehicles, generations, trim_mappings, publications, workflow_runs의 status)은 text + CHECK(허용 값)으로 둔다. "상태는 모두 enum" 원칙의 예외로 본다. 허용 값 집합은 D-07(미결) |
 | C-09 | "데이터 부족" 문장은 해당 축의 claim_ids가 있을 때만 쓴다. vote가 0개인 축은 섹션을 생략한다 |
 | C-10 | check_publish_gate의 MAPPED 100% 집계에서 source.status=ARCHIVED인 review는 제외한다 |
+| C-13 TRANSITION_DENIAL_LOGGING | (2026-10-02 결정) transition()은 비정상 전이 시도에 예외(TRANSITION_NOT_ALLOWED, HUMAN_APPROVAL_REQUIRED, VALID_APPROVAL_NOT_FOUND, PUBLISH_GATE_FAILED, CLAIM_IMMUTABLE 등)를 던진다. 거부 기록(workflow_runs.status='DENIED')은 transition()을 호출하는 서버 래퍼가 예외를 받아 별도 트랜잭션으로 쓴다(05 §9는 이 방식으로 충족). Session 2 DB 테스트는 예외 코드만 검증하고, 래퍼의 DENIED 기록은 Session 3 태스크로 추가한다 |
+| C-14 MAPPING_UNIQUENESS | (2026-10-02 결정) review_trim_id당 CONFIRMED trim_mappings는 최대 1개. partial UNIQUE(review_trim_id) WHERE status='CONFIRMED'가 02 §3.1의 UNIQUE(review_trim_id, kr_trim_id) WHERE CONFIRMED를 대체한다 |
 
 ### 미결 — 해당 세션 전 결정
 

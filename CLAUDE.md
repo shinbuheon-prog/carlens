@@ -30,8 +30,8 @@ transcript scraping, autonomous publishing, general-purpose crawler.
 ## Hard rules
 1. Agents never create APPROVED. For contents, only `transition()` with actor
    HUMAN and a matching `approvals.entity_hash` row can. For claims, only
-   `transition()` with actor HUMAN (actor_user_id verified in users with
-   app_role ADMIN/EDITOR) and ≥1 `claim_evidence` row can, and an APPROVED
+   `transition()` with actor HUMAN (actor_user_id = auth.uid(), verified in
+   users with app_role ADMIN/EDITOR) and ≥1 `claim_evidence` row can, and an APPROVED
    claim's content is immutable. Test this in every session that touches state.
 2. No claim is public without ≥1 `claim_evidence` row and status APPROVED.
    The DB enforces it too: `check_publish_gate(content_id)` must be true
