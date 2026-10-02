@@ -176,6 +176,9 @@ PREVIEW_TOKEN_SECRET               # server only
 | INGEST_EXECUTION_ROLE (D-32) | API가 사용자 JWT로 EDITOR를 확인한 뒤 수집은 service role(SYSTEM)로 실행한다. 요청자는 workflow_runs에 기록하되 HUMAN 행위자로 표시하지 않는다(D-22 유지). service role 클라이언트는 서버 모듈 한 곳에만 둔다 | 2026-10-02 결정(Session 3 전) |
 | SEED_EMPTY_PRICE (D-33) | seed.ts는 가격이 빈 trims_kr 행도 trim은 넣고 trim_price_history 행만 건너뛰며 경고한다 | 2026-10-02 결정(Session 3 전) |
 | RAW_RETENTION_ENFORCEMENT (D-34) | V1은 retention_until이 지난 source_snapshots 목록을 출력하는 수동 스크립트로 처리한다 | 2026-10-02 결정(Session 3 전). 예약 작업 없음 |
+| PRICE_BASIS (D-35) | price = 제조사 공식 권장소비자가격, VAT 포함, 원 단위 정수, currency=KRW. 옵션·등록비용·프로모션 제외. valid_from = 가격표 기준월 1일 | 2026-10-02 결정(Session 3 전) |
+| V1_SEED_SCOPE (D-36) | V1 trims_kr 시드 = BMW 5시리즈 G60 세단 내연·PHEV 13개 트림(520i~550e) + Mercedes E-Class W214 세단 트림. i5·M5·투어링은 V1 시드 제외, 30일 확장 후보 | 2026-10-02 결정(Session 3 전). 00 V1_TARGET_GENERATIONS와 01 §2 값은 변경하지 않음 |
+| TRIM_ATTRIBUTE_RULE (D-37) | trim_name = 공식 가격표 표기 그대로. powertrain_json = {"fuel":"gasoline\|diesel\|phev"} 만(제원 미기재). drivetrain: 트림명에 xDrive 있으면 AWD, 없으면 RWD(공식 사양 확인 전 임시, verified_at 입력 전 확인). 패키지는 trim_name에만. trim_price_history의 source_id와 verified_at은 trim과 동일 값 사용 | 2026-10-02 결정(Session 3 전) |
 
 ### DOC_CONFLICT 해결
 

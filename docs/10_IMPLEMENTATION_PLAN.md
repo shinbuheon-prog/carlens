@@ -124,7 +124,7 @@
 ### Session 3 — 시드·Source Inbox·Ingestion (Day 3~4)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T3.1 | trims_kr.csv 실제 값 입력 (G60, W214 KR 트림·가격·공식 URL) | H | supabase/seed/trims_kr.csv | 빈 가격 행 0 | — | todo |
+| T3.1 | trims_kr.csv 실제 값 입력 (G60, W214 KR 트림·가격·공식 URL; 기준 D-33·D-35·D-36·D-37) | H | supabase/seed/trims_kr.csv | 빈 가격 행 0 | — | todo |
 | T3.2 | sources.csv 16개 URL 입력 (차량당 텍스트 6 + 영상 2, 국가 2+) | H | supabase/seed/sources.csv | 16행 | — | todo |
 | T3.3 | scripts/seed.ts (CSV → brands·segments·vehicles·generations·trims·trim_price_history·OFFICIAL sources(D-14), 주석 행 무시, 빈 가격은 trim만 넣고 경고(D-33). state_transitions·app_config·markets는 쓰지 않고 0007과 일치 검사만(C-15)) | CC | scripts/seed.ts, `pnpm seed` | 시드 후 G60/W214 KR 트림 조회 | T2.9 | todo |
 | T3.4 | Supabase Auth 매직링크 로그인, /admin 요청 가드(app_role 확인, Next 16 proxy.ts) | CC | apps/web/src/app/admin/layout.tsx, proxy.ts | EDITOR 아니면 403 테스트 | T2.5 | todo |
@@ -243,6 +243,7 @@
 | 2026-10-02 | 2 | 마이그레이션 0013_secdef_search_path_pg_temp.sql 추가 (§C M1~M11 밖) | SECURITY DEFINER 함수 8개의 search_path가 public뿐이면 pg_temp가 암묵적으로 먼저 검색되어, EDITOR가 임시 테이블 approvals로 content 승인을 통과시킬 수 있었음(음성 대조로 확인). 커밋된 마이그레이션은 수정하지 않고 ALTER FUNCTION으로 public, pg_temp 고정 |
 | 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
 | 2026-10-02 | 3 전 | §K D-14·D-16 결정됨, D-28~D-34 추가(결정됨), §L C-15 추가, T3.3 seed.ts 범위 정정, T3.4·§G middleware.ts → proxy.ts | Session 3 사전 점검 결정 승인(00_DECISIONS ba442a2). Next.js 16에서 middleware.ts 파일 규약이 proxy.ts로 바뀜(설치된 Next 문서 확인). 티켓 03의 seed 범위 문구보다 계획서 §C·§F가 정본 |
+| 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -380,6 +381,9 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-32 | INGEST_EXECUTION_ROLE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 사용자 JWT로 EDITOR 확인 후 수집은 service role(SYSTEM), 요청자는 workflow_runs에 기록하되 HUMAN 아님 |
 | D-33 | SEED_EMPTY_PRICE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim은 넣고 가격 행만 건너뛰며 경고 |
 | D-34 | RAW_RETENTION_ENFORCEMENT | S3 | **결정됨** (2026-10-02, 00_DECISIONS). V1은 만료 목록 출력 수동 스크립트 |
+| D-35 | PRICE_BASIS | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 공식 권장소비자가격, VAT 포함, 원 단위 정수, KRW. 옵션·등록비용·프로모션 제외. valid_from = 가격표 기준월 1일 |
+| D-36 | V1_SEED_SCOPE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). G60 세단 내연·PHEV 13개 트림(520i~550e) + W214 세단 트림. i5·M5·투어링은 V1 시드 제외(30일 확장 후보) |
+| D-37 | TRIM_ATTRIBUTE_RULE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim_name 공식 표기 그대로, powertrain_json은 fuel만, drivetrain은 xDrive 유무로 임시 판정(verified_at 전 확인), 패키지는 trim_name에만, 가격 행 source_id·verified_at은 trim과 동일 |
 
 ## L. DOC_CONFLICT
 
