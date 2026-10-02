@@ -1,0 +1,97 @@
+// Before/after screenshots for one goal session.
+// Usage: node scripts/goal/snap.mjs --session S3 --phase before|after [--base http://localhost:3100]
+//   Without --base it starts `next dev` on port 3100 for the run and stops it afterwards.
+//   Shots: every route of the session in goal/goal.json at 1280 and 390 wide, full page,
+//   saved to docs/screens/<session>/<phase>-<route>-<width>.png, then docs/screens/<session>/README.md
+//   is rewritten with a before/after table. A route that does not exist yet is shot as it is (404).
+//   Admin routes: set SNAP_COOKIE="name=value; name2=value2" (a local test session) to see the signed-in page.
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
+const sessionId = opt('--session');
+const phase = opt('--phase');
+if (!sessionId || !['before', 'after'].includes(phase)) {
+  console.error('usage: node scripts/goal/snap.mjs --session S3 --phase before|after [--base URL]');
+  process.exit(1);
+}
+const goal = JSON.parse(readFileSync(path.join(ROOT, 'goal', 'goal.json'), 'utf8'));
+const session = goal.sessions.find((s) => s.id === sessionId);
+if (!session) { console.error(`unknown session ${sessionId}`); process.exit(1); }
+const WIDTHS = [1280, 390];
+const slug = (r) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '_'));
+const outDir = path.join(ROOT, 'docs', 'screens', sessionId);
+mkdirSync(outDir, { recursive: true });
+
+let base = opt('--base');
+let server;
+async function waitFor(url, ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    try { const r = await fetch(url, { redirect: 'manual' }); if (r.status > 0) return true; } catch { /* not up yet */ }
+    await new Promise((res) => setTimeout(res, 1000));
+  }
+  return false;
+}
+if (!base) {
+  base = 'http://localhost:3100';
+  server = spawn('pnpm', ['--filter', '@carlens/web', 'exec', 'next', 'dev', '-p', '3100'], { cwd: ROOT, shell: process.platform === 'win32', stdio: 'ignore' });
+  if (!(await waitFor(base, 120000))) { console.error('next dev did not start on :3100'); server.kill(); process.exit(1); }
+}
+
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const shots = [];
+try {
+  for (const w of WIDTHS) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    if (process.env.SNAP_COOKIE) {
+      const host = new URL(base).hostname;
+      await ctx.addCookies(process.env.SNAP_COOKIE.split(';').map((p) => p.trim()).filter(Boolean).map((p) => {
+        const i = p.indexOf('=');
+        return { name: p.slice(0, i), value: p.slice(i + 1), domain: host, path: '/' };
+      }));
+    }
+    const page = await ctx.newPage();
+    for (const r of session.routes) {
+      let status = 0;
+      try {
+        const resp = await page.goto(base + r, { waitUntil: 'networkidle', timeout: 60000 });
+        status = resp ? resp.status() : 0;
+      } catch (e) { status = -1; }
+      const file = path.join(outDir, `${phase}-${slug(r)}-${w}.png`);
+      await page.screenshot({ path: file, fullPage: true });
+      shots.push({ route: r, w, status, file: path.basename(file) });
+      console.log(`  ${phase} ${r} ${w}px → ${status} ${path.relative(ROOT, file)}`);
+    }
+    await ctx.close();
+  }
+} finally {
+  await browser.close();
+  if (server) { if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/t', '/f']); else server.kill(); }
+}
+
+// README with a before/after table (only images that exist)
+const files = new Set(readdirSync(outDir));
+const rows = [];
+for (const r of session.routes) for (const w of WIDTHS) {
+  const b = `before-${slug(r)}-${w}.png`;
+  const a = `after-${slug(r)}-${w}.png`;
+  rows.push(`| \`${r}\` ${w}px | ${files.has(b) ? `![before](${b})` : '—'} | ${files.has(a) ? `![after](${a})` : '—'} |`);
+}
+writeFileSync(path.join(outDir, 'README.md'), [
+  `# ${sessionId} ${session.title} — before / after`,
+  '',
+  `scripts/goal/snap.mjs로 생성. 마지막 실행: ${phase} ${new Date().toISOString()}`,
+  '',
+  '| 화면 | before | after |',
+  '|---|---|---|',
+  ...rows,
+  '',
+].join('\n'));
+writeFileSync(path.join(outDir, `${phase}.json`), JSON.stringify(shots, null, 2) + '\n');
+console.log(`snap: ${shots.length}장 → docs/screens/${sessionId}/`);

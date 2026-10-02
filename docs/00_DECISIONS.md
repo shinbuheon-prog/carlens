@@ -213,6 +213,21 @@ C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10은 계획서 §L의 '권고
 | D-20 | KR_BADGE_RULE | Session 7 전 |
 | D-18 | RATE_LIMIT_STORE | Session 8 전 |
 
+### V1 Session 4~8 결정 (2026-10-03, 사용자 승인: 권장안 일괄 채택)
+
+위 "미결" 8건의 값이다. 이 절은 앞의 값을 바꾸지 않고 추가만 한다.
+
+| key | value | note |
+|---|---|---|
+| MODEL_PRICING_USD (D-11) | `config/model-pricing.ts`에 모델 ID별 input/output 단가(USD per 1M tokens)를 Anthropic 공식 가격 페이지에서 옮기고 출처 URL·확인일을 함께 적는다. 표에 없는 모델 ID면 cost_usd=null로 기록하고 관리자 화면에 "단가 미등록" 경고를 낸다 | 단가 숫자는 Session 4에서 공식 페이지로 채운다. 추정값 금지 |
+| MATCHER_PROMPT (D-12) | V1 Matcher는 코드만 쓴다(LLM 호출 0회). 트림명 정규화(공백·대소문자·하이픈 통일) 후 토큰 일치와 xDrive/4MATIC·연료 규칙으로 후보와 confidence를 낸다. confidence < MATCH_CONFIDENCE_THRESHOLD는 NEEDS_HUMAN | MAX_AGENT_CALLS_PER_SOURCE의 match 2회 몫은 쓰지 않는다 |
+| RETRY_COUNTS_TOWARD_CALL_CAP (D-13) | 재시도도 MAX_AGENT_CALLS_PER_SOURCE에 포함한다. 본문을 CHUNK_CHARS로 나눈 청크가 3개를 넘으면 호출하지 않고 바로 NEEDS_HUMAN으로 보낸다 | 상한 초과 직전 호출은 하지 않는다 |
+| KR_SELF_MAPPING_STATUS (D-15) | KR 리뷰의 SAME self-mapping은 PROPOSED로 자동 생성하고 사람이 CONFIRMED로 확정한다. review MAPPED 전이는 HUMAN만 | D-22와 일치 |
+| RATE_LIMIT_STORE (D-18) | Postgres 테이블에 (일자별 솔트 + IP)의 sha256과 세션 해시, 분 단위 버킷만 저장한다. 원본 IP는 저장하지 않는다. 2시간이 지난 행은 쓰기 때마다 지운다 | 솔트는 서버 환경변수 + 날짜. analytics 테이블과 연결하지 않는다 |
+| PREVIEW_TOKEN_SPEC (D-19) | 토큰 = base64url(content_id.version.exp) + "." + HMAC-SHA256(PREVIEW_TOKEN_SECRET, 같은 문자열). 만료 7일. contents.preview_token에는 발급한 토큰의 sha256만 저장해 재발급 시 이전 토큰을 무효로 한다. content version이 바뀌면 이전 토큰은 무효 | 검증은 서버에서만 |
+| KR_BADGE_RULE (D-20) | 축별로 GLOBAL vote 수 = KR_APPLICABLE vote 수(>0)이면 "전체 적용", 0 < KR_APPLICABLE < GLOBAL이면 "일부 적용", KR_APPLICABLE = 0이면 "해외 전용" | C-05의 vote 단위 제외 규칙 위에서 계산 |
+| TRIM_EXPLAINED_DISAGREEMENT_RULE (D-21) | 축의 GLOBAL 등급이 SOME_DISAGREEMENT 또는 DISAGREEMENT이고, vote를 매핑된 KR 트림별로 묶었을 때 vote 2개 이상인 묶음이 모두 한 입장(만장일치)이며 묶음끼리 입장이 다르면 "트림 차이로 설명되는 이견". consensus_snapshots.trim_split = [{"trim_id","pos","neu","neg"}] | 묶음이 2개 미만이면 해당 없음 |
+
 ### E-track 결정 (Phase 2+ 실험, 2026-10-02)
 
 번호는 PR #5(D-28~D-37)와 겹치지 않도록 D-38부터 부여한다. 이 절은 V1 범위·값을 바꾸지 않는다.

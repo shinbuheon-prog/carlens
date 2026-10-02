@@ -15,11 +15,15 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local > apps/web/src/types/supabase.ts"
+    "db:types": "supabase gen types typescript --local > apps/web/src/types/supabase.ts",
+    "goal:status": "node scripts/goal/status.mjs --checks",
+    "goal:snap": "node scripts/goal/snap.mjs",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@carlens/consensus": "workspace:*",
     "@carlens/schemas": "workspace:*",
+    "@playwright/test": "1.63.0",
     "@types/node": "^24.19.0",
     "typescript": "^6.0.3",
     "vitest": "^5.0.3"
