@@ -1,7 +1,7 @@
 -- 2C: content_hash, check_publish_gate, publish_gate_report (02 §5; 00 C-03, D-09, D-10, D-25).
 -- Ticket 02 (d)(f), release tests #3, #4, #13. Fixtures: tests.make_publishable_content().
 begin;
-select plan(21);
+select plan(29);
 
 create temp table fx (k text primary key, v uuid);
 insert into fx values ('admin', tests.create_user('ADMIN'));
@@ -18,14 +18,14 @@ select ok((publish_gate_report(pg_temp.f('ok')) ->> 'pre_approval_passed')::bool
 select is(pg_temp.publish(pg_temp.f('ok')), 'OK', 'SCHEDULED -> PUBLISHED by SYSTEM succeeds when the gate passes');
 select is((select status::text from contents where id = pg_temp.f('ok')), 'PUBLISHED', 'content is PUBLISHED');
 
--- (f) / #3 / #13: a used claim loses its evidence
+-- (f): a used claim has no evidence (fixture state, not a deletion after passing)
 insert into fx values ('no_ev', pg_temp.fresh());
 delete from claim_evidence where claim_id = (
   select claim_id from content_claims where content_id = pg_temp.f('no_ev') order by ordinal limit 1);
-select ok(not check_publish_gate(pg_temp.f('no_ev')), '#13 gate is false when a used claim has no evidence');
+select ok(not check_publish_gate(pg_temp.f('no_ev')), '(f) gate is false when a used claim has no evidence');
 select is(tests.gate_check(pg_temp.f('no_ev'), 'EVIDENCE') ->> 'reason', 'CLAIM_WITHOUT_EVIDENCE',
   '(f) publish_gate_report names the failing check');
-select is(pg_temp.publish(pg_temp.f('no_ev')), 'PUBLISH_GATE_FAILED', '#13 PUBLISHED transition fails');
+select is(pg_temp.publish(pg_temp.f('no_ev')), 'PUBLISH_GATE_FAILED', '(f) PUBLISHED transition fails for a claim without evidence');
 
 -- (d) / #4: body changes after approval -> hash mismatch
 insert into fx values ('edited', pg_temp.fresh());
@@ -116,6 +116,32 @@ from reviews r join contents c on r.generation_id = any (c.generation_ids)
 where c.id = pg_temp.f('no_reviews');
 select is((select (x ->> 'passed') || '/' || (x ->> 'reason') from tests.gate_check(pg_temp.f('no_reviews'), 'MAPPING') x), 'false/EMPTY_SET',
   'D-25 / C-10: all reviews from ARCHIVED sources -> EMPTY_SET');
+
+-- #13: the SAME content passes the gate, then a used claim's claim_evidence is deleted
+insert into fx values ('ev_removed', pg_temp.fresh());
+select ok(check_publish_gate(pg_temp.f('ev_removed')), '#13 before: content with evidence passes the gate');
+select lives_ok(
+  format($$delete from claim_evidence where claim_id = (
+             select claim_id from content_claims where content_id = %L order by ordinal limit 1)$$,
+         pg_temp.f('ev_removed')),
+  '#13 claim_evidence of a used claim can be deleted (deletion is not blocked; the gate must catch it)');
+select ok(not check_publish_gate(pg_temp.f('ev_removed')), '#13 after deletion: gate is false');
+select is(tests.gate_check(pg_temp.f('ev_removed'), 'EVIDENCE') ->> 'reason', 'CLAIM_WITHOUT_EVIDENCE',
+  '#13 report reason CLAIM_WITHOUT_EVIDENCE');
+select is(pg_temp.publish(pg_temp.f('ev_removed')), 'PUBLISH_GATE_FAILED', '#13 PUBLISHED transition fails');
+select is((select status::text from contents where id = pg_temp.f('ev_removed')), 'SCHEDULED',
+  '#13 content stays SCHEDULED');
+
+-- #3: in a PUBLISHED generation, an APPROVED claim without evidence is never public
+-- (approval itself is blocked by transition(), 030 #10-11; here the state is forced)
+insert into fx values ('pub_gen', (select generation_ids[1] from contents where id = pg_temp.f('ok')));
+insert into fx values ('noev_claim', tests.make_claim(
+  (select r.id from reviews r where r.generation_id = pg_temp.f('pub_gen') limit 1),
+  'OPINION', 'NVH', 'NEG', p_approved => true, p_with_evidence => false));
+select ok((select count(*) from v_claim_public where generation_id = pg_temp.f('pub_gen')) > 0,
+  '#3 control: evidence-backed claims of the PUBLISHED generation are public');
+select is((select count(*)::int from v_claim_public where claim_id = pg_temp.f('noev_claim')), 0,
+  '#3 an APPROVED claim without claim_evidence is not in v_claim_public');
 
 select * from finish();
 rollback;
