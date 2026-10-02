@@ -58,7 +58,9 @@
       ],
       "body_status": "사용자 제공 값",
       "fuel": [
-        "diesel"
+        "gasoline",
+        "diesel",
+        "phev"
       ],
       "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
@@ -79,7 +81,9 @@
       ],
       "body_status": "사용자 제공 값",
       "fuel": [
-        "gasoline"
+        "gasoline",
+        "diesel",
+        "phev"
       ],
       "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
@@ -100,7 +104,8 @@
       ],
       "body_status": "사용자 제공 값",
       "fuel": [
-        "gasoline"
+        "gasoline",
+        "diesel"
       ],
       "fuel_status": "트림명 규칙, 공식 확인 전",
       "price_band": "1억~2억",
@@ -120,12 +125,15 @@
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
-      "fuel": null,
-      "fuel_status": null,
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel": [
+        "gasoline",
+        "diesel"
+      ],
+      "fuel_status": "엔진 코드 규칙, 공식 확인 전",
+      "price_band": "1억~2억",
+      "entry_trim": "Defender 90 D250 X-Dynamic SE",
+      "entry_price_krw": 111370000,
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -139,12 +147,15 @@
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
-      "fuel": null,
-      "fuel_status": null,
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel": [
+        "gasoline",
+        "phev"
+      ],
+      "fuel_status": "엔진 코드 규칙, 공식 확인 전",
+      "price_band": "1억~2억",
+      "entry_trim": "Range Rover Sport P360 Dynamic SE",
+      "entry_price_krw": 136570000,
+      "price_source_note": "랜드로버 공식 가격표 2026-04-08(사용자 제공 PDF), 2026년형. 권장 소비자 가격, 부가세 포함·블랙박스·하이패스·ONE CARE 포함(다른 브랜드와 포함 항목이 다름) (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -161,11 +172,11 @@
       "fuel": [
         "electric"
       ],
-      "fuel_status": "일반 상식, 공식 확인 전",
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel_status": "공식 홈페이지 표기",
+      "price_band": "1억~2억",
+      "entry_trim": "Taycan",
+      "entry_price_krw": 134600000,
+      "price_source_note": "포르쉐코리아 공식 홈페이지 모델 페이지 권장소비자가격(‘부터’ 표기, 옵션·취득세 등 제외), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -179,12 +190,15 @@
         "SUV"
       ],
       "body_status": "일반 상식, 공식 확인 전",
-      "fuel": null,
-      "fuel_status": null,
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel": [
+        "mhev",
+        "phev"
+      ],
+      "fuel_status": "공식 홈페이지 표기",
+      "price_band": "1억 미만",
+      "entry_trim": "XC90 Plus (마일드 하이브리드)",
+      "entry_price_krw": 88200000,
+      "price_source_note": "볼보자동차코리아 공식 홈페이지 XC90 페이지 소비자 판매가격(2026년형), 조회 2026-10-02. VAT 여부 미확인 (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
@@ -201,11 +215,11 @@
       "fuel": [
         "hybrid"
       ],
-      "fuel_status": "일반 상식, 공식 확인 전",
-      "price_band": null,
-      "entry_trim": null,
-      "entry_price_krw": null,
-      "price_source_note": "가격표 수집 전",
+      "fuel_status": "공식 홈페이지 표기",
+      "price_band": "1억~2억",
+      "entry_trim": "RX 500h F SPORT Performance",
+      "entry_price_krw": 121100000,
+      "price_source_note": "렉서스코리아 공식 홈페이지 RX 500h 페이지 권장소비자가격, 조회 2026-10-02. VAT 여부 미확인 (D-41)",
       "status": "coming_soon",
       "image": null,
       "spec_status": "확인 전"
