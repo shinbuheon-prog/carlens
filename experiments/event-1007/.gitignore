@@ -3,3 +3,4 @@ test-results/
 playwright-report/
 lovable/dist/
 audit-out/
+dist/

@@ -8,7 +8,9 @@
     "validate:reviews": "node scripts/validate-reviews.mjs",
     "set-checked": "node scripts/set-checked.mjs",
     "audit": "node scripts/audit-url.mjs",
-    "bundle": "node scripts/build-lovable-bundle.mjs"
+    "bundle": "node scripts/build-lovable-bundle.mjs",
+    "backup": "node scripts/build-backup.mjs",
+    "check:backend": "node scripts/check-optional-backend.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0"
