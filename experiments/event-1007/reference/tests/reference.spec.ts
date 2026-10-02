@@ -94,13 +94,13 @@ test.describe('reference page (E-track, D-38~D-41)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('no network requests, sample labels, ad label, consent required', async ({ page }) => {
+  test('no network requests, sample labels, ad label, consent on notify only, mailto for contacts (D-42)', async ({ page }) => {
     const external: string[] = [];
     page.on('request', (r) => { if (!r.url().startsWith('file:')) external.push(r.url()); });
     await page.goto(pageUrl);
 
     await expect(page.locator('#consensus-map .badge.sample')).toHaveCount(4);
-    await expect(page.locator('form[data-form="partner"] .badge.ad')).toHaveText('광고');
+    await expect(page.locator('[data-contact="partner"] .badge.ad')).toHaveText('광고');
     await expect(page.locator('img')).toHaveCount(0);
 
     const form = page.locator('form[data-form="notify"]');
@@ -110,6 +110,22 @@ test.describe('reference page (E-track, D-38~D-41)', () => {
     await form.locator('input[name="consent"]').check();
     await form.locator('button[type="submit"]').click();
     await expect(form.locator('.form-msg')).toHaveText('리허설 화면입니다. 서버로 전송되지 않았습니다.');
+
+    // only the notify card collects an email (with consent); the other two are mailto links
+    await expect(page.locator('form[data-form]')).toHaveCount(1);
+    await expect(page.locator('input[name="consent"]')).toHaveCount(1);
+    for (const key of ['dealer', 'partner']) {
+      const card = page.locator(`[data-contact="${key}"]`);
+      await expect(card.locator('input')).toHaveCount(0);
+      const href = await card.locator(`a[data-mailto="${key}"]`).getAttribute('href');
+      expect(href).toMatch(/^mailto:EVENT_EMAIL_PLACEHOLDER\?subject=/);
+    }
+    // D-43 consent wording on the notify card
+    const consent = form.locator('.consent-text');
+    for (const part of ['수집 항목: 이메일', '이용 목적: 알림 발송', '수집 주체: carlens 베타 운영자(개인 명의)',
+                        '연락처: [행사 전용 이메일', '보유 기간: [결정 필요]', '합의·구경 화면은 그대로 이용할 수 있습니다']) {
+      await expect(consent).toContainText(part);
+    }
 
     expect(external).toEqual([]);
   });

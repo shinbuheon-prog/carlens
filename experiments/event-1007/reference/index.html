@@ -49,7 +49,8 @@
   .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
   .steps li { border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
   .forms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  form { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  form, .contact { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  a.btn { color: var(--fg); text-decoration: none; }
   input[type="email"] { font: inherit; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%; }
   label.consent { font-size: 13px; display: flex; gap: 6px; align-items: flex-start; }
   .consent-text { font-size: 12px; color: var(--muted); background: var(--soft); padding: 8px; border-radius: 6px; }
@@ -113,27 +114,24 @@
       <form data-form="notify" novalidate>
         <h3>새 차종 알림 신청</h3>
         <input type="email" name="email" placeholder="이메일" aria-label="이메일" required>
-        <div class="consent-text">수집 항목: 이메일 · 이용 목적: 새 차종 정리 알림 · 보유 기간: [결정 필요] · 동의하지 않으면 신청할 수 없습니다.</div>
+        <div class="consent-text">수집 항목: 이메일 · 이용 목적: 알림 발송 · 수집 주체: carlens 베타 운영자(개인 명의) · 연락처: [행사 전용 이메일 — 화면에서 입력] · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기) · 동의하지 않으면 신청할 수 없지만 합의·구경 화면은 그대로 이용할 수 있습니다.</div>
         <label class="consent"><input type="checkbox" name="consent"> 개인정보 수집·이용에 동의합니다</label>
         <button class="btn" type="submit">신청</button>
         <p class="form-msg" role="status"></p>
+        <p class="muted">실제 수집은 외부 폼 링크 또는 운영과 분리된 새 Supabase 프로젝트로만 합니다(D-42). 이 참조 화면은 전송하지 않습니다.</p>
       </form>
-      <form data-form="dealer" novalidate>
+      <div class="contact" data-contact="dealer">
         <h3>딜러·메이커 문의</h3>
-        <input type="email" name="email" placeholder="이메일" aria-label="이메일" required>
-        <div class="consent-text">수집 항목: 이메일 · 이용 목적: 문의 회신 · 보유 기간: [결정 필요] · 동의하지 않으면 문의할 수 없습니다.</div>
-        <label class="consent"><input type="checkbox" name="consent"> 개인정보 수집·이용에 동의합니다</label>
-        <button class="btn" type="submit">문의</button>
-        <p class="form-msg" role="status"></p>
-      </form>
-      <form data-form="partner" novalidate>
+        <p class="muted">메일로 보내 주세요. 이 페이지는 이메일을 수집하지 않습니다(D-42).</p>
+        <div class="consent-text">받은 메일 주소는 문의 응대에만 씁니다 · 수집 주체: carlens 베타 운영자(개인 명의) · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기).</div>
+        <a class="btn" data-mailto="dealer" href="mailto:EVENT_EMAIL_PLACEHOLDER?subject=%5Bcarlens%5D%20%EB%94%9C%EB%9F%AC%C2%B7%EB%A9%94%EC%9D%B4%EC%BB%A4%20%EB%AC%B8%EC%9D%98">메일로 문의</a>
+      </div>
+      <div class="contact" data-contact="partner">
         <h3>튜닝·용품 업체 소개 <span class="badge ad">광고</span></h3>
-        <input type="email" name="email" placeholder="이메일" aria-label="이메일" required>
-        <div class="consent-text">수집 항목: 이메일 · 이용 목적: 업체 소개 광고 안내 · 보유 기간: [결정 필요] · 이 영역은 광고이며 합의 지도와 분리됩니다.</div>
-        <label class="consent"><input type="checkbox" name="consent"> 개인정보 수집·이용에 동의합니다</label>
-        <button class="btn" type="submit">소개 받기</button>
-        <p class="form-msg" role="status"></p>
-      </form>
+        <p class="muted">이 영역은 광고이며 합의 지도와 분리됩니다. 메일로 보내 주세요.</p>
+        <div class="consent-text">받은 메일 주소는 문의 응대에만 씁니다 · 수집 주체: carlens 베타 운영자(개인 명의) · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기).</div>
+        <a class="btn" data-mailto="partner" href="mailto:EVENT_EMAIL_PLACEHOLDER?subject=%5Bcarlens%5D%20%ED%8A%9C%EB%8B%9D%C2%B7%EC%9A%A9%ED%92%88%20%EC%97%85%EC%B2%B4%20%EC%86%8C%EA%B0%9C%20(%EA%B4%91%EA%B3%A0)">메일로 소개 문의</a>
+      </div>
     </div>
   </section>
 </main>
