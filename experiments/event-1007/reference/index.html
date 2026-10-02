@@ -52,10 +52,53 @@
   .link-btn { min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: var(--mu); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; }
   .count { font-size: 13px; color: var(--mu); margin: 4px 0 0; }
   .empty { margin: 14px 0 0; padding: 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--soft); }
-  .cars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
-  .car { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  /* r11: browse strip — big cards, horizontal scroll with snap (3 / 2 / 1.2 columns) */
+  .cars { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 16px) / 3); gap: 8px; margin-top: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; overscroll-behavior-x: contain; }
+  .car { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; scroll-snap-align: start; }
   .car[hidden] { display: none; }
-  .car .ph { height: 110px; background: linear-gradient(135deg, #1d2431, #232b3a); display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 12px; text-align: center; padding: 0 8px; }
+  .car .photo { position: relative; aspect-ratio: 4 / 3; background: #1a2030; }
+  .car .open { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; display: block; color: inherit; font: inherit; text-align: left; }
+  .car .ph { height: 100%; background: linear-gradient(135deg, #1d2431, #232b3a); display: flex; align-items: center; justify-content: center; color: var(--mu); font-size: 12px; text-align: center; padding: 0 8px; }
+  .mosaic { display: grid; height: 100%; gap: 2px; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+  .mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mosaic img:first-child { grid-row: 1 / 3; }
+  .mosaic.n1 { grid-template-columns: 1fr; grid-template-rows: 1fr; } .mosaic.n1 img:first-child { grid-row: auto; }
+  .mosaic.n2 img:nth-child(2) { grid-row: 1 / 3; }
+  .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(to top, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0)); pointer-events: none; }
+  .bookmark { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(10, 13, 18, .55); color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .bookmark[data-saved="true"] { background: rgba(10, 13, 18, .8); border-color: #fff; }
+  .save-menu { position: absolute; top: 56px; right: 8px; z-index: 2; display: flex; flex-direction: column; gap: 4px; background: var(--card); border: 1px solid var(--chip-on-line); border-radius: 12px; padding: 6px; }
+  .save-menu[hidden] { display: none; }
+  .save-menu button { min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--tx); font: inherit; font-size: 13px; cursor: pointer; text-align: left; white-space: nowrap; }
+  .save-menu button[aria-pressed="true"] { background: var(--chip-on); border-color: var(--chip-on-line); font-weight: 700; }
+  .pcount { position: absolute; right: 8px; bottom: 8px; color: #fff; font-size: 12px; background: rgba(10, 13, 18, .55); border-radius: 99px; padding: 2px 10px; }
+  .pcount[hidden] { display: none; }
+  .car a.photo-src { display: inline-flex; align-items: center; min-height: 44px; }
+  .car .line { margin: 0; font-size: 14px; color: var(--soft); word-break: keep-all; }
+  .car .line b { color: var(--tx); }
+  .detail { margin-top: 14px; background: var(--card); border: 1px solid var(--chip-on-line); border-radius: 16px; padding: 18px; }
+  .detail[hidden] { display: none; }
+  .detail h3 { font-size: 20px; margin: 0; }
+  .detail h4 { font-size: 15px; margin: 16px 0 8px; color: var(--soft); }
+  .detail .d-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .detail .d-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .detail .d-pics figure { margin: 0; } .detail .d-pics img { width: 100%; border-radius: 10px; display: block; }
+  .d-list { margin: 0; padding-left: 18px; color: var(--soft); font-size: 14px; }
+  .mini-ladder { display: grid; gap: 4px; font-size: 12px; color: var(--soft); }
+  .mini-ladder .r { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr) 48px; gap: 8px; align-items: center; }
+  .mini-ladder i { display: block; height: 12px; border-radius: 3px; background: #3987e5; }
+  .mini-ladder i.h { background: repeating-linear-gradient(45deg, #d95926 0 6px, #7a2a0d 6px 9px); }
+  .next-cars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .next-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .next-item .go { font-size: 13px; }
+  .strip-nav { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .strip-nav button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--tx); font: inherit; cursor: pointer; }
+  .next-car { width: 100%; min-height: 44px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #121721; color: var(--tx); font: inherit; font-size: 14px; cursor: pointer; }
+  .next-car span { display: block; font-size: 12px; color: var(--mu); margin-top: 2px; }
+  .garage, .by-price { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .garage h3, .by-price h3 { margin: 0 0 6px; }
+  .garage ul, .band-results { margin: 6px 0 0; padding-left: 18px; color: var(--soft); font-size: 14px; }
+  .garage .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .car .bd { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
   .car h3 { margin: 0; font-size: 15px; word-break: keep-all; }
   .car .pr { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; word-break: keep-all; margin: 0; }
@@ -164,7 +207,12 @@
   .flow li { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 14px; color: var(--soft); word-break: keep-all; }
   .flow li b { display: block; color: var(--tx); margin-bottom: 4px; }
   .flow li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--mu); }
-  @media (max-width: 1000px) { .cars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1000px) { .cars { grid-auto-columns: calc((100% - 8px) / 2); } }
+  @media (max-width: 560px) {
+    .cars { grid-auto-columns: calc((100% - 8px) / 1.2); }
+    .next-cars, .garage .cols { grid-template-columns: minmax(0, 1fr); }
+    .mini-ladder .r { grid-template-columns: minmax(0, 1fr) 48px; } .mini-ladder .r .n { grid-column: 1 / 3; }
+  }
   @media (max-width: 820px) {
     h1 { font-size: 30px; } .lead { font-size: 16px; }
     .steps, .join, .two, .grid, .flow { grid-template-columns: minmax(0, 1fr); }
@@ -212,12 +260,29 @@
     </div>
     <p class="count" id="result-count" aria-live="polite"></p>
     <p class="empty" id="empty-msg" hidden>조건에 맞는 차종이 없습니다. 다른 금액대를 고르거나 필터를 초기화해 보세요.</p>
-    <div class="cars" id="cards"></div>
+    <div class="strip-nav"><button type="button" id="strip-prev" aria-label="이전 차종 보기">◀</button><button type="button" id="strip-next" aria-label="다음 차종 보기">▶</button></div>
+    <div class="cars" id="cards" role="list" aria-label="구경할 차종 (옆으로 넘겨 보기)"></div>
+    <aside class="detail" id="car-detail" aria-labelledby="detail-title" hidden></aside>
     <p class="note">"보고 싶어요"는 개인 식별 없이 차종별 익명 집계로만 쓰이며 합의 결과에 영향을 주지 않습니다(D-39). 이 화면의 숫자와 목록은 이 브라우저에만 저장됩니다.</p>
     <details class="mine" id="my-list">
       <summary>내 구경 목록 (<span id="my-count">0</span>)</summary>
       <ul id="my-items"></ul>
     </details>
+    <div class="garage" id="garage" aria-labelledby="garage-title">
+      <h3 id="garage-title">나의 차고</h3>
+      <p class="note">카드의 저장 버튼으로 담은 차입니다. 이 브라우저에만 저장되고 서버로 보내지 않습니다. 합계 금액은 만들지 않습니다(D-41).</p>
+      <div class="cols">
+        <div><b>♥ 갖고 싶은 차</b><ul id="garage-want"></ul></div>
+        <div><b>⭐ 타보고 싶은 차</b><ul id="garage-ride"></ul></div>
+      </div>
+    </div>
+    <div class="by-price" id="by-price" aria-labelledby="by-price-title">
+      <h3 id="by-price-title">가격대로 구경</h3>
+      <p class="note">공식 가격표가 있는 트림만 보여 줍니다. 벤츠 가격은 VAT 여부 미확인입니다(D-41). 다른 차종을 권하지 않습니다.</p>
+      <div class="chips" role="group" aria-label="트림 가격 구간" id="band-filter"></div>
+      <ul class="band-results" id="band-results"></ul>
+      <p class="empty" id="band-empty" hidden>이 구간은 아직 데이터가 없어요</p>
+    </div>
   </section>
 
   <section id="consensus" aria-labelledby="consensus-title">
@@ -776,6 +841,38 @@
   "KR_OPTION_FIT": "국내 옵션 적합성"
 }
 </script>
+<script type="application/json" id="edges-data">
+{
+  "_comment": "D-63: '다음에 구경할 차' 규칙(수동 작성). 후보는 cars.json 안에서만 고른다. reason_ko는 data/cars.json에서 확인되는 사실만 ' · '로 잇는다: 같은 브랜드(X) / 같은 차체(X) / 같은 연료(X) / 같은 연료 구성(X·Y) / 같은 금액대(X). 해당 값의 상태가 '공식 확인 전'이면 괄호 안에 ', 공식 확인 전'을 붙인다. 취향·평가 표현 금지. 테스트가 각 이유를 데이터와 대조한다.",
+  "edges": [
+    {"from_slug": "bmw-5-g60", "to_slug": "benz-e-w214", "reason_ko": "같은 차체(세단) · 같은 연료 구성(디젤·가솔린·PHEV, 공식 확인 전) · 같은 금액대(1억 미만)"},
+    {"from_slug": "bmw-5-g60", "to_slug": "bmw-7", "reason_ko": "같은 브랜드(BMW) · 같은 차체(세단)"},
+    {"from_slug": "bmw-5-g60", "to_slug": "taycan", "reason_ko": "같은 차체(세단, 공식 확인 전)"},
+    {"from_slug": "benz-e-w214", "to_slug": "bmw-5-g60", "reason_ko": "같은 차체(세단) · 같은 연료 구성(디젤·가솔린·PHEV, 공식 확인 전) · 같은 금액대(1억 미만)"},
+    {"from_slug": "benz-e-w214", "to_slug": "bmw-7", "reason_ko": "같은 차체(세단)"},
+    {"from_slug": "benz-e-w214", "to_slug": "taycan", "reason_ko": "같은 차체(세단, 공식 확인 전)"},
+    {"from_slug": "bmw-x5", "to_slug": "bmw-x7", "reason_ko": "같은 브랜드(BMW) · 같은 차체(SUV) · 같은 금액대(1억~2억)"},
+    {"from_slug": "bmw-x5", "to_slug": "bmw-5-g60", "reason_ko": "같은 브랜드(BMW)"},
+    {"from_slug": "bmw-x5", "to_slug": "xc90", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "bmw-7", "to_slug": "bmw-5-g60", "reason_ko": "같은 브랜드(BMW) · 같은 차체(세단)"},
+    {"from_slug": "bmw-7", "to_slug": "bmw-x7", "reason_ko": "같은 브랜드(BMW) · 같은 연료(가솔린, 공식 확인 전) · 같은 금액대(1억~2억)"},
+    {"from_slug": "bmw-7", "to_slug": "benz-e-w214", "reason_ko": "같은 차체(세단)"},
+    {"from_slug": "bmw-x7", "to_slug": "bmw-x5", "reason_ko": "같은 브랜드(BMW) · 같은 차체(SUV) · 같은 금액대(1억~2억)"},
+    {"from_slug": "bmw-x7", "to_slug": "bmw-7", "reason_ko": "같은 브랜드(BMW) · 같은 연료(가솔린, 공식 확인 전) · 같은 금액대(1억~2억)"},
+    {"from_slug": "bmw-x7", "to_slug": "range-rover-sport", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "defender", "to_slug": "range-rover-sport", "reason_ko": "같은 브랜드(Land Rover) · 같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "defender", "to_slug": "xc90", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "range-rover-sport", "to_slug": "defender", "reason_ko": "같은 브랜드(Land Rover) · 같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "range-rover-sport", "to_slug": "bmw-x5", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "taycan", "to_slug": "bmw-5-g60", "reason_ko": "같은 차체(세단, 공식 확인 전)"},
+    {"from_slug": "taycan", "to_slug": "benz-e-w214", "reason_ko": "같은 차체(세단, 공식 확인 전)"},
+    {"from_slug": "xc90", "to_slug": "rx-500h", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "xc90", "to_slug": "bmw-x5", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "rx-500h", "to_slug": "xc90", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "rx-500h", "to_slug": "bmw-x7", "reason_ko": "같은 차체(SUV, 공식 확인 전)"}
+  ]
+}
+</script>
 <script type="application/json" id="videos-data">
 []
 </script>
@@ -790,6 +887,13 @@
   var images = JSON.parse(document.getElementById('images-data').textContent);
   // D-55: videos come only from verified_sources.json YouTube rows (computed by embed-data)
   var videos = JSON.parse(document.getElementById('videos-data').textContent);
+  // D-63: "다음에 구경할 차" edges, written by hand in data/discovery_edges.json
+  var edges = (JSON.parse(document.getElementById('edges-data').textContent).edges) || [];
+  // D-64: event names are defined and recorded in memory only. Nothing is sent until the D-53 backend is checked.
+  var EVENTS = { DISCOVER: 'DISCOVER', VEHICLE_VIEW: 'VEHICLE_VIEW', SAVE: 'SAVE', NEXT_CAR: 'NEXT_CAR' };
+  var signals = [];
+  function signal(name, detail) { signals.push({ name: name, detail: detail || null }); }
+  window.carlensSignals = { names: EVENTS, list: function () { return signals.slice(); }, sent: false };
   // D-49: display labels; stored values stay claim_dimension codes
   var LABELS = JSON.parse(document.getElementById('labels-data').textContent);
   function dimLabel(code) { return LABELS[code] || code; }
@@ -844,7 +948,8 @@
   }
   function renderInterestButton(btn, on) {
     btn.setAttribute('aria-pressed', String(on));
-    btn.textContent = on ? '보고 싶어요 · 1 (눌렀어요)' : '보고 싶어요 · 0';
+    // r11: no counts on cards; state is shown by aria-pressed and the label
+    btn.textContent = on ? '보고 싶어요 (눌렀어요)' : '보고 싶어요';
   }
   function renderMyList() {
     var state = loadInterest();
@@ -895,43 +1000,114 @@
     document.getElementById('empty-msg').hidden = shown !== 0;
   }
 
+  // ---------- D-62: dream garage (♥ want / ⭐ ride), localStorage with memory fallback, never sent
+  var GARAGE_KEY = 'carlens.garage.v1';
+  var garageMemory = { want: {}, ride: {} };
+  function loadGarage() {
+    try {
+      var g = JSON.parse(window.localStorage.getItem(GARAGE_KEY) || 'null');
+      return g && g.want && g.ride ? g : { want: {}, ride: {} };
+    } catch (e) { return garageMemory; }
+  }
+  function saveGarage(g) {
+    garageMemory = g;
+    try { window.localStorage.setItem(GARAGE_KEY, JSON.stringify(g)); } catch (e) { /* memory only */ }
+  }
+  var SAVE_KINDS = [['want', '♥ 갖고 싶은 차'], ['ride', '⭐ 타보고 싶은 차']];
+  function renderGarage() {
+    var g = loadGarage();
+    SAVE_KINDS.forEach(function (k) {
+      var ul = document.getElementById('garage-' + k[0]);
+      ul.innerHTML = '';
+      var picked = cars.filter(function (c) { return g[k[0]][c.slug]; });
+      if (!picked.length) ul.appendChild(el('li', { 'data-garage-empty': k[0] }, '아직 저장한 차가 없습니다.'));
+      picked.forEach(function (c) { ul.appendChild(el('li', { 'data-garage': k[0], 'data-slug': c.slug }, c.model + (c.generation ? ' ' + c.generation : ''))); });
+    });
+    document.querySelectorAll('#cards .car').forEach(function (card) {
+      var slug = card.dataset.slug;
+      var saved = SAVE_KINDS.some(function (k) { return g[k[0]][slug]; });
+      var bm = card.querySelector('.bookmark');
+      bm.setAttribute('data-saved', String(saved));
+      bm.textContent = g.want[slug] ? '♥' : (g.ride[slug] ? '⭐' : '♡');
+      card.querySelectorAll('[data-save]').forEach(function (b) { b.setAttribute('aria-pressed', String(!!g[b.dataset.save][slug])); });
+    });
+  }
+  function toggleSave(slug, kind) {
+    var g = loadGarage();
+    if (g[kind][slug]) delete g[kind][slug]; else g[kind][slug] = true;
+    saveGarage(g);
+    signal(EVENTS.SAVE, { slug: slug, kind: kind, on: !!g[kind][slug] });
+    renderGarage();
+  }
+
+  function bodyText(c) { return (c.body || []).join('·') || '차체 확인 전'; }
+  function fuelText(c) { return c.fuel ? c.fuel.map(function (f) { return FUEL_KO[f] || f; }).join('·') : '연료 확인 전'; }
+  function statusNote(c) {
+    var parts = [];
+    if (c.body_status && c.body_status !== '사용자 제공 값') parts.push('차체 ' + c.body_status);
+    if (c.fuel_status && c.fuel_status.indexOf('일반 상식') === 0) parts.push('연료 ' + c.fuel_status);
+    return parts.join(' · ');
+  }
+  function specCard(c, tag) {
+    var ph = el('div', { 'class': 'ph spec', 'data-spec': c.slug });
+    ph.appendChild(el('span', { 'class': 'spec-name' }, c.model + (c.generation ? ' ' + c.generation : '')));
+    ph.appendChild(el('span', { 'class': 'spec-row' }, '차체 ' + bodyText(c)));
+    ph.appendChild(el('span', { 'class': 'pill wt' }, tag));
+    return ph;
+  }
+
   function renderCards() {
     var wrap = document.getElementById('cards');
     var state = loadInterest();
     cars.forEach(function (c) {
-      var card = el('article', { 'class': 'car', 'data-slug': c.slug, 'data-band': c.price_band || '', 'data-body': (c.body || []).join(',') });
-      var pics = imagesFor(c.slug);
-      var ph = el('div', { 'class': 'ph' });
+      var name = c.model + (c.generation ? ' ' + c.generation : '');
+      var card = el('article', { 'class': 'car', role: 'listitem', 'data-slug': c.slug, 'data-band': c.price_band || '', 'data-body': (c.body || []).join(',') });
+      var pics = imagesFor(c.slug).slice(0, 3);
+      var photo = el('div', { 'class': 'photo' });
+      var open = el('button', { type: 'button', 'class': 'open', 'data-open-detail': c.slug, 'aria-label': name + ' 자세히 보기', 'aria-controls': 'car-detail' });
       if (pics.length) {
-        ph.appendChild(el('img', { src: pics[0].image_url, alt: c.model + ' 사진', loading: 'lazy', 'data-image': c.slug }));
-      } else if (c.status === 'coming_soon') {
-        // r10: spec card instead of the grey image area (data fields only, nothing guessed)
-        ph.className = 'ph spec';
-        ph.setAttribute('data-spec', c.slug);
-        ph.appendChild(el('span', { 'class': 'spec-name' }, c.model + (c.generation ? ' ' + c.generation : '')));
-        ph.appendChild(el('span', { 'class': 'spec-row' }, '차체 ' + ((c.body || []).join('·') || '확인 전')));
-        ph.appendChild(el('span', { 'class': 'spec-row' }, '연료 ' + (c.fuel ? c.fuel.map(function (f) { return FUEL_KO[f] || f; }).join('·') : '확인 전')));
-        ph.appendChild(el('span', { 'class': 'pill wt' }, '준비중'));
+        var mosaic = el('div', { 'class': 'mosaic n' + pics.length });
+        pics.forEach(function (im, i) { mosaic.appendChild(el('img', { src: im.image_url, alt: i === 0 ? name + ' 사진' : '', loading: 'lazy', 'data-image': c.slug })); });
+        open.appendChild(mosaic);
       } else {
-        ph.setAttribute('aria-hidden', 'true');
-        ph.textContent = '사진 확인 대기 (작성자·라이선스 표기 후 공개)';
+        open.appendChild(specCard(c, c.status === 'coming_soon' ? '준비중' : '사진 준비중'));
       }
-      card.appendChild(ph);
+      open.addEventListener('click', function () { openDetail(c.slug); });
+      photo.appendChild(open);
+      if (pics.length) photo.appendChild(el('span', { 'class': 'shade', 'aria-hidden': 'true' }));
+      var bm = el('button', { type: 'button', 'class': 'bookmark', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-label': name + ' 나의 차고에 저장' }, '♡');
+      var menu = el('div', { 'class': 'save-menu', role: 'group', 'aria-label': name + ' 저장 종류' });
+      menu.hidden = true;
+      SAVE_KINDS.forEach(function (k) {
+        var b = el('button', { type: 'button', 'data-save': k[0], 'aria-pressed': 'false' }, k[1]);
+        b.addEventListener('click', function () { toggleSave(c.slug, k[0]); });
+        menu.appendChild(b);
+      });
+      bm.addEventListener('click', function () {
+        var openNow = menu.hidden;
+        document.querySelectorAll('.save-menu').forEach(function (m) { m.hidden = true; });
+        document.querySelectorAll('.bookmark').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+        menu.hidden = !openNow;
+        bm.setAttribute('aria-expanded', String(openNow));
+        if (openNow) menu.querySelector('button').focus();
+      });
+      menu.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu.hidden = true; bm.setAttribute('aria-expanded', 'false'); bm.focus(); } });
+      photo.appendChild(bm);
+      photo.appendChild(menu);
+      var count = el('span', { 'class': 'pcount', 'data-photo-count': String(pics.length) }, '사진 ' + pics.length + '장');
+      count.hidden = !pics.length;
+      photo.appendChild(count);
+      card.appendChild(photo);
+
       var bd = el('div', { 'class': 'bd' });
-      bd.appendChild(el('h3', null, c.model + (c.generation ? ' ' + c.generation : '')));
-      var pr = el('p', { 'class': 'pr' });
-      if (c.entry_price_krw == null) pr.textContent = '가격표 수집 전';
-      else {
-        pr.appendChild(document.createTextNode((c.entry_trim || '') + ' '));
-        pr.appendChild(el('span', { 'class': 'nowrap' }, won(c.entry_price_krw) + (c.status === 'consensus_ready' ? '부터' : '~')));
-      }
-      bd.appendChild(pr);
+      var line = el('p', { 'class': 'line' });
+      line.appendChild(el('b', null, name));
+      line.appendChild(document.createTextNode(' · ' + bodyText(c) + ' · ' + fuelText(c)));
+      bd.appendChild(line);
+      if (statusNote(c)) bd.appendChild(el('p', { 'class': 'mini' }, statusNote(c)));
       if (c.status === 'consensus_ready') bd.appendChild(el('span', { 'class': 'pill ok' }, '합의 보기 가능'));
-      if (c.entry_price_krw == null) bd.appendChild(el('p', { 'class': 'mini' }, '준비 중 · 눌러 주신 만큼 참고해 정리합니다'));
-      else bd.appendChild(el('p', { 'class': 'mini', title: c.price_source_note }, shortSource(c.price_source_note)));
-      if (pics.length) bd.appendChild(el('p', { 'class': 'mini' }, '')).appendChild(credit(pics[0]));
-      if (c.fuel_status && c.fuel_status.indexOf('일반 상식') === 0) bd.appendChild(el('p', { 'class': 'mini' }, '연료 ' + c.fuel.join('·') + ' (' + c.fuel_status + ')'));
-      if (c.body_status !== '사용자 제공 값') bd.appendChild(el('p', { 'class': 'mini' }, '차체 ' + (c.body || []).join('·') + ' (' + c.body_status + ')'));
+      else bd.appendChild(el('p', { 'class': 'mini' }, '가격·후기 준비중'));
+      if (pics.length) bd.appendChild(el('a', { 'class': 'mini photo-src', href: pics[0].source_page_url, rel: 'noopener noreferrer', target: '_blank' }, '사진 출처'));
       var act = el('div', { 'class': 'act' });
       if (c.status === 'coming_soon') {
         var btn = el('button', { type: 'button', 'class': 'interest', 'data-interest': c.slug });
@@ -953,8 +1129,166 @@
       card.appendChild(bd);
       wrap.appendChild(card);
     });
+    ['prev', 'next'].forEach(function (dir) {
+      document.getElementById('strip-' + dir).addEventListener('click', function () {
+        var first = wrap.querySelector('.car:not([hidden])');
+        var stepW = first ? first.getBoundingClientRect().width + 8 : wrap.clientWidth;
+        wrap.scrollBy({ left: dir === 'next' ? stepW : -stepW, behavior: 'auto' });
+      });
+    });
+    var discovered = false;
+    wrap.addEventListener('scroll', function () { if (!discovered) { discovered = true; signal(EVENTS.DISCOVER, { via: 'strip' }); } });
   }
 
+  // ---------- detail panel: photo -> video -> liked -> split -> KR price -> next cars (r11)
+  function trimsOf(slug) { return trims.filter(function (t) { return t.car_slug === slug; }); }
+  function openDetail(slug) {
+    var c = bySlug(slug);
+    var name = c.model + (c.generation ? ' ' + c.generation : '');
+    var box = document.getElementById('car-detail');
+    box.innerHTML = '';
+    box.setAttribute('data-detail', slug);
+    var head = el('div', { 'class': 'd-head' });
+    head.appendChild(el('h3', { id: 'detail-title', tabindex: '-1' }, name));
+    var close = el('button', { type: 'button', 'class': 'btn' }, '닫기');
+    close.addEventListener('click', function () { box.hidden = true; box.innerHTML = ''; var o = document.querySelector('[data-open-detail="' + slug + '"]'); if (o) o.focus(); });
+    head.appendChild(close);
+    box.appendChild(head);
+
+    // 1 photo (credit with license, D-54)
+    box.appendChild(el('h4', null, '사진'));
+    var pics = imagesFor(slug);
+    if (pics.length) {
+      var grid = el('div', { 'class': 'd-pics' });
+      pics.forEach(function (im) {
+        var fig = el('figure', { 'data-detail-photo': im.image_url });
+        fig.appendChild(el('img', { src: im.image_url, alt: name + ' 사진', loading: 'lazy' }));
+        var cap = el('figcaption'); cap.appendChild(credit(im)); fig.appendChild(cap);
+        grid.appendChild(fig);
+      });
+      box.appendChild(grid);
+    } else box.appendChild(el('p', { 'class': 'note', 'data-detail-nophoto': '' }, '사진 준비중 · 작성자·라이선스를 확인한 사진만 넣습니다.'));
+
+    // 2 video (click-to-load, D-55)
+    box.appendChild(el('h4', null, '영상'));
+    var vids = videos.filter(function (v) { return v && v.car_slug === slug && youtubeId(v.url); });
+    if (vids.length) vids.forEach(function (v) { box.appendChild(videoCard(v)); });
+    else box.appendChild(videoPending());
+
+    // 3-4 liked / split (consensus data; badge before original-text check)
+    if (c.status !== 'consensus_ready') {
+      box.appendChild(el('h4', null, '후기와 가격'));
+      box.appendChild(el('p', { 'class': 'note', 'data-pending': slug }, '가격·후기 준비중'));
+    } else {
+      var res = consensusFor(slug);
+      box.appendChild(el('h4', null, '사람들이 좋아한 것'));
+      if (!res.N) {
+        box.appendChild(el('p', { 'class': 'sample-flag', 'data-detail-sample': '' }, '예시 · 원문 대조 전 — 사람이 원문과 대조한 후기가 아직 없습니다.'));
+        box.appendChild(el('h4', null, '갈린 것'));
+        box.appendChild(el('p', { 'class': 'sample-flag', 'data-detail-sample': '' }, '예시 · 원문 대조 전 — 사람이 원문과 대조한 후기가 아직 없습니다.'));
+      } else {
+        var liked = el('ul', { 'class': 'd-list', 'data-detail-liked': '' });
+        res.pros.forEach(function (it) { liked.appendChild(el('li', null, dimLabel(it.dimension) + ' · 좋다 ' + it.M + ' (출처 ' + res.N + '개 중)' + (it.M < MIN_REVIEWS_FOR_DISPLAY ? ' · 참고 의견' : ''))); });
+        if (!res.pros.length) liked.appendChild(el('li', null, '사람이 확인한 후기 중 해당 항목이 없습니다.'));
+        box.appendChild(liked);
+        box.appendChild(el('h4', null, '갈린 것'));
+        var split = el('ul', { 'class': 'd-list', 'data-detail-mixed': '' });
+        res.mixed.forEach(function (m) { split.appendChild(el('li', null, dimLabel(m.dimension) + ' · 좋다 ' + m.positive.length + ' · 아쉽다 ' + m.negative.length)); });
+        if (!res.mixed.length) split.appendChild(el('li', null, '사람이 확인한 후기 중 해당 항목이 없습니다.'));
+        box.appendChild(split);
+        countryView(box, res.rows);
+      }
+      // 5 KR price (part of the ladder)
+      box.appendChild(el('h4', null, '한국 가격'));
+      var rows = trimsOf(slug).filter(function (t) { return t.price_krw != null; }).sort(function (a, b) { return a.price_krw - b.price_krw; });
+      var max = Math.max.apply(null, trims.map(function (t) { return t.price_krw || 0; }));
+      var hatched = isHatched(slug);
+      var lad = el('div', { 'class': 'mini-ladder', 'data-detail-ladder': slug });
+      rows.forEach(function (t) {
+        var r = el('div', { 'class': 'r' });
+        r.appendChild(el('span', { 'class': 'n' }, t.trim_name));
+        var bar = el('i', { 'class': hatched ? 'h' : '' }); bar.style.width = Math.round(t.price_krw / max * 100) + '%';
+        var cell = el('span'); cell.appendChild(bar); r.appendChild(cell);
+        r.appendChild(el('span', null, (t.price_krw / 1e6).toFixed(1)));
+        lad.appendChild(r);
+      });
+      box.appendChild(lad);
+      box.appendChild(el('p', { 'class': 'note' }, '단위: 백만원 · ' + (rows.length ? rows[0].price_source_note : '') + (hatched ? ' · BMW와 그대로 비교하지 마세요(D-41)' : '')));
+      box.appendChild(el('a', { 'class': 'go', href: '#price-ladder', 'data-ladder-link': slug }, '가격 사다리에서 보기'));
+    }
+
+    // 6 next cars (D-63)
+    box.appendChild(el('h4', null, '다음에 구경할 차'));
+    var nexts = el('div', { 'class': 'next-cars' });
+    edges.filter(function (e) { return e.from_slug === slug && bySlug(e.to_slug); }).slice(0, 3).forEach(function (e) {
+      var to = bySlug(e.to_slug);
+      var b = el('button', { type: 'button', 'class': 'next-car', 'data-next': e.to_slug }, to.model + (to.generation ? ' ' + to.generation : ''));
+      b.appendChild(el('span', null, e.reason_ko));
+      b.addEventListener('click', function () { signal(EVENTS.NEXT_CAR, { from: slug, to: e.to_slug }); openDetail(e.to_slug); });
+      var item = el('div', { 'class': 'next-item' });
+      item.appendChild(b);
+      if (trimsOf(slug).length && trimsOf(e.to_slug).length) {
+        item.appendChild(el('a', { 'class': 'go', href: '#price-ladder', 'data-compare-ladder': e.to_slug }, '가격 사다리에서 보기' + (isHatched(e.to_slug) || isHatched(slug) ? ' · 벤츠 VAT 여부 미확인' : '')));
+      }
+      nexts.appendChild(item);
+    });
+    box.appendChild(nexts);
+    box.hidden = false;
+    signal(EVENTS.VEHICLE_VIEW, { slug: slug });
+    document.getElementById('detail-title').focus();
+  }
+  // D-56/D-59 country view: only when checked rows carry source_country; otherwise hidden
+  function countryView(box, rows) {
+    var withC = rows.filter(function (r) { return r.source_country === 'KR' || r.source_country === 'INT'; });
+    if (!withC.length) return;
+    var by = {};
+    withC.forEach(function (r) { by[r.source_url] = r.source_country; });
+    var kr = 0, intl = 0;
+    Object.keys(by).forEach(function (u) { if (by[u] === 'KR') kr++; else intl++; });
+    box.appendChild(el('h4', null, '국가별 시선'));
+    var wrap = el('div', { 'data-country-view': '' });
+    wrap.appendChild(el('p', { 'class': 'note' }, '국내 ' + kr + ' · 해외 ' + intl + ' (출처 국가가 적힌 확인된 후기만)'));
+    ['KR', 'INT'].forEach(function (k) {
+      var first = withC.filter(function (r) { return r.source_country === k; })[0];
+      if (first) wrap.appendChild(el('p', { 'class': 'src', 'data-country-line': k }, (k === 'KR' ? '국내: ' : '해외: ') + dimLabel(first.dimension) + ' — ' + first.claim_summary_ko));
+    });
+    box.appendChild(wrap);
+  }
+
+  // ---------- price bands over trims (r11). Thresholds from the request; trims only, no other models suggested.
+  var TRIM_BANDS = [['lt70', '7천만 원 미만', 0, 7e7], ['70to80', '7천만~8천만 원', 7e7, 8e7], ['80to100', '8천만~1억 원', 8e7, 1e8], ['gte100', '1억 원 이상', 1e8, Infinity]];
+  var bandSel = null;
+  function renderBandResults() {
+    var ul = document.getElementById('band-results');
+    ul.innerHTML = '';
+    var empty = document.getElementById('band-empty');
+    document.querySelectorAll('#band-filter .chip').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.trimBand === bandSel)); });
+    if (!bandSel) { empty.hidden = true; return; }
+    var band = TRIM_BANDS.filter(function (b) { return b[0] === bandSel; })[0];
+    var hits = trims.filter(function (t) { return t.price_krw != null && t.price_krw >= band[2] && t.price_krw < band[3]; })
+      .sort(function (a, b) { return a.price_krw - b.price_krw; });
+    hits.forEach(function (t) {
+      var c = bySlug(t.car_slug);
+      var li = el('li', { 'data-band-trim': t.trim_name });
+      li.appendChild(el('span', null, c.model + ' · '));
+      li.appendChild(el('span', null, t.trim_name));
+      li.appendChild(el('span', { 'class': 'nowrap' }, ' · ' + won(t.price_krw) + (isHatched(t.car_slug) ? ' (VAT 여부 미확인)' : '')));
+      ul.appendChild(li);
+    });
+    empty.hidden = hits.length !== 0;
+  }
+  function renderBandFilter() {
+    var row = document.getElementById('band-filter');
+    TRIM_BANDS.forEach(function (b) {
+      var chipEl = el('button', { type: 'button', 'class': 'chip', 'data-trim-band': b[0], 'aria-pressed': 'false' }, b[1]);
+      chipEl.addEventListener('click', function () {
+        bandSel = bandSel === b[0] ? null : b[0];
+        if (bandSel) signal(EVENTS.DISCOVER, { via: 'price-band', band: bandSel });
+        renderBandResults();
+      });
+      row.appendChild(chipEl);
+    });
+  }
   // ---------- consensus map from data/reviews.json (human_checked only)
   // N = distinct sources with at least one counted vote; one vote per source × dimension
   // (majority of that source's rows, tie = excluded from N and M, D-44); M = distinct sources
@@ -1208,7 +1542,11 @@
       box.appendChild(fig);
     });
     // title card only (no stored thumbnail); youtube-nocookie loads after the click (D-55)
-    vids.forEach(function (v) {
+    vids.forEach(function (v) { box.appendChild(videoCard(v)); });
+    if (!vids.length) box.appendChild(videoPending());
+    slot.appendChild(box);
+  }
+  function videoCard(v) {
       var wrap = el('div', { 'class': 'vid-card', 'data-video': v.url });
       wrap.appendChild(el('b', null, v.title || '유튜브 영상'));
       if (v.channel) wrap.appendChild(el('span', { 'class': 'src' }, v.channel));
@@ -1226,10 +1564,7 @@
       cap.appendChild(el('a', { href: v.url, rel: 'noopener noreferrer', target: '_blank' }, v.title || v.url));
       cap.appendChild(document.createTextNode(' · 누르기 전에는 YouTube에 연결하지 않습니다'));
       wrap.appendChild(cap);
-      box.appendChild(wrap);
-    });
-    if (!vids.length) box.appendChild(videoPending());
-    slot.appendChild(box);
+      return wrap;
   }
 
   // ---------- tabs with keyboard support (←/→/Home/End)
@@ -1410,6 +1745,9 @@
     syncChips(); applyFilter();
   });
   renderCards();
+  renderGarage();
+  renderBandFilter();
+  renderBandResults();
   syncChips();
   applyFilter();
   renderMyList();
