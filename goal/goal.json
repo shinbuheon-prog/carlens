@@ -1,0 +1,63 @@
+{
+  "goal": "V1 S10 완료 조건: G60/W214 compare 페이지가 check_publish_gate를 통과해 PUBLISHED · 차량 1대당 사람 시간이 계산됨 · docs/10에 V1 완료 보고",
+  "rules": [
+    "세션 하나 = 브랜치 하나 = PR 하나. 앞 세션 브랜치 위에 쌓는다. 머지는 사람이 한다.",
+    "세션 시작 전 before 스크린샷, 끝난 뒤 after 스크린샷(scripts/goal/snap.mjs).",
+    "사람 차례(human)가 남은 세션은 human_wait로 두고 반복을 멈춘다. 사람이 끝냈다고 말하면 done으로 바꾼다.",
+    "실수는 goal/lessons.md에 한 줄씩 남기고 다음 세션 시작 때 다시 읽는다."
+  ],
+  "sessions": [
+    {
+      "id": "S3", "ticket": "03", "branch": "v1/s03-sources", "status": "todo",
+      "title": "시드 · Source Inbox · 수집",
+      "routes": ["/", "/admin", "/admin/sources", "/login"],
+      "human": []
+    },
+    {
+      "id": "S4", "ticket": "04", "branch": "v1/s04-extractor", "status": "todo",
+      "title": "추출 · Claim 검수",
+      "routes": ["/admin/claims"],
+      "human": ["ANTHROPIC_API_KEY와 LLM_MODEL_EXTRACT를 .env.local에 넣기(실제 소스 1개 추출 확인용, T4.8)"]
+    },
+    {
+      "id": "S5", "ticket": "05", "branch": "v1/s05-mapping", "status": "todo",
+      "title": "사실 검증 · 트림 매핑",
+      "routes": ["/admin/vehicles/g60", "/admin/mappings"],
+      "human": []
+    },
+    {
+      "id": "S6", "ticket": "06", "branch": "v1/s06-consensus", "status": "todo",
+      "title": "합의 계산",
+      "routes": ["/admin/consensus/g60"],
+      "human": []
+    },
+    {
+      "id": "S7", "ticket": "07", "branch": "v1/s07-public", "status": "todo",
+      "title": "공개 API · 페이지",
+      "routes": ["/compare/g60-vs-w214", "/cars/bmw/5-series", "/cars/bmw/5-series/global-reviews"],
+      "human": []
+    },
+    {
+      "id": "S8", "ticket": "08", "branch": "v1/s08-evidence", "status": "todo",
+      "title": "근거 서랍 · 이벤트",
+      "routes": ["/compare/g60-vs-w214", "/privacy"],
+      "human": []
+    },
+    {
+      "id": "S9", "ticket": "09", "branch": "v1/s09-writer", "status": "todo",
+      "title": "Writer · 게시 관문",
+      "routes": ["/admin/publish"],
+      "human": []
+    },
+    {
+      "id": "S10", "ticket": "10", "branch": "v1/s10-real-data", "status": "todo",
+      "title": "실데이터 · 배포",
+      "routes": ["/compare/g60-vs-w214"],
+      "human": [
+        "Supabase 원격 프로젝트 생성·로그인, Vercel 로그인(계정 작업은 사용자만)",
+        "실제 소스 16개 등록과 claim 검수·트림 매핑 확정·콘텐츠 승인(HUMAN 전이)",
+        "원격 마이그레이션 push와 배포 명령 실행 직전 확인"
+      ]
+    }
+  ]
+}
