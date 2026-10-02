@@ -108,18 +108,18 @@
 ### Session 2 — 스키마·RLS·전이 함수·뷰 (Day 2, PR 1개, 체크포인트 3개)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T2.1 | [2A] Supabase 프로젝트 init, M1~M5 마이그레이션 | CC | supabase/migrations/0001~0005 | `pnpm db:reset` 통과 | T1.8 | todo |
-| T2.2 | [2A] 체크 제약·인덱스·트리거(claims.polarity NN for OPINION/COMPARISON, original_excerpt ≤200, assets.rights_status=OWN) | CC | 동일 파일 | 제약 위반 INSERT가 실패하는 SQL 테스트 | T2.1 | todo |
-| T2.3 | [2B] M9 정적 시드(state_transitions 34행, app_config, markets) | CC | 0009 | 행 수 테스트 | T2.1 | todo |
-| T2.4 | [2B] content_hash(), transition() (전이표 조회, APPROVED는 HUMAN+approvals 해시, PUBLISHED는 게이트) | CC | 0006 | 테스트 (b)(c)(d)(e) | T2.3 | todo |
-| T2.5 | [2B] RLS 정책 M7 + users 테이블 ↔ auth.users 연결 | CC | 0007 | 테스트 (a): anon은 v_* 외 SELECT 불가 | T2.4 | todo |
-| T2.6 | [2C] review_dimension_votes 뷰 (다수결, 동률 NEU, applicability 조인) | CC | 0008 | 뷰 결과 테스트 (SQL 픽스처) | T2.2 | todo |
-| T2.7 | [2C] v_vehicle_hub, v_consensus_latest, v_compare, v_claim_public | CC | 0008 | v_claim_public에 excerpt 컬럼 없음 테스트 | T2.6 | todo |
-| T2.8 | [2C] check_publish_gate(), publish_gate_report() | CC | 0006 | 테스트 (f): evidence 없는 claim 포함 시 false + 사유 | T2.4, T2.7 | todo |
-| T2.9 | `pnpm db:types` 타입 생성, DB 테스트 러너 스크립트 | CC | src/types/supabase.ts, supabase/tests/*.sql | `pnpm test` + `pnpm db:test` 녹색 | T2.8 | todo |
-| T2.10 | app_config(DB) ↔ config/publish-gates.ts ↔ app_config.csv 값 일치 테스트 (Session 0 추가, §F) | CC | tests/config-parity.test.ts | 세 값이 다르면 실패 | T2.3, T1.5 | todo |
-| T2.11 | 사용자 JWT 모사 SQL 테스트 헬퍼 (Session 2 전 결정으로 추가, §F) | CC | tests/helpers (pgTAP에서 role·request.jwt.claims 설정) | 헬퍼로 authenticated·service_role 호출을 재현 | T2.4 | todo |
-| T2.12 | role × actor 4종 테스트 (D-22) | CC | supabase/tests/*.sql | service_role+HUMAN 실패, authenticated+SYSTEM/SERVICE_AGENT 실패, authenticated+HUMAN+타인 id 실패, 정상 성공 | T2.11 | todo |
+| T2.1 | [2A] Supabase 프로젝트 init, M1~M5 마이그레이션 | CC | supabase/migrations/0001~0005 | `pnpm db:reset` 통과 | T1.8 | done |
+| T2.2 | [2A] 체크 제약·인덱스·트리거(claims.polarity NN for OPINION/COMPARISON, original_excerpt ≤200, assets.rights_status=OWN) | CC | 동일 파일 | 제약 위반 INSERT가 실패하는 SQL 테스트 | T2.1 | done |
+| T2.3 | [2B] M9 정적 시드(state_transitions 34행, app_config, markets) | CC | 0009 | 행 수 테스트 | T2.1 | done |
+| T2.4 | [2B] content_hash(), transition() (전이표 조회, APPROVED는 HUMAN+approvals 해시, PUBLISHED는 게이트) | CC | 0006 | 테스트 (b)(c)(d)(e) | T2.3 | done |
+| T2.5 | [2B] RLS 정책 M7 + users 테이블 ↔ auth.users 연결 | CC | 0007 | 테스트 (a): anon은 v_* 외 SELECT 불가 | T2.4 | done |
+| T2.6 | [2C] review_dimension_votes 뷰 (다수결, 동률 NEU, applicability 조인) | CC | 0008 | 뷰 결과 테스트 (SQL 픽스처) | T2.2 | done |
+| T2.7 | [2C] v_vehicle_hub, v_consensus_latest, v_compare, v_claim_public | CC | 0008 | v_claim_public에 excerpt 컬럼 없음 테스트 | T2.6 | done |
+| T2.8 | [2C] check_publish_gate(), publish_gate_report() | CC | 0006 | 테스트 (f): evidence 없는 claim 포함 시 false + 사유 | T2.4, T2.7 | done |
+| T2.9 | `pnpm db:types` 타입 생성, DB 테스트 러너 스크립트 | CC | src/types/supabase.ts, supabase/tests/*.sql | `pnpm test` + `pnpm db:test` 녹색 | T2.8 | done |
+| T2.10 | app_config(DB) ↔ config/publish-gates.ts ↔ app_config.csv 값 일치 테스트 (Session 0 추가, §F) | CC | tests/config-parity.test.ts | 세 값이 다르면 실패 | T2.3, T1.5 | done (DB 대신 0007 SQL·CSV·config를 정적 파싱해 비교) |
+| T2.11 | 사용자 JWT 모사 SQL 테스트 헬퍼 (Session 2 전 결정으로 추가, §F) | CC | tests/helpers (pgTAP에서 role·request.jwt.claims 설정) | 헬퍼로 authenticated·service_role 호출을 재현 | T2.4 | done |
+| T2.12 | role × actor 4종 테스트 (D-22) | CC | supabase/tests/*.sql | service_role+HUMAN 실패, authenticated+SYSTEM/SERVICE_AGENT 실패, authenticated+HUMAN+타인 id 실패, 정상 성공 | T2.11 | done |
 
 ### Session 3 — 시드·Source Inbox·Ingestion (Day 3~4)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -209,11 +209,17 @@
 | T10.7 | 운영 배포, 게시, Search Console·서치어드바이저 사이트맵 제출 | H | 공개 URL | compare 페이지 PUBLISHED, 색인 요청 | T10.4, T10.6 | todo |
 | T10.8 | 14일 Go/Pivot/No-Go 판정 (01_PRD §6) | H | 이 파일 §E | 판정 기록 | T10.7 | todo |
 
+### 보류 — 지금 구현 금지
+| # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
+|---|---|---|---|---|---|---|
+| T-L1 | Lovable 스파이크: 공개 비교 페이지 1개를 Lovable(TanStack Start, SSR)로 만들어 SSR 출력·메타·sitemap·JSON-LD·301·재검증(ISR 대체 가능 여부) 확인 (D-27) | CC + H | 스파이크 보고서, 공개 사이트 이전 여부 결정(D-xx) | 30일 게이트 통과 후에만 착수. 로컬 또는 별도 스테이징 Supabase에서만, 운영 프로젝트 공유 금지 | 30일 Go 판정 | blocked (30일 게이트 대기) |
+
 ## E. 세션 로그
 | 세션 | 날짜 | 상태 | 변경 요약 | 테스트 | 다음 |
 |---|---|---|---|---|---|
 | 0 | 2026-10-02 | done (승인됨) | Plan Mode. 이 파일만 수정: §A·§B 작성, §C 확정, §G~§M 추가, T0.x 상태 갱신, T1.3 정정, T2.10 추가 | `pnpm test` 건너뜀(package.json 없음) | T0.2·T0.3·T0.6(§K의 S1 항목) 완료 후 Session 1 |
-| 1 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/01-scaffold. pnpm 모노레포(apps/web, packages/schemas, packages/consensus), TS strict, Node 24 고정, Next.js 16 + Tailwind 4 빈 셸, enum 21종·ExtractorOutput·WriterOutput·EntityParserOutput Zod, config 4종, consensus 골격, synthetic 리뷰 4편 | `pnpm test` 64/64 통과, `pnpm typecheck` 통과, `pnpm build` 성공, dev GET / 200 | Session 2 (Docker 실행 + §K D-06·D-07·D-08·D-09·D-10 결정 필요) |
+| 1 | 2026-10-02 | done (승인·병합됨) | 브랜치 session/01-scaffold. pnpm 모노레포(apps/web, packages/schemas, packages/consensus), TS strict, Node 24 고정, Next.js 16 + Tailwind 4 빈 셸, enum 21종·ExtractorOutput·WriterOutput·EntityParserOutput Zod, config 4종, consensus 골격, synthetic 리뷰 4편 | `pnpm test` 64/64 통과, `pnpm typecheck` 통과, `pnpm build` 성공, dev GET / 200 | Session 2 (Docker 실행 + §K D-06·D-07·D-08·D-09·D-10 결정 필요) |
+| 2 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/02-schema. 마이그레이션 0001~0012(M1~M11 + 0012 트리거 수정), pgTAP 8파일(헬퍼 1 + 테스트 7), Vitest 문서 대조 테스트 2개, Supabase 타입 생성. 2A·M8·M9·M10·M11을 단계별로 db reset 검증 후 각각 커밋 | `supabase test db` 9파일 128/128 통과(PR #4 리뷰 반영: 080_function_audit, D-26 UPDATE·DELETE 차단, EMPTY_SET passed 검증, 0013 pg_temp 고정·섀도잉 테스트, #13·#3 전용 테스트), `pnpm test` 79/79 통과, `pnpm typecheck` 통과 | Session 3 전에 Lovable 타깃 결정 메모 검토 필요 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -228,6 +234,14 @@
 | 2026-10-02 | 1 | consensus 상수(DIMENSIONS 그룹 외 DEFAULT_WEIGHT·MIN_REVIEWS_FOR_DISPLAY·등급 구간)는 Session 6으로 미룸 | D-06(등급 경계) 미결. DIMENSIONS_GLOBAL/KR, REVIEW_MARKETS, 등급 코드(D-05)만 packages/schemas에 둠 |
 | 2026-10-02 | 2 전 | §K D-06·D-07·D-08·D-09·D-10·D-17, §L C-02를 결정됨으로 표기 | 사람이 Session 2 전 결정 5건을 확정(00_DECISIONS 1070fb6). D-08 안 2 채택으로 D-17 함께 해결, CLAUDE.md 규칙 1을 content 해시 / claim HUMAN+evidence로 범위 조정(9f19a49) |
 | 2026-10-02 | 2 전 | §K D-22·D-23·D-24, §L C-13·C-14 추가(결정됨). 태스크 T2.11·T2.12·T3.10·T3.11 추가 | Session 2 마이그레이션 설계 중 발견한 충돌·미결 5건을 사람이 결정(00_DECISIONS 276c7e0, CLAUDE.md 규칙 1 9abf710). 거부 기록은 서버 래퍼로(C-13), 사람 행위자는 auth.uid()로 확인(D-22)하므로 테스트 헬퍼와 Session 3 래퍼·사용자 클라이언트가 필요 |
+| 2026-10-02 | 2 | §K D-25·D-26 추가(결정됨), transition() 검사 순서 확정 | Session 2 게이트 설계 중 대상 0개 처리가 미정(D-25), 02 §7 EDITOR 목록에 claim_verifications 누락(D-26). 사람이 결정(00_DECISIONS) |
+| 2026-10-02 | 2 | 마이그레이션 0012_fix_mapping_dimensions_trigger.sql 추가 (§C M1~M11 밖) | 0005의 트리거 함수가 trim_mappings에서 실행될 때 old.mapping_id를 해석해 42703 오류. 0005는 이미 커밋돼 수정하지 않고 새 마이그레이션으로 함수 교체 |
+| 2026-10-02 | 2 | 파일명은 §C 표기 그대로 0001_~0012_ (타임스탬프 아님) | 계획서 §C 파일명과 일치 |
+| 2026-10-02 | 2 | 게이트 비율 계산을 NULLIF + plpgsql IF로 작성, transition()의 게이트 호출은 중첩 IF | CASE·AND만으로는 계획 단계 상수 접기 시 0 나누기·미존재 함수 해석을 막지 못함. EMPTY_SET(D-25)을 분모 사용 전에 판정 |
+| 2026-10-02 | 2 | 513개 조합 테스트의 기대값을 테스트 안의 docs/02 §6 전이표 사본에서 생성, Vitest가 docs/02 원문을 파싱해 사본·CSV·0007과 대조 | 기대값이 구현(transition())이나 시드 테이블에서 오지 않도록 |
+| 2026-10-02 | 2 | 공유 DB 테스트 헬퍼 위치 supabase/tests/000_helpers.sql (계획의 tests/helpers 대신) | supabase test db는 supabase/tests만 실행. 헬퍼는 tests 스키마에 커밋되고 이후 파일이 재사용 |
+| 2026-10-02 | 2 | 마이그레이션 0013_secdef_search_path_pg_temp.sql 추가 (§C M1~M11 밖) | SECURITY DEFINER 함수 8개의 search_path가 public뿐이면 pg_temp가 암묵적으로 먼저 검색되어, EDITOR가 임시 테이블 approvals로 content 승인을 통과시킬 수 있었음(음성 대조로 확인). 커밋된 마이그레이션은 수정하지 않고 ALTER FUNCTION으로 public, pg_temp 고정 |
+| 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -355,6 +369,9 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-22 | HUMAN_ACTOR_AUTH_BINDING | S2 | **결정됨** (2026-10-02, 00_DECISIONS). actor=HUMAN이면 auth.uid() = actor_user_id + users.app_role ∈ (ADMIN, EDITOR). SERVICE_AGENT·SYSTEM은 service_role 호출만. 사람 전이는 로그인 사용자 JWT 클라이언트로 호출 |
 | D-23 | CLAIM_IMMUTABLE_ERROR_CODE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). 승인된 claim 내용 UPDATE 시 `CLAIM_IMMUTABLE` |
 | D-24 | CONTENT_BODY_SHAPE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). contents.body = WriterOutput. kr_delta 검사는 body->'sections'의 section_key만 사용 |
+| D-25 | GATE_EMPTY_SET_RULE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). 게이트의 비율·"모두 만족" 조건에서 대상이 0개이면 실패, 리포트 사유 EMPTY_SET |
+| D-26 | CLAIM_VERIFICATIONS_RLS | S2 | **결정됨** (2026-10-02, 00_DECISIONS). EDITOR·ADMIN은 SELECT·INSERT만, verified_by = auth.uid() WITH CHECK, 사용자 JWT 클라이언트로 기록 |
+| D-27 | LOVABLE_ROLE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). V1은 Next.js 단일 앱(관리자 포함, CC 구현), Lovable은 시안 도구. 30일 게이트 후 스파이크(T-L1). Lovable은 스키마·RLS·마이그레이션 변경 금지, 운영 Supabase 공유 금지, service-role 키 사용 금지. Session 3~10 범위 변경 없음 |
 
 ## L. DOC_CONFLICT
 

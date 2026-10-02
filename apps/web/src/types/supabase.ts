@@ -1,0 +1,889 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "analytics_events": {
+                  Row: {
+                    "channel_ref": string | null,"content_id": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"event_name": Database["public"]['Enums']["event_name"],"id": number,"occurred_at": string,"payload": Json | null,"session_id": string
+                  }
+                  Insert: {
+                    "channel_ref"?: string | null,"content_id"?: string | null,"dimension"?: Database["public"]['Enums']["claim_dimension"] | null,"event_name": Database["public"]['Enums']["event_name"],"id"?: never,"occurred_at"?: string,"payload"?: Json | null,"session_id": string
+                  }
+                  Update: {
+                    "channel_ref"?: string | null,"content_id"?: string | null,"dimension"?: Database["public"]['Enums']["claim_dimension"] | null,"event_name"?: Database["public"]['Enums']["event_name"],"id"?: never,"occurred_at"?: string,"payload"?: Json | null,"session_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "analytics_events_content_id_fkey"
+      columns: ["content_id"]
+isOneToOne: false
+      referencedRelation: "contents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"app_config": {
+                  Row: {
+                    "key": string,"value": string
+                  }
+                  Insert: {
+                    "key": string,"value": string
+                  }
+                  Update: {
+                    "key"?: string,"value"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"approvals": {
+                  Row: {
+                    "actor_user_id": string,"created_at": string,"decision": Database["public"]['Enums']["approval_decision"],"entity_hash": string,"entity_id": string,"entity_type": string,"entity_version": number,"id": string,"note": string | null,"stage": string
+                  }
+                  Insert: {
+                    "actor_user_id": string,"created_at"?: string,"decision": Database["public"]['Enums']["approval_decision"],"entity_hash": string,"entity_id": string,"entity_type": string,"entity_version": number,"id"?: string,"note"?: string | null,"stage": string
+                  }
+                  Update: {
+                    "actor_user_id"?: string,"created_at"?: string,"decision"?: Database["public"]['Enums']["approval_decision"],"entity_hash"?: string,"entity_id"?: string,"entity_type"?: string,"entity_version"?: number,"id"?: string,"note"?: string | null,"stage"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "approvals_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"assets": {
+                  Row: {
+                    "asset_type": string | null,"content_id": string | null,"created_at": string,"id": string,"render_params": Json | null,"rights_status": Database["public"]['Enums']["rights_status"],"storage_path": string | null,"template_version": string | null,"updated_at": string
+                  }
+                  Insert: {
+                    "asset_type"?: string | null,"content_id"?: string | null,"created_at"?: string,"id"?: string,"render_params"?: Json | null,"rights_status": Database["public"]['Enums']["rights_status"],"storage_path"?: string | null,"template_version"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "asset_type"?: string | null,"content_id"?: string | null,"created_at"?: string,"id"?: string,"render_params"?: Json | null,"rights_status"?: Database["public"]['Enums']["rights_status"],"storage_path"?: string | null,"template_version"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "assets_content_id_fkey"
+      columns: ["content_id"]
+isOneToOne: false
+      referencedRelation: "contents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"brands": {
+                  Row: {
+                    "country_code": string | null,"created_at": string,"id": string,"name": string,"name_ko": string | null,"slug": string
+                  }
+                  Insert: {
+                    "country_code"?: string | null,"created_at"?: string,"id"?: string,"name": string,"name_ko"?: string | null,"slug": string
+                  }
+                  Update: {
+                    "country_code"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"name_ko"?: string | null,"slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"claim_evidence": {
+                  Row: {
+                    "claim_id": string,"created_at": string,"evidence_hash": string | null,"evidence_url": string | null,"excerpt": string | null,"id": string,"locator_type": string,"locator_value": string,"source_id": string,"source_revision_hash": string | null
+                  }
+                  Insert: {
+                    "claim_id": string,"created_at"?: string,"evidence_hash"?: string | null,"evidence_url"?: string | null,"excerpt"?: string | null,"id"?: string,"locator_type": string,"locator_value": string,"source_id": string,"source_revision_hash"?: string | null
+                  }
+                  Update: {
+                    "claim_id"?: string,"created_at"?: string,"evidence_hash"?: string | null,"evidence_url"?: string | null,"excerpt"?: string | null,"id"?: string,"locator_type"?: string,"locator_value"?: string,"source_id"?: string,"source_revision_hash"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "claim_evidence_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "claims"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "claim_evidence_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "v_claim_public"
+      referencedColumns: ["claim_id"]
+    },{
+      foreignKeyName: "claim_evidence_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"claim_verifications": {
+                  Row: {
+                    "claim_id": string | null,"evidence_source_id": string | null,"id": string,"method": Database["public"]['Enums']["verification_method"],"note": string | null,"result": Database["public"]['Enums']["verification_result"],"verified_at": string,"verified_by": string | null
+                  }
+                  Insert: {
+                    "claim_id"?: string | null,"evidence_source_id"?: string | null,"id"?: string,"method": Database["public"]['Enums']["verification_method"],"note"?: string | null,"result": Database["public"]['Enums']["verification_result"],"verified_at"?: string,"verified_by"?: string | null
+                  }
+                  Update: {
+                    "claim_id"?: string | null,"evidence_source_id"?: string | null,"id"?: string,"method"?: Database["public"]['Enums']["verification_method"],"note"?: string | null,"result"?: Database["public"]['Enums']["verification_result"],"verified_at"?: string,"verified_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "claim_verifications_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "claims"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "claim_verifications_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "v_claim_public"
+      referencedColumns: ["claim_id"]
+    },{
+      foreignKeyName: "claim_verifications_evidence_source_id_fkey"
+      columns: ["evidence_source_id"]
+isOneToOne: false
+      referencedRelation: "sources"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "claim_verifications_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"claims": {
+                  Row: {
+                    "agent_run_id": string | null,"claim_type": Database["public"]['Enums']["claim_type"],"confidence": number | null,"created_at": string,"dimension": Database["public"]['Enums']["claim_dimension"],"id": string,"intensity": number | null,"original_excerpt": string | null,"paraphrase_ko": string,"polarity": Database["public"]['Enums']["claim_polarity"] | null,"rejected_reason": string | null,"review_id": string,"reviewed_by": string | null,"status": Database["public"]['Enums']["claim_status"],"trim_dependent": boolean,"updated_at": string
+                  }
+                  Insert: {
+                    "agent_run_id"?: string | null,"claim_type": Database["public"]['Enums']["claim_type"],"confidence"?: number | null,"created_at"?: string,"dimension": Database["public"]['Enums']["claim_dimension"],"id"?: string,"intensity"?: number | null,"original_excerpt"?: string | null,"paraphrase_ko": string,"polarity"?: Database["public"]['Enums']["claim_polarity"] | null,"rejected_reason"?: string | null,"review_id": string,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["claim_status"],"trim_dependent"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "agent_run_id"?: string | null,"claim_type"?: Database["public"]['Enums']["claim_type"],"confidence"?: number | null,"created_at"?: string,"dimension"?: Database["public"]['Enums']["claim_dimension"],"id"?: string,"intensity"?: number | null,"original_excerpt"?: string | null,"paraphrase_ko"?: string,"polarity"?: Database["public"]['Enums']["claim_polarity"] | null,"rejected_reason"?: string | null,"review_id"?: string,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["claim_status"],"trim_dependent"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "claims_agent_run_id_fkey"
+      columns: ["agent_run_id"]
+isOneToOne: false
+      referencedRelation: "workflow_runs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "claims_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "review_dimension_votes"
+      referencedColumns: ["review_id"]
+    },{
+      foreignKeyName: "claims_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "reviews"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "claims_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"consensus_snapshots": {
+                  Row: {
+                    "algorithm_version": string,"as_of": string,"dimension": Database["public"]['Enums']["claim_dimension"],"disagreement_index": number | null,"generation_id": string | null,"id": string,"is_latest": boolean,"neg": number,"neu": number,"pos": number,"review_count": number,"scope": Database["public"]['Enums']["consensus_scope"],"source_ids": (string)[] | null,"trim_split": Json | null
+                  }
+                  Insert: {
+                    "algorithm_version": string,"as_of": string,"dimension": Database["public"]['Enums']["claim_dimension"],"disagreement_index"?: number | null,"generation_id"?: string | null,"id"?: string,"is_latest"?: boolean,"neg": number,"neu": number,"pos": number,"review_count": number,"scope": Database["public"]['Enums']["consensus_scope"],"source_ids"?: (string)[] | null,"trim_split"?: Json | null
+                  }
+                  Update: {
+                    "algorithm_version"?: string,"as_of"?: string,"dimension"?: Database["public"]['Enums']["claim_dimension"],"disagreement_index"?: number | null,"generation_id"?: string | null,"id"?: string,"is_latest"?: boolean,"neg"?: number,"neu"?: number,"pos"?: number,"review_count"?: number,"scope"?: Database["public"]['Enums']["consensus_scope"],"source_ids"?: (string)[] | null,"trim_split"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
+                },"content_claims": {
+                  Row: {
+                    "claim_id": string,"content_id": string,"ordinal": number | null,"section_key": string
+                  }
+                  Insert: {
+                    "claim_id": string,"content_id": string,"ordinal"?: number | null,"section_key": string
+                  }
+                  Update: {
+                    "claim_id"?: string,"content_id"?: string,"ordinal"?: number | null,"section_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "content_claims_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "claims"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "content_claims_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "v_claim_public"
+      referencedColumns: ["claim_id"]
+    },{
+      foreignKeyName: "content_claims_content_id_fkey"
+      columns: ["content_id"]
+isOneToOne: false
+      referencedRelation: "contents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"contents": {
+                  Row: {
+                    "body": NonNullable<Json>,"canonical_path": string,"content_hash": string | null,"created_at": string,"generated_by_run": string | null,"generation_ids": (string)[],"id": string,"locale": string,"page_type": Database["public"]['Enums']["page_type"],"preview_token": string | null,"published_at": string | null,"reviewed_by": string | null,"slug": string,"stale_reason": string | null,"status": Database["public"]['Enums']["content_status"],"title": string | null,"updated_at": string,"version": number
+                  }
+                  Insert: {
+                    "body": NonNullable<Json>,"canonical_path": string,"content_hash"?: string | null,"created_at"?: string,"generated_by_run"?: string | null,"generation_ids": (string)[],"id"?: string,"locale"?: string,"page_type": Database["public"]['Enums']["page_type"],"preview_token"?: string | null,"published_at"?: string | null,"reviewed_by"?: string | null,"slug": string,"stale_reason"?: string | null,"status"?: Database["public"]['Enums']["content_status"],"title"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "body"?: NonNullable<Json>,"canonical_path"?: string,"content_hash"?: string | null,"created_at"?: string,"generated_by_run"?: string | null,"generation_ids"?: (string)[],"id"?: string,"locale"?: string,"page_type"?: Database["public"]['Enums']["page_type"],"preview_token"?: string | null,"published_at"?: string | null,"reviewed_by"?: string | null,"slug"?: string,"stale_reason"?: string | null,"status"?: Database["public"]['Enums']["content_status"],"title"?: string | null,"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contents_generated_by_run_fkey"
+      columns: ["generated_by_run"]
+isOneToOne: false
+      referencedRelation: "workflow_runs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contents_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"generations": {
+                  Row: {
+                    "code": string,"created_at": string,"end_year": number | null,"facelift_of": string | null,"global_launch_date": string | null,"id": string,"kr_launch_date": string | null,"slug": string,"start_year": number | null,"status": string,"updated_at": string,"vehicle_id": string | null
+                  }
+                  Insert: {
+                    "code": string,"created_at"?: string,"end_year"?: number | null,"facelift_of"?: string | null,"global_launch_date"?: string | null,"id"?: string,"kr_launch_date"?: string | null,"slug": string,"start_year"?: number | null,"status"?: string,"updated_at"?: string,"vehicle_id"?: string | null
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"end_year"?: number | null,"facelift_of"?: string | null,"global_launch_date"?: string | null,"id"?: string,"kr_launch_date"?: string | null,"slug"?: string,"start_year"?: number | null,"status"?: string,"updated_at"?: string,"vehicle_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "generations_facelift_of_fkey"
+      columns: ["facelift_of"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "generations_facelift_of_fkey"
+      columns: ["facelift_of"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "generations_vehicle_id_fkey"
+      columns: ["vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"markets": {
+                  Row: {
+                    "code": string,"currency_code": string | null,"locale": string | null,"name_ko": string | null
+                  }
+                  Insert: {
+                    "code": string,"currency_code"?: string | null,"locale"?: string | null,"name_ko"?: string | null
+                  }
+                  Update: {
+                    "code"?: string,"currency_code"?: string | null,"locale"?: string | null,"name_ko"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"publications": {
+                  Row: {
+                    "approved_by": string | null,"attempt_count": number,"channel": Database["public"]['Enums']["publication_channel"],"channel_url": string | null,"content_id": string | null,"external_id": string | null,"id": string,"idempotency_key": string | null,"last_error": string | null,"published_at": string | null,"scheduled_at": string | null,"status": string,"utm": Json | null
+                  }
+                  Insert: {
+                    "approved_by"?: string | null,"attempt_count"?: number,"channel": Database["public"]['Enums']["publication_channel"],"channel_url"?: string | null,"content_id"?: string | null,"external_id"?: string | null,"id"?: string,"idempotency_key"?: string | null,"last_error"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"status": string,"utm"?: Json | null
+                  }
+                  Update: {
+                    "approved_by"?: string | null,"attempt_count"?: number,"channel"?: Database["public"]['Enums']["publication_channel"],"channel_url"?: string | null,"content_id"?: string | null,"external_id"?: string | null,"id"?: string,"idempotency_key"?: string | null,"last_error"?: string | null,"published_at"?: string | null,"scheduled_at"?: string | null,"status"?: string,"utm"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "publications_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "publications_content_id_fkey"
+      columns: ["content_id"]
+isOneToOne: false
+      referencedRelation: "contents"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reviewers": {
+                  Row: {
+                    "channel_url": string | null,"country_code": string | null,"created_at": string,"display_name": string,"id": string,"publisher": string | null,"reviewer_type": string | null,"stats": Json | null,"updated_at": string
+                  }
+                  Insert: {
+                    "channel_url"?: string | null,"country_code"?: string | null,"created_at"?: string,"display_name": string,"id"?: string,"publisher"?: string | null,"reviewer_type"?: string | null,"stats"?: Json | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "channel_url"?: string | null,"country_code"?: string | null,"created_at"?: string,"display_name"?: string,"id"?: string,"publisher"?: string | null,"reviewer_type"?: string | null,"stats"?: Json | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reviews": {
+                  Row: {
+                    "extracted_at": string | null,"generation_id": string | null,"id": string,"market_code": string | null,"reviewed_trim_id": string | null,"source_id": string | null,"status": Database["public"]['Enums']["review_status"],"summary": string | null,"test_conditions": Json | null
+                  }
+                  Insert: {
+                    "extracted_at"?: string | null,"generation_id"?: string | null,"id"?: string,"market_code"?: string | null,"reviewed_trim_id"?: string | null,"source_id"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"summary"?: string | null,"test_conditions"?: Json | null
+                  }
+                  Update: {
+                    "extracted_at"?: string | null,"generation_id"?: string | null,"id"?: string,"market_code"?: string | null,"reviewed_trim_id"?: string | null,"source_id"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"summary"?: string | null,"test_conditions"?: Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_reviewed_trim_id_fkey"
+      columns: ["reviewed_trim_id"]
+isOneToOne: false
+      referencedRelation: "trims"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"segments": {
+                  Row: {
+                    "body_type": string | null,"code": string,"default_weights": Json | null,"id": string,"name_ko": string
+                  }
+                  Insert: {
+                    "body_type"?: string | null,"code": string,"default_weights"?: Json | null,"id"?: string,"name_ko": string
+                  }
+                  Update: {
+                    "body_type"?: string | null,"code"?: string,"default_weights"?: Json | null,"id"?: string,"name_ko"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"source_snapshots": {
+                  Row: {
+                    "captured_at": string,"content_hash": string | null,"id": string,"metadata": Json | null,"parser_version": string | null,"retention_until": string,"source_id": string | null,"storage_ref": string | null
+                  }
+                  Insert: {
+                    "captured_at"?: string,"content_hash"?: string | null,"id"?: string,"metadata"?: Json | null,"parser_version"?: string | null,"retention_until"?: string,"source_id"?: string | null,"storage_ref"?: string | null
+                  }
+                  Update: {
+                    "captured_at"?: string,"content_hash"?: string | null,"id"?: string,"metadata"?: Json | null,"parser_version"?: string | null,"retention_until"?: string,"source_id"?: string | null,"storage_ref"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "source_snapshots_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "sources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sources": {
+                  Row: {
+                    "canonical_url": string,"country_code": string | null,"created_at": string,"fetch_error": string | null,"id": string,"ingestion_method": Database["public"]['Enums']["ingestion_method"],"language": string | null,"metadata": Json | null,"published_at": string | null,"publisher": string | null,"raw_content_hash": string | null,"raw_ref": string | null,"reviewer_id": string | null,"rights_status": Database["public"]['Enums']["rights_status"],"source_type": Database["public"]['Enums']["source_type"],"status": Database["public"]['Enums']["source_status"],"title": string | null,"updated_at": string,"url_hash": string
+                  }
+                  Insert: {
+                    "canonical_url": string,"country_code"?: string | null,"created_at"?: string,"fetch_error"?: string | null,"id"?: string,"ingestion_method": Database["public"]['Enums']["ingestion_method"],"language"?: string | null,"metadata"?: Json | null,"published_at"?: string | null,"publisher"?: string | null,"raw_content_hash"?: string | null,"raw_ref"?: string | null,"reviewer_id"?: string | null,"rights_status"?: Database["public"]['Enums']["rights_status"],"source_type": Database["public"]['Enums']["source_type"],"status"?: Database["public"]['Enums']["source_status"],"title"?: string | null,"updated_at"?: string,"url_hash": string
+                  }
+                  Update: {
+                    "canonical_url"?: string,"country_code"?: string | null,"created_at"?: string,"fetch_error"?: string | null,"id"?: string,"ingestion_method"?: Database["public"]['Enums']["ingestion_method"],"language"?: string | null,"metadata"?: Json | null,"published_at"?: string | null,"publisher"?: string | null,"raw_content_hash"?: string | null,"raw_ref"?: string | null,"reviewer_id"?: string | null,"rights_status"?: Database["public"]['Enums']["rights_status"],"source_type"?: Database["public"]['Enums']["source_type"],"status"?: Database["public"]['Enums']["source_status"],"title"?: string | null,"updated_at"?: string,"url_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sources_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "reviewers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"state_transitions": {
+                  Row: {
+                    "allowed_actor": Database["public"]['Enums']["actor_type"],"entity_type": string,"from_state": string,"to_state": string
+                  }
+                  Insert: {
+                    "allowed_actor": Database["public"]['Enums']["actor_type"],"entity_type": string,"from_state": string,"to_state": string
+                  }
+                  Update: {
+                    "allowed_actor"?: Database["public"]['Enums']["actor_type"],"entity_type"?: string,"from_state"?: string,"to_state"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"trim_mapping_dimensions": {
+                  Row: {
+                    "applicability": Database["public"]['Enums']["dimension_applicability"],"dimension": Database["public"]['Enums']["claim_dimension"],"mapping_id": string,"reason": string | null
+                  }
+                  Insert: {
+                    "applicability": Database["public"]['Enums']["dimension_applicability"],"dimension": Database["public"]['Enums']["claim_dimension"],"mapping_id": string,"reason"?: string | null
+                  }
+                  Update: {
+                    "applicability"?: Database["public"]['Enums']["dimension_applicability"],"dimension"?: Database["public"]['Enums']["claim_dimension"],"mapping_id"?: string,"reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trim_mapping_dimensions_mapping_id_fkey"
+      columns: ["mapping_id"]
+isOneToOne: false
+      referencedRelation: "trim_mappings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trim_mappings": {
+                  Row: {
+                    "confidence": number | null,"created_at": string,"delta_notes": string | null,"equivalence": Database["public"]['Enums']["trim_equivalence"],"id": string,"kr_trim_id": string | null,"review_trim_id": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
+                  }
+                  Insert: {
+                    "confidence"?: number | null,"created_at"?: string,"delta_notes"?: string | null,"equivalence": Database["public"]['Enums']["trim_equivalence"],"id"?: string,"kr_trim_id"?: string | null,"review_trim_id"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "confidence"?: number | null,"created_at"?: string,"delta_notes"?: string | null,"equivalence"?: Database["public"]['Enums']["trim_equivalence"],"id"?: string,"kr_trim_id"?: string | null,"review_trim_id"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trim_mappings_kr_trim_id_fkey"
+      columns: ["kr_trim_id"]
+isOneToOne: false
+      referencedRelation: "trims"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trim_mappings_review_trim_id_fkey"
+      columns: ["review_trim_id"]
+isOneToOne: false
+      referencedRelation: "trims"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trim_mappings_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trim_price_history": {
+                  Row: {
+                    "created_at": string,"currency": string,"id": string,"price": number,"source_id": string | null,"trim_id": string | null,"valid_from": string,"valid_to": string | null,"verified_at": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"currency": string,"id"?: string,"price": number,"source_id"?: string | null,"trim_id"?: string | null,"valid_from": string,"valid_to"?: string | null,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"currency"?: string,"id"?: string,"price"?: number,"source_id"?: string | null,"trim_id"?: string | null,"valid_from"?: string,"valid_to"?: string | null,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trim_price_history_source_id_fkey"
+      columns: ["source_id"]
+isOneToOne: false
+      referencedRelation: "sources"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trim_price_history_trim_id_fkey"
+      columns: ["trim_id"]
+isOneToOne: false
+      referencedRelation: "trims"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trims": {
+                  Row: {
+                    "active": boolean,"created_at": string,"drivetrain": string | null,"generation_id": string | null,"id": string,"market_code": string | null,"name": string,"official_source_id": string | null,"powertrain": Json | null,"specs": Json | null,"updated_at": string,"verified_at": string | null,"verified_by": string | null
+                  }
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"drivetrain"?: string | null,"generation_id"?: string | null,"id"?: string,"market_code"?: string | null,"name": string,"official_source_id"?: string | null,"powertrain"?: Json | null,"specs"?: Json | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"drivetrain"?: string | null,"generation_id"?: string | null,"id"?: string,"market_code"?: string | null,"name"?: string,"official_source_id"?: string | null,"powertrain"?: Json | null,"specs"?: Json | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "trims_market_code_fkey"
+      columns: ["market_code"]
+isOneToOne: false
+      referencedRelation: "markets"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "trims_official_source_id_fkey"
+      columns: ["official_source_id"]
+isOneToOne: false
+      referencedRelation: "sources"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trims_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"users": {
+                  Row: {
+                    "active": boolean,"app_role": Database["public"]['Enums']["app_role"],"created_at": string,"display_name": string | null,"id": string,"updated_at": string
+                  }
+                  Insert: {
+                    "active"?: boolean,"app_role": Database["public"]['Enums']["app_role"],"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"app_role"?: Database["public"]['Enums']["app_role"],"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"vehicles": {
+                  Row: {
+                    "brand_id": string | null,"created_at": string,"id": string,"model_name": string,"model_name_ko": string | null,"segment_id": string | null,"slug": string,"status": string,"updated_at": string
+                  }
+                  Insert: {
+                    "brand_id"?: string | null,"created_at"?: string,"id"?: string,"model_name": string,"model_name_ko"?: string | null,"segment_id"?: string | null,"slug": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "brand_id"?: string | null,"created_at"?: string,"id"?: string,"model_name"?: string,"model_name_ko"?: string | null,"segment_id"?: string | null,"slug"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicles_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicles_segment_id_fkey"
+      columns: ["segment_id"]
+isOneToOne: false
+      referencedRelation: "segments"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workflow_runs": {
+                  Row: {
+                    "actor_type": Database["public"]['Enums']["actor_type"],"actor_user_id": string | null,"cost_usd": number | null,"ended_at": string | null,"entity_id": string | null,"entity_type": string | null,"error": string | null,"from_state": string | null,"id": string,"input_hash": string | null,"input_tokens": number | null,"job_type": string,"latency_ms": number | null,"metrics": Json | null,"model_id": string | null,"model_provider": string | null,"output_tokens": number | null,"prompt_version": string | null,"started_at": string,"status": string,"to_state": string | null
+                  }
+                  Insert: {
+                    "actor_type": Database["public"]['Enums']["actor_type"],"actor_user_id"?: string | null,"cost_usd"?: number | null,"ended_at"?: string | null,"entity_id"?: string | null,"entity_type"?: string | null,"error"?: string | null,"from_state"?: string | null,"id"?: string,"input_hash"?: string | null,"input_tokens"?: number | null,"job_type": string,"latency_ms"?: number | null,"metrics"?: Json | null,"model_id"?: string | null,"model_provider"?: string | null,"output_tokens"?: number | null,"prompt_version"?: string | null,"started_at"?: string,"status": string,"to_state"?: string | null
+                  }
+                  Update: {
+                    "actor_type"?: Database["public"]['Enums']["actor_type"],"actor_user_id"?: string | null,"cost_usd"?: number | null,"ended_at"?: string | null,"entity_id"?: string | null,"entity_type"?: string | null,"error"?: string | null,"from_state"?: string | null,"id"?: string,"input_hash"?: string | null,"input_tokens"?: number | null,"job_type"?: string,"latency_ms"?: number | null,"metrics"?: Json | null,"model_id"?: string | null,"model_provider"?: string | null,"output_tokens"?: number | null,"prompt_version"?: string | null,"started_at"?: string,"status"?: string,"to_state"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workflow_runs_actor_user_id_fkey"
+      columns: ["actor_user_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            "published_generations": {
+                  Row: {
+                    "generation_id": string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"review_dimension_votes": {
+                  Row: {
+                    "applicability": Database["public"]['Enums']["dimension_applicability"] | null,"claim_ids": (string)[] | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"generation_id": string | null,"polarity": Database["public"]['Enums']["claim_polarity"] | null,"review_id": string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
+                },"v_claim_public": {
+                  Row: {
+                    "canonical_url": string | null,"claim_id": string | null,"claim_type": Database["public"]['Enums']["claim_type"] | null,"country_code": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"evidence_url": string | null,"generation_id": string | null,"generation_slug": string | null,"intensity": number | null,"locator_type": string | null,"locator_value": string | null,"mapping_equivalence": Database["public"]['Enums']["trim_equivalence"] | null,"paraphrase_ko": string | null,"polarity": Database["public"]['Enums']["claim_polarity"] | null,"published_at": string | null,"publisher": string | null,"review_market_code": string | null,"reviewed_trim_name": string | null,"source_type": Database["public"]['Enums']["source_type"] | null,"trim_dependent": boolean | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
+                },"v_compare": {
+                  Row: {
+                    "a_as_of": string | null,"a_disagreement_index": number | null,"a_grade": string | null,"a_insufficient": boolean | null,"a_neg": number | null,"a_neu": number | null,"a_pos": number | null,"a_review_count": number | null,"a_source_count": number | null,"b_as_of": string | null,"b_disagreement_index": number | null,"b_grade": string | null,"b_insufficient": boolean | null,"b_neg": number | null,"b_neu": number | null,"b_pos": number | null,"b_review_count": number | null,"b_source_count": number | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"generation_a_slug": string | null,"generation_b_slug": string | null,"scope": Database["public"]['Enums']["consensus_scope"] | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"v_consensus_latest": {
+                  Row: {
+                    "algorithm_version": string | null,"as_of": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"disagreement_index": number | null,"generation_id": string | null,"generation_slug": string | null,"grade": string | null,"insufficient": boolean | null,"neg": number | null,"neu": number | null,"pos": number | null,"review_count": number | null,"scope": Database["public"]['Enums']["consensus_scope"] | null,"source_count": number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
+                },"v_vehicle_hub": {
+                  Row: {
+                    "brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"competitor_slugs": Json | null,"consensus": Json | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"kr_launch_date": string | null,"kr_trims": Json | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"segment_code": string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Functions: {
+            "app_config_num":
+{ Args: { "p_key": string }; Returns: number
+                           },
+"check_publish_gate":
+{ Args: { "p_content_id": string }; Returns: boolean
+                           },
+"content_hash":
+{ Args: { "p_content_id": string }; Returns: string
+                           },
+"current_app_role":
+{ Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
+                           },
+"disagreement_grade":
+{ Args: { "p_index": number }; Returns: string
+                           },
+"is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_editor":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"publish_gate_report":
+{ Args: { "p_content_id": string }; Returns: Json
+                           },
+"transition":
+{ Args: { "p_actor": Database["public"]['Enums']["actor_type"],"p_actor_user_id"?: string,"p_entity_id": string,"p_entity_type": string,"p_note"?: string,"p_to_state": string }; Returns: string
+                           }
+          }
+          Enums: {
+            "actor_type": "HUMAN"|"SERVICE_AGENT"|"SYSTEM","app_role": "ADMIN"|"EDITOR"|"SERVICE_AGENT","approval_decision": "APPROVE"|"REJECT","claim_dimension": "RIDE"|"HANDLING"|"NVH"|"POWERTRAIN"|"EFFICIENCY"|"INTERIOR_QUALITY"|"INFOTAINMENT"|"SECOND_ROW"|"CARGO"|"VALUE"|"AS_NETWORK"|"RESIDUAL"|"PROMOTION_VOLATILITY"|"KR_OPTION_FIT","claim_polarity": "POS"|"NEU"|"NEG","claim_status": "EXTRACTED"|"APPROVED"|"REJECTED","claim_type": "FACT"|"OPINION"|"COMPARISON","consensus_scope": "GLOBAL"|"KR_APPLICABLE","content_status": "IDEA"|"INGESTED"|"DRAFT"|"FACT_CHECK"|"RIGHTS_CHECK"|"REVIEW_REQUIRED"|"APPROVED"|"SCHEDULED"|"PUBLISHED"|"UPDATE_REQUIRED"|"ARCHIVED","dimension_applicability": "APPLICABLE"|"PARTIAL"|"NOT_APPLICABLE","event_name": "VIEW"|"WEIGHT_CHANGE"|"CLAIM_CLICK"|"SOURCE_CLICK"|"OUTBOUND_CLICK","ingestion_method": "ARTICLE"|"MANUAL_NOTE"|"MANUAL_TEXT","page_type": "VEHICLE_HUB"|"GLOBAL_REVIEWS"|"COMPARE","publication_channel": "WEB","review_status": "EXTRACTED"|"MATCHED"|"NEEDS_HUMAN"|"MAPPED","rights_status": "UNKNOWN"|"LINK_ONLY"|"LICENSED"|"OWN"|"RESTRICTED","source_status": "NEW"|"RIGHTS_CHECK"|"INGESTED"|"EXTRACTED"|"ARCHIVED","source_type": "ARTICLE"|"VIDEO"|"OFFICIAL"|"NEWS"|"RECALL","trim_equivalence": "SAME"|"CLOSE"|"DIFFERENT_POWERTRAIN"|"NOT_SOLD","verification_method": "OEM_DOC"|"OFFICIAL_SPEC"|"HUMAN","verification_result": "VERIFIED"|"CONFLICT"|"UNVERIFIABLE"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "actor_type": ["HUMAN", "SERVICE_AGENT", "SYSTEM"],"app_role": ["ADMIN", "EDITOR", "SERVICE_AGENT"],"approval_decision": ["APPROVE", "REJECT"],"claim_dimension": ["RIDE", "HANDLING", "NVH", "POWERTRAIN", "EFFICIENCY", "INTERIOR_QUALITY", "INFOTAINMENT", "SECOND_ROW", "CARGO", "VALUE", "AS_NETWORK", "RESIDUAL", "PROMOTION_VOLATILITY", "KR_OPTION_FIT"],"claim_polarity": ["POS", "NEU", "NEG"],"claim_status": ["EXTRACTED", "APPROVED", "REJECTED"],"claim_type": ["FACT", "OPINION", "COMPARISON"],"consensus_scope": ["GLOBAL", "KR_APPLICABLE"],"content_status": ["IDEA", "INGESTED", "DRAFT", "FACT_CHECK", "RIGHTS_CHECK", "REVIEW_REQUIRED", "APPROVED", "SCHEDULED", "PUBLISHED", "UPDATE_REQUIRED", "ARCHIVED"],"dimension_applicability": ["APPLICABLE", "PARTIAL", "NOT_APPLICABLE"],"event_name": ["VIEW", "WEIGHT_CHANGE", "CLAIM_CLICK", "SOURCE_CLICK", "OUTBOUND_CLICK"],"ingestion_method": ["ARTICLE", "MANUAL_NOTE", "MANUAL_TEXT"],"page_type": ["VEHICLE_HUB", "GLOBAL_REVIEWS", "COMPARE"],"publication_channel": ["WEB"],"review_status": ["EXTRACTED", "MATCHED", "NEEDS_HUMAN", "MAPPED"],"rights_status": ["UNKNOWN", "LINK_ONLY", "LICENSED", "OWN", "RESTRICTED"],"source_status": ["NEW", "RIGHTS_CHECK", "INGESTED", "EXTRACTED", "ARCHIVED"],"source_type": ["ARTICLE", "VIDEO", "OFFICIAL", "NEWS", "RECALL"],"trim_equivalence": ["SAME", "CLOSE", "DIFFERENT_POWERTRAIN", "NOT_SOLD"],"verification_method": ["OEM_DOC", "OFFICIAL_SPEC", "HUMAN"],"verification_result": ["VERIFIED", "CONFLICT", "UNVERIFIABLE"]
+          }
+        }
+} as const
