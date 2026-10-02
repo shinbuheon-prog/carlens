@@ -391,9 +391,9 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-32 | INGEST_EXECUTION_ROLE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 사용자 JWT로 EDITOR 확인 후 수집은 service role(SYSTEM), 요청자는 workflow_runs에 기록하되 HUMAN 아님 |
 | D-33 | SEED_EMPTY_PRICE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim은 넣고 가격 행만 건너뛰며 경고 |
 | D-34 | RAW_RETENTION_ENFORCEMENT | S3 | **결정됨** (2026-10-02, 00_DECISIONS). V1은 만료 목록 출력 수동 스크립트 |
-| D-35 | PRICE_BASIS | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 공식 권장소비자가격, VAT 포함, 원 단위 정수, KRW. 옵션·등록비용·프로모션 제외. valid_from = 가격표 기준월 1일 |
+| D-35 | PRICE_BASIS | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 공식 권장소비자가격, 원 단위 정수, KRW. 옵션·등록비용·프로모션 제외. valid_from = 가격표 기준월 1일. VAT는 가격표에 명시된 경우에만 포함으로 기록, 미명시(벤츠 2026.09.10)는 확인 전 가격 빈칸(D-33) |
 | D-36 | V1_SEED_SCOPE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). G60 세단 내연·PHEV 13개 트림(520i~550e) + W214 세단 트림. i5·M5·투어링은 V1 시드 제외(30일 확장 후보) |
-| D-37 | TRIM_ATTRIBUTE_RULE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim_name 공식 표기 그대로, powertrain_json은 fuel만, drivetrain은 xDrive 유무로 임시 판정(verified_at 전 확인), 패키지는 trim_name에만, 가격 행 source_id·verified_at은 trim과 동일 |
+| D-37 | TRIM_ATTRIBUTE_RULE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim_name 공식 표기 그대로, powertrain_json은 fuel만, drivetrain은 xDrive 또는 4MATIC이면 AWD 그 외 RWD(공식 사양 확인 전 임시, verified_at 전 확인), 패키지는 trim_name에만, 가격 행 source_id·verified_at은 trim과 동일 |
 
 ## L. DOC_CONFLICT
 
