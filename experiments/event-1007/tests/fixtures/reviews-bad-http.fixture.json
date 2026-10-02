@@ -1,0 +1,67 @@
+[
+  {
+    "car_slug": "bmw-5-g60",
+    "claim_summary_ko": "FIXTURE 승차감이 편안하다는 요약",
+    "dimension": "RIDE",
+    "stance": "positive",
+    "source_url": "https://fixture.invalid/valid-1",
+    "source_type": "blog",
+    "source_title": "FIXTURE 출처 1",
+    "source_author": "FIXTURE 작성자",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-5-g60",
+    "claim_summary_ko": "FIXTURE 실내가 조용하다는 요약",
+    "dimension": "NVH",
+    "stance": "positive",
+    "source_url": "https://fixture.invalid/valid-1",
+    "source_type": "blog",
+    "source_title": "FIXTURE 출처 1",
+    "source_author": "FIXTURE 작성자",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-5-g60",
+    "claim_summary_ko": "FIXTURE 승차감이 단단하다는 요약",
+    "dimension": "RIDE",
+    "stance": "negative",
+    "source_url": "https://fixture.invalid/valid-2",
+    "source_type": "blog",
+    "source_title": "FIXTURE 출처 2",
+    "source_author": "FIXTURE 작성자",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "benz-e-w214",
+    "claim_summary_ko": "FIXTURE A/S 예약이 불편하다는 요약(국내 출처)",
+    "dimension": "AS_NETWORK",
+    "stance": "negative",
+    "source_url": "https://web.getcha.kr/FIXTURE-1",
+    "source_type": "blog",
+    "source_title": "FIXTURE 출처 3",
+    "source_author": "FIXTURE 작성자",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  },
+  {
+    "car_slug": "bmw-5-g60",
+    "claim_summary_ko": "FIXTURE http 출처",
+    "dimension": "RIDE",
+    "stance": "positive",
+    "source_url": "http://fixture.invalid/bad-3",
+    "source_type": "blog",
+    "source_title": "FIXTURE http 출처",
+    "source_author": "FIXTURE 작성자",
+    "published_at": "2026-09-01",
+    "retrieved_at": "2026-10-02",
+    "human_checked": false
+  }
+]
