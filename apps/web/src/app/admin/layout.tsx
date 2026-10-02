@@ -11,7 +11,7 @@ const NAV = [
   { href: '/admin/claims', label: 'Claim Review' },
   { href: '/admin/vehicles/g60', label: 'Fact Check' },
   { href: '/admin/mappings', label: 'Trim Mapping' },
-  { href: '/admin/consensus/g60', label: 'Consensus', soon: 'S6' },
+  { href: '/admin/consensus/g60', label: 'Consensus' },
   { href: '/admin/publish', label: 'Publish Queue', soon: 'S9' },
 ];
 
