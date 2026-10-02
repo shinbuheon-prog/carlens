@@ -3,6 +3,7 @@
 //   --out   report folder (default: audit-out/). Writes audit-report.md and audit-<width>.png.
 //   --data  data folder (default: data/). Reads cars.json, trims_preview.json, reviews.json,
 //           audit_allowed_hosts.json, audit_rules.json. Tests point this at a FIXTURE copy.
+//   env AUDIT_ALLOW_EMAIL: the event contact address (D-42) that may appear; reported masked only.
 // Checks run at widths 1280, 768, 390. Exit code 1 when any check is FAIL; WARN is for the user to review.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -49,6 +50,9 @@ const allowedHosts = readJson('audit_allowed_hosts.json').hosts.map((h) => h.hos
 const rules = readJson('audit_rules.json');
 const checkedReviews = Array.isArray(reviews) ? reviews.filter((r) => r && r.human_checked === true).length : 0;
 const pageHost = localFile ? '' : new URL(url).hostname;
+// The one event contact address (D-42) the user put in on purpose, e.g. by build-backup.mjs.
+// Read from the environment so it never appears on a command line; every other address still fails G1.
+const allowEmail = (process.env.AUDIT_ALLOW_EMAIL || '').trim().toLowerCase();
 
 const hostAllowed = (h) => h === pageHost || allowedHosts.some((a) => (a.startsWith('.') ? h === a.slice(1) || h.endsWith(a) : h === a));
 
@@ -182,8 +186,11 @@ function evaluate(r, ctx) {
   for (const p of rules.allowed_phrases.phrases) scrub = scrub.split(p.phrase).join(' ');
   const hitWords = rules.forbidden_words.words.filter((w) => scrub.includes(w));
   add('가드레일', '점수·순위·우승 표현 없음 (G9)', hitWords.length ? 'FAIL' : 'PASS', hitWords.length ? `발견: ${hitWords.join(', ')}` : '');
-  const emails = findEmails(`${text}\n${ctx.html}\n${ctx.rawHtml}`);
-  add('가드레일', '이메일 주소 없음 (G1)', emails.length ? 'FAIL' : 'PASS', emails.length ? `${emails.length}건: ${emails.map(mask).join(', ')}` : '');
+  const found = findEmails(`${text}\n${ctx.html}\n${ctx.rawHtml}`);
+  const emails = found.filter((e) => e.toLowerCase() !== allowEmail);
+  const allowNote = found.length > emails.length ? `행사 주소(AUDIT_ALLOW_EMAIL, D-42) ${mask(allowEmail)} 허용` : '';
+  add('가드레일', '이메일 주소 없음 (G1)', emails.length ? 'FAIL' : 'PASS',
+    [emails.length ? `${emails.length}건: ${emails.map(mask).join(', ')}` : '', allowNote].filter(Boolean).join(' / '));
   add('가드레일', 'mailto 링크 (D-42)', r.mailtos.length ? 'WARN' : 'PASS',
     r.mailtos.length ? `${r.mailtos.length}개 — 문의 주소를 사용자가 확인: ${[...new Set(r.mailtos.map((m) => m.slice(7).split('?')[0]))].map((a) => (findEmails(a).length ? mask(a) : a)).join(', ')}` : '');
   const extImgs = r.imgs.filter((s) => {

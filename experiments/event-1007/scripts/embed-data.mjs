@@ -8,7 +8,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const page = path.join(root, 'reference', 'index.html');
 const blocks = { 'cars-data': 'data/cars.json', 'trims-data': 'data/trims_preview.json', 'reviews-data': 'data/reviews.json', 'images-data': 'data/images.json', 'labels-data': 'data/dimension_labels.json' };
 
-let html = readFileSync(page, 'utf8');
+const before = readFileSync(page, 'utf8');
+let html = before;
 for (const [id, file] of Object.entries(blocks)) {
   const json = readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n').trim();
   if (json.includes('</')) throw new Error(`${file} contains "</"`);
@@ -16,5 +17,6 @@ for (const [id, file] of Object.entries(blocks)) {
   if (!re.test(html)) throw new Error(`block ${id} not found`);
   html = html.replace(re, (_, a, b) => a + json + b);
 }
-writeFileSync(page, html);
-console.log('embedded', Object.keys(blocks).join(', '));
+// Skip the write when nothing changed, so tests reading the page are never handed a half-written file.
+if (html !== before) writeFileSync(page, html);
+console.log(html !== before ? 'embedded' : 'already up to date:', Object.keys(blocks).join(', '));

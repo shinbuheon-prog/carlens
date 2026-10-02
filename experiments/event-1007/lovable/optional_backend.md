@@ -1,31 +1,40 @@
-# 선택 안: "보고 싶어요" 서버 집계
+# 선택 안: "보고 싶어요" 서버 집계와 알림 신청 저장
 
-**첫 리허설에는 쓰지 않는다.** 기본은 브라우저 localStorage만 쓰고 서버 전송이 없다. 이 문서는 행사 뒤 집계가 필요해질 때 검토할 선택지다. 코드는 없고 요건만 적는다.
+**첫 리허설에는 쓰지 않는다.** 기본은 브라우저 localStorage만 쓰고 서버 전송이 없다. 리허설 2차에서 선택해서 쓴다(D-53). SQL은 `lovable/optional_backend.sql`이다.
 
-## 전제 (D-27, D-39, D-40)
-- **운영 carlens Supabase 프로젝트와 분리된 새 Supabase 프로젝트**에서만 한다. Lovable 프로젝트끼리 Supabase를 공유하면 secrets가 서로 덮일 수 있다(D-27).
-- service-role 키는 Lovable 코드·환경변수에 두지 않는다. 브라우저는 anon 키와 RPC만 쓴다.
-- 이름·이메일·IP·기기 식별자를 저장하지 않는다(D-39). 그래서 서버는 같은 사람의 중복 누름을 구분하지 않는다. "브라우저당 1회"는 클라이언트(localStorage)에서만 지킨다.
+## 쓰는 방법
+Lovable의 Supabase 연동에서 이 SQL을 실행한다. 대상은 **행사용으로 새로 만든 Supabase 프로젝트**뿐이다(운영 carlens DB와 무관, 이 저장소의 `supabase/` 폴더에도 두지 않는다). 이메일은 consent 체크 시에만 저장한다. 데이터 보유 기간은 D-43(미결)이다.
+
+**실행 확인 전에는 공개에 쓰지 않는다(D-53).** 확인은 로컬 Supabase(Docker)가 켜진 상태에서 아래 명령으로 한다. 임시 데이터베이스를 만들어 SQL과 동작 검사(`scripts/sql/optional_backend.check.sql`)를 실행하고 지운다. Docker가 없으면 `NOT RUN`으로 끝나며 통과가 아니다.
+```bash
+node scripts/check-optional-backend.mjs --exec
+```
+
+## 전제 (D-27, D-39, D-40, D-42)
+- service-role 키는 Lovable 코드·환경변수에 두지 않는다. 브라우저는 anon 키와 아래 함수, 알림 신청 INSERT만 쓴다.
+- "보고 싶어요"에는 이름·이메일·IP·기기 식별자를 저장하지 않는다(D-39). 서버는 같은 사람의 중복 누름을 구분하지 않고, "브라우저당 1회"는 클라이언트(localStorage)에서만 지킨다.
 - 집계 값은 다음 차종 정리 순서를 참고하는 데만 쓰고, consensus 점수·순위나 매출 KPI로 바꾸지 않는다(D-39).
+- 알림 신청 이메일은 동의한 경우에만 받는다(D-42, D-43).
 
-## 스키마 요건
-| 대상 | 요건 |
+## 스키마
+| 대상 | 내용 |
 |---|---|
-| 테이블 `interest_counts` | 컬럼은 `car_slug text primary key`, `count bigint not null default 0`, `updated_at timestamptz` 셋뿐. 개별 누름 행은 만들지 않는다 |
-| 허용 slug | `cars.json`의 coming_soon slug 6개만. 함수 안에서 목록을 검사하고, 목록에 없으면 오류 |
-| 증가 함수 `increment_interest(p_slug text)` | `count = count + 1`만 수행하고 새 값을 반환. `SECURITY DEFINER`, `SET search_path = public, pg_temp`(carlens 0013과 같은 원칙). 입력은 slug 하나 |
+| `interest_counts` | `car_slug text primary key`, `count integer not null default 0 check (count >= 0)`. 행은 `data/cars.json`의 coming_soon 차종(현재 8개)만 미리 넣는다. 개별 누름 행은 없다 |
+| `notify_signups` | `id`, `email`, `consent boolean not null check (consent = true)`, `created_at`. 동의하지 않은 행은 저장되지 않는다 |
+| `bump_interest(p_slug, p_delta)` | `p_delta`는 1 또는 -1만. 0 아래로 내려가지 않는다. 목록에 없는 slug는 오류. `SECURITY DEFINER`, `SET search_path = public, pg_temp` |
+| `get_interest_counts()` | `car_slug`, `count`만 반환. 개인정보 없음 |
 
-## RLS·권한 요건
+## RLS·권한
 | 역할 | 허용 | 금지 |
 |---|---|---|
-| anon | `interest_counts` SELECT(차종별 집계 값만), `increment_interest` EXECUTE | INSERT·UPDATE·DELETE 직접 실행, 다른 테이블 접근 |
-| authenticated | 쓰지 않음(로그인 없음) | — |
-| 개별 행 | 존재하지 않음. 테이블 자체가 집계 행만 가진다 | 누름 로그 테이블 생성 |
+| anon | `notify_signups` INSERT(email, consent), `bump_interest`·`get_interest_counts` EXECUTE | `notify_signups` SELECT·UPDATE·DELETE, `interest_counts` 직접 읽기·쓰기 |
+| authenticated | 없음(로그인 없음) | 전부 |
 
-- RLS를 켜고 anon에는 `for select using (true)` 정책 하나만 둔다. 쓰기 정책은 두지 않는다. 쓰기는 정의자 함수로만 한다.
-- `PUBLIC`·`anon`의 함수 EXECUTE 기본값을 확인하고, 이 함수 하나만 허용한다.
+- 두 테이블 모두 RLS를 켠다. `notify_signups`에는 INSERT 정책 하나만 두고, 이메일 컬럼을 읽을 수 있는 정책·권한은 두지 않는다.
+- Supabase가 새 테이블에 기본으로 주는 권한은 SQL 첫머리에서 모두 회수한다.
 
 ## 남는 위험
-- 같은 사람이 저장소를 지우고 반복해서 누르면 숫자가 부풀 수 있다. D-39에 따라 식별자를 저장하지 않으므로 서버에서는 막지 않는다. 숫자는 우선순위 참고용으로만 본다.
+- 같은 사람이 저장소를 지우고 반복해서 누르면 숫자가 부풀 수 있다. 숫자는 우선순위 참고용으로만 본다.
+- 알림 신청 INSERT는 누구나 호출할 수 있어 가짜 주소가 섞일 수 있다. 발송 전에 사람이 확인한다.
 - Supabase 플랫폼의 요청 로그에는 IP가 남을 수 있다. 앱 데이터에는 저장하지 않지만, 로그 보존 설정은 프로젝트를 만들 때 확인한다.
-- 이 안을 채택하려면 `docs/00_DECISIONS.md`에 별도 결정(번호 미정)으로 기록한 뒤 진행한다.
+- 신청 이메일을 읽는 것은 Supabase 대시보드(프로젝트 소유자)에서만 한다. 그 화면의 접근 권한은 사용자가 관리한다.

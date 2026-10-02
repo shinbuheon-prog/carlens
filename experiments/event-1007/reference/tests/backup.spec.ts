@@ -1,0 +1,110 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { expect, test } from '@playwright/test';
+
+// D-53 tooling: build-backup.mjs, optional_backend.sql checks, event_day_kit.md wording (SYNTHETIC values only).
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..', '..');
+// Built at runtime so no address-shaped string is stored in the repo.
+const syntheticEmail = () => ['backup-test', 'synthetic.invalid'].join('@');
+
+function run(script: string, args: string[], env: Record<string, string> = {}) {
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts', script), ...args], {
+    cwd: root, encoding: 'utf8', env: { ...process.env, EVENT_EMAIL: '', BETA_END: '', ...env },
+  });
+  return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
+}
+
+test.describe('build-backup (D-53)', () => {
+  test.describe.configure({ timeout: 180_000 });
+
+  test('EVENT_EMAIL and BETA_END are written into the file, and the address never appears in the log', ({}, info) => {
+    const out = path.join(info.outputDir, 'carlens-single.html');
+    const email = syntheticEmail();
+    const r = run('build-backup.mjs', ['--out', out], { EVENT_EMAIL: email, BETA_END: 'SYNTHETIC 베타 종료 시' });
+    expect(r.code, r.out.split(email).join('<leaked>')).toBe(0);
+    expect(r.out.includes(email)).toBe(false);
+    expect(r.out).toMatch(/✓ EVENT_EMAIL_PLACEHOLDER 2곳 -> ba…id \(\d+ chars\)/);
+    expect(r.out).toContain('build-backup: audit FAIL 0, first-load external requests 0');
+    const html = readFileSync(out, 'utf8');
+    expect(html).toContain(`mailto:${email}?subject=`);
+    expect(html).not.toContain('EVENT_EMAIL_PLACEHOLDER');
+    expect(html).not.toContain('[결정 필요]');
+    expect(html).toContain('SYNTHETIC 베타 종료 시');
+    const report = readFileSync(path.join(info.outputDir, 'audit', 'audit-report.md'), 'utf8');
+    expect(report.includes(email)).toBe(false);
+  });
+
+  test('without the environment variables it only warns and still succeeds', ({}, info) => {
+    const out = path.join(info.outputDir, 'carlens-single.html');
+    const r = run('build-backup.mjs', ['--out', out]);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain('! 자리표시자 남음: EVENT_EMAIL_PLACEHOLDER');
+    expect(r.out).toContain('! 자리표시자 남음: [결정 필요]');
+    const html = readFileSync(out, 'utf8');
+    expect(html).toContain('mailto:EVENT_EMAIL_PLACEHOLDER');
+    expect(html).toContain('[결정 필요]');
+  });
+
+  test('a malformed EVENT_EMAIL stops the build without echoing the value', ({}, info) => {
+    const out = path.join(info.outputDir, 'never.html');
+    const bad = 'not-an-address "<x>"';
+    const r = run('build-backup.mjs', ['--out', out], { EVENT_EMAIL: bad });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('EVENT_EMAIL is not a plain email address (value not shown)');
+    expect(r.out.includes(bad)).toBe(false);
+    expect(existsSync(out)).toBe(false);
+  });
+
+  test('dist/ is ignored by git and has no tracked files', () => {
+    const ignored = spawnSync('git', ['check-ignore', '-q', 'dist/carlens-single.html'], { cwd: root });
+    expect(ignored.status).toBe(0);
+    const tracked = spawnSync('git', ['ls-files', 'dist'], { cwd: root, encoding: 'utf8' });
+    expect(tracked.stdout.trim()).toBe('');
+  });
+});
+
+test.describe('optional_backend.sql (D-53)', () => {
+  test('static checks pass on the shipped SQL', () => {
+    const r = run('check-optional-backend.mjs', []);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain('static: PASS · exec: NOT RUN (no --exec)');
+  });
+
+  test('static checks fail on a copy that grants SELECT on notify_signups or mentions service_role', ({}, info) => {
+    mkdirSync(info.outputDir, { recursive: true });
+    const src = readFileSync(path.join(root, 'lovable', 'optional_backend.sql'), 'utf8');
+    const cases: [string, string][] = [
+      [`${src}\ngrant select on public.notify_signups to anon;\n`, 'NOT OK - static: no grant select/all on notify_signups'],
+      [`${src}\ncreate policy leak on public.notify_signups for select to anon using (true);\n`, 'NOT OK - static: no select/update/delete/all policy on notify_signups'],
+      [`${src}\n-- uses service_role\n`, 'NOT OK - static: no service_role'],
+    ];
+    cases.forEach(([sql, message], i) => {
+      const f = path.join(info.outputDir, `bad-${i}.sql`);
+      writeFileSync(f, sql);
+      const r = run('check-optional-backend.mjs', ['--sql', f]);
+      expect(r.code, r.out).toBe(1);
+      expect(r.out).toContain(message);
+    });
+  });
+});
+
+test.describe('prompt pack wording (D-40, D-51, D-53)', () => {
+  test('event_day_kit drafts use no ranking words or addresses and require the 예시 데이터 label', () => {
+    const kit = readFileSync(path.join(root, 'lovable', 'event_day_kit.md'), 'utf8');
+    const drafts = [...kit.matchAll(/```\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n');
+    const rules = JSON.parse(readFileSync(path.join(root, 'data', 'audit_rules.json'), 'utf8'));
+    expect(drafts.length).toBeGreaterThan(0);
+    for (const w of [...rules.forbidden_words.words, '가장 좋은', '최고']) expect(drafts, w).not.toContain(w);
+    expect(drafts).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/);
+    expect(drafts.match(/\[예시 데이터\]/g)?.length).toBe(3);
+    expect(kit).toContain('EVENT_EMAIL_PLACEHOLDER');
+  });
+
+  test('first_prompt REVIEWS row format lists the D-51 source_type values', () => {
+    const prompt = readFileSync(path.join(root, 'lovable', 'first_prompt.md'), 'utf8');
+    expect(prompt).toContain('"source_type":"blog|youtube|community|article|survey"');
+  });
+});
