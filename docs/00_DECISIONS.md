@@ -162,6 +162,9 @@ PREVIEW_TOKEN_SECRET               # server only
 | HUMAN_ACTOR_AUTH_BINDING (D-22) | actor=HUMAN이면 auth.uid() = actor_user_id 이고 users.app_role ∈ (ADMIN, EDITOR)여야 한다. actor=SERVICE_AGENT 또는 SYSTEM이면 service_role 호출일 때만 허용. 사람 전이는 서버가 로그인 사용자의 JWT 클라이언트로 호출한다(service role 클라이언트로 사람 전이 금지) | 2026-10-02 결정(Session 2 전). 테스트: role × actor 조합 4종(service_role+HUMAN 실패, authenticated+SYSTEM/SERVICE_AGENT 실패, authenticated+HUMAN+타인 id 실패, 정상 성공) |
 | CLAIM_IMMUTABLE_ERROR_CODE (D-23) | 승인된 claim 내용 UPDATE 시 오류 코드 `CLAIM_IMMUTABLE` | 2026-10-02 결정(Session 2 전). HTTP 상태는 03 §1의 기존 전이 오류와 같은 계열 |
 | CONTENT_BODY_SHAPE (D-24) | contents.body는 packages/schemas WriterOutput 그대로(`{sections:[{section_key,text,claim_ids,trim_ids}]}`). kr_delta 검사는 body->'sections'에 section_key='kr_delta'가 있는지로 판단 | 2026-10-02 결정(Session 2 전). 구조가 바뀌어도 이 검사는 section_key에만 의존하도록 유지 |
+| GATE_EMPTY_SET_RULE (D-25) | check_publish_gate의 비율·"모두 만족" 조건에서 대상이 0개이면 실패로 처리하고 publish_gate_report에 사유 EMPTY_SET을 남긴다. 대상: FACT 검증 비율(APPROVED FACT 0개), 매핑 100%(ARCHIVED 아닌 review 0개), KR trim 최신성(active KR trim 0개), content_claims 0개 | 2026-10-02 결정(Session 2 중) |
+| CLAIM_VERIFICATIONS_RLS (D-26) | claim_verifications에 EDITOR·ADMIN은 SELECT·INSERT만 허용(UPDATE·DELETE 금지, 추가 전용 이력). 검증자 컬럼은 auth.uid()와 일치해야 한다(WITH CHECK). 서버는 사용자 JWT 클라이언트로 기록(D-22와 동일 원칙) | 2026-10-02 결정(Session 2 중). 02 §7 EDITOR 목록 누락을 이 결정으로 보완 |
+| TRANSITION_IMPLEMENTATION (Session 2 구현 확인) | 호출자 확인 실패 = `FORBIDDEN`, evidence 0개 claim 승인 = `VALIDATION_FAILED`, transition 성공 기록 workflow_runs.job_type = `TRANSITION`. transition() 검사 순서 = ① 호출자 확인(FORBIDDEN) → ② 비HUMAN의 APPROVED 시도(HUMAN_APPROVAL_REQUIRED, C-01) → ③ 전이표(TRANSITION_NOT_ALLOWED) → ④ evidence·approvals 검사 → ⑤ 게이트 | 2026-10-02 결정(Session 2 중). 순서를 함수 주석과 테스트에 명시 |
 
 ### DOC_CONFLICT 해결
 
