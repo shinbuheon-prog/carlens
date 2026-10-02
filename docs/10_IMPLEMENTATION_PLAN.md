@@ -219,7 +219,7 @@
 |---|---|---|---|---|---|
 | 0 | 2026-10-02 | done (승인됨) | Plan Mode. 이 파일만 수정: §A·§B 작성, §C 확정, §G~§M 추가, T0.x 상태 갱신, T1.3 정정, T2.10 추가 | `pnpm test` 건너뜀(package.json 없음) | T0.2·T0.3·T0.6(§K의 S1 항목) 완료 후 Session 1 |
 | 1 | 2026-10-02 | done (승인·병합됨) | 브랜치 session/01-scaffold. pnpm 모노레포(apps/web, packages/schemas, packages/consensus), TS strict, Node 24 고정, Next.js 16 + Tailwind 4 빈 셸, enum 21종·ExtractorOutput·WriterOutput·EntityParserOutput Zod, config 4종, consensus 골격, synthetic 리뷰 4편 | `pnpm test` 64/64 통과, `pnpm typecheck` 통과, `pnpm build` 성공, dev GET / 200 | Session 2 (Docker 실행 + §K D-06·D-07·D-08·D-09·D-10 결정 필요) |
-| 2 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/02-schema. 마이그레이션 0001~0012(M1~M11 + 0012 트리거 수정), pgTAP 8파일(헬퍼 1 + 테스트 7), Vitest 문서 대조 테스트 2개, Supabase 타입 생성. 2A·M8·M9·M10·M11을 단계별로 db reset 검증 후 각각 커밋 | `supabase test db` 8파일 97/97 통과, `pnpm test` 79/79 통과, `pnpm typecheck` 통과 | Session 3 전에 Lovable 타깃 결정 메모 검토 필요 |
+| 2 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/02-schema. 마이그레이션 0001~0012(M1~M11 + 0012 트리거 수정), pgTAP 8파일(헬퍼 1 + 테스트 7), Vitest 문서 대조 테스트 2개, Supabase 타입 생성. 2A·M8·M9·M10·M11을 단계별로 db reset 검증 후 각각 커밋 | `supabase test db` 9파일 117/117 통과(PR #4 리뷰 4건 반영: 080_function_audit 추가, D-26 UPDATE·DELETE 차단, EMPTY_SET passed 검증), `pnpm test` 79/79 통과, `pnpm typecheck` 통과 | Session 3 전에 Lovable 타깃 결정 메모 검토 필요 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
