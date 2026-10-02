@@ -42,7 +42,7 @@
 | 02 §4 뷰 5개 | `0010_views.sql` | T2.6, T2.7 | 릴리스 테스트 6·7, v_claim_public에 excerpt 컬럼 없음 |
 | 02 §5 check_publish_gate | `0011_publish_gate.sql` | T2.8 | 릴리스 테스트 3·13 |
 | 02 §8 시드 형식 | `scripts/seed.ts` | T3.3 | 시드 후 KR 트림 조회, 빈 가격 경고 |
-| 04 §2 로그인·403 | middleware.ts, admin/layout.tsx | T3.4 | EDITOR 아니면 403 |
+| 04 §2 로그인·403 | proxy.ts, admin/layout.tsx | T3.4 | EDITOR 아니면 403 |
 | CLAUDE.md 규칙 5, 03 §1 | `apps/web/src/lib/db/server.ts` + ESLint 규칙 | T3.5, T9.8 | lint 실패 테스트, 릴리스 테스트 9 |
 | 01 §4 Source Inbox·Ingestion | routes, `src/lib/ingest/*` | T3.6~T3.9 | 409 중복, robots 불허 시 fallback |
 | 03 §4 에이전트 상한·workflow_runs | `src/lib/agents/client.ts` | T4.1, T4.2 | 릴리스 테스트 14 |
@@ -124,10 +124,10 @@
 ### Session 3 — 시드·Source Inbox·Ingestion (Day 3~4)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T3.1 | trims_kr.csv 실제 값 입력 (G60, W214 KR 트림·가격·공식 URL) | H | supabase/seed/trims_kr.csv | 빈 가격 행 0 | — | todo |
+| T3.1 | trims_kr.csv 실제 값 입력 (G60, W214 KR 트림·가격·공식 URL; 기준 D-33·D-35·D-36·D-37) | H | supabase/seed/trims_kr.csv | 빈 가격 행 0 | — | todo |
 | T3.2 | sources.csv 16개 URL 입력 (차량당 텍스트 6 + 영상 2, 국가 2+) | H | supabase/seed/sources.csv | 16행 | — | todo |
-| T3.3 | scripts/seed.ts (CSV → 마스터 테이블, 주석 행 무시, 빈 가격 경고) | CC | scripts/seed.ts, `pnpm seed` | 시드 후 G60/W214 KR 트림 조회 | T2.9 | todo |
-| T3.4 | Supabase Auth 매직링크 로그인, /admin 미들웨어(app_role 확인) | CC | apps/web/src/app/admin/layout.tsx, middleware.ts | EDITOR 아니면 403 테스트 | T2.5 | todo |
+| T3.3 | scripts/seed.ts (CSV → brands·segments·vehicles·generations·trims·trim_price_history·OFFICIAL sources(D-14), 주석 행 무시, 빈 가격은 trim만 넣고 경고(D-33). state_transitions·app_config·markets는 쓰지 않고 0007과 일치 검사만(C-15)) | CC | scripts/seed.ts, `pnpm seed` | 시드 후 G60/W214 KR 트림 조회 | T2.9 | todo |
+| T3.4 | Supabase Auth 매직링크 로그인, /admin 요청 가드(app_role 확인, Next 16 proxy.ts) | CC | apps/web/src/app/admin/layout.tsx, proxy.ts | EDITOR 아니면 403 테스트 | T2.5 | todo |
 | T3.5 | 서버 전용 DB 클라이언트 `src/lib/db/server.ts` + service role import 금지 lint | CC | server.ts, eslint rule | 다른 경로 import 시 lint 실패 | T3.4 | todo |
 | T3.6 | POST /api/v1/admin/sources (url_hash 중복 409) | CC | route.ts | 테스트 | T3.5 | todo |
 | T3.7 | Ingestor: ARTICLE fetch(robots 준수, 1회) → 본문 정제 → Storage `source-raw` → source_snapshots → reviews 행; 실패 시 fetch_error + fallback | CC | src/lib/ingest/*.ts, POST …/ingest | 로컬 정적 파일 URL로 INGESTED; robots 불허 → LINK_ONLY | T3.6 | todo |
@@ -242,6 +242,8 @@
 | 2026-10-02 | 2 | 공유 DB 테스트 헬퍼 위치 supabase/tests/000_helpers.sql (계획의 tests/helpers 대신) | supabase test db는 supabase/tests만 실행. 헬퍼는 tests 스키마에 커밋되고 이후 파일이 재사용 |
 | 2026-10-02 | 2 | 마이그레이션 0013_secdef_search_path_pg_temp.sql 추가 (§C M1~M11 밖) | SECURITY DEFINER 함수 8개의 search_path가 public뿐이면 pg_temp가 암묵적으로 먼저 검색되어, EDITOR가 임시 테이블 approvals로 content 승인을 통과시킬 수 있었음(음성 대조로 확인). 커밋된 마이그레이션은 수정하지 않고 ALTER FUNCTION으로 public, pg_temp 고정 |
 | 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
+| 2026-10-02 | 3 전 | §K D-14·D-16 결정됨, D-28~D-34 추가(결정됨), §L C-15 추가, T3.3 seed.ts 범위 정정, T3.4·§G middleware.ts → proxy.ts | Session 3 사전 점검 결정 승인(00_DECISIONS ba442a2). Next.js 16에서 middleware.ts 파일 규약이 proxy.ts로 바뀜(설치된 Next 문서 확인). 티켓 03의 seed 범위 문구보다 계획서 §C·§F가 정본 |
+| 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -249,7 +251,7 @@
 carlens/
 ├─ package.json · pnpm-workspace.yaml · tsconfig.base.json · .nvmrc(24) · vitest.config.ts · playwright.config.ts
 ├─ apps/web/                          # Next.js App Router (공개 + /admin + /api/v1)
-│  ├─ middleware.ts                    # /admin 인증·403, preview_token, noindex
+│  ├─ proxy.ts                         # /admin 인증·403, preview_token, noindex (Next 16: middleware.ts → proxy.ts)
 │  ├─ eslint.config.mjs                # server.ts 외 service role·source-raw import 금지
 │  └─ src/
 │     ├─ app/
@@ -358,9 +360,9 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-11 | MODEL_PRICING_USD | S4 | workflow_runs.cost_usd와 COST_ALERT 계산에 쓸 모델별 input/output 토큰 단가. 모델 ID가 env 값이라 단가 출처가 없다 |
 | D-12 | MATCHER_PROMPT | S4 | 03은 Matcher를 "코드+LLM, 호출 2회"로 정의하지만 prompts/matcher.md가 없다. 프롬프트를 사람이 작성할지, V1은 코드 매칭만 할지 |
 | D-13 | RETRY_COUNTS_TOWARD_CALL_CAP | S4 | 재시도(≤2)가 MAX_AGENT_CALLS_PER_SOURCE(6)에 포함되는지. 포함하면 청크 2개 이상에서 재시도가 몇 번만 나도 상한에 걸린다. 또 90,000자를 넘는 본문은 청크가 4개 이상이라 "extract ≤3"을 넘는데, 이 경우 NEEDS_HUMAN으로 보낼지 |
-| D-14 | OFFICIAL_SOURCE_RECORD | S3 | trims_kr.csv의 official_source_url로 sources 행을 만들 때 ingestion_method(NN, 3개 중 하나)와 rights_status를 무엇으로 할지 |
+| D-14 | OFFICIAL_SOURCE_RECORD | S3 | **결정됨** (2026-10-02, 00_DECISIONS). OFFICIAL + MANUAL_NOTE + LINK_ONLY, 독립 소스 수 제외. trims_kr.csv의 official_source_url로 sources 행을 만들 때 ingestion_method(NN, 3개 중 하나)와 rights_status를 무엇으로 할지 |
 | D-15 | KR_SELF_MAPPING_STATUS | S5 | KR 리뷰의 SAME self-mapping을 자동 생성할 때 CONFIRMED로 둘지 PROPOSED로 두고 사람이 확정할지. review MAPPED는 HUMAN만 가능하다 |
-| D-16 | ADMIN_PROVISIONING | S3 | 첫 ADMIN과 이후 EDITOR의 users 행·app_role 부여 방식(SQL 수동 / 관리 화면 / 초대). V1 관리자 화면 목록에 사용자 관리가 없다 |
+| D-16 | ADMIN_PROVISIONING | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 매직링크 가입 후 SQL로 users·app_role 부여, 이메일은 환경변수를 읽는 로컬 스크립트로만. 첫 ADMIN과 이후 EDITOR의 users 행·app_role 부여 방식(SQL 수동 / 관리 화면 / 초대). V1 관리자 화면 목록에 사용자 관리가 없다 |
 | D-17 | CLAIM_EDIT_AFTER_APPROVAL | S4 | **결정됨** (2026-10-02, D-08로 해결: APPROVED claim 내용 UPDATE는 트리거로 차단, 변경은 REJECTED 후 새 claim). PATCH /admin/claims로 APPROVED claim을 고칠 수 있는지. APPROVED→EXTRACTED 전이가 없어서, 고칠 수 있으면 재검수 없이 공개 문구가 바뀐다 |
 | D-18 | RATE_LIMIT_STORE | S8 | Vercel 서버리스에서는 인스턴스 메모리 카운터가 공유되지 않는다. IP 기준 60/min을 지키려면 IP(또는 해시)를 저장해야 하는데 PII 정책과 충돌한다. 저장소(Postgres 테이블 + 해시 IP + 보존기간, 또는 인스턴스 단위 근사 허용) |
 | D-19 | PREVIEW_TOKEN_SPEC | S7 | contents.preview_token(저장형)과 PREVIEW_TOKEN_SECRET(서명형)이 둘 다 있다. 방식(HMAC(content_id, version) 등), 만료, 재발급 조건 |
@@ -372,6 +374,16 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-25 | GATE_EMPTY_SET_RULE | S2 | **결정됨** (2026-10-02, 00_DECISIONS). 게이트의 비율·"모두 만족" 조건에서 대상이 0개이면 실패, 리포트 사유 EMPTY_SET |
 | D-26 | CLAIM_VERIFICATIONS_RLS | S2 | **결정됨** (2026-10-02, 00_DECISIONS). EDITOR·ADMIN은 SELECT·INSERT만, verified_by = auth.uid() WITH CHECK, 사용자 JWT 클라이언트로 기록 |
 | D-27 | LOVABLE_ROLE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). V1은 Next.js 단일 앱(관리자 포함, CC 구현), Lovable은 시안 도구. 30일 게이트 후 스파이크(T-L1). Lovable은 스키마·RLS·마이그레이션 변경 금지, 운영 Supabase 공유 금지, service-role 키 사용 금지. Session 3~10 범위 변경 없음 |
+| D-28 | URL_HASH_RULE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 정규화(호스트 소문자, fragment·끝 슬래시 제거, 쿼리 정렬, utm_*·fbclid·gclid만 제거) 후 sha256. 제거 목록은 config |
+| D-29 | FETCH_POLICY | S3 | **결정됨** (2026-10-02, 00_DECISIONS). UA carlens-bot/0.1 + 선택적 연락처(env, 개인 이메일 금지), 타임아웃 10초, 최대 2MiB. 값은 config |
+| D-30 | TEXT_SEGMENTATION | S3 | **결정됨** (2026-10-02, 00_DECISIONS). HTML 블록 요소 단위 문단, 1부터 번호, parser_version 함께 저장 |
+| D-31 | SOURCE_INTAKE_FLOW | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 등록은 NEW, 사람이 rights 확인 후 전이, 자동 전이 없음 |
+| D-32 | INGEST_EXECUTION_ROLE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 사용자 JWT로 EDITOR 확인 후 수집은 service role(SYSTEM), 요청자는 workflow_runs에 기록하되 HUMAN 아님 |
+| D-33 | SEED_EMPTY_PRICE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim은 넣고 가격 행만 건너뛰며 경고 |
+| D-34 | RAW_RETENTION_ENFORCEMENT | S3 | **결정됨** (2026-10-02, 00_DECISIONS). V1은 만료 목록 출력 수동 스크립트 |
+| D-35 | PRICE_BASIS | S3 | **결정됨** (2026-10-02, 00_DECISIONS). 공식 권장소비자가격, VAT 포함, 원 단위 정수, KRW. 옵션·등록비용·프로모션 제외. valid_from = 가격표 기준월 1일 |
+| D-36 | V1_SEED_SCOPE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). G60 세단 내연·PHEV 13개 트림(520i~550e) + W214 세단 트림. i5·M5·투어링은 V1 시드 제외(30일 확장 후보) |
+| D-37 | TRIM_ATTRIBUTE_RULE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim_name 공식 표기 그대로, powertrain_json은 fuel만, drivetrain은 xDrive 유무로 임시 판정(verified_at 전 확인), 패키지는 trim_name에만, 가격 행 source_id·verified_at은 trim과 동일 |
 
 ## L. DOC_CONFLICT
 
@@ -391,6 +403,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | C-12 | 00 NODE_VERSION 20 ↔ 로컬 환경 v24 | 환경 불일치 | 해결됨(D-01에서 24 LTS로 정정) |
 | C-13 | 05 §9 "비정상 전이 시도는 workflow_runs에 기록(DB 함수)" ↔ 02 §5·티켓 02 (b) "예외를 던진다" | PL/pgSQL 예외는 같은 트랜잭션의 INSERT를 롤백하므로 둘을 동시에 만족할 수 없음 | **결정됨** (2026-10-02, 00 C-13 TRANSITION_DENIAL_LOGGING): DB는 예외만 던지고, 서버 래퍼가 별도 트랜잭션으로 DENIED 기록(T3.10) |
 | C-14 | 02 §3.1 UNIQUE(review_trim_id, kr_trim_id) WHERE CONFIRMED ↔ 02 §4 "해당 review의 CONFIRMED mapping"(단수) | 리뷰 트림 하나에 CONFIRMED 매핑이 여럿이면 vote가 중복되어 규칙 3·테스트 #6이 깨짐 | **결정됨** (2026-10-02, 00 C-14 MAPPING_UNIQUENESS): partial UNIQUE(review_trim_id) WHERE status='CONFIRMED' 로 대체 |
+| C-15 | 티켓 03 "seed.ts가 state_transitions·app_config 적재" ↔ 계획서 §C·§F "정적 시드 정본은 0007, seed.ts는 일치 검사만" | 두 곳이 같은 데이터를 쓰면 정본이 둘이 됨 | **결정됨** (2026-10-02, 00 SEED_SCOPE): 계획서가 정본. seed.ts는 0007과 일치 검사만 하고 다르면 실패 |
 
 DOC_CHANGE_PROPOSAL: C-01~C-10의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
 
