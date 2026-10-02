@@ -91,7 +91,7 @@
       "id": "S9",
       "ticket": "09",
       "branch": "v1/s09-writer",
-      "status": "todo",
+      "status": "done",
       "title": "Writer · 게시 관문",
       "routes": [
         "/admin/publish"

@@ -188,14 +188,14 @@
 ### Session 9 — Writer·게시 (Day 12)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T9.1 | Writer 에이전트 (prompts/writer.md, WriterOutput) | CC | writer.ts | 픽스처로 초안 생성 | T4.1, T6.3 | todo |
-| T9.2 | scripts/validate-citations.ts (문장 단위 claim_ids/trim_ids) + lint-phrases 검사 | CC | scripts, lib | 테스트 8 | T9.1 | todo |
-| T9.3 | POST /admin/contents → DRAFT (검증 실패 422), content_claims 기록 | CC | route | 테스트 | T9.2 | todo |
-| T9.4 | POST /admin/approvals (entity_hash), /contents/{id}/transition | CC | routes | 테스트 4 | T2.4 | todo |
-| T9.5 | POST /admin/publications (Idempotency-Key, SCHEDULED→PUBLISHED, revalidate) | CC | route | 중복 호출 1회만 게시 | T9.4 | todo |
-| T9.6 | /admin/publish 보드 (11 상태, 미리보기, publish_gate_report, 승인 버튼 조건부 활성, 승인 이력) | CC | page.tsx | 게이트 미충족 시 버튼 비활성 | T9.5 | todo |
-| T9.7 | Playwright E2E 1개: 픽스처→PUBLISHED→공개 URL 200+이벤트 | CC | tests/e2e | `pnpm e2e` 녹색 | T9.6 | todo |
-| T9.8 | 빌드 산출물 service role 키 grep 테스트 (테스트 9) | CC | scripts/check-bundle.ts | 통과 | T9.7 | todo |
+| T9.1 | Writer 에이전트 (prompts/writer.md, WriterOutput) | CC | writer.ts | 픽스처로 초안 생성 | T4.1, T6.3 | done (S9: lib/agents/writer.ts. 입력은 *_preview 뷰에서 APPROVED claim·합의·KR 트림·트림 차이. FACT는 최신 검증 VERIFIED만. callAgent(job WRITE, entity content), workflow_runs 기록) |
+| T9.2 | scripts/validate-citations.ts (문장 단위 claim_ids/trim_ids) + lint-phrases 검사 | CC | scripts, lib | 테스트 8 | T9.1 | done (S9: packages/schemas citations.ts(문장 분리, UNCITED·UNKNOWN_ID·LINT_PHRASE·SCORE_WORD 등) + scripts/validate-citations.ts(파일 또는 --content). non-SAME claim 인용 시 kr_delta 섹션 요구. 테스트 8) |
+| T9.3 | POST /admin/contents → DRAFT (검증 실패 422), content_claims 기록 | CC | route | 테스트 | T9.2 | done (S9: POST /api/v1/admin/contents. IDEA→INGESTED(SYSTEM)→DRAFT(SERVICE_AGENT). 검증 실패 422 + WRITE_VALIDATE FAILED 기록, 본문·content_claims 저장 안 함. LLM 미설정 503) |
+| T9.4 | POST /admin/approvals (entity_hash), /contents/{id}/transition | CC | routes | 테스트 4 | T2.4 | done (S9: POST /approvals(ADMIN, content_hash 기록, 승인 제외 게이트 통과 + REVIEW_REQUIRED만), /contents/{id}/transition(DRAFT→FACT_CHECK는 인용 재검사 후 SYSTEM, 나머지 HUMAN). 테스트 4: 승인 후 본문 변경 → APPROVAL_HASH:HASH_MISMATCH로 게시 실패) |
+| T9.5 | POST /admin/publications (Idempotency-Key, SCHEDULED→PUBLISHED, revalidate) | CC | route | 중복 호출 1회만 게시 | T9.4 | done (S9: POST /publications(ADMIN, Idempotency-Key 필수). SCHEDULED 전에 전체 게이트 확인, 실패 시 publications FAILED + DENIED 기록, APPROVED 유지. 같은 키 두 번 → 1회만 게시. 성공 시 revalidate) |
+| T9.6 | /admin/publish 보드 (11 상태, 미리보기, publish_gate_report, 승인 버튼 조건부 활성, 승인 이력) | CC | page.tsx | 게이트 미충족 시 버튼 비활성 | T9.5 | done (S9: /admin/publish. 데스크톱 11열·모바일 상태별 목록, 카드(유형·세대·버전), 상세(해시·경로·게이트 항목별 사유·승인 이력·작업 기록), 미리보기 링크, 전이 버튼, 승인 버튼은 ADMIN+REVIEW_REQUIRED+승인 제외 게이트 통과일 때만) |
+| T9.7 | Playwright E2E 1개: 픽스처→PUBLISHED→공개 URL 200+이벤트 | CC | tests/e2e | `pnpm e2e` 녹색 | T9.6 | done (S9: tests/e2e/s09-publish.spec.ts. 격리 SYNTHETIC 세대, 픽스처 8개→추출→claim 승인→매처/매핑→FACT 검증→재계산→Writer 초안(mock)→UI 전이·승인·게시→공개 URL 200·VIEW·sitemap. EDITOR 403) |
+| T9.8 | 빌드 산출물 service role 키 grep 테스트 (테스트 9) | CC | scripts/check-bundle.ts | 통과 | T9.7 | done (S9: scripts/check-bundle.ts, `pnpm check:bundle`. .next/static에서 키 값·JWT 서명부·변수명 검사. 심은 카나리로 검출 확인 후 제거) |
 
 ### Session 10 — 실제 데이터·배포 (Day 13~14)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -235,6 +235,7 @@
 | 6 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s06-consensus. packages/consensus(계산·재계산), 마이그레이션 0014(replace_consensus_snapshots, service_role 전용), scripts/recompute.ts, POST /api/v1/admin/consensus/recompute, /admin/consensus/{generation} | `pnpm test` 115 · `pnpm test:db` 29 · `pnpm e2e` 6 · `supabase test db` 137 · `pnpm build` | S7 |
 | 7 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s07-public. 마이그레이션 0015(v_published_contents, v_trim_deltas, v_*_preview, v_consensus_latest.trim_split), 공개 API 3개, /compare·/cars 허브·global-reviews(ISR), 미리보기(토큰·rewrite·noindex), sitemap·robots | `pnpm test` 120 · `pnpm test:db` 29 · `pnpm e2e` 12 · `supabase test db` 149 · `pnpm build` · Lighthouse 미실행 | S8 |
 | 8 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s08-evidence. 마이그레이션 0016(event_rate_hits, event_rate_check), GET /api/v1/claims/{id}/evidence, POST /api/v1/events, 근거 서랍, 이벤트 훅, /privacy, compare 모바일 세로 배치 | `pnpm test` 125 · `pnpm test:db` 29 · `pnpm e2e` 17 · `supabase test db` 156 · `pnpm build` | S9 |
+| 9 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s09-writer. 마이그레이션 없음. Writer·인용 검증·lint, content API 5개(contents, transition, approvals, publications, publish-gate), /admin/publish, check-bundle, 전체 흐름 E2E | `pnpm test` 130 · `pnpm test:db` 34 · `pnpm e2e` 19 · `supabase test db` 156 · `pnpm build` · `pnpm check:bundle` 0 hits | S10 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -280,6 +281,7 @@
 | 2026-10-02 | E-track r13 | 00에 D-67 추가, 8개 차종 Commons 사진 24장(human_checked:false), 상세 패널 갤러리, 구경 띠를 필터 위로, 한국 가격 접기, proposals/source_collection_review.md(다채널 후기 축적·크롤링 검토), T-E3 결과 갱신 | "원하는 차를 고화질 사진·인포그래픽으로 보고 싶다"는 니즈를 우선으로, 가격은 보조로 |
 | 2026-10-02 | E-track r14 | 00에 D-70~D-74 추가, 상세 패널 "전문가는 이렇게 봤어요"(comments-data), 근거 패널 연결, 카드뉴스 6번째 장(확인 행 2개 이상), validate-reviews 따옴표·80자·timestamp·채널명 검사, verified_sources 객체 항목(summary_tool·summary_note_url), data/disclosure.json, audit 전문가 카드·관계 공개 검사, T-E3 결과 갱신 | 유튜브 리뷰어 관점을 출처 링크와 함께 보여 주되 인용·평가·미확인 노출을 막고, AI 요약 도구 사용과 앰배서더 관계를 밝힘 |
 | 2026-10-02 | E-track r15 | 00에 D-75~D-77 추가, scripts/lib/mode.mjs·make-photo-sheet·set-photo-checked·build-lovable-assets 추가, 화면·audit-url·번들(MODE 줄, IMAGES 블록)·백업·카드뉴스에 리허설 모드, 초안 1행 문구 수정(WhichCar 520i 실내), rehearsal_1_checklist.md | 확인된 후기 없이도 링크로 확인할 수 있는 단계(리허설)를 만들기 위함. 확인 전 후기·사진·샘플 수치는 어떤 모드에서도 공개하지 않는다. 카드뉴스는 초안을 더 이상 쓰지 않는다. Lovable 사진 한도는 공식 문서(채팅 첨부) 기준, 30장 모두 승인 시 메시지당 10장 초과라 선택지만 보고(결정 대기) |
+| 2026-10-03 | S9 | T9.1~T9.8 완료, L에 C-16 추가 | 승인 뒤 되돌아갈 전이가 없어, 게시 직전 전체 게이트를 SCHEDULED 전에 검사하도록 구현(콘텐츠는 APPROVED에 남음) |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -346,7 +348,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | 5 | 같은 votes → 같은 snapshot | consensus | packages/consensus/*.test.ts | S6 |
 | 6 | review·dimension당 claim이 여러 개여도 vote 1개 | DB view | supabase/tests/votes_view.sql | S2 |
 | 7 | NOT_APPLICABLE은 KR_APPLICABLE에서 제외 | view + consensus | votes_view.sql, consensus test | S2, S6 |
-| 8 | 미인용 Writer 문장 거부 | citation | apps/web/src/lib/citations/*.test.ts | S9 |
+| 8 | 미인용 Writer 문장 거부 | citation | packages/schemas/src/citations.test.ts, tests/db/publish.db.test.ts | S9 |
 | 9 | client bundle에 service role 키 없음 | build | scripts/check-bundle.ts | S9 (lint는 S3) |
 | 10 | 비공개 콘텐츠는 preview_token 없이 접근 불가 | route/E2E | apps/web tests + Playwright | S7 |
 | 11 | 역순 compare slug 301 | route | compare route test | S7 |
@@ -440,8 +442,9 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | C-13 | 05 §9 "비정상 전이 시도는 workflow_runs에 기록(DB 함수)" ↔ 02 §5·티켓 02 (b) "예외를 던진다" | PL/pgSQL 예외는 같은 트랜잭션의 INSERT를 롤백하므로 둘을 동시에 만족할 수 없음 | **결정됨** (2026-10-02, 00 C-13 TRANSITION_DENIAL_LOGGING): DB는 예외만 던지고, 서버 래퍼가 별도 트랜잭션으로 DENIED 기록(T3.10) |
 | C-14 | 02 §3.1 UNIQUE(review_trim_id, kr_trim_id) WHERE CONFIRMED ↔ 02 §4 "해당 review의 CONFIRMED mapping"(단수) | 리뷰 트림 하나에 CONFIRMED 매핑이 여럿이면 vote가 중복되어 규칙 3·테스트 #6이 깨짐 | **결정됨** (2026-10-02, 00 C-14 MAPPING_UNIQUENESS): partial UNIQUE(review_trim_id) WHERE status='CONFIRMED' 로 대체 |
 | C-15 | 티켓 03 "seed.ts가 state_transitions·app_config 적재" ↔ 계획서 §C·§F "정적 시드 정본은 0007, seed.ts는 일치 검사만" | 두 곳이 같은 데이터를 쓰면 정본이 둘이 됨 | **결정됨** (2026-10-02, 00 SEED_SCOPE): 계획서가 정본. seed.ts는 0007과 일치 검사만 하고 다르면 실패 |
+| C-16 | 02 §6 content 전이표 ↔ 02 §5 APPROVAL_HASH, 04 §2 | APPROVED·SCHEDULED에서 DRAFT로 가는 전이가 없다. 승인 뒤 본문이 바뀌면(해시 불일치) 다시 승인할 길이 없어 콘텐츠가 APPROVED에 갇힌다 | DOC_CHANGE_PROPOSAL: APPROVED→DRAFT, SCHEDULED→DRAFT (HUMAN, 사유 필수)를 02 §6에 추가. 현재 구현은 우회: SCHEDULED 전에 전체 게이트를 검사해 실패 시 APPROVED 유지 |
 
-DOC_CHANGE_PROPOSAL: C-01~C-10의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
+DOC_CHANGE_PROPOSAL: C-01~C-10, C-16의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
 
 ## M. 14일 V1을 막을 수 있는 위험
 
