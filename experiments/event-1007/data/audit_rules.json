@@ -1,33 +1,59 @@
 {
   "_comment": "D-52: audit-url.mjs의 문구 검사 목록(단일 출처). 화면 텍스트(제목 포함)에서 검사한다.",
   "forbidden_words": {
-    "_comment": "G9: 점수·순위·우승 표현. 하나라도 보이면 FAIL.",
-    "words": ["점수", "순위", "1위", "최고의 차", "승자", "추천 1"]
+    "_comment": "G9: 점수·순위·우승 표현, r11부터 '인기'·'추천' 배지 문구도 포함. 하나라도 보이면 FAIL.",
+    "words": [
+      "점수",
+      "순위",
+      "1위",
+      "최고의 차",
+      "승자",
+      "추천 1",
+      "인기",
+      "추천"
+    ]
   },
   "allowed_phrases": {
     "_comment": "금지어를 부정하는 안내 문장만 예외로 둔다. 정확히 같은 문장만 검사 전에 지운다. 다른 곳의 금지어는 그대로 FAIL.",
     "phrases": [
-      { "phrase": "총점·순위는 만들지 않습니다", "reason": "reference/index.html 합의 지도 설명. 순위를 만들지 않는다는 안내라서 G9 위반이 아니다." }
+      {
+        "phrase": "총점·순위는 만들지 않습니다",
+        "reason": "reference/index.html 합의 지도 설명. 순위를 만들지 않는다는 안내라서 G9 위반이 아니다."
+      }
     ]
   },
   "sample_markers": {
     "_comment": "확인된 후기가 없을 때(reviews.json에 human_checked:true 행 없음) 데이터 없는 칸에 있어야 하는 표기. 하나도 없으면 WARN.",
-    "words": ["샘플", "예시"]
+    "words": [
+      "샘플",
+      "예시"
+    ]
   },
   "ad_markers": {
     "_comment": "D-40 광고·제휴 표기. 하나도 없으면 WARN.",
-    "words": ["광고"]
+    "words": [
+      "광고"
+    ]
   },
   "consent_markers": {
     "_comment": "D-43 개인정보 수집·이용 동의 문구. 하나도 없으면 WARN.",
-    "words": ["개인정보 수집", "동의합니다"]
+    "words": [
+      "개인정보 수집",
+      "동의합니다"
+    ]
   },
   "placeholders": {
     "_comment": "남아 있으면 WARN. 공개 전에 사용자가 값을 정해야 하는 자리표시자.",
-    "words": ["[사용자 결정 필요]", "[결정 필요]"]
+    "words": [
+      "[사용자 결정 필요]",
+      "[결정 필요]"
+    ]
   },
   "vat_unconfirmed_markers": {
     "_comment": "D-41: 벤츠 가격이 숫자로 보일 때 함께 있어야 하는 표기. 없으면 FAIL.",
-    "words": ["VAT 여부 미확인", "VAT 미확인"]
+    "words": [
+      "VAT 여부 미확인",
+      "VAT 미확인"
+    ]
   }
 }

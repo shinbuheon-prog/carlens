@@ -1,0 +1,30 @@
+{
+  "_comment": "D-63: '다음에 구경할 차' 규칙(수동 작성). 후보는 cars.json 안에서만 고른다. reason_ko는 data/cars.json에서 확인되는 사실만 ' · '로 잇는다: 같은 브랜드(X) / 같은 차체(X) / 같은 연료(X) / 같은 연료 구성(X·Y) / 같은 금액대(X). 해당 값의 상태가 '공식 확인 전'이면 괄호 안에 ', 공식 확인 전'을 붙인다. 취향·평가 표현 금지. 테스트가 각 이유를 데이터와 대조한다.",
+  "edges": [
+    {"from_slug": "bmw-5-g60", "to_slug": "benz-e-w214", "reason_ko": "같은 차체(세단) · 같은 연료 구성(디젤·가솔린·PHEV, 공식 확인 전) · 같은 금액대(1억 미만)"},
+    {"from_slug": "bmw-5-g60", "to_slug": "bmw-7", "reason_ko": "같은 브랜드(BMW) · 같은 차체(세단)"},
+    {"from_slug": "bmw-5-g60", "to_slug": "taycan", "reason_ko": "같은 차체(세단, 공식 확인 전)"},
+    {"from_slug": "benz-e-w214", "to_slug": "bmw-5-g60", "reason_ko": "같은 차체(세단) · 같은 연료 구성(디젤·가솔린·PHEV, 공식 확인 전) · 같은 금액대(1억 미만)"},
+    {"from_slug": "benz-e-w214", "to_slug": "bmw-7", "reason_ko": "같은 차체(세단)"},
+    {"from_slug": "benz-e-w214", "to_slug": "taycan", "reason_ko": "같은 차체(세단, 공식 확인 전)"},
+    {"from_slug": "bmw-x5", "to_slug": "bmw-x7", "reason_ko": "같은 브랜드(BMW) · 같은 차체(SUV) · 같은 금액대(1억~2억)"},
+    {"from_slug": "bmw-x5", "to_slug": "bmw-5-g60", "reason_ko": "같은 브랜드(BMW)"},
+    {"from_slug": "bmw-x5", "to_slug": "xc90", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "bmw-7", "to_slug": "bmw-5-g60", "reason_ko": "같은 브랜드(BMW) · 같은 차체(세단)"},
+    {"from_slug": "bmw-7", "to_slug": "bmw-x7", "reason_ko": "같은 브랜드(BMW) · 같은 연료(가솔린, 공식 확인 전) · 같은 금액대(1억~2억)"},
+    {"from_slug": "bmw-7", "to_slug": "benz-e-w214", "reason_ko": "같은 차체(세단)"},
+    {"from_slug": "bmw-x7", "to_slug": "bmw-x5", "reason_ko": "같은 브랜드(BMW) · 같은 차체(SUV) · 같은 금액대(1억~2억)"},
+    {"from_slug": "bmw-x7", "to_slug": "bmw-7", "reason_ko": "같은 브랜드(BMW) · 같은 연료(가솔린, 공식 확인 전) · 같은 금액대(1억~2억)"},
+    {"from_slug": "bmw-x7", "to_slug": "range-rover-sport", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "defender", "to_slug": "range-rover-sport", "reason_ko": "같은 브랜드(Land Rover) · 같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "defender", "to_slug": "xc90", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "range-rover-sport", "to_slug": "defender", "reason_ko": "같은 브랜드(Land Rover) · 같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "range-rover-sport", "to_slug": "bmw-x5", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "taycan", "to_slug": "bmw-5-g60", "reason_ko": "같은 차체(세단, 공식 확인 전)"},
+    {"from_slug": "taycan", "to_slug": "benz-e-w214", "reason_ko": "같은 차체(세단, 공식 확인 전)"},
+    {"from_slug": "xc90", "to_slug": "rx-500h", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "xc90", "to_slug": "bmw-x5", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "rx-500h", "to_slug": "xc90", "reason_ko": "같은 차체(SUV, 공식 확인 전)"},
+    {"from_slug": "rx-500h", "to_slug": "bmw-x7", "reason_ko": "같은 차체(SUV, 공식 확인 전)"}
+  ]
+}
