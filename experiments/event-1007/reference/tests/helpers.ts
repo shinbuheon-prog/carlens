@@ -18,14 +18,16 @@ export function putBlock(html: string, id: string, json: string) {
 // A page + data folder where both consensus_ready cars have human-checked FIXTURE reviews.
 // photo: mark the first real photo human_checked in both the page and the data copy.
 // pageOnlyPhoto: mark it checked in the page only (data still says false) -> "unchecked photo shown".
-export function checkedFixture(dir: string, opts: { photo?: boolean; pageOnlyPhoto?: boolean } = {}) {
+// onlyCar (r15): keep the checked rows of one car only -> normal mode (D-75) with the other car still in sample mode.
+export function checkedFixture(dir: string, opts: { photo?: boolean; pageOnlyPhoto?: boolean; onlyCar?: string } = {}) {
   const data = path.join(dir, 'data');
   const page = path.join(dir, 'page');
   mkdirSync(data, { recursive: true });
   mkdirSync(page, { recursive: true });
   cpSync(path.join(root, 'data'), data, { recursive: true });
   cpSync(path.join(root, 'reference', 'assets'), path.join(page, 'assets'), { recursive: true });
-  const reviews = readFileSync(fixtureFile('reviews-both-cars.fixture.json'), 'utf8').trim();
+  let reviews = readFileSync(fixtureFile('reviews-both-cars.fixture.json'), 'utf8').trim();
+  if (opts.onlyCar) reviews = JSON.stringify(JSON.parse(reviews).filter((r: { car_slug: string }) => r.car_slug === opts.onlyCar), null, 2);
   writeFileSync(path.join(data, 'reviews.json'), reviews + '\n');
   const images = JSON.parse(readFileSync(path.join(root, 'data', 'images.json'), 'utf8'));
   const pageImages = images.map((r: { human_checked: boolean }, i: number) => ({ ...r, human_checked: i === 0 && !!(opts.photo || opts.pageOnlyPhoto) }));

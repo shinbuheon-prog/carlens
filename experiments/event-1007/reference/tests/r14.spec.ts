@@ -57,8 +57,8 @@ test.describe('r14 validator (D-70)', () => {
 });
 
 test.describe('r14 expert cards on the page', () => {
-  test('no checked YouTube rows: the section is hidden and only 영상 후기 준비중 shows (D-72)', async ({ page }) => {
-    await page.goto(pathToFileURL(pagePath).href);
+  test('no checked YouTube rows: the section is hidden and only 영상 후기 준비중 shows (D-72)', async ({ page }, info) => {
+    await page.goto(pathToFileURL(checkedFixture(info.outputDir).page).href);   // r15: normal mode; rehearsal hides both
     await page.click('[data-open-detail="bmw-5-g60"]');
     await expect(page.locator('#car-detail h4', { hasText: '전문가는 이렇게 봤어요' })).toHaveCount(0);
     await expect(page.locator('#car-detail [data-expert-pending="bmw-5-g60"]')).toHaveText('영상 후기 준비중');
@@ -101,7 +101,7 @@ test.describe('r14 expert cards on the page', () => {
     });
   }
 
-  test('AI summary label on every card, tool name and note link only when the verified entry gives them (D-73)', async ({ page }, info) => {
+  test('summary label on every card: AI label with tool and note link when the verified entry gives a tool, 직접 정리 otherwise (D-73, D-77)', async ({ page }, info) => {
     const fx = expertFixture(info.outputDir);
     await page.goto(pathToFileURL(fx.page).href);
     await page.click('[data-open-detail="bmw-5-g60"]');
@@ -114,7 +114,7 @@ test.describe('r14 expert cards on the page', () => {
     await page.click('#car-detail button:has-text("닫기")');
     await page.click('[data-open-detail="benz-e-w214"]');
     const plain = page.locator('#car-detail [data-expert-card][data-channel="FIXTURE Channel D"] [data-ai-label]');
-    await expect(plain).toHaveText('AI 요약 · 사람이 확인');
+    await expect(plain).toHaveText('직접 정리');   // r15 (D-77): no summary_tool -> 직접 정리
     await expect(plain.locator('a')).toHaveCount(0);
   });
 
@@ -143,7 +143,7 @@ test.describe('r14 audit (D-70~D-72)', () => {
     const fx = expertFixture(info.outputDir);
     const r = run('audit-url.mjs', [fx.page, '--data', fx.data, '--out', path.join(info.outputDir, 'out')]);
     expect(r.code, r.out).toBe(0);
-    expect(r.out).toMatch(/전문가 카드 AI 요약 표기 \(D-73\)\s+PASS\s+PASS\s+PASS/);
+    expect(r.out).toMatch(/전문가 카드 요약 표기 \(D-73, D-77\)\s+PASS\s+PASS\s+PASS/);
     // the disclosure is shown but not yet confirmed by the user -> WARN, not FAIL
     expect(r.out).toMatch(/관계 공개 문구 \(D-74\)\s+WARN\s+WARN\s+WARN/);
     const d = JSON.parse(readFileSync(path.join(fx.data, 'disclosure.json'), 'utf8'));
@@ -162,7 +162,7 @@ test.describe('r14 audit (D-70~D-72)', () => {
     ['an unchecked draft summary shown', (h) => h, [...expert, { ...draft[0], car_slug: 'bmw-5-g60', source_type: 'youtube', source_author: 'FIXTURE 채널 마', source_url: 'https://www.youtube.com/watch?v=FIXTUREE05', human_checked: true } as Row],
       /\[FAIL\] 1280 미확인 후기 행 노출 없음 \(D-50\)/],
     ['a reversed card order', (h) => h.replace("return a.author.localeCompare(b.author, 'ko')", "return b.author.localeCompare(a.author, 'ko')"), undefined, /\[FAIL\] 1280 전문가 카드 순서 고정 \(D-71\)/],
-    ['cards without the AI summary label', (h) => h.replace('    card.appendChild(lab);', ''), undefined, /\[FAIL\] 1280 전문가 카드 AI 요약 표기 \(D-73\)/],
+    ['cards without the AI summary label', (h) => h.replace('    card.appendChild(lab);', ''), undefined, /\[FAIL\] 1280 전문가 카드 요약 표기 \(D-73, D-77\)/],
     ['the disclosure line removed', (h) => h.replace("document.getElementById('disclosure').textContent = disclosure.text || '';", ''), undefined, /\[FAIL\] 1280 관계 공개 문구 \(D-74\): 문구 없음/],
     ['a promotional claim next to the disclosure', (h) => h.replace("document.getElementById('disclosure').textContent = disclosure.text || '';",
       "document.getElementById('disclosure').textContent = (disclosure.text || '') + ' 최초이자 유일한 요약 도구입니다.';"), undefined, /\[FAIL\] 1280 관계 공개 문구 \(D-74\): 문구 주변 광고성 표현: 최초, 유일/],

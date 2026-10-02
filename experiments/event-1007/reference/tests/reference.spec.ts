@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { checkedFixture } from './helpers';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
@@ -115,9 +116,12 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('no network requests, sample labels, ad label, consent on notify only, mailto for contacts (D-42)', async ({ page }) => {
+  test('no network requests, sample labels, ad label, consent on notify only, mailto for contacts (D-42)', async ({ page }, info) => {
     const external = trackExternal(page);
     await page.goto(pageUrl);
+    await expect(page.locator('.badge.sample:visible')).toHaveCount(0);   // r15 (D-75): rehearsal mode shows no sample label
+    // normal mode, BMW without checked rows (Benz checked): the three BMW cells carry the sample label
+    await page.goto(pathToFileURL(checkedFixture(info.outputDir, { onlyCar: 'benz-e-w214' }).page).href);
     await expect(page.locator('#consensus-map .badge.sample')).toHaveCount(3);
     await expect(page.locator('[data-cell="이런 분께 맞음"]')).toHaveCount(0);
     await expect(page.locator('[data-contact="partner"] .badge.ad')).toHaveText('광고');
@@ -200,8 +204,8 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     expect(await page.evaluate(() => localStorage.getItem('carlens.interest.v1'))).toBe('{}');
   });
 
-  test('consensus tabs switch by click and keyboard (←/→)', async ({ page }) => {
-    await page.goto(pageUrl);
+  test('consensus tabs switch by click and keyboard (←/→)', async ({ page }, info) => {
+    await page.goto(pathToFileURL(checkedFixture(info.outputDir).page).href);   // r15: tabs exist in normal mode only
     const g60 = page.locator('#consensus-tabs [data-slug="bmw-5-g60"]');
     const w214 = page.locator('#consensus-tabs [data-slug="benz-e-w214"]');
     await expect(g60).toHaveAttribute('aria-selected', 'true');

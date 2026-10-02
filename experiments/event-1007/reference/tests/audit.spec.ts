@@ -31,19 +31,21 @@ const failLine = (width: number, check: string) => new RegExp(`\\[FAIL\\] ${widt
 test.describe('audit-url (D-52)', () => {
   test.describe.configure({ timeout: 180_000 });
 
-  test('reference/index.html fails only on "no checked reviews yet" (sample mode, r10) and writes the report and screenshots', ({}, info) => {
+  // r15 (D-75): with reviews.json = [] the page is in rehearsal mode; "no checked reviews" is a WARN, not a FAIL
+  test('reference/index.html passes in rehearsal mode (FAIL 0, no review WARN hidden) and writes the report and screenshots', ({}, info) => {
     const out = path.join(info.outputDir, 'out');
     const r = run('audit-url.mjs', ['reference/index.html', '--out', out]);
-    expect(r.code, r.out).toBe(1);
-    const fails = r.out.split(/\r?\n/).filter((l) => l.includes('[FAIL]'));
-    expect(fails).toHaveLength(3);
-    for (const l of fails) expect(l).toMatch(/\[FAIL\] (1280|768|375) 확인된 후기 \(공개 전 필수\): "예시 · 원문 대조 전" 표시 중/);
-    expect(r.out).toMatch(/결과: FAIL 3 · WARN \d+/);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out.split(/\r?\n/).filter((l) => l.includes('[FAIL]'))).toHaveLength(0);
+    expect(r.out).toContain('모드 rehearsal');
+    for (const w of [1280, 768, 375]) expect(r.out).toContain(`[WARN] ${w} 확인된 후기 (공개 전 필수): 후기 없음, 리허설 모드`);
+    expect(r.out).toMatch(/리허설 모드 표시 \(D-75\)\s+PASS\s+PASS\s+PASS/);
+    expect(r.out).toMatch(/결과: FAIL 0 · WARN \d+/);
     expect(r.out).toMatch(/가격: BMW 5시리즈 \(13개 가격 대조\)\s+PASS\s+PASS\s+PASS/);
     expect(r.out).toMatch(/가격: 벤츠 E클래스 \(9개 가격 대조\)\s+PASS\s+PASS\s+PASS/);
     expect(r.out).toMatch(/\[WARN\] 1280 mailto 링크 \(D-42\)/);
     const report = readFileSync(path.join(out, 'audit-report.md'), 'utf8');
-    expect(report).toContain('**FAIL 3 · WARN');
+    expect(report).toContain('**FAIL 0 · WARN');
     for (const w of [1280, 768, 375]) expect(existsSync(path.join(out, `audit-${w}.png`))).toBe(true);
   });
 
@@ -140,15 +142,17 @@ test.describe('audit-url (D-52)', () => {
 });
 
 test.describe('build-lovable-bundle (D-52)', () => {
-  test('reviews.json = [] gives sample mode and a summary with char count and row counts', ({}, info) => {
+  test('reviews.json = [] gives rehearsal mode (D-75) and a summary with char count and row counts', ({}, info) => {
     const out = path.join(info.outputDir, 'dist');
     const r = run('build-lovable-bundle.mjs', ['--out', out]);
     expect(r.code, r.out).toBe(0);
     const b = readFileSync(path.join(out, 'paste_bundle.md'), 'utf8');
-    expect(b).toContain('후기 데이터 없음, 샘플 모드');
+    expect(b).toContain('리허설 모드: 확인된 후기 없음');
+    expect(b).toContain('- 모드: rehearsal (D-75)');
+    expect(b.split('---').slice(1).join('---').trimStart().startsWith('MODE = rehearsal')).toBe(true);
     expect(b).toMatch(/- 글자 수: [\d,]+자 \(붙여 넣을 부분, 분할 권장 기준\(임의\) 12,000자/);
     const trimRows = JSON.parse(readFileSync(path.join(root, 'data', 'trims_preview.json'), 'utf8')).trims.length;   // r12: grows with official trims
-    expect(b).toContain(`CARS 10행 · TRIMS ${trimRows}행 · LABELS 14개 · REVIEWS 0행 (샘플 모드)`);
+    expect(b).toContain(`CARS 10행 · TRIMS ${trimRows}행 · LABELS 14개 · REVIEWS 0행 (리허설 모드)`);
     expect(b).toContain('CARS =\n```json');
     expect(b).toContain('TRIMS =\n```json');
     expect(b).toContain('LABELS =\n```json');
@@ -169,8 +173,9 @@ test.describe('build-lovable-bundle (D-52)', () => {
     expect(b).not.toContain('FIXTURE 출처4(미확인)');
     expect(b).not.toContain('"human_checked":false');
     expect(b).toContain('REVIEWS 12행(human_checked:false 1행 제외)');
-    // The prompt body itself explains sample mode; only the empty-reviews line must be absent.
-    expect(b).not.toContain('후기 데이터 없음, 샘플 모드');
+    // r15: checked rows -> normal mode, no rehearsal line
+    expect(b).not.toContain('리허설 모드: 확인된 후기 없음');
+    expect(b).toContain('MODE = normal');
   });
 
   test('stops without writing when an email address would enter the bundle', ({}, info) => {
@@ -206,6 +211,6 @@ test.describe('build-lovable-bundle (D-52)', () => {
     expect(b).not.toContain('LABELS =');
     expect(f).toContain('TRIMS =\n```json');
     expect(f).toContain('LABELS =\n```json');
-    expect(f).toContain('후기 데이터 없음, 샘플 모드');
+    expect(f).toContain('리허설 모드: 확인된 후기 없음');
   });
 });

@@ -44,11 +44,25 @@ test.describe('build-backup (D-53)', () => {
     expect(html).toContain('"image_url": "assets/bmw-g60-520i-1x7a2446.webp"');
   });
 
-  test('sample mode (no checked reviews) fails the audit and the file is renamed so it cannot be uploaded by mistake', ({}, info) => {
+  // r15 (D-75): no checked reviews -> rehearsal mode; the backup passes because nothing review-dependent is shown
+  test('rehearsal mode (no checked reviews) builds a publishable file with the notice and no review content', ({}, info) => {
     const out = path.join(info.outputDir, 'carlens-single.html');
     const r = run('build-backup.mjs', ['--out', out]);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain('build-backup: 모드 rehearsal');
+    expect(r.out).toContain('build-backup: audit FAIL 0, first-load external requests 0');
+    expect(existsSync(path.join(info.outputDir, 'carlens-single.audit-failed.html'))).toBe(false);
+    expect(readFileSync(out, 'utf8')).toContain('후기 정리 중 — 원문 확인을 마친 항목부터 공개합니다');
+  });
+
+  test('a page that shows review content while the data says rehearsal is renamed so it cannot be uploaded by mistake (FIXTURE)', ({}, info) => {
+    const fx = checkedFixture(path.join(info.outputDir, 'fx'));
+    // the page still carries checked FIXTURE reviews in its own block, the data folder has none -> rehearsal audit sees a leak
+    writeFileSync(path.join(fx.data, 'reviews.json'), '[]');
+    const out = path.join(info.outputDir, 'carlens-single.html');
+    const r = run('build-backup.mjs', ['--out', out, '--page', fx.page, '--data', fx.data]);
     expect(r.code, r.out).toBe(1);
-    expect(r.out).toContain('확인된 후기 (공개 전 필수)');
+    expect(r.out).toContain('리허설 모드 표시 (D-75)');
     expect(r.out).toContain('renamed to carlens-single.audit-failed.html, do not publish');
     expect(existsSync(out)).toBe(false);
     expect(existsSync(path.join(info.outputDir, 'carlens-single.audit-failed.html'))).toBe(true);

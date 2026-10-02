@@ -56,7 +56,9 @@ test.describe('r11 browse strip', () => {
     await expect(x5.locator('[data-spec]')).toContainText('차체 SUV');
     await expect(x5.locator('[data-spec]')).toContainText('준비중');
     await expect(x5.locator('.line')).toHaveText('BMW X5 · SUV · 가솔린·디젤·PHEV');   // r12: fuels from the BMW price list (trim-name rule)
-    await expect(x5).toContainText('가격·후기 준비중');
+    await expect(x5).not.toContainText('가격·후기 준비중');   // r15 (D-75): rehearsal mode has no review wording on cards
+    await expect(page.locator('#cards .pill.ok')).toHaveCount(0);
+    await expect(page.locator('#cards a[data-open]')).toHaveCount(0);
     await expect(x5.locator('.pcount')).toBeHidden();
     await expect(x5.locator('[data-interest]')).toHaveText('보고 싶어요');
     // coming_soon cards: no digits besides the model name, no ranking or popularity words
@@ -95,13 +97,15 @@ test.describe('r11 browse strip', () => {
 });
 
 test.describe('r11 detail panel and next car (D-63)', () => {
-  test('ready car: photo → video → liked → split (sample badge) → KR price → next cars', async ({ page }) => {
-    await page.goto(pageUrl);
+  // r15: normal mode (BMW checked, Benz still without checked rows) keeps the full panel; rehearsal is in r15.spec.ts
+  test('ready car: photo → video → liked → split (sample badge) → KR price → next cars', async ({ page }, info) => {
+    await page.goto(pathToFileURL(checkedFixture(info.outputDir, { onlyCar: 'bmw-5-g60' }).page).href);
     await page.click('[data-open-detail="benz-e-w214"]');
     const d = page.locator('#car-detail');
     await expect(d).toBeVisible();
     await expect(page.locator('#detail-title')).toBeFocused();
     await expect(d.locator('h4')).toHaveText(['사진', '영상', '사람들이 좋아한 것', '갈린 것', '한국 가격', '다음에 구경할 차']);
+    await expect(d.locator('[data-expert-pending]')).toHaveText('영상 후기 준비중');
     await expect(d.locator('[data-video-pending]')).toContainText('영상 준비중');
     await expect(d.locator('[data-detail-sample]')).toHaveCount(2);
     await expect(d.locator('[data-detail-sample]').first()).toContainText('예시 · 원문 대조 전');
