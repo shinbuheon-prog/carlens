@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { pagePath, root } from './helpers';
+import { checkedFixture, pagePath, root } from './helpers';
 
 // r12 (D-66): official trims/prices for coming_soon cars, read once by hand from approved official sources.
 const pageUrl = pathToFileURL(pagePath).href;
@@ -65,8 +65,8 @@ test.describe('r12 page', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
-  test('coming_soon car with official prices: card has no numbers, detail shows 후기 준비중 and the KR price block', async ({ page }) => {
-    await page.goto(pageUrl);
+  test('coming_soon car with official prices: card has no numbers, detail shows 후기 준비중 and the KR price block', async ({ page }, info) => {
+    await page.goto(pathToFileURL(checkedFixture(info.outputDir).page).href);   // r15: 후기 준비중 is normal-mode wording
     const card = (await page.locator('#cards .car[data-slug="xc90"]').innerText()).split('볼보 XC90').join(' ');
     expect(card).not.toMatch(/\d/);
     await page.click('[data-open-detail="xc90"]');

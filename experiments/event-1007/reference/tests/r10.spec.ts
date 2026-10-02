@@ -25,16 +25,21 @@ test.describe('r10 reference page', () => {
     await expect(page.locator('img')).toHaveCount(0);             // all six photos are human_checked:false
   });
 
+  // r15 (D-75): with no checked review at all the page is in rehearsal mode and the flag is not shown either
   test('"예시 · 원문 대조 전" flag lists the cars without checked reviews and disappears when both are checked', async ({ page }, info) => {
-    await page.goto(pageUrl);
     const flag = page.locator('[data-sample-flag]');
+    const one = checkedFixture(path.join(info.outputDir, 'one'), { onlyCar: 'bmw-5-g60' });
+    await page.goto(pathToFileURL(one.page).href);
     await expect(flag).toBeVisible();
     await expect(flag).toContainText('예시 · 원문 대조 전');
-    await expect(flag).toContainText('BMW 5시리즈');
     await expect(flag).toContainText('벤츠 E클래스');
-    const fx = checkedFixture(info.outputDir);
+    await expect(flag).not.toContainText('BMW 5시리즈');
+    const fx = checkedFixture(path.join(info.outputDir, 'both'));
     await page.goto(pathToFileURL(fx.page).href);
     await expect(flag).toBeHidden();
+    await page.goto(pageUrl);
+    await expect(flag).toBeHidden();
+    await expect(page.locator('#rehearsal-notice')).toBeVisible();
   });
 
   test('evidence path panel: claim -> source -> original link -> check status, from reviews.json rows only (FIXTURE)', async ({ page }, info) => {
@@ -93,8 +98,8 @@ test.describe('r10 reference page', () => {
     expect(colors).toEqual({ dark: '#eef1f6', light: '#1b2230', bmw: '#3987e5', benz: '#d95926' });
   });
 
-  test('video slot says 영상 준비중 when verified_sources.json has no YouTube rows (D-55)', async ({ page }) => {
-    await page.goto(pageUrl);
+  test('video slot says 영상 준비중 when verified_sources.json has no YouTube rows (D-55)', async ({ page }, info) => {
+    await page.goto(pathToFileURL(checkedFixture(info.outputDir).page).href);   // r15: the consensus panel exists in normal mode only
     await expect(page.locator('#media-slot [data-video-pending]')).toContainText('영상 준비중');
     await expect(page.locator('#media-slot iframe, #media-slot img')).toHaveCount(0);
   });

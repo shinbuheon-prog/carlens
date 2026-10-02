@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findSecrets, mask } from './lib/secrets.mjs';
+import { detectMode, modeArg } from './lib/mode.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EMAIL_SLOTS = ['EVENT_EMAIL_PLACEHOLDER', '[행사 전용 이메일 — 화면에서 입력]'];
@@ -31,6 +32,10 @@ const optArg = (name) => {
 };
 const pageArg = optArg('--page');
 const dataArg = optArg('--data');
+// D-75: same mode rule as the page and audit-url. --mode rehearsal empties the review blocks in the output file.
+let MODE;
+try { MODE = detectMode(dataArg || path.join(ROOT, 'data'), modeArg(args)); } catch (e) { fail(e.message); }
+console.log(`build-backup: 모드 ${MODE.mode}${MODE.forced ? ' (--mode)' : ''} · 확인된 후기 ${MODE.checked}행`);
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const count = (s, sub) => s.split(sub).length - 1;
 
@@ -42,6 +47,11 @@ if (!pageArg) {
 }
 
 let html = readFileSync(pagePath, 'utf8');
+if (MODE.mode === 'rehearsal' && MODE.checked) {
+  for (const id of ['reviews-data', 'comments-data']) {
+    html = html.replace(new RegExp(String.raw`(<script type="application/json" id="${id}">\r?\n)[\s\S]*?(\r?\n</script>)`), (_, a, b) => a + '[]' + b);
+  }
+}
 
 // D-54: checked photos become data: URIs (unchecked rows stay as they are and are never rendered).
 const imgRe = /(<script type="application\/json" id="images-data">\r?\n)([\s\S]*?)(\r?\n<\/script>)/;
@@ -50,7 +60,7 @@ if (imgBlock) {
   const rows = JSON.parse(imgBlock[2]);
   let inlined = 0;
   for (const r of rows) {
-    if (r && r.human_checked === true && typeof r.image_url === 'string' && !/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(r.image_url)) {
+    if (r && r.human_checked === true && !r.rejected && typeof r.image_url === 'string' && !/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(r.image_url)) {
       const file = path.resolve(path.dirname(pagePath), r.image_url);
       const type = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' }[path.extname(file).toLowerCase()];
       if (!type) fail(`unsupported image type: ${r.image_url}`);
@@ -96,7 +106,7 @@ writeFileSync(out, html);
 console.log(`build-backup: ${path.relative(process.cwd(), out)} (${[...html].length.toLocaleString('ko-KR')}자)`);
 
 const auditDir = path.join(path.dirname(out), 'audit');
-const audit = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'audit-url.mjs'), out, '--out', auditDir, ...(dataArg ? ['--data', dataArg] : [])], {
+const audit = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'audit-url.mjs'), out, '--out', auditDir, ...(dataArg ? ['--data', dataArg] : []), '--mode', MODE.mode], {
   cwd: ROOT, encoding: 'utf8', env: { ...process.env, AUDIT_ALLOW_EMAIL: email },
 });
 const auditOut = (audit.stdout || '') + (audit.stderr || '');

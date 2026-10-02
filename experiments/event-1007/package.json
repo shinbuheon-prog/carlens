@@ -10,7 +10,10 @@
     "audit": "node scripts/audit-url.mjs",
     "bundle": "node scripts/build-lovable-bundle.mjs",
     "backup": "node scripts/build-backup.mjs",
-    "check:backend": "node scripts/check-optional-backend.mjs"
+    "check:backend": "node scripts/check-optional-backend.mjs",
+    "photos:sheet": "node scripts/make-photo-sheet.mjs",
+    "photos:check": "node scripts/set-photo-checked.mjs",
+    "assets": "node scripts/build-lovable-assets.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0"
