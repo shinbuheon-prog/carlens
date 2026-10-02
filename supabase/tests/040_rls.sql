@@ -1,6 +1,6 @@
 -- 2B: RLS (02 §7, 00 D-26). Release test #1: anon cannot read private tables.
 begin;
-select plan(12);
+select plan(16);
 
 create temp table fx (k text primary key, v uuid);
 insert into fx values
@@ -66,6 +66,24 @@ select is(
     $$with u as (update claim_verifications set result = 'CONFLICT' where claim_id = %L returning 1)
       select count(*)::text from u$$, pg_temp.f('claim'))),
   '0', 'D-26: even ADMIN cannot UPDATE claim_verifications');
+select is(
+  tests.value_as('authenticated', pg_temp.f('editor'), format(
+    $$with u as (update claim_verifications set result = 'CONFLICT' where claim_id = %L returning 1)
+      select count(*)::text from u$$, pg_temp.f('claim'))),
+  '0', 'D-26: EDITOR cannot UPDATE claim_verifications');
+select is(
+  tests.value_as('authenticated', pg_temp.f('editor'), format(
+    $$with d as (delete from claim_verifications where claim_id = %L returning 1)
+      select count(*)::text from d$$, pg_temp.f('claim'))),
+  '0', 'D-26: EDITOR cannot DELETE claim_verifications');
+select is(
+  tests.value_as('authenticated', pg_temp.f('admin'), format(
+    $$with d as (delete from claim_verifications where claim_id = %L returning 1)
+      select count(*)::text from d$$, pg_temp.f('claim'))),
+  '0', 'D-26: ADMIN cannot DELETE claim_verifications');
+select is(
+  (select string_agg(result::text, ',') from claim_verifications where claim_id = pg_temp.f('claim')),
+  'VERIFIED', 'D-26: the verification row is still there and unchanged');
 
 select * from finish();
 rollback;
