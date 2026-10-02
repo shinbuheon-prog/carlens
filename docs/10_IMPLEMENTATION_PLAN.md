@@ -219,7 +219,7 @@
 |---|---|---|---|---|---|---|
 | T-E1 | 실험 결정 기록 + 데이터(cars.json 8행, trims_preview.json BMW 13·벤츠 9행) | CC | docs/00 D-38~D-41, experiments/event-1007/data/*.json | 가격은 D-41 공식 가격표 값만, 이미지 null | — | done |
 | T-E2 | 참조 구현(단일 HTML, 빌드 없음) + Playwright 스크린샷·동작 테스트 | CC | experiments/event-1007/reference/ | 1280·390에서 가로 스크롤 없음, 칩 필터·보고 싶어요 테스트 통과, 서버 전송 없음 | T-E1 | done |
-| T-E3 | Lovable 프롬프트 팩(첫 프롬프트, 후속 5, 대체 2, 2시간 진행표, 선택 백엔드 안) | CC | experiments/event-1007/lovable/*.md | D-27·D-40 규칙 반영(운영 Supabase 미공유, service-role 미사용) | T-E1 | done (r2: 참조 화면 전 섹션 + 목업 비교 5라운드, Playwright 19/19 / r3: D-44~D-47 반영, 카드 10개, 참고 의견·이미지 렌더링, Playwright 22/22 / r4: D-48·D-49 반영, 한글 표기, 외부 URL 이미지 차단, 동률 출처 N 제외, Playwright 24/24 / r5: D-50 초안 흐름(validate:reviews, set-checked), 초안 실데이터 화면 점검 3라운드, Playwright 32/32 / r7: D-52 audit-url 블랙박스 검사기(reference FAIL 0, FIXTURE 3종 FAIL), build-lovable-bundle(--split), Playwright 47/47 / r8: D-53 백업 단일 HTML(build-backup), 선택 백엔드 SQL(정적 검사 통과, 실행 확인 미실행), event_day_kit, Playwright 55/55 / r9: "보고 싶어요"·서버 집계 범위(coming_soon만) 문서 명시, 집계 slug 일치 단언 추가, Playwright 56/56) |
+| T-E3 | Lovable 프롬프트 팩(첫 프롬프트, 후속 5, 대체 2, 2시간 진행표, 선택 백엔드 안) | CC | experiments/event-1007/lovable/*.md | D-27·D-40 규칙 반영(운영 Supabase 미공유, service-role 미사용) | T-E1 | done (r2: 참조 화면 전 섹션 + 목업 비교 5라운드, Playwright 19/19 / r3: D-44~D-47 반영, 카드 10개, 참고 의견·이미지 렌더링, Playwright 22/22 / r4: D-48·D-49 반영, 한글 표기, 외부 URL 이미지 차단, 동률 출처 N 제외, Playwright 24/24 / r5: D-50 초안 흐름(validate:reviews, set-checked), 초안 실데이터 화면 점검 3라운드, Playwright 32/32 / r7: D-52 audit-url 블랙박스 검사기(reference FAIL 0, FIXTURE 3종 FAIL), build-lovable-bundle(--split), Playwright 47/47 / r8: D-53 백업 단일 HTML(build-backup), 선택 백엔드 SQL(정적 검사 통과, 실행 확인 미실행), event_day_kit, Playwright 55/55 / r9: "보고 싶어요"·서버 집계 범위(coming_soon만) 문서 명시, 집계 slug 일치 단언 추가, Playwright 56/56 / r10: D-54~D-58 사진 6장(human_checked:false)·근거 경로 패널·source_country·가격 사다리·카드뉴스·시연 섹션, 후기 대조 전 audit FAIL, Playwright 73/73) |
 | T-E4 | 리허설 1회(프롬프트 팩으로 2시간 안에 구현·배포 가능한지) | H | timeline_2h.md 리허설 기록 표 | 막힌 점 기록 | T-E3 | hold (사람 리허설 대기) |
 | T-E5 | 10/07 Bloom x Lovable 행사 구현·배포 | H | Lovable 공개 URL | D-40 위반 0(가짜 후기·AI 차량 이미지·광고 미표기 없음) | T-E4 | hold (10/07 행사 대기) |
 
@@ -262,6 +262,7 @@
 | 2026-10-02 | E-track r7 | 00에 D-52 추가, audit-url.mjs·build-lovable-bundle.mjs와 data/audit_allowed_hosts.json·audit_rules.json 추가, T-E3 결과 갱신 | Lovable 결과물은 참조 화면과 DOM이 달라 기존 단언을 쓸 수 없으므로, DOM에 의존하지 않는 검사로 공개 조건(FAIL 0)을 정함 |
 | 2026-10-02 | E-track r8 | 00에 D-53 추가, build-backup.mjs·optional_backend.sql·check-optional-backend.mjs·event_day_kit.md 추가, first_prompt source_type 주석을 D-51 값으로 수정, T-E3 결과 갱신 | Lovable 배포 실패·크레딧 소진에 대비한 대체 경로와, 리허설 2차의 선택적 신호 수집을 비밀 없이 준비 |
 | 2026-10-02 | E-track r9 | first_prompt·optional_backend.md에 "보고 싶어요"·서버 집계 범위(coming_soon 8개, consensus_ready 2개는 버튼 없음) 한 줄 추가, 집계 slug와 cars.json coming_soon 일치 테스트 추가, T-E3 결과 갱신 | 서버 집계 대상과 화면 버튼 범위를 문서와 테스트로 고정 |
+| 2026-10-02 | E-track r10 | 00에 D-54~D-58 추가, 사진·근거 경로 패널·출처 국가·영상 click-to-load·가격 사다리·카드뉴스 생성기·시연 섹션, audit-url 검사 추가(사진 표기·미확인 사진·영상 선요청·카드뉴스 배지·후기 대조 전), T-E3 결과 갱신 | 영업 시연 품질을 올리되 출처 추적과 공개 전 차단 규칙을 데이터와 검사로 유지 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 

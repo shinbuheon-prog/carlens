@@ -51,5 +51,16 @@ source_type은 blog, youtube, community, article, survey 중 하나여야 한다
 ## Lovable 배포 실패 시 대체 호스팅 (D-53)
 `node scripts/build-backup.mjs`는 `data/*.json`을 참조 화면에 넣은 뒤(embed-data) `reference/index.html`을 단일 HTML `dist/carlens-single.html`로 만든다. `dist/`는 .gitignore 대상이라 커밋되지 않는다. 행사 전용 주소는 환경변수 `EVENT_EMAIL`, 보유 기간·베타 종료일 자리 `[결정 필요]`는 `BETA_END`로 넣는다. 예: `EVENT_EMAIL=… BETA_END="2026년 ○월 ○일 베타 종료 시" node scripts/build-backup.mjs`. 주소는 출력에 가려서만 표시된다. 둘 중 빠진 값이 있으면 "자리표시자 남음" 경고만 내고 파일은 만든다. 만든 뒤 audit-url을 로컬 모드로 자동 실행하며, FAIL이 있거나 첫 로드 외부 요청이 0건이 아니면 종료 코드 1이고 파일 이름을 `carlens-single.audit-failed.html`로 바꿔 올리지 못하게 한다. 통과한 파일은 사용자가 정적 호스팅(예: Netlify Drop, Cloudflare Pages의 파일 직접 업로드 같은 파일 업로드형 무료 호스팅. 서비스 이름은 예시일 뿐이며 현재 사용 가능 여부와 조건은 확인되지 않았다)에 직접 올린다. 호스팅 서비스의 계정·키·토큰은 저장소에 두지 않고, 이 스크립트도 업로드하지 않는다.
 
+r10부터 사람이 확인한 후기가 없는 차종이 있으면 화면에 "예시 · 원문 대조 전" 배지가 뜨고 audit-url이 FAIL을 내므로(D-56), 후기 대조 전에는 백업 파일도 만들어지지 않는다(`*.audit-failed.html`). `human_checked:true` 사진은 파일 안에 data URI로 들어가 단일 HTML이 유지된다.
+
+## 사진 (D-54)
+`reference/assets/`의 WebP 6장은 Wikimedia Commons 파일 페이지에서 라이선스(CC BY-SA 4.0)·작성자·원본 URL을 확인해 1600px 이하로 줄인 것이다. `data/images.json`에는 모두 `human_checked:false`로 적혀 있어 화면에 나오지 않는다. 사용자가 사진과 표기(작성자·라이선스·출처·수정 내용)를 확인한 행만 `true`로 바꾸고 `node scripts/embed-data.mjs`를 실행한다. CC BY-SA 사진은 화면에 작성자·라이선스·출처 링크·수정 내용이 함께 표시된다.
+
+## 카드뉴스 (D-57)
+`node scripts/build-cardnews.mjs`는 `dist/cardnews/`에 1080×1350 PNG 5장(표지 / BMW 공통 / BMW 엇갈림 / 벤츠 / 가격 사다리+링크)을 만든다. 확인된 후기(reviews.json `human_checked:true`)가 없으면 초안을 쓰되 모든 장에 "예시 · 원문 대조 전" 배지를 넣고 파일명에 `DO-NOT-PUBLISH`를 붙인다(공유 금지). 문구는 항목 이름과 개수로만 만들고 후기 문장을 옮기지 않는다. 마지막 장의 링크는 `CARLENS_URL=https://… node scripts/build-cardnews.mjs`로만 넣고, 값은 저장소에 두지 않는다. 생성 뒤 `audit-url --cardnews`가 배지·출처 개수·금지어·외부 요청을 검사하며 FAIL이면 종료 코드 1이다.
+
+## 영상 (D-55)
+영상은 `data/verified_sources.json`에 사용자가 넣은 YouTube 출처만 쓴다(embed-data가 `videos-data`로 넣음). 썸네일은 저장하지 않고 제목 카드로 보여 주며, "▶ 영상 불러오기"를 누른 뒤에만 youtube-nocookie를 불러온다. 목록이 비어 있으면 "영상 준비중"이다.
+
 ## 실데이터 미리보기 스크린샷: 초안 데이터, 원문 대조 전, 공개 금지
 `reference/screens/realdata-draft-unverified-DO-NOT-PUBLISH-*.png`는 초안 45행을 임시 사본에서 모두 확인된 것으로 가정해 렌더링한 화면이다. **초안 데이터, 원문 대조 전, 공개 금지.** 화면 깨짐 점검용으로만 쓴다. 저장소의 `data/reviews.json`은 비어 있다.

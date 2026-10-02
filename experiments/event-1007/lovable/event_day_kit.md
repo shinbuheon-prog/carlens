@@ -57,6 +57,7 @@ BMW 5시리즈와 벤츠 E클래스의 시승후기를 공통 평가와 엇갈�
 - [ ] Lovable 크레딧 잔량 확인(남은 수정 요청을 할 수 있는지)
 - [ ] 백업 파일 `experiments/event-1007/dist/carlens-single.html`이 있고 `build-backup` 결과가 FAIL 0
 - [ ] 소개 글·포스트 초안의 `[공개 URL]`, `[예시 데이터]` 줄 처리
+- [ ] 카드뉴스는 `DO-NOT-PUBLISH`가 붙지 않은 파일만 공유(D-57). 사진은 사용자가 확인해 `human_checked:true`로 바꾼 것만 화면에 나옴(D-54)
 
 ### 직전 T-10분
 - [ ] 공개 URL을 휴대폰과 노트북에서 한 번씩 열어 봄

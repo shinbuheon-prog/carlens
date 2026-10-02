@@ -21,7 +21,7 @@
    - 금액대 매칭은 price_band 값("1억 미만","1억~2억","2억 이상"), 차체는 body 배열 포함, 전기·하이브리드는 fuel 배열에 phev·electric·hybrid가 있는 차. fuel이 null인 차는 연료 필터에서 제외(D-47).
    - "N개 차종" 표시, 0개면 "조건에 맞는 차종이 없습니다. 다른 금액대를 고르거나 필터를 초기화해 보세요." 상자.
    - 카드 10개(차종 하나당 카드 하나, 합치지 마. D-46). 4열, 1000px 이하 2열.
-     위쪽 110px 칸: IMAGES에 그 차의 human_checked=true 사진이 있고 image_url이 프로젝트 안 파일(상대경로 또는 data:image)이면 그 사진(loading=lazy)과 카드 안에 "사진: 작성자 · 라이선스 · 출처(링크)" 표기, 없으면 회색 그라데이션 칸에 "이미지 영역 (라이선스 확인)" 글자만.
+     위쪽 110px 칸: IMAGES에 그 차의 human_checked=true 사진이 있고 image_url이 프로젝트 안 파일(상대경로 또는 data:image)이면 그 사진(loading=lazy)과 카드 안에 "사진: 작성자 · 라이선스 · 출처(링크)" 표기, 없으면 coming_soon 차는 스펙 카드(차종명, "차체 SUV/세단", "연료 …"(null이면 "확인 전"), 노란 "준비중" 배지)로, consensus_ready 차는 "사진 확인 대기 (작성자·라이선스 표기 후 공개)" 글자만. 사진에는 항상 작성자·라이선스·출처 링크와 changes(예: "수정: 1600px로 축소, WebP 변환")를 붙여(D-54).
      모델명(+세대), "시작 트림 가격원부터"(준비 중 차는 "~", 가격 null이면 "가격표 수집 전").
      consensus_ready 차: 초록 배지 "합의 보기 가능" + 짧은 출처 "공식 가격표 · 2026.09 · VAT 포함"(벤츠는 "· 2026.09.10 · VAT 미확인", 전체 문구는 title 속성) + "합의 지도 보기" 링크(#consensus로 가며 해당 탭 선택).
      coming_soon 차: 노란 테두리 버튼 "보고 싶어요 · 0" ↔ "보고 싶어요 · 1 (눌렀어요)" 토글(aria-pressed). localStorage 키 "carlens.interest.v1"에 {slug:true}, 해제하면 키 삭제(멱등). 접근 오류여도 메모리로 동작. 서버로 보내지 마.
@@ -30,15 +30,19 @@
    - 안내 문구: "보고 싶어요"는 개인 식별 없이 차종별 익명 집계로만 쓰이며 합의 결과에 영향을 주지 않는다. 숫자와 목록은 이 브라우저에만 저장된다.
    - 접이식 <details> "내 구경 목록 (N)": 내가 누른 차 이름 목록, 없으면 "아직 누른 차가 없습니다."
 3) 합의 지도(#consensus): 탭 2개(BMW 5시리즈 G60 / 벤츠 E클래스 W214, role=tab, aria-selected, ←/→ 키로 이동).
-   - 미디어 칸: 그 차의 human_checked=true IMAGES(상대경로·data:image만)는 사진 + "사진: 작성자 · 라이선스 · 출처" 표기. image_url이 http(s):// 또는 //로 시작하면 human_checked여도 그리지 마(D-48). REVIEWS의 source_type="youtube" 행은 "▶ 영상 불러오기: 제목 — 채널" 버튼과 출처 링크만 두고, 누른 뒤에만 https://www.youtube-nocookie.com/embed/{id} iframe을 넣어(누르기 전 YouTube 요청 금지). 둘 다 없으면 "차종 이미지 · 영상 영역 / 라이선스가 확인된 사진 또는 유튜브 임베드만" 점선 상자.
+   - 미디어 칸: 그 차의 human_checked=true IMAGES(상대경로·data:image만)는 사진 + "사진: 작성자 · 라이선스 · 출처" 표기. 영상은 VIDEOS(사용자가 원문 대조한 유튜브만, 지금은 빈 배열)에서만: 썸네일 없이 제목·채널 텍스트 카드 + "▶ 영상 불러오기"(누른 뒤에만 youtube-nocookie iframe), 없으면 "영상 준비중" 카드(D-55). image_url이 http(s):// 또는 //로 시작하면 human_checked여도 그리지 마(D-48). iframe 주소는 https://www.youtube-nocookie.com/embed/{id}(누르기 전 YouTube 요청 금지). 둘 다 없으면 "차종 이미지 · 영상 영역 / 라이선스가 확인된 사진 또는 유튜브 임베드만" 점선 상자.
    - 카드 3칸: 공통 특장점(초록) / 공통 아쉬운 점(노랑) / 엇갈리는 평가(파랑). "이런 분께 맞음" 칸은 판정 규칙이 정해질 때까지 데이터가 있어도 만들지 마(D-44).
    - REVIEWS 규칙: human_checked=true 행만 사용(false는 어디에도 표시 금지). dimension은 [RIDE, HANDLING, NVH, POWERTRAIN, EFFICIENCY, INTERIOR_QUALITY, INFOTAINMENT, SECOND_ROW, CARGO, VALUE, AS_NETWORK, RESIDUAL, PROMOTION_VOLATILITY, KR_OPTION_FIT] 중 하나만(그 외 무시). 화면에는 LABELS의 한글 표기를 쓰고(코드값은 title 속성에), 저장·비교는 코드값으로 해(D-49). LABELS에 없는 값은 만들지 말고 코드값을 그대로 보여 줘. 출처 1개 × dimension 1개 = 1표(같은 출처의 여러 행은 다수결). 같은 출처×dimension이 긍정·부정 동률이면 N·M 집계에서 모두 빼(동률만 낸 출처는 N에도 넣지 마, D-44). N = 표가 하나라도 있는 서로 다른 source_url 수.
      dimension에 positive 표만 있으면 특장점, negative만 있으면 아쉬운 점. M = 그 dimension의 서로 다른 출처 수. M ≥ 3(MIN_REVIEWS_FOR_DISPLAY)이면 "공통"으로 "출처 N개 중 M개"와 M/N 비율 막대, 각 출처의 한 줄 요약과 원문 링크. M < 3이면 "참고 의견 (출처 3개 미만)" 소제목 아래에 "참고 의견(출처 M개)"로 따로 표시. 공통이 하나도 없으면 "출처 3개 이상이 같은 평가를 한 항목이 아직 없습니다."
      positive와 negative가 서로 다른 출처에서 모두 있으면 엇갈리는 평가에 "좋다 출처 a개 · 아쉽다 출처 b개 (전체 N개)".
      각 출처 줄은 한 줄 요약을 먼저 쓰고 그 아래 "출처: 제목(링크) · 작성자". 엇갈리는 평가는 제목 바로 아래에 "좋다 출처 a개 · 아쉽다 출처 b개 (전체 N개)"를 두고, 각 줄 앞에 초록 "좋다" / 노랑 "아쉽다" 배지.
+     각 항목 아래 "근거 경로 보기" 버튼(44px 이상): 누르면 지도 아래 패널에 그 항목의 출처마다 4칸 "주장(좋다/아쉽다 + 한 줄 요약) → 출처(제목 · 작성자 · source_type · source_country가 있으면 국내/해외 배지) → 원문 링크 → 확인 상태(human_checked면 "원문 대조 후 (사람 확인 · retrieved_at)")", 닫기 버튼. REVIEWS에서만 만든다. 메타 줄에 source_country가 있는 출처만 세어 "국내 a · 해외 b"(값이 없는 출처는 "국가 미기재 c", 추측 금지, D-56).
+     좋다/아쉽다 막대는 #199e70 / #c98500이고 색만 쓰지 말고 "좋다 a · 아쉽다 b" 숫자 라벨을 함께 써.
+     어느 차라도 사람이 확인한 후기가 없으면 탭 위에 노란 점선 배지 "예시 · 원문 대조 전 — 차종명: 사람이 원문과 대조한 후기가 아직 없습니다. 공개 전에 대조가 필요합니다."(이 배지가 보이면 공개 검사에서 FAIL).
      그 차에 사람이 확인한 후기가 하나도 없으면(샘플 모드) 각 칸에 노란 "샘플" 배지 + "(한 줄 요약 자리)" + "출처 ○개 중 ○개 · 출처 링크 자리" + 빈 막대. 후기가 있는데 그 칸에 해당 항목만 없으면 "사람이 확인한 후기 중 이 칸에 해당하는 항목이 없습니다."(샘플 배지 없음). 리뷰처럼 보이는 문장을 지어내지 마.
-4) 한국 트림 · 공식 가격(#trims): "가격표 기준월: 2026년 9월". 연료 칩 [전체][가솔린][디젤][PHEV] + "가격 낮은 순" 토글. 두 차 표를 나란히(820px 이하 1열): 트림 / 연료 / 구동 / 가격(원). 560px 이하에서 연료·구동 열 숨김. 표 아래 각 차 price_source_note. 전체 주석: 옵션·등록비 제외 · 사전 예고 없이 변경될 수 있음 · 벤츠 가격표는 VAT 표기가 없어 VAT 여부 미확인 · 연료·구동은 공식 사양 확인 전 임시 표기.
+4) 한국 트림 · 공식 가격(#trims): "가격표 기준월: 2026년 9월". 표 위에 TRIMS로 그린 SVG 가격 사다리: 차종별 가격 낮은 순 가로 막대, BMW #3987e5, 벤츠 #d95926 + 사선 무늬, 막대 끝에 백만원 값(소수 1자리), x축 하나(0부터 20 단위, 이중 축 금지), 범례 상시("BMW 5시리즈 (VAT 포함)", "벤츠 E클래스 (VAT 여부 미확인)"), 아래 "막대 길이는 가격만 나타내며 평가가 아닙니다. 단위: 백만원. 벤츠는 VAT 여부 미확인이므로 그대로 비교하지 마세요." 라이트/다크 배경 모두 읽히게 CSS 변수로 색을 둬. 연료 칩 [전체][가솔린][디젤][PHEV] + "가격 낮은 순" 토글. 두 차 표를 나란히(820px 이하 1열): 트림 / 연료 / 구동 / 가격(원). 560px 이하에서 연료·구동 열 숨김. 표 아래 각 차 price_source_note. 전체 주석: 옵션·등록비 제외 · 사전 예고 없이 변경될 수 있음 · 벤츠 가격표는 VAT 표기가 없어 VAT 여부 미확인 · 연료·구동은 공식 사양 확인 전 임시 표기.
 5) 이렇게 만듭니다: 4단계 카드 1 수집 / 2 구조화 / 3 사람 확인 / 4 게시·갱신(출처 하나는 항목당 한 표, 총점 없음).
+5-1) 이 화면은 이렇게 만들어집니다(#demo, 사업자·딜러용): 화살표로 이은 단계 그림 출처 → 주장 → 근거 → 한국 트림 → 합의(각 한 줄 설명). 건수·전환율 등 숫자 문구 금지(D-58). 문의는 #join의 mailto 버튼으로만.
 6) 함께하기(#join): 카드 3개.
    (a) #notify 새 후기 알림: <label>이메일</label> 입력, 동의 상자("수집 항목: 이메일 · 이용 목적: 알림 발송 · 수집 주체: carlens 베타 운영자(개인 명의) · 연락처: [행사 전용 이메일 — 화면에서 입력] · 보유 기간: [결정 필요] (베타 종료 시 또는 수신 거부 시 즉시 파기) · 동의하지 않으면 신청할 수 없지만 합의·구경 화면은 그대로 이용할 수 있습니다" + "개인정보 안내 전문" #privacy 링크), "개인정보 수집·이용에 동의합니다" 체크박스, "알림 신청" 버튼. 제출 시 형식·동의만 검사하고 "리허설 화면입니다. 서버로 전송되지 않았습니다."만 표시. 카드 아래: 실제 수집은 외부 폼 링크(EVENT_FORM_URL_PLACEHOLDER) 또는 운영과 분리된 새 Supabase 프로젝트로만.
    (b) 딜러·메이커 문의: 입력칸 없음. "메일로 문의" 버튼 = mailto:EVENT_EMAIL_PLACEHOLDER?subject=[carlens] 딜러·메이커 문의(URL 인코딩). 안내: 받은 메일 주소는 문의 응대에만 · 수집 주체 carlens 베타 운영자(개인 명의) · 보유 기간 [결정 필요].
@@ -94,6 +98,10 @@ REVIEWS = []
 // 한 행: {"car_slug","claim_summary_ko"(원문 복사 없이 한 줄 요약),"dimension","stance":"positive|negative","source_url","source_type":"blog|youtube|community|article|survey","source_title","source_author","published_at","retrieved_at","human_checked":true|false}
 
 IMAGES = []
+// 지금은 사람이 확인한 사진이 없어 빈 배열(사진 6장은 human_checked:false로 data/images.json에만 있음, D-54).
+
+VIDEOS = []
+// 한 행(D-55): {"car_slug","url","video_id","title","channel"} — data/verified_sources.json의 유튜브만. 비어 있으면 "영상 준비중".
 // 한 행(D-45): {"car_slug","image_url","license","author","source_page_url","retrieved_at","human_checked":true|false}
 // D-48: 재배포를 허용하는 라이선스의 이미지만, 파일은 Lovable 에셋으로 직접 올리고 그 경로를 image_url에 쓴다. 외부 URL은 넣지 않는다. 라이선스가 불명확하면 넣지 않는다.
 
