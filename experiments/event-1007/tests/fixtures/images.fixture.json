@@ -16,5 +16,23 @@
     "source_page_url": "https://fixture.invalid/photo-2",
     "retrieved_at": "2026-10-02",
     "human_checked": false
+  },
+  {
+    "car_slug": "benz-e-w214",
+    "image_url": "https://fixture.invalid/photo-3.jpg",
+    "license": "FIXTURE-LICENSE",
+    "author": "FIXTURE 사진가 3(외부 URL)",
+    "source_page_url": "https://fixture.invalid/photo-3",
+    "retrieved_at": "2026-10-02",
+    "human_checked": true
+  },
+  {
+    "car_slug": "benz-e-w214",
+    "image_url": "//fixture.invalid/photo-4.jpg",
+    "license": "FIXTURE-LICENSE",
+    "author": "FIXTURE 사진가 4(프로토콜 생략 URL)",
+    "source_page_url": "https://fixture.invalid/photo-4",
+    "retrieved_at": "2026-10-02",
+    "human_checked": true
   }
 ]
