@@ -90,7 +90,7 @@ TRIMS =
 
 REVIEWS = []
 // 후기 데이터는 사용자가 reviews.json 내용을 붙여넣을 때만 채운다. 비어 있으면 샘플 모드(D-50).
-// 한 행: {"car_slug","claim_summary_ko"(원문 복사 없이 한 줄 요약),"dimension","stance":"positive|negative","source_url","source_type":"blog|youtube","source_title","source_author","published_at","retrieved_at","human_checked":true|false}
+// 한 행: {"car_slug","claim_summary_ko"(원문 복사 없이 한 줄 요약),"dimension","stance":"positive|negative","source_url","source_type":"blog|youtube|community|article|survey","source_title","source_author","published_at","retrieved_at","human_checked":true|false}
 
 IMAGES = []
 // 한 행(D-45): {"car_slug","image_url","license","author","source_page_url","retrieved_at","human_checked":true|false}
