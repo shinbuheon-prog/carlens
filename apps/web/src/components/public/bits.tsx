@@ -48,6 +48,7 @@ export function Disclosure({ sources }: { sources: number }) {
     <footer className="mt-10 border-t pt-4 text-xs text-neutral-600">
       <p>{sources}개 출처를 AI가 구조화하고 운영자가 검수했습니다. 이 값은 객관적 성능 점수가 아니라 출처 의견을 정규화한 편집 지표입니다.</p>
       <p className="mt-1">차량 사이의 우열은 매기지 않습니다. 원문은 각 출처 링크에서 확인하세요.</p>
+      <p className="mt-1"><a className="underline" href="/privacy">개인정보·쿠키 안내</a></p>
     </footer>
   );
 }

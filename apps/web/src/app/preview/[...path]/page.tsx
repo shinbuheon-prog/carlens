@@ -22,13 +22,13 @@ export default async function PreviewPage({ params, searchParams }: P) {
   if (content.page_type === 'COMPARE') {
     const slugs = parsePair(path[1] ?? '');
     if (!slugs) notFound();
-    body = <CompareBody db={db} v={PREVIEW_VIEWS} content={content} slugs={slugs} />;
+    body = <CompareBody db={db} v={PREVIEW_VIEWS} content={content} slugs={slugs} preview />;
   } else {
     const [hub] = await hubsByGeneration(db, PREVIEW_VIEWS, content.generation_slugs);
     if (!hub) notFound();
     body = content.page_type === 'GLOBAL_REVIEWS'
-      ? <GlobalBody db={db} v={PREVIEW_VIEWS} content={content} hub={hub} />
-      : <HubBody db={db} v={PREVIEW_VIEWS} content={content} hub={hub} />;
+      ? <GlobalBody db={db} v={PREVIEW_VIEWS} content={content} hub={hub} preview />
+      : <HubBody db={db} v={PREVIEW_VIEWS} content={content} hub={hub} preview />;
   }
   return (
     <main className="mx-auto max-w-5xl p-4 sm:p-6">
