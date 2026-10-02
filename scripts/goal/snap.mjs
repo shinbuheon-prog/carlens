@@ -25,7 +25,10 @@ const goal = JSON.parse(readFileSync(path.join(ROOT, 'goal', 'goal.json'), 'utf8
 const session = goal.sessions.find((s) => s.id === sessionId);
 if (!session) { console.error(`unknown session ${sessionId}`); process.exit(1); }
 const WIDTHS = [1280, 390];
-const slug = (r) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '_'));
+// --extra adds routes that need an id known only at run time, e.g. --extra "/admin/claims?review=<uuid>"
+const extra = args.flatMap((a, i) => (a === '--extra' && args[i + 1] ? [args[i + 1]] : []));
+const routes = [...session.routes, ...extra];
+const slug = (r) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/[?=].*$/, '').replace(/[^a-z0-9]+/gi, '_') + (r.includes('?') ? '_detail' : ''));
 const outDir = path.join(ROOT, 'docs', 'screens', sessionId);
 mkdirSync(outDir, { recursive: true });
 
@@ -58,7 +61,7 @@ try {
       }));
     }
     const page = await ctx.newPage();
-    for (const r of session.routes) {
+    for (const r of routes) {
       let status = 0;
       try {
         const resp = await page.goto(base + r, { waitUntil: 'networkidle', timeout: 60000 });
@@ -79,7 +82,7 @@ try {
 // README with a before/after table (only images that exist)
 const files = new Set(readdirSync(outDir));
 const rows = [];
-for (const r of session.routes) for (const w of WIDTHS) {
+for (const r of routes) for (const w of WIDTHS) {
   const b = `before-${slug(r)}-${w}.png`;
   const a = `after-${slug(r)}-${w}.png`;
   rows.push(`| \`${r}\` ${w}px | ${files.has(b) ? `![before](${b})` : '—'} | ${files.has(a) ? `![after](${a})` : '—'} |`);

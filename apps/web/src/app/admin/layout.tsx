@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 const NAV = [
   { href: '/admin/sources', label: 'Source Inbox' },
-  { href: '/admin/claims', label: 'Claim Review', soon: 'S4' },
+  { href: '/admin/claims', label: 'Claim Review' },
   { href: '/admin/vehicles/g60', label: 'Fact Check', soon: 'S5' },
   { href: '/admin/mappings', label: 'Trim Mapping', soon: 'S5' },
   { href: '/admin/consensus/g60', label: 'Consensus', soon: 'S6' },

@@ -1,0 +1,68 @@
+{
+  "_note": "SYNTHETIC fixed LLM responses for tests (Session 4). One entry per tests/fixtures/synthetic/*.md. Paraphrases describe the synthetic texts only; no real review is summarized.",
+  "synthetic_en_g60_us_540i": {
+    "entity": { "brand": "BMW", "model": "5 Series", "generation_code": "G60", "reviewed_trim": "540i xDrive", "market_code": "US", "confidence": 0.95, "evidence": "synthetic test review of the BMW 5 Series (G60) 540i xDrive" },
+    "extract": {
+      "review": { "generation_candidate": { "brand": "BMW", "model": "5 Series", "code": "G60" }, "reviewed_trim_candidate": "540i xDrive", "market_code": "US", "summary": "SYNTHETIC: 가상 리뷰어가 540i xDrive의 승차감과 동력 성능을 좋게, 공조 메뉴를 아쉽게 평가한 테스트 리뷰", "test_conditions": { "drivetrain": "AWD", "suspension": "adaptive" } },
+      "claims": [
+        { "dimension": "RIDE", "polarity": "POS", "intensity": 3, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 어댑티브 서스펜션의 승차감이 거친 노면에서도 차분하다고 평가한다.", "original_excerpt": "The ride on the optional adaptive suspension is composed over broken pavement", "trim_dependent": true, "confidence": 0.9, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "2" } },
+        { "dimension": "HANDLING", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 조향이 정확하지만 가볍고, 경쾌하다고까지는 하지 않는다.", "original_excerpt": "Steering is accurate but light", "trim_dependent": false, "confidence": 0.8, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "3" } },
+        { "dimension": "NVH", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 고속에서 실내가 조용하지만 거친 콘크리트 노면에서는 타이어 소음이 들린다고 평가한다.", "original_excerpt": "At highway speed the cabin is quiet, although some tyre roar comes through", "trim_dependent": true, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "4" } },
+        { "dimension": "POWERTRAIN", "polarity": "POS", "intensity": 3, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 직렬 6기통 엔진이 부드럽고 강하며 변속이 빠르다고 평가한다.", "original_excerpt": "The inline-six is smooth and strong in every gear", "trim_dependent": true, "confidence": 0.9, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "5" } },
+        { "dimension": "INTERIOR_QUALITY", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 도어와 대시보드 소재는 고급스럽지만 센터콘솔 주변 유광 트림은 아쉽다고 평가한다.", "original_excerpt": "Interior materials on the doors and dashboard feel expensive", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "6" } },
+        { "dimension": "INFOTAINMENT", "polarity": "NEG", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 화면은 선명하고 빠르지만 공조 기능이 메뉴 깊이 들어 있어 주의를 뺏는다고 평가한다.", "original_excerpt": "several climate functions are buried in menus", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "7" } },
+        { "dimension": "SECOND_ROW", "polarity": "POS", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 뒷좌석이 성인에게 넉넉하다고 평가한다.", "original_excerpt": "Rear-seat space is generous for adults", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "8" } },
+        { "dimension": "CARGO", "polarity": "NEU", "intensity": 1, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 트렁크가 동급 최고는 아니고 충분한 수준이라고 평가한다.", "original_excerpt": "the boot is described as adequate rather than class-leading", "trim_dependent": false, "confidence": 0.8, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "8" } },
+        { "dimension": "HANDLING", "polarity": "POS", "intensity": 2, "claim_type": "COMPARISON", "paraphrase_ko": "리뷰어는 벤츠 E클래스와 비교해 이 차가 방향 전환에 더 적극적이라고 평가한다.", "original_excerpt": "the BMW feels more eager to change direction", "trim_dependent": false, "confidence": 0.8, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "9" } }
+      ]
+    }
+  },
+  "synthetic_en_w214_us_e450": {
+    "entity": { "brand": "Mercedes-Benz", "model": "E-Class", "generation_code": "W214", "reviewed_trim": "E 450 4MATIC", "market_code": "US", "confidence": 0.95, "evidence": "synthetic test review of the Mercedes-Benz E-Class (W214) E 450 4MATIC" },
+    "extract": {
+      "review": { "generation_candidate": { "brand": "Mercedes-Benz", "model": "E-Class", "code": "W214" }, "reviewed_trim_candidate": "E 450 4MATIC", "market_code": "US", "summary": "SYNTHETIC: 가상 리뷰어가 E 450 4MATIC의 정숙성과 좌석을 좋게, 스티어링 휠 터치 버튼을 아쉽게 평가한 테스트 리뷰", "test_conditions": { "drivetrain": "AWD" } },
+      "claims": [
+        { "dimension": "RIDE", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 고속도로 승차감이 부드럽지만 긴 요철에서 출렁임이 있다고 평가한다.", "original_excerpt": "The ride is soft and calm on the highway", "trim_dependent": true, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "2" } },
+        { "dimension": "HANDLING", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 핸들링이 안정적이지만 조향 피드백이 적다고 평가한다.", "original_excerpt": "the steering offers little feedback", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "3" } },
+        { "dimension": "NVH", "polarity": "POS", "intensity": 3, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 바람과 노면 소음이 잘 억제되어 실내가 매우 조용하다고 평가한다.", "original_excerpt": "Wind and road noise are very well suppressed", "trim_dependent": false, "confidence": 0.9, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "4" } },
+        { "dimension": "POWERTRAIN", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 엔진이 부드럽지만 급가속 요청 시 반응이 조금 늦다고 평가한다.", "original_excerpt": "a slight delay when asking for a quick kickdown", "trim_dependent": true, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "5" } },
+        { "dimension": "INTERIOR_QUALITY", "polarity": "POS", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 실내 디자인과 장거리 좌석 편안함을 좋게 평가한다.", "original_excerpt": "the reviewer praises the seat comfort on long trips", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "6" } },
+        { "dimension": "INFOTAINMENT", "polarity": "NEG", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 스티어링 휠 터치 버튼이 실수로 눌리기 쉽다고 지적한다.", "original_excerpt": "touch-sensitive steering-wheel controls easy to trigger by accident", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "7" } },
+        { "dimension": "SECOND_ROW", "polarity": "NEU", "intensity": 1, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 뒷좌석 다리 공간이 무난하지만 특별하지는 않다고 평가한다.", "original_excerpt": "Rear legroom is described as fine but not exceptional", "trim_dependent": false, "confidence": 0.8, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "8" } },
+        { "dimension": "RIDE", "polarity": "POS", "intensity": 2, "claim_type": "COMPARISON", "paraphrase_ko": "리뷰어는 BMW 5시리즈와 비교해 이 차가 민첩성보다 편안함을 앞세운다고 평가한다.", "original_excerpt": "the E-Class prioritises comfort over agility", "trim_dependent": false, "confidence": 0.8, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "9" } }
+      ]
+    }
+  },
+  "synthetic_ko_g60_kr_520i": {
+    "entity": { "brand": "BMW", "model": "5 Series", "generation_code": "G60", "reviewed_trim": "520i", "market_code": "KR", "confidence": 0.95, "evidence": "BMW 5시리즈(G60) 520i 가상 리뷰" },
+    "extract": {
+      "review": { "generation_candidate": { "brand": "BMW", "model": "5 Series", "code": "G60" }, "reviewed_trim_candidate": "520i", "market_code": "KR", "summary": "SYNTHETIC: 가상 리뷰어가 520i의 코너링을 좋게, 저속 승차감과 음성 인식을 아쉽게 평가한 테스트 리뷰", "test_conditions": { "drivetrain": "RWD" } },
+      "claims": [
+        { "dimension": "RIDE", "polarity": "NEG", "intensity": 1, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 시내 저속에서 승차감이 다소 단단하다고 평가한다.", "original_excerpt": "시내 저속 구간에서 승차감이 다소 단단하게 느껴진다", "trim_dependent": true, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "2" } },
+        { "dimension": "HANDLING", "polarity": "POS", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 코너에서 차체 움직임이 잘 억제되어 운전이 즐겁다고 평가한다.", "original_excerpt": "코너에서 차체 움직임이 잘 억제되어 운전 재미가 있다", "trim_dependent": false, "confidence": 0.9, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "3" } },
+        { "dimension": "NVH", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 풍절음은 적지만 뒷좌석에서 노면 소음이 들린다고 평가한다.", "original_excerpt": "노면 소음은 뒷좌석에서 들린다", "trim_dependent": true, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "4" } },
+        { "dimension": "POWERTRAIN", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 일상 주행 출력은 충분하지만 추월 가속 여유는 크지 않다고 평가한다.", "original_excerpt": "추월 가속에서는 여유가 크지 않다", "trim_dependent": true, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "5" } },
+        { "dimension": "INTERIOR_QUALITY", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 실내 마감이 대체로 고급스럽지만 일부 플라스틱 부품은 아쉽다고 평가한다.", "original_excerpt": "일부 플라스틱 부품은 아쉽다", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "6" } },
+        { "dimension": "INFOTAINMENT", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 국내 지도 안내는 정확하지만 음성 인식 반응이 느리다고 평가한다.", "original_excerpt": "음성 인식 반응이 느리다", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "7" } },
+        { "dimension": "EFFICIENCY", "polarity": "NEU", "intensity": 1, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 연비가 이 차급에서 무난하다고 평가한다.", "original_excerpt": "연비는 이 차급에서 무난한 수준", "trim_dependent": true, "confidence": 0.8, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "8" } },
+        { "dimension": "VALUE", "polarity": "NEG", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 가격 대비 기본 사양 구성이 아쉽다고 평가한다.", "original_excerpt": "가격 대비 기본 사양 구성이 아쉽다", "trim_dependent": true, "confidence": 0.8, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "9" } }
+      ]
+    }
+  },
+  "synthetic_ko_w214_kr_e200": {
+    "entity": { "brand": "Mercedes-Benz", "model": "E-Class", "generation_code": "W214", "reviewed_trim": "E 200 Exclusive", "market_code": "KR", "confidence": 0.95, "evidence": "메르세데스-벤츠 E클래스(W214) E 200 Exclusive 가상 리뷰" },
+    "extract": {
+      "review": { "generation_candidate": { "brand": "Mercedes-Benz", "model": "E-Class", "code": "W214" }, "reviewed_trim_candidate": "E 200 Exclusive", "market_code": "KR", "summary": "SYNTHETIC: 가상 리뷰어가 E 200의 승차감과 정숙성을 좋게, 고속 합류 시 힘과 메뉴 구조를 아쉽게 평가한 테스트 리뷰", "test_conditions": { "drivetrain": "RWD" } },
+      "claims": [
+        { "dimension": "RIDE", "polarity": "POS", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 승차감이 부드럽고 장거리 피로가 적다고 평가한다.", "original_excerpt": "승차감이 부드럽고 장거리에서 피로가 적다", "trim_dependent": false, "confidence": 0.9, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "2" } },
+        { "dimension": "HANDLING", "polarity": "NEU", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 핸들링이 안정적이지만 적극적인 주행에서 차체 기울어짐이 느껴진다고 평가한다.", "original_excerpt": "적극적인 주행에서는 차체 기울어짐이 느껴진다", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "3" } },
+        { "dimension": "NVH", "polarity": "POS", "intensity": 3, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 실내 정숙성이 뛰어나다고 평가한다.", "original_excerpt": "실내 정숙성이 뛰어나다", "trim_dependent": false, "confidence": 0.9, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "4" } },
+        { "dimension": "POWERTRAIN", "polarity": "NEG", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 파워트레인이 부드럽지만 고속 합류 때 힘이 부족하다고 평가한다.", "original_excerpt": "고속 합류 시 힘이 부족하다", "trim_dependent": true, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "5" } },
+        { "dimension": "INTERIOR_QUALITY", "polarity": "POS", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 실내 디자인과 앰비언트 조명이 매력적이라고 평가한다.", "original_excerpt": "실내 디자인과 앰비언트 조명은 매력적", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "6" } },
+        { "dimension": "INFOTAINMENT", "polarity": "NEG", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 인포테인먼트 화면은 화려하지만 메뉴 구조가 복잡하다고 지적한다.", "original_excerpt": "메뉴 구조가 복잡하다", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "7" } },
+        { "dimension": "SECOND_ROW", "polarity": "POS", "intensity": 2, "claim_type": "OPINION", "paraphrase_ko": "리뷰어는 뒷좌석이 성인에게 넉넉하다고 평가한다.", "original_excerpt": "뒷좌석 공간은 성인이 앉기에 넉넉하다", "trim_dependent": false, "confidence": 0.85, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "8" } },
+        { "dimension": "RIDE", "polarity": "POS", "intensity": 2, "claim_type": "COMPARISON", "paraphrase_ko": "리뷰어는 BMW 5시리즈와 비교해 이 차가 편안함에 더 무게를 둔다고 평가한다.", "original_excerpt": "E클래스가 편안함에 더 무게를 둔다", "trim_dependent": false, "confidence": 0.8, "evidence": { "locator_type": "PARAGRAPH", "locator_value": "9" } }
+      ]
+    }
+  }
+}

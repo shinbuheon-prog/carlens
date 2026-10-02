@@ -68,6 +68,7 @@ export function SourceActions({ row }: { row: SourceRow }) {
     const r = await post(url, body);
     setBusy(false);
     if (r.status >= 400) setMsg(`${r.json.error?.code ?? r.status}: ${r.json.error?.message ?? ''}`);
+    else if (r.json.status === 'NEEDS_HUMAN') setMsg(`사람 확인 필요: ${String(r.json.reason)}`);
     else if (r.json.status === 'FETCH_FAILED') setMsg(`수집 실패(${String(r.json.fetch_error)}). 아래에 본문을 붙여 넣어 MANUAL_TEXT로 넣을 수 있습니다.`);
     router.refresh();
   }
@@ -91,7 +92,8 @@ export function SourceActions({ row }: { row: SourceRow }) {
           <button disabled={busy} className={btn}>텍스트로 수집</button>
         </form>
       ) : null}
-      <button disabled title="Session 4에서 구현" className={btn}>Extract</button>
+      {row.status === 'INGESTED' ? <button disabled={busy} className={btn} onClick={() => void act(`/api/v1/admin/sources/${row.id}/extract`, {})}>Extract</button> : null}
+      {row.status === 'EXTRACTED' ? <a className="text-sm underline" href={`/admin/claims?source=${row.id}`}>claim 검수</a> : null}
       {msg ? <p role="status" className="max-w-72 text-xs text-red-700">{msg}</p> : null}
     </div>
   );

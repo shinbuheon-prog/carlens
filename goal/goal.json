@@ -29,13 +29,14 @@
       "id": "S4",
       "ticket": "04",
       "branch": "v1/s04-extractor",
-      "status": "todo",
+      "status": "done",
       "title": "추출 · Claim 검수",
       "routes": [
         "/admin/claims"
       ],
-      "human": [
-        "ANTHROPIC_API_KEY와 LLM_MODEL_EXTRACT를 .env.local에 넣기(실제 소스 1개 추출 확인용, T4.8)"
+      "human": [],
+      "pending_human": [
+        "T4.8 ANTHROPIC_API_KEY·LLM_MODEL_EXTRACT를 apps/web/.env.local에 넣고 실제 소스 1개 Extract → 수정률 메모"
       ]
     },
     {
