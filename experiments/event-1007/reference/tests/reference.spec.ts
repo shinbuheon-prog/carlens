@@ -91,12 +91,12 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
   test('"보고 싶어요" counts at most once per car per browser and survives reload', async ({ page }) => {
     await page.goto(pageUrl);
     const btn = page.locator('[data-interest="bmw-x5"]');
-    await expect(btn).toHaveText('보고 싶어요 · 0');
+    await expect(btn).toHaveText('보고 싶어요');
     await btn.click();
-    await expect(btn).toHaveText('보고 싶어요 · 1 (눌렀어요)');
+    await expect(btn).toHaveText('보고 싶어요 (눌렀어요)');
     await page.reload();
-    await expect(page.locator('[data-interest="bmw-x5"]')).toHaveText('보고 싶어요 · 1 (눌렀어요)');
-    await expect(page.locator('[data-interest="bmw-x7"]')).toHaveText('보고 싶어요 · 0');
+    await expect(page.locator('[data-interest="bmw-x5"]')).toHaveText('보고 싶어요 (눌렀어요)');
+    await expect(page.locator('[data-interest="bmw-x7"]')).toHaveText('보고 싶어요');
     expect(await page.evaluate(() => localStorage.getItem('carlens.interest.v1'))).toBe('{"bmw-x5":true}');
   });
 
@@ -110,7 +110,7 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     await expect(page.locator('#cards .car')).toHaveCount(10);
     const btn = page.locator('[data-interest="rx-500h"]');
     await btn.click();
-    await expect(btn).toHaveText('보고 싶어요 · 1 (눌렀어요)');
+    await expect(btn).toHaveText('보고 싶어요 (눌렀어요)');
     await expect(page.locator('#my-count')).toHaveText('1');
     expect(errors).toEqual([]);
   });
@@ -194,7 +194,7 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     await expect(page.locator('#my-items li[data-mine="bmw-x5"]')).toBeVisible();
     await btn.click();
     await expect(btn).toHaveAttribute('aria-pressed', 'false');
-    await expect(btn).toHaveText('보고 싶어요 · 0');
+    await expect(btn).toHaveText('보고 싶어요');
     await expect(page.locator('#my-count')).toHaveText('0');
     await expect(page.locator('#my-items li[data-empty]')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('carlens.interest.v1'))).toBe('{}');
@@ -325,8 +325,12 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     await page.goto(fixturePage(info.outputDir));
     const g60 = page.locator('#cards .car[data-slug="bmw-5-g60"]');
     await expect(g60.locator('img[data-image="bmw-5-g60"]')).toHaveCount(1);
-    await expect(g60).toContainText('사진: FIXTURE 사진가 1 · FIXTURE-LICENSE');
-    await expect(g60.locator('.credit a')).toHaveAttribute('href', 'https://fixture.invalid/photo-1');
+    // r11: the card keeps only a "사진 출처" link; author and license move to the detail panel
+    await expect(g60.locator('a.photo-src')).toHaveAttribute('href', 'https://fixture.invalid/photo-1');
+    await page.click('[data-open-detail="bmw-5-g60"]');
+    await expect(page.locator('#car-detail')).toContainText('사진: FIXTURE 사진가 1 · FIXTURE-LICENSE');
+    await expect(page.locator('#car-detail .credit a')).toHaveAttribute('href', 'https://fixture.invalid/photo-1');
+    await page.click('#car-detail button:has-text("닫기")');
     const w214 = page.locator('#cards .car[data-slug="benz-e-w214"]');
     await expect(w214.locator('img')).toHaveCount(0);
     await expect(page.locator('body')).not.toContainText('FIXTURE 사진가 2');
@@ -355,7 +359,7 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     await page.click('[data-interest="taycan"]');
     expect(JSON.parse((await page.evaluate(() => localStorage.getItem('carlens.interest.v1')))!)).toEqual({ xc90: true });
     await expect(page.locator('#my-count')).toHaveText('1');
-    await expect(page.locator('#cards .car[data-slug="taycan"]')).toContainText('연료 electric (일반 상식, 공식 확인 전)');
+    await expect(page.locator('#cards .car[data-slug="taycan"]')).toContainText('포르쉐 타이칸 · 세단 · 전기');
   });
 
   test('dimension_labels.json keys equal the 14 claim_dimension values and match D-49', async () => {
