@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import { findEmails, mask } from './lib/secrets.mjs';
+import { QUOTE_MARKS } from './lib/reviews.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CARDNEWS = process.argv.includes('--cardnews');
@@ -56,6 +57,15 @@ const reviews = readJson('reviews.json');
 const allowedHosts = readJson('audit_allowed_hosts.json').hosts.map((h) => h.host);
 const rules = readJson('audit_rules.json');
 const images = (() => { try { return readJson('images.json'); } catch { return []; } })();
+// D-70~D-72: checked YouTube rows are the only source of expert cards; unchecked summaries must never show (D-50)
+const draftRows = (() => { try { return readJson('reviews.draft.json'); } catch { return []; } })();
+// D-74: affiliation disclosure (single source: data/disclosure.json)
+const disclosure = (() => { try { return readJson('disclosure.json'); } catch { return null; } })();
+const expertRows = (Array.isArray(reviews) ? reviews : []).filter((r) => r && r.human_checked === true && r.source_type === 'youtube');
+const checkedSummaries = new Set((Array.isArray(reviews) ? reviews : []).filter((r) => r && r.human_checked === true).map((r) => r.claim_summary_ko));
+const uncheckedSummaries = [...new Set([...(Array.isArray(reviews) ? reviews : []), ...(Array.isArray(draftRows) ? draftRows : [])]
+  .filter((r) => r && r.human_checked !== true && typeof r.claim_summary_ko === 'string' && r.claim_summary_ko.length >= 8 && !checkedSummaries.has(r.claim_summary_ko))
+  .map((r) => r.claim_summary_ko))];
 const checkedReviews = Array.isArray(reviews) ? reviews.filter((r) => r && r.human_checked === true).length : 0;
 const pageHost = localFile ? '' : new URL(url).hostname;
 // The one event contact address (D-42) the user put in on purpose, e.g. by build-backup.mjs.
@@ -342,6 +352,17 @@ function evaluate(r, ctx) {
   const csFound = Object.values(ctx.comingSoon || {}).filter(Boolean).length;
   add('콘텐츠', '준비중 카드에 숫자·평가 문구 없음 (r11)', csProblems.length ? 'FAIL' : 'PASS', csProblems.slice(0, 3).join('; ') || `준비중 카드 ${csFound}개 확인`);
   add('상호작용', '저장소 차단 시 동작 (r11)', ctx.storage.ok ? 'PASS' : 'FAIL', ctx.storage.detail);
+  const ex = ctx.expert;
+  if (ex.skipped) {
+    add('가드레일', '전문가 코멘트 카드 (D-70~D-72)', 'WARN', ex.skipped);
+  } else {
+    add('가드레일', '전문가 코멘트 출처 링크 (D-70)', ex.missingLinks.length ? 'FAIL' : 'PASS', ex.missingLinks.slice(0, 3).join('; ') || `열어 본 상세 ${ex.opened}개`);
+    add('가드레일', '전문가 코멘트 따옴표 인용 없음 (D-70)', ex.quotes.length ? 'FAIL' : 'PASS', ex.quotes.slice(0, 2).join('; '));
+    add('가드레일', '미확인 후기 행 노출 없음 (D-50)', ex.unchecked.length ? 'FAIL' : 'PASS', ex.unchecked.length ? `${ex.unchecked.length}건: ${ex.unchecked[0].slice(0, 30)}…` : '');
+    add('표기', '전문가 카드 순서 고정 (D-71)', ex.order.length ? 'FAIL' : 'PASS', ex.order.slice(0, 2).join('; '));
+    add('표기', '전문가 카드 AI 요약 표기 (D-73)', ex.noLabel.length ? 'FAIL' : 'PASS', ex.noLabel.join('; '));
+    add('표기', '확인된 영상 후기 없을 때 섹션 숨김 (D-72)', ex.emptyShown.length ? 'FAIL' : 'PASS', ex.emptyShown.join(', ') || '');
+  }
   const ov = ctx.overlay;
   add('표기', '사진 위 글자 대비 (라이트/다크)', ov.bad.length ? 'WARN' : 'PASS', ov.n ? (ov.bad.length ? ov.bad.slice(0, 3).join(', ') : `사진 위 글자 ${ov.n}곳`) : '사진 위 글자 없음');
   const videoHosts = ctx.externalHosts.filter((h) => VIDEO_HOSTS.test(h));
@@ -351,6 +372,17 @@ function evaluate(r, ctx) {
     `${ctx.externalHosts.length ? ctx.externalHosts.join(', ') : '0건'}${unknown.length ? ` / 허용 목록 밖: ${unknown.join(', ')}` : ''}`);
 
   // labels
+  // D-74: the disclosure line must be on the page, with no promotional claim right next to it
+  if (disclosure && disclosure.text) {
+    const at = text.indexOf(disclosure.text);
+    if (at < 0) add('표기', '관계 공개 문구 (D-74)', 'FAIL', '문구 없음 — data/disclosure.json의 text를 그대로 표시');
+    else {
+      const near = text.slice(Math.max(0, at - 60), at + disclosure.text.length + 60);
+      const promo = (disclosure.promo_words || []).filter((w) => near.includes(w));
+      add('표기', '관계 공개 문구 (D-74)', promo.length ? 'FAIL' : disclosure.confirmed_by_user ? 'PASS' : 'WARN',
+        promo.length ? `문구 주변 광고성 표현: ${promo.join(', ')}` : disclosure.confirmed_by_user ? '' : '문구 표시됨 · 사용자 최종 확정 전(confirmed_by_user:false)');
+    }
+  }
   // D-56/r10: no human-checked review yet -> the page must say so, and it is not publishable either way.
   const flagShown = text.includes(SAMPLE_FLAG);
   if (checkedReviews === 0) {
@@ -473,6 +505,47 @@ async function auditWidth(browser, width) {
     else ctx.tab = { status: 'WARN', detail: `첫 요소가 아닌 곳에 포커스: ${got.slice(0, 50)}` };
   } catch (e) {
     ctx.tab = { status: 'FAIL', detail: String(e.message).split('\n')[0] };
+  }
+  // after the Tab check, so opening panels does not move the first focus
+  ctx.expert = { skipped: '', opened: 0, missingLinks: [], quotes: [], unchecked: [], order: [], emptyShown: [], noLabel: [] };
+  if (!CARDNEWS && r) {
+    // open each consensus_ready car's detail (a control labelled "<model> … 자세히 보기") and read the expert section
+    const ready = cars.filter((c) => c.status === 'consensus_ready');
+    for (const car of ready) {
+      const opener = page.locator(`[aria-label*="${car.model}"][aria-label$="자세히 보기"]`).first();
+      if (!(await opener.count().catch(() => 0))) continue;
+      await opener.click({ timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(150);
+      ctx.expert.opened++;
+      const got = await page.evaluate(({ quoteSrc }) => {
+        const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+        const quote = new RegExp(quoteSrc);
+        const head = [...document.querySelectorAll('h1,h2,h3,h4,h5')].find((h) => norm(h.textContent) === '전문가는 이렇게 봤어요' && h.getClientRects().length);
+        const sec = head ? head.nextElementSibling : null;
+        const groups = sec ? [...new Set([...sec.querySelectorAll('[data-expert-card]')].map((c) => c.parentElement))]
+          .map((p) => [...p.querySelectorAll(':scope > [data-expert-card]')].map((c) => c.getAttribute('data-channel'))) : [];
+        const cardEls = sec ? [...sec.querySelectorAll('[data-expert-card]')] : [];
+        const noLabel = sec ? (cardEls.length ? cardEls.filter((c) => !c.innerText.includes('AI 요약 · 사람이 확인')).length : (sec.innerText.includes('AI 요약 · 사람이 확인') ? 0 : 1)) : 0;
+        return { has: !!head, noLabel, text: sec ? norm(sec.innerText) : '', hrefs: sec ? [...sec.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')) : [],
+          quote: sec ? quote.test(sec.innerText) : false, groups, page: norm(document.body.innerText) };
+      }, { quoteSrc: QUOTE_MARKS.source });
+      const mine = expertRows.filter((x) => x.car_slug === car.slug);
+      if (!mine.length && got.has) ctx.expert.emptyShown.push(car.model);
+      for (const row of mine) {
+        if (!got.text.includes(row.source_author)) continue;
+        const base = row.source_url.split('#')[0];
+        if (!got.hrefs.some((h) => (h || '').split('&t=')[0].split('?t=')[0] === base || (h || '').startsWith(base))) ctx.expert.missingLinks.push(`${car.model} · ${row.source_author}: 영상 링크 없음`);
+      }
+      if (got.quote) ctx.expert.quotes.push(`${car.model}: 큰따옴표·꺾쇠 인용 부호`);
+      if (got.has && got.noLabel) ctx.expert.noLabel.push(`${car.model}: 표기 없는 카드 ${got.noLabel}장`);
+      for (const sum of uncheckedSummaries) if (got.page.includes(sum)) ctx.expert.unchecked.push(sum);
+      for (const g of got.groups) {
+        const sorted = [...g].sort((a, b) => a.localeCompare(b, 'ko'));
+        if (JSON.stringify(sorted) !== JSON.stringify(g)) ctx.expert.order.push(`${car.model}: ${g.join(' → ')}`);
+      }
+    }
+    if (!ctx.expert.opened) ctx.expert.skipped = '상세 패널을 여는 컨트롤("… 자세히 보기")을 찾지 못해 검사하지 못함(미실행)';
+    ctx.expert.unchecked = [...new Set(ctx.expert.unchecked)];
   }
   await context.close();
   const rows = r ? evaluate(r, ctx) : [{ group: '레이아웃', check: '페이지 로드', status: 'FAIL', detail: ctx.loadError }];
