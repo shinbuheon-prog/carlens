@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // no floating dev badge over the before/after screenshots
   devIndicators: false,
+  // agents read prompts/*.md at run time; ship them with the server functions
+  outputFileTracingIncludes: { '/api/v1/admin/**': ['../../prompts/**/*.md'] },
   // monorepo root, so app code can import the shared config/*.ts (values from docs/00)
   turbopack: { root: path.resolve(import.meta.dirname, '../..') },
 };
