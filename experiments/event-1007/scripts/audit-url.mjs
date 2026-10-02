@@ -117,7 +117,13 @@ function inspect({ trimNames }) {
   const shownImgs = [...document.querySelectorAll('img')].filter((i) => visible(i)).map((i) => {
     let a = i.parentElement; let near = '';
     for (let d = 0; a && d < 4; d++, a = a.parentElement) { near = norm(a.innerText); if (near.length > 8) break; }
-    return { src: i.getAttribute('src') || '', near };
+    // r11: a card may carry only a "사진 출처" link (credit in the detail panel); collect it from the card
+    let links = [];
+    for (let b = i.parentElement, d = 0; b && d < 4; d++, b = b.parentElement) {   // card-sized only
+      const src = [...b.querySelectorAll('a[href]')].filter((x) => /사진 출처/.test(x.textContent || ''));
+      if (src.length) { links = src.map((x) => x.getAttribute('href')); break; }
+    }
+    return { src: i.getAttribute('src') || '', near, links };
   });
   const cards = [...document.querySelectorAll('[data-card]')].map((c) => ({ id: c.getAttribute('data-card'), verified: c.getAttribute('data-verified') === 'true', text: norm(c.innerText) }));
   const metaRobots = [...document.querySelectorAll('meta[name="robots" i], meta[name="googlebot" i]')].map((m) => m.getAttribute('content') || '');
@@ -142,6 +148,54 @@ function inspect({ trimNames }) {
     cards,
     mailtos: [...document.querySelectorAll('a[href^="mailto:" i]')].map((a) => a.getAttribute('href')),
   };
+}
+
+// r11: card text of each coming_soon model (the largest element naming only that model and "준비중").
+function comingSoonCards({ models, all }) {
+  const norm = (s) => (s || '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
+  const out = {};
+  const els = [...document.body.querySelectorAll('*')].filter((e) => e.getClientRects().length && !['SCRIPT', 'STYLE'].includes(e.tagName));
+  for (const m of models) {
+    let best = '';
+    for (const e of els) {
+      const t = norm(e.innerText);
+      if (t.length > 400 || !t.includes(m) || !t.includes('준비중')) continue;
+      if (all.some((o) => o !== m && !m.includes(o) && t.includes(o))) continue;
+      if (t.length > best.length) best = t;
+    }
+    out[m] = best;
+  }
+  return out;
+}
+// r11: text drawn over a photo must be light, with a gradient or translucent backing (contrast on any photo).
+function overlayText() {
+  const visible = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const imgs = [...document.querySelectorAll('img')].filter(visible).map((i) => i.getBoundingClientRect()).filter((r) => r.width > 40);
+  const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const lum = (c) => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return 0; const [r, g, b] = m.slice(0, 3).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+  const backed = (e) => {
+    for (let a = e; a && a !== document.body; a = a.parentElement) {
+      const st = getComputedStyle(a);
+      if (/gradient/.test(st.backgroundImage)) return true;
+      const m = st.backgroundColor.match(/rgba?\(([^)]+)\)/);
+      if (m) { const v = m[1].split(',').map(Number); if (v.length === 4 ? v[3] >= 0.4 : true) { if (a.tagName !== 'BODY' && a.querySelector('img') === null) return true; } }
+    }
+    // a gradient sibling layer drawn over the photo also counts
+    return [...(e.parentElement ? e.parentElement.children : [])].some((x) => /gradient/.test(getComputedStyle(x).backgroundImage));
+  };
+  const bad = [];
+  let n = 0;
+  for (const e of document.body.querySelectorAll('*')) {
+    if (!visible(e) || e.closest('figcaption') || e.tagName === 'IMG') continue;
+    const own = [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+    if (!own) continue;
+    const r = e.getBoundingClientRect();
+    if (!imgs.some((i) => overlap(i, r))) continue;
+    n++;
+    const st = getComputedStyle(e);
+    if (lum(st.color) < 0.85 || !backed(e)) bad.push(`${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 16)}"`);
+  }
+  return { n, bad };
 }
 
 const fmt = (n) => n.toLocaleString('ko-KR');
@@ -188,8 +242,11 @@ function imageCredit(r) {
     const byFile = images.find((row) => row.image_url && !/^data:/i.test(row.image_url) && base(row.image_url) === base(im.src));
     const byCredit = images.find((row) => row.author && row.license && im.near.includes(row.author) && im.near.includes(row.license));
     const row = byFile || byCredit;
-    if (!row) { if (!/사진:/.test(im.near)) problems.push(`출처 표기 없는 이미지 ${im.src.slice(0, 40)}`); continue; }
-    if (!(im.near.includes(row.author) && im.near.includes(row.license))) problems.push(`${base(row.image_url)}: 작성자·라이선스 표기 없음`);
+    const linkedRow = images.find((x) => (im.links || []).includes(x.source_page_url));
+    if (!row) { if (!/사진:/.test(im.near) && !linkedRow) problems.push(`출처 표기 없는 이미지 ${im.src.slice(0, 40)}`); continue; }
+    const credited = im.near.includes(row.author) && im.near.includes(row.license);
+    const linked = (im.links || []).some((h) => images.some((x) => x.source_page_url === h && x.car_slug === row.car_slug));
+    if (!credited && !linked) problems.push(`${base(row.image_url)}: 작성자·라이선스 표기 또는 "사진 출처" 링크 없음`);
   }
   return [problems.length ? 'FAIL' : 'PASS', problems.slice(0, 3).join('; ') || `표시된 사진 ${r.shownImgs.length}장`];
 }
@@ -267,6 +324,23 @@ function evaluate(r, ctx) {
   add('가드레일', '이미지 작성자·라이선스 (D-54)', ...imageCredit(r));
   const unchecked = uncheckedShown(r);
   add('가드레일', '미확인 이미지 노출 없음 (D-54)', unchecked.length ? 'FAIL' : 'PASS', unchecked.length ? `human_checked 전: ${unchecked.join(', ')}` : '');
+  const lateHosts = ctx.scrollHosts.filter((h) => !ctx.externalHosts.includes(h));
+  add('가드레일', '구경 띠·스크롤 후 외부 요청 0 (r11)', lateHosts.length ? 'FAIL' : 'PASS', lateHosts.length ? lateHosts.join(', ') : '가로·세로 끝까지 스크롤 후 추가 요청 없음');
+  const csProblems = [];
+  for (const [model, t] of Object.entries(ctx.comingSoon || {})) {
+    if (!t) continue;
+    let rest = t;
+    for (const m of [...cars.map((c) => c.model)].sort((a, b) => b.length - a.length)) rest = rest.split(m).join(' ');
+    const digits = rest.match(/\d[\d,.]*/g);
+    const words = ['좋다', '아쉽다', '만족', '최고', '인기', '추천', '별로', '훌륭'].filter((w) => rest.includes(w));
+    if (digits) csProblems.push(`${model}: 숫자 ${digits.slice(0, 3).join(', ')}`);
+    if (words.length) csProblems.push(`${model}: 평가 문구 ${words.join(', ')}`);
+  }
+  const csFound = Object.values(ctx.comingSoon || {}).filter(Boolean).length;
+  add('콘텐츠', '준비중 카드에 숫자·평가 문구 없음 (r11)', csProblems.length ? 'FAIL' : 'PASS', csProblems.slice(0, 3).join('; ') || `준비중 카드 ${csFound}개 확인`);
+  add('상호작용', '저장소 차단 시 동작 (r11)', ctx.storage.ok ? 'PASS' : 'FAIL', ctx.storage.detail);
+  const ov = ctx.overlay;
+  add('표기', '사진 위 글자 대비 (라이트/다크)', ov.bad.length ? 'WARN' : 'PASS', ov.n ? (ov.bad.length ? ov.bad.slice(0, 3).join(', ') : `사진 위 글자 ${ov.n}곳`) : '사진 위 글자 없음');
   const videoHosts = ctx.externalHosts.filter((h) => VIDEO_HOSTS.test(h));
   add('가드레일', '영상 클릭 전 외부 요청 없음 (D-55)', videoHosts.length ? 'FAIL' : 'PASS', videoHosts.join(', '));
   const unknown = ctx.externalHosts.filter((h) => !hostAllowed(h));
@@ -341,6 +415,46 @@ async function auditWidth(browser, width) {
     ctx.loadError ||= `inspect failed: ${e.message}`;
     return null;
   });
+  ctx.scrollHosts = ctx.externalHosts;
+  ctx.comingSoon = {};
+  ctx.overlay = { n: 0, bad: [] };
+  ctx.storage = { ok: true, detail: '' };
+  if (!CARDNEWS && r) {
+    // scroll every horizontal strip and the page to the end, then look for late (lazy) requests
+    await page.evaluate(async () => {
+      for (const e of document.querySelectorAll('*')) {
+        const st = getComputedStyle(e);
+        if (e.scrollWidth > e.clientWidth + 4 && /(auto|scroll)/.test(st.overflowX)) e.scrollLeft = e.scrollWidth;
+      }
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    }).catch(() => {});
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {});
+    ctx.scrollHosts = [...hosts].sort();
+    ctx.comingSoon = await page.evaluate(comingSoonCards, { models: cars.filter((c) => c.status === 'coming_soon').map((c) => c.model), all: cars.map((c) => c.model) }).catch(() => ({}));
+    const light = await page.evaluate(overlayText).catch(() => ({ n: 0, bad: [] }));
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const dark = await page.evaluate(overlayText).catch(() => ({ n: 0, bad: [] }));
+    await page.emulateMedia({ colorScheme: 'light' });
+    ctx.overlay = { n: Math.max(light.n, dark.n), bad: [...new Set([...light.bad.map((b) => `라이트 ${b}`), ...dark.bad.map((b) => `다크 ${b}`)])] };
+    // same page with localStorage throwing: no page errors and the cars still render
+    const blocked = await browser.newContext({ viewport: { width, height: 900 } });
+    await blocked.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked'); } }); });
+    if (process.env.AUDIT_OFFLINE === '1') await blocked.route(/^https?:/, (route) => route.abort());
+    const bp = await blocked.newPage();
+    const berr = [];
+    bp.on('pageerror', (e) => berr.push(String(e.message).slice(0, 80)));
+    try {
+      await bp.goto(url, { waitUntil: 'load', timeout: 30000 });
+      const shown = await bp.evaluate((ms) => ms.filter((m) => document.body.innerText.includes(m)).length, cars.map((c) => c.model));
+      ctx.storage = berr.length ? { ok: false, detail: `pageerror: ${berr[0]}` }
+        : shown === cars.length ? { ok: true, detail: `localStorage 차단에서도 차종 ${shown}개 표시, 오류 없음` }
+          : { ok: false, detail: `차종 ${shown}/${cars.length}개만 표시` };
+    } catch (e) {
+      ctx.storage = { ok: false, detail: String(e.message).split('\n')[0] };
+    }
+    await blocked.close();
+  }
   const shot = path.join(outDir, `audit-${width}.png`);
   const shotError = await page.screenshot({ path: shot, fullPage: true, timeout: 60000 }).then(() => null, (e) => String(e.message).split('\n')[0]);
   // Tab from the top of the page; the first keyboard stop should be the first visible interactive element.

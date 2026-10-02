@@ -7,7 +7,7 @@ import { videoList } from './lib/videos.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const page = path.join(root, 'reference', 'index.html');
-const blocks = { 'cars-data': 'data/cars.json', 'trims-data': 'data/trims_preview.json', 'reviews-data': 'data/reviews.json', 'images-data': 'data/images.json', 'labels-data': 'data/dimension_labels.json' };
+const blocks = { 'cars-data': 'data/cars.json', 'trims-data': 'data/trims_preview.json', 'reviews-data': 'data/reviews.json', 'images-data': 'data/images.json', 'labels-data': 'data/dimension_labels.json', 'edges-data': 'data/discovery_edges.json' };
 // videos-data is computed (D-55): YouTube rows of data/verified_sources.json only.
 const computed = { 'videos-data': JSON.stringify(videoList(root), null, 2) };
 

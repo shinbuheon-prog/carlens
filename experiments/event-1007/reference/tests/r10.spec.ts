@@ -13,14 +13,15 @@ test.describe('r10 reference page', () => {
   test('coming_soon cards show a spec card (name, body, fuel, 준비중); ready cards wait for a checked photo (D-54)', async ({ page }) => {
     await page.goto(pageUrl);
     const comingSoon = (readJson('data/cars.json').cars as { slug: string; status: string }[]).filter((c) => c.status === 'coming_soon');
-    await expect(page.locator('[data-spec]')).toHaveCount(comingSoon.length);
+    for (const c of comingSoon) await expect(page.locator(`[data-spec="${c.slug}"]`)).toContainText('준비중');
+    await expect(page.locator('[data-spec]')).toHaveCount(10);   // r11: cars without a checked photo all use the spec card
     const taycan = page.locator('[data-spec="taycan"]');
     await expect(taycan).toContainText('포르쉐 타이칸');
     await expect(taycan).toContainText('차체 세단');
-    await expect(taycan).toContainText('연료 전기');
+    await expect(page.locator('#cards .car[data-slug="taycan"]')).toContainText('전기');   // r11: fuel moved to the line under the photo
     await expect(taycan).toContainText('준비중');
-    await expect(page.locator('[data-spec="xc90"]')).toContainText('연료 확인 전');
-    await expect(page.locator('#cards .car[data-slug="bmw-5-g60"] .ph')).toHaveText('사진 확인 대기 (작성자·라이선스 표기 후 공개)');
+    await expect(page.locator('#cards .car[data-slug="xc90"]')).toContainText('연료 확인 전');
+    await expect(page.locator('#cards .car[data-slug="bmw-5-g60"] .ph')).toContainText('사진 준비중');
     await expect(page.locator('img')).toHaveCount(0);             // all six photos are human_checked:false
   });
 
@@ -113,8 +114,11 @@ test.describe('r10 reference page', () => {
     await page.goto(pathToFileURL(fx.page).href);
     const card = page.locator('#cards .car[data-slug="bmw-5-g60"]');
     await expect(card.locator('img[data-image="bmw-5-g60"]')).toHaveAttribute('src', 'assets/bmw-g60-520i-1x7a2443.webp');
-    await expect(card).toContainText('사진: Alexander-93 · CC BY-SA 4.0 · 출처 · 수정: 1600px로 축소, WebP 변환');
-    await expect(card.locator('.credit a')).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2443.jpg');
+    await expect(card.locator('a.photo-src')).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2443.jpg');
+    await page.click('[data-open-detail="bmw-5-g60"]');
+    const detail = page.locator('#car-detail');
+    await expect(detail).toContainText('사진: Alexander-93 · CC BY-SA 4.0 · 출처 · 수정: 1600px로 축소, WebP 변환');
+    await expect(detail.locator('.credit a')).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2443.jpg');
     await expect(page.locator('#media-slot figure.pic')).toContainText('CC BY-SA 4.0');
     expect(await page.locator('img').first().evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeLessThanOrEqual(1600);
     expect(external).toEqual([]);
