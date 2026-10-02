@@ -2,7 +2,7 @@
 
 > 기준 화면: `reference/index.html`, 스크린샷 `reference/screens/desktop-1280.png`·`tablet-768.png`·`mobile-390.png`.
 > 데이터: `data/cars.json`(차종 10개), `data/trims_preview.json`(D-41 공식 가격표), `data/reviews.json`·`data/images.json`(지금은 빈 배열).
-> 규칙: D-38~D-49. Supabase·로그인·서버 저장을 쓰지 않는다(D-27, D-40, D-42). 아래 ``` 블록 안만 복사한다.
+> 규칙: D-38~D-50. Supabase·로그인·서버 저장을 쓰지 않는다(D-27, D-40, D-42). 아래 ``` 블록 안만 복사한다.
 
 ```
 한국어 단일 페이지 웹앱을 만들어 줘. 제목 "carlens · 시승후기 합의 지도 (베타 실험)".
@@ -34,7 +34,8 @@
    - REVIEWS 규칙: human_checked=true 행만 사용(false는 어디에도 표시 금지). dimension은 [RIDE, HANDLING, NVH, POWERTRAIN, EFFICIENCY, INTERIOR_QUALITY, INFOTAINMENT, SECOND_ROW, CARGO, VALUE, AS_NETWORK, RESIDUAL, PROMOTION_VOLATILITY, KR_OPTION_FIT] 중 하나만(그 외 무시). 화면에는 LABELS의 한글 표기를 쓰고(코드값은 title 속성에), 저장·비교는 코드값으로 해(D-49). LABELS에 없는 값은 만들지 말고 코드값을 그대로 보여 줘. 출처 1개 × dimension 1개 = 1표(같은 출처의 여러 행은 다수결). 같은 출처×dimension이 긍정·부정 동률이면 N·M 집계에서 모두 빼(동률만 낸 출처는 N에도 넣지 마, D-44). N = 표가 하나라도 있는 서로 다른 source_url 수.
      dimension에 positive 표만 있으면 특장점, negative만 있으면 아쉬운 점. M = 그 dimension의 서로 다른 출처 수. M ≥ 3(MIN_REVIEWS_FOR_DISPLAY)이면 "공통"으로 "출처 N개 중 M개"와 M/N 비율 막대, 각 출처의 한 줄 요약과 원문 링크. M < 3이면 "참고 의견 (출처 3개 미만)" 소제목 아래에 "참고 의견(출처 M개)"로 따로 표시. 공통이 하나도 없으면 "출처 3개 이상이 같은 평가를 한 항목이 아직 없습니다."
      positive와 negative가 서로 다른 출처에서 모두 있으면 엇갈리는 평가에 "좋다 출처 a개 · 아쉽다 출처 b개 (전체 N개)".
-     표시할 행이 없으면 각 칸에 노란 "샘플" 배지 + "(한 줄 요약 자리)" + "출처 ○개 중 ○개 · 출처 링크 자리" + 빈 막대. 리뷰처럼 보이는 문장을 지어내지 마.
+     각 출처 줄은 한 줄 요약을 먼저 쓰고 그 아래 "출처: 제목(링크) · 작성자". 엇갈리는 평가는 제목 바로 아래에 "좋다 출처 a개 · 아쉽다 출처 b개 (전체 N개)"를 두고, 각 줄 앞에 초록 "좋다" / 노랑 "아쉽다" 배지.
+     그 차에 사람이 확인한 후기가 하나도 없으면(샘플 모드) 각 칸에 노란 "샘플" 배지 + "(한 줄 요약 자리)" + "출처 ○개 중 ○개 · 출처 링크 자리" + 빈 막대. 후기가 있는데 그 칸에 해당 항목만 없으면 "사람이 확인한 후기 중 이 칸에 해당하는 항목이 없습니다."(샘플 배지 없음). 리뷰처럼 보이는 문장을 지어내지 마.
 4) 한국 트림 · 공식 가격(#trims): "가격표 기준월: 2026년 9월". 연료 칩 [전체][가솔린][디젤][PHEV] + "가격 낮은 순" 토글. 두 차 표를 나란히(820px 이하 1열): 트림 / 연료 / 구동 / 가격(원). 560px 이하에서 연료·구동 열 숨김. 표 아래 각 차 price_source_note. 전체 주석: 옵션·등록비 제외 · 사전 예고 없이 변경될 수 있음 · 벤츠 가격표는 VAT 표기가 없어 VAT 여부 미확인 · 연료·구동은 공식 사양 확인 전 임시 표기.
 5) 이렇게 만듭니다: 4단계 카드 1 수집 / 2 구조화 / 3 사람 확인 / 4 게시·갱신(출처 하나는 항목당 한 표, 총점 없음).
 6) 함께하기(#join): 카드 3개.
@@ -88,6 +89,7 @@ TRIMS =
 ]
 
 REVIEWS = []
+// 후기 데이터는 사용자가 reviews.json 내용을 붙여넣을 때만 채운다. 비어 있으면 샘플 모드(D-50).
 // 한 행: {"car_slug","claim_summary_ko"(원문 복사 없이 한 줄 요약),"dimension","stance":"positive|negative","source_url","source_type":"blog|youtube","source_title","source_author","published_at","retrieved_at","human_checked":true|false}
 
 IMAGES = []

@@ -4,7 +4,9 @@
   "type": "module",
   "description": "E-track experiment (D-38~D-41). Isolated from the pnpm workspace; uses npm in this folder only.",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "validate:reviews": "node scripts/validate-reviews.mjs",
+    "set-checked": "node scripts/set-checked.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0"
