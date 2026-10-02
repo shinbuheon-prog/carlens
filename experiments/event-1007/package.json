@@ -6,7 +6,9 @@
   "scripts": {
     "test": "playwright test",
     "validate:reviews": "node scripts/validate-reviews.mjs",
-    "set-checked": "node scripts/set-checked.mjs"
+    "set-checked": "node scripts/set-checked.mjs",
+    "audit": "node scripts/audit-url.mjs",
+    "bundle": "node scripts/build-lovable-bundle.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0"
