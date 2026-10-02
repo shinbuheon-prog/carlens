@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { checkedFixture } from './helpers';
 
 // D-53 tooling: build-backup.mjs, optional_backend.sql checks, event_day_kit.md wording (SYNTHETIC values only).
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -20,10 +21,12 @@ function run(script: string, args: string[], env: Record<string, string> = {}) {
 test.describe('build-backup (D-53)', () => {
   test.describe.configure({ timeout: 180_000 });
 
+  // r10: sample mode is not publishable, so the success paths use a FIXTURE copy with checked reviews.
   test('EVENT_EMAIL and BETA_END are written into the file, and the address never appears in the log', ({}, info) => {
+    const fx = checkedFixture(path.join(info.outputDir, 'fx'), { photo: true });
     const out = path.join(info.outputDir, 'carlens-single.html');
     const email = syntheticEmail();
-    const r = run('build-backup.mjs', ['--out', out], { EVENT_EMAIL: email, BETA_END: 'SYNTHETIC 베타 종료 시' });
+    const r = run('build-backup.mjs', ['--out', out, '--page', fx.page, '--data', fx.data], { EVENT_EMAIL: email, BETA_END: 'SYNTHETIC 베타 종료 시' });
     expect(r.code, r.out.split(email).join('<leaked>')).toBe(0);
     expect(r.out.includes(email)).toBe(false);
     expect(r.out).toMatch(/✓ EVENT_EMAIL_PLACEHOLDER 2곳 -> ba…id \(\d+ chars\)/);
@@ -35,11 +38,26 @@ test.describe('build-backup (D-53)', () => {
     expect(html).toContain('SYNTHETIC 베타 종료 시');
     const report = readFileSync(path.join(info.outputDir, 'audit', 'audit-report.md'), 'utf8');
     expect(report.includes(email)).toBe(false);
+    // the checked photo is inside the file (single HTML), unchecked rows keep their path and are not rendered
+    expect(r.out).toContain('✓ 확인된 사진 1장을 파일 안에 포함');
+    expect(html).toContain('"image_url": "data:image/webp;base64,');
+    expect(html).toContain('"image_url": "assets/bmw-g60-520i-1x7a2446.webp"');
+  });
+
+  test('sample mode (no checked reviews) fails the audit and the file is renamed so it cannot be uploaded by mistake', ({}, info) => {
+    const out = path.join(info.outputDir, 'carlens-single.html');
+    const r = run('build-backup.mjs', ['--out', out]);
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain('확인된 후기 (공개 전 필수)');
+    expect(r.out).toContain('renamed to carlens-single.audit-failed.html, do not publish');
+    expect(existsSync(out)).toBe(false);
+    expect(existsSync(path.join(info.outputDir, 'carlens-single.audit-failed.html'))).toBe(true);
   });
 
   test('without the environment variables it only warns and still succeeds', ({}, info) => {
+    const fx = checkedFixture(path.join(info.outputDir, 'fx'));
     const out = path.join(info.outputDir, 'carlens-single.html');
-    const r = run('build-backup.mjs', ['--out', out]);
+    const r = run('build-backup.mjs', ['--out', out, '--page', fx.page, '--data', fx.data]);
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain('! 자리표시자 남음: EVENT_EMAIL_PLACEHOLDER');
     expect(r.out).toContain('! 자리표시자 남음: [결정 필요]');

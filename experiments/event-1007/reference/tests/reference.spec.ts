@@ -29,8 +29,8 @@ function fixturePage(outDir: string) {
     new RegExp(String.raw`(<script type="application/json" id="${id}">\r?\n)[\s\S]*?(\r?\n</script>)`),
     (_m, a, b) => a + json + b,
   );
-  const html = put(put(readFileSync(pagePath, 'utf8'), 'reviews-data', fx('reviews.fixture.json')),
-    'images-data', fx('images.fixture.json'));
+  const html = put(put(put(readFileSync(pagePath, 'utf8'), 'reviews-data', fx('reviews.fixture.json')),
+    'images-data', fx('images.fixture.json')), 'videos-data', fx('videos.fixture.json'));
   mkdirSync(outDir, { recursive: true });
   const out = path.join(outDir, 'fixture-page.html');
   writeFileSync(out, html);
@@ -51,6 +51,9 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     expect(cars).toEqual(readJson('data/cars.json'));
     expect(trims).toEqual(readJson('data/trims_preview.json'));
     expect(reviews).toEqual(readJson('data/reviews.json'));
+    // D-55: videos-data is computed from verified_sources.json (empty list -> no videos)
+    const videos = await page.$eval('#videos-data', (e) => JSON.parse(e.textContent || ''));
+    if ((readJson('data/verified_sources.json') as unknown[]).length === 0) expect(videos).toEqual([]);
     expect(cars.cars).toHaveLength(10);
     expect(trims.trims.filter((t: { car_slug: string }) => t.car_slug === 'bmw-5-g60')).toHaveLength(13);
     expect(trims.trims.filter((t: { car_slug: string }) => t.car_slug === 'benz-e-w214')).toHaveLength(9);
@@ -60,6 +63,7 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     { name: 'desktop-1280', width: 1280, height: 800 },
     { name: 'tablet-768', width: 768, height: 1024 },
     { name: 'mobile-390', width: 390, height: 844 },
+    { name: 'mobile-375', width: 375, height: 812 },
   ]) {
     test(`no horizontal scroll at ${vp.width}px + screenshot`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });

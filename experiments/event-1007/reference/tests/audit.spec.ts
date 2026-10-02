@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
+import { checkedFixture } from './helpers';
 
 // D-52 tooling: scripts/audit-url.mjs (black-box page audit) and scripts/build-lovable-bundle.mjs.
 // FIXTURE pages live in tests/fixtures/audit/; data copies are written under test-results/ only.
@@ -30,23 +31,64 @@ const failLine = (width: number, check: string) => new RegExp(`\\[FAIL\\] ${widt
 test.describe('audit-url (D-52)', () => {
   test.describe.configure({ timeout: 180_000 });
 
-  test('reference/index.html passes with FAIL 0 and writes the report and screenshots', ({}, info) => {
+  test('reference/index.html fails only on "no checked reviews yet" (sample mode, r10) and writes the report and screenshots', ({}, info) => {
     const out = path.join(info.outputDir, 'out');
     const r = run('audit-url.mjs', ['reference/index.html', '--out', out]);
-    expect(r.code, r.out).toBe(0);
-    expect(r.out).toMatch(/결과: FAIL 0 · WARN \d+/);
+    expect(r.code, r.out).toBe(1);
+    const fails = r.out.split(/\r?\n/).filter((l) => l.includes('[FAIL]'));
+    expect(fails).toHaveLength(3);
+    for (const l of fails) expect(l).toMatch(/\[FAIL\] (1280|768|375) 확인된 후기 \(공개 전 필수\): "예시 · 원문 대조 전" 표시 중/);
+    expect(r.out).toMatch(/결과: FAIL 3 · WARN \d+/);
     expect(r.out).toMatch(/가격: BMW 5시리즈 \(13개 가격 대조\)\s+PASS\s+PASS\s+PASS/);
     expect(r.out).toMatch(/가격: 벤츠 E클래스 \(9개 가격 대조\)\s+PASS\s+PASS\s+PASS/);
     expect(r.out).toMatch(/\[WARN\] 1280 mailto 링크 \(D-42\)/);
     const report = readFileSync(path.join(out, 'audit-report.md'), 'utf8');
-    expect(report).toContain('**FAIL 0 · WARN');
-    for (const w of [1280, 768, 390]) expect(existsSync(path.join(out, `audit-${w}.png`))).toBe(true);
+    expect(report).toContain('**FAIL 3 · WARN');
+    for (const w of [1280, 768, 375]) expect(existsSync(path.join(out, `audit-${w}.png`))).toBe(true);
+  });
+
+  test('FIXTURE copy with checked reviews for both cars and a credited checked photo passes with FAIL 0 (r10)', ({}, info) => {
+    const fx = checkedFixture(info.outputDir, { photo: true });
+    const r = run('audit-url.mjs', [fx.page, '--data', fx.data, '--out', path.join(info.outputDir, 'out')]);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toMatch(/결과: FAIL 0 · WARN \d+/);
+    expect(r.out).toMatch(/확인된 후기 \(공개 전 필수\)\s+PASS\s+PASS\s+PASS/);
+    expect(r.out).toMatch(/이미지 작성자·라이선스 \(D-54\)\s+PASS\s+PASS\s+PASS/);
+    expect(r.out).toMatch(/미확인 이미지 노출 없음 \(D-54\)\s+PASS\s+PASS\s+PASS/);
+  });
+
+  test('a photo shown while images.json says human_checked:false fails D-54 (FIXTURE)', ({}, info) => {
+    const fx = checkedFixture(info.outputDir, { pageOnlyPhoto: true });
+    const r = run('audit-url.mjs', [fx.page, '--data', fx.data, '--out', path.join(info.outputDir, 'out')]);
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain('[FAIL] 1280 미확인 이미지 노출 없음 (D-54): human_checked 전: bmw-g60-520i-1x7a2443.webp');
+  });
+
+  test('a photo without author/license next to it fails D-54 (FIXTURE)', ({}, info) => {
+    const fx = checkedFixture(info.outputDir, { photo: true });
+    const html = readFileSync(fx.page, 'utf8').replace("if (im.changes) p.appendChild", "p.textContent = ''; if (im.changes) p.appendChild");
+    writeFileSync(fx.page, html);
+    const r = run('audit-url.mjs', [fx.page, '--data', fx.data, '--out', path.join(info.outputDir, 'out')]);
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toMatch(/\[FAIL\] 1280 이미지 작성자·라이선스 \(D-54\)/);
+  });
+
+  test('a video player requested before any click fails D-55 (FIXTURE, network aborted)', ({}, info) => {
+    mkdirSync(info.outputDir, { recursive: true });
+    const page = path.join(info.outputDir, 'autoplay.fixture.html');
+    writeFileSync(page, readFileSync(auditFixture('score-words.fixture.html'), 'utf8')
+      .replace('<p>종합 점수 4.5 · 이번 달 1위 차종</p>', '<iframe title="FIXTURE" src="https://www.youtube-nocookie.com/embed/FIXTURE0001"></iframe>'));
+    const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'audit-url.mjs'), page, '--out', path.join(info.outputDir, 'out')],
+      { cwd: root, encoding: 'utf8', env: { ...process.env, AUDIT_OFFLINE: '1' } });
+    const out = (r.stdout || '') + (r.stderr || '');
+    expect(r.status, out).toBe(1);
+    expect(out).toContain('[FAIL] 1280 영상 클릭 전 외부 요청 없음 (D-55): www.youtube-nocookie.com');
   });
 
   test('FIXTURE score-words fails the G9 forbidden-word check and nothing else in content', ({}, info) => {
     const r = run('audit-url.mjs', [auditFixture('score-words.fixture.html'), '--out', path.join(info.outputDir, 'out')]);
     expect(r.code, r.out).toBe(1);
-    for (const w of [1280, 768, 390]) expect(r.out).toMatch(failLine(w, '점수·순위·우승 표현 없음 (G9)'));
+    for (const w of [1280, 768, 375]) expect(r.out).toMatch(failLine(w, '점수·순위·우승 표현 없음 (G9)'));
     expect(r.out).toContain('발견: 점수, 순위, 1위');
     expect(r.out).toMatch(/가격: BMW 5시리즈 \(13개 가격 대조\)\s+PASS\s+PASS\s+PASS/);
     expect(r.out).toMatch(/robots noindex \(G8\)\s+PASS\s+PASS\s+PASS/);
@@ -77,7 +119,7 @@ test.describe('audit-url (D-52)', () => {
   test('FIXTURE noindex-extimg fails G8 with the Lovable hint and D-48 external image', ({}, info) => {
     const r = run('audit-url.mjs', [auditFixture('noindex-extimg.fixture.html'), '--out', path.join(info.outputDir, 'out')]);
     expect(r.code, r.out).toBe(1);
-    expect(r.out).toMatch(failLine(390, 'robots noindex (G8)'));
+    expect(r.out).toMatch(failLine(375, 'robots noindex (G8)'));
     expect(r.out).toContain('noindex 없음 — Lovable 설정에서 noindex 필요');
     expect(r.out).toMatch(failLine(1280, '외부 이미지 없음 (D-48)'));
     expect(r.out).toContain('https://fixture.invalid/car.png');
