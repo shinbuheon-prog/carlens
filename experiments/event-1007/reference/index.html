@@ -18,6 +18,8 @@
     --ac: #4cc38a; --ac-ink: #06130d; --wa: #f2b84b; --bl: #7fb4ff; --chip-on: #1f2735; --chip-on-line: #4a5672;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  .rehearsal-notice { margin: 12px 0 0; padding: 16px 18px; border: 1px dashed var(--chip-on-line); border-radius: 14px; background: var(--card); color: var(--soft); font-size: 15px; word-break: keep-all; }
   html { scroll-behavior: smooth; }
   html, body { margin: 0; background: var(--bg); color: var(--tx); }
   body { font: 15px/1.6 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
@@ -315,6 +317,7 @@
   <section id="consensus" aria-labelledby="consensus-title">
     <h2 id="consensus-title">시승후기 합의 지도</h2>
     <p class="sub">여러 후기에서 공통으로 나온 평가와 엇갈린 평가를 나눠서 보여 줍니다. 총점·순위는 만들지 않습니다.</p>
+    <p class="rehearsal-notice" id="rehearsal-notice" data-rehearsal-notice hidden>후기 정리 중 — 원문 확인을 마친 항목부터 공개합니다</p>
     <p class="sample-flag" id="sample-flag" data-sample-flag hidden></p>
     <div class="tabs" role="tablist" aria-label="합의 지도 차종" id="consensus-tabs"></div>
     <div id="consensus-panel" role="tabpanel">
@@ -415,7 +418,7 @@
 
 <footer class="w">
   <p>합의 결과는 광고·제휴와 무관하게 같은 규칙으로 산출합니다. 광고 영역은 합의 지도와 분리되어 있으며 결과·순서에 영향을 주지 않습니다.</p>
-  <p>원문 후기는 복사하지 않고 한 줄 요약과 링크로만 제공합니다. 사람이 확인하지 않은 요약은 표시하지 않습니다. 데이터가 없는 칸은 "샘플" 자리입니다.</p>
+  <p>원문 후기는 복사하지 않고 한 줄 요약과 링크로만 제공합니다. 사람이 확인하지 않은 요약은 표시하지 않습니다.<span id="footer-sample"> 데이터가 없는 칸은 "샘플" 자리입니다.</span></p>
   <p>가격: BMW 코리아 공식 가격표 2026년 9월(VAT 포함·옵션·등록비 제외), 벤츠코리아 공식 가격표 2026.09.10(26년식, VAT 여부 미확인).</p>
   <p><a href="#privacy">개인정보 안내</a> · © carlens beta</p>
 </footer>
@@ -1908,6 +1911,8 @@
   var videos = JSON.parse(document.getElementById('videos-data').textContent);
   // D-70~D-72: checked YouTube rows of reviews.json whose source is in verified_sources.json (embed-data)
   var comments = (JSON.parse(document.getElementById('comments-data').textContent) || []).filter(function (r) { return r && r.human_checked === true; });
+  // D-75: rehearsal mode when no human-checked review exists (same rule as scripts/lib/mode.mjs)
+  var REHEARSAL = !reviews.some(function (r) { return r && r.human_checked === true; });
   // D-63: "다음에 구경할 차" edges, written by hand in data/discovery_edges.json
   var edges = (JSON.parse(document.getElementById('edges-data').textContent).edges) || [];
   // D-64: event names are defined and recorded in memory only. Nothing is sent until the D-53 backend is checked.
@@ -1924,7 +1929,7 @@
   function imagesFor(slug) {
     return images.filter(function (im) {
       // D-48: only files shipped with the page (relative path or data URI); never external URLs
-      return im && im.human_checked === true && im.car_slug === slug && typeof im.image_url === 'string'
+      return im && im.human_checked === true && !im.rejected && im.car_slug === slug && typeof im.image_url === 'string'
         && !/^([a-z][a-z0-9+.-]*:)?\/\//i.test(im.image_url)
         && (/^data:image\//i.test(im.image_url) || !/^[a-z][a-z0-9+.-]*:/i.test(im.image_url));
     });
@@ -2126,8 +2131,10 @@
       line.appendChild(document.createTextNode(' · ' + bodyText(c) + ' · ' + fuelText(c)));
       bd.appendChild(line);
       if (statusNote(c)) bd.appendChild(el('p', { 'class': 'mini' }, statusNote(c)));
-      if (c.status === 'consensus_ready') bd.appendChild(el('span', { 'class': 'pill ok' }, '합의 보기 가능'));
-      else bd.appendChild(el('p', { 'class': 'mini' }, '가격·후기 준비중'));
+      if (!REHEARSAL) {
+        if (c.status === 'consensus_ready') bd.appendChild(el('span', { 'class': 'pill ok' }, '합의 보기 가능'));
+        else bd.appendChild(el('p', { 'class': 'mini' }, '가격·후기 준비중'));
+      }
       if (pics.length) bd.appendChild(el('a', { 'class': 'mini photo-src', href: pics[0].source_page_url, rel: 'noopener noreferrer', target: '_blank' }, '사진 출처'));
       var act = el('div', { 'class': 'act' });
       if (c.status === 'coming_soon') {
@@ -2141,7 +2148,7 @@
           renderMyList();
         });
         act.appendChild(btn);
-      } else {
+      } else if (!REHEARSAL) {
         var a = el('a', { 'class': 'go', href: '#consensus', 'data-open': c.slug }, '합의 지도 보기');
         a.addEventListener('click', function () { selectConsensus(c.slug); });
         act.appendChild(a);
@@ -2211,6 +2218,10 @@
     if (vids.length) vids.forEach(function (v) { box.appendChild(videoCard(v)); });
     else box.appendChild(videoPending());
 
+    if (REHEARSAL) {
+      // D-75: nothing that depends on reviews; official prices only
+      if (trimsOf(slug).some(function (t) { return t.price_krw != null; })) priceBlock(box, slug);
+    } else {
     // 2-1 expert comments (D-70~D-72): hidden as a section when there is no checked row for this car
     var ex = expertCards(slug, null);
     if (ex) { box.appendChild(el('h4', null, '전문가는 이렇게 봤어요')); box.appendChild(ex); }
@@ -2247,6 +2258,7 @@
         countryView(box, res.rows);
       }
       if (priced) priceBlock(box, slug);
+    }
     }
 
     // 6 next cars (D-63)
@@ -2480,7 +2492,8 @@
     g.rows.forEach(function (r) { ul.appendChild(el('li', null, r.claim_summary_ko)); });
     card.appendChild(ul);
     // D-73: how the summary was made; the note link opens in a new tab and nothing from it is stored here
-    var lab = el('p', { 'class': 'ex-ai', 'data-ai-label': '' }, 'AI 요약 · 사람이 확인' + (first.summary_tool ? ' · ' + first.summary_tool : ''));
+    // D-77: AI-made summaries say so with the tool name; summaries without a tool were written by hand
+    var lab = el('p', { 'class': 'ex-ai', 'data-ai-label': '' }, first.summary_tool ? 'AI 요약 · 사람이 확인 · ' + first.summary_tool : '직접 정리');
     if (first.summary_note_url) {
       lab.appendChild(document.createTextNode(' · '));
       lab.appendChild(el('a', { href: first.summary_note_url, target: '_blank', rel: 'noopener noreferrer', 'data-summary-note': '' }, '요약 노트'));
@@ -2926,8 +2939,17 @@
   // D-74: affiliation disclosure from data/disclosure.json (value confirmed by the user)
   var disclosure = JSON.parse(document.getElementById('disclosure-data').textContent) || {};
   document.getElementById('disclosure').textContent = disclosure.text || '';
-  renderSampleFlag();
-  if (ready.length) selectConsensus(ready[0].slug);
+  document.body.setAttribute('data-mode', REHEARSAL ? 'rehearsal' : 'normal');
+  if (REHEARSAL) {
+    // D-75: one notice instead of everything that depends on reviews
+    document.getElementById('rehearsal-notice').hidden = false;
+    document.getElementById('consensus-tabs').hidden = true;
+    document.getElementById('consensus-panel').hidden = true;
+    document.getElementById('footer-sample').hidden = true;
+  } else {
+    renderSampleFlag();
+    if (ready.length) selectConsensus(ready[0].slug);
+  }
   renderTrims();
   renderLadder();
 })();

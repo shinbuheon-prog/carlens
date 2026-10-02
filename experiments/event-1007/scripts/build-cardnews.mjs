@@ -1,18 +1,19 @@
 // Card news (D-57): 5 PNGs (6 with the expert card, D-70~D-72) at 1080x1350 built from data with Playwright (local Chrome).
-// Usage: [CARLENS_URL=https://...] node scripts/build-cardnews.mjs [--out <dir>] [--data <dir>]
+// Usage: [CARLENS_URL=https://...] node scripts/build-cardnews.mjs [--out <dir>] [--data <dir>] [--mode rehearsal|normal]
 //   default --out dist/cardnews (git-ignored). Cards: cover / BMW common / BMW mixed / Benz / price ladder + link.
-//   Reviews: human_checked:true rows of reviews.json; when there are none, reviews.draft.json is used and every
-//   card carries the "예시 · 원문 대조 전" badge and the files are named *-DO-NOT-PUBLISH.png.
+//   Reviews: human_checked:true rows of reviews.json only (r15: the draft is never used, in any mode).
+//   D-75 rehearsal mode (no checked review, or --mode rehearsal): only a cover without numbers and the price card.
 //   Wording is generated from dimension labels and counts only; no review sentence is copied.
 //   CARLENS_URL (the deployed URL) goes on the last card; it is never stored in the repo.
 //   After rendering, audit-url --cardnews checks badges, source counts, forbidden words and requests; exit 1 on FAIL.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import { loadContext, summarize } from './lib/reviews.mjs';
 import { commentList } from './lib/comments.mjs';
+import { REHEARSAL_NOTICE, detectMode, modeArg } from './lib/mode.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BADGE = '예시 · 원문 대조 전';
@@ -32,9 +33,13 @@ const cars = readJson('cars.json').cars;
 const trims = readJson('trims_preview.json').trims;
 const labels = readJson('dimension_labels.json');
 const checked = readJson('reviews.json', []).filter((r) => r && r.human_checked === true);
-const verified = checked.length > 0;
-const rows = verified ? checked : readJson('reviews.draft.json', []);
-if (!rows.length) fail('no reviews.json checked rows and no reviews.draft.json rows; nothing to show');
+let MODE;
+try { MODE = detectMode(dataDir, modeArg(args)).mode; } catch (e) { fail(e.message); }
+const rehearsal = MODE === 'rehearsal';
+// r15: unchecked reviews and sample numbers never reach a card; every card is built from checked data only
+const verified = true;
+const rows = rehearsal ? [] : checked;
+if (!rehearsal && !rows.length) fail('normal mode needs human-checked rows in reviews.json (or use --mode rehearsal)');
 const ctx = { ...loadContext(), carSlugs: cars.map((c) => c.slug) };
 const summary = summarize(rows, ctx, { checkedOnly: false });
 const siteUrl = (process.env.CARLENS_URL || '').trim();
@@ -60,12 +65,12 @@ function bars(lines, N) {
   }).join('');
 }
 // checkedOnly: the card is built from human-checked rows only (expert card), so it needs no badge
-function card(id, n, kicker, title, body, sources, checkedOnly = false) {
+function card(id, n, kicker, title, body, sources, checkedOnly = false, sourceLabel = '출처') {
   const ok = verified || checkedOnly;
   return `<section class="card" data-card="${id}" data-verified="${ok}">
     ${ok ? '' : `<span class="badge">${BADGE}</span>`}
     <p class="kicker">${esc(kicker)}</p><h1>${title}</h1>${body}
-    <footer><span>carlens beta · 출처 ${sources}개</span><span>${n}/__TOTAL__</span></footer></section>`;
+    <footer><span>carlens beta · ${sourceLabel} ${sources}개</span><span>${n}/__TOTAL__</span></footer></section>`;
 }
 
 const bmw = sumFor('bmw-5-g60');
@@ -88,7 +93,13 @@ function ladder() {
     <p class="note">단위 백만원 · 공식 가격표 기준 · 벤츠는 VAT 여부 미확인 · 막대 길이는 가격만 나타내며 평가가 아닙니다</p>`;
 }
 
-const cards = [
+const priceSources = new Set(trims.filter((t) => ['bmw-5-g60', 'benz-e-w214'].includes(t.car_slug)).map((t) => t.price_source_note)).size;
+const cards = rehearsal ? [
+  // D-75: no review numbers in rehearsal mode — a plain cover and the official price card only
+  card('cover', 1, 'REVIEW INTELLIGENCE', '공통과 엇갈림을<br>원문 확인부터 정리하고 있어요',
+    `<p class="lead">${esc(name('bmw-5-g60'))} · ${esc(name('benz-e-w214'))}<br>${esc(REHEARSAL_NOTICE)}</p>`, priceSources, true, '공식 가격표 출처'),
+  card('price', 2, '한국 트림 · 공식 가격 (백만원)', '트림별 공식 가격', `${ladder()}<p class="cta">${siteUrl ? esc(siteUrl) : 'carlens 보러 가기 → [행사 후 링크]'}</p>`, priceSources, true, '공식 가격표 출처'),
+] : [
   card('cover', 1, 'REVIEW INTELLIGENCE', `후기 출처 ${sourcesTotal}곳을 읽고<br>공통과 엇갈림만 정리했어요`,
     `<p class="lead">${esc(name('bmw-5-g60'))} · ${esc(name('benz-e-w214'))}<br>모든 요약에 원문 링크가 붙습니다.</p><div class="ph">사진은 라이선스 확인 후 작성자·라이선스와 함께 넣습니다</div>`, sourcesTotal),
   card('bmw-common', 2, `${name('bmw-5-g60')} · 공통`, headline(common(bmw), 'common'), bars(common(bmw).slice(0, 3), bmw.N) + refNote(bmw), bmw.N),
@@ -100,7 +111,7 @@ const cards = [
 // D-70~D-72: one extra card from checked YouTube rows only, and only when there are at least two of them.
 // Wording is generated from channel name + item label + stance; summaries are not copied onto the card.
 const expert = commentList(path.dirname(dataDir));
-if (expert.length >= 2) {
+if (!rehearsal && expert.length >= 2) {
   const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
   const obj = (w) => { const ch = [...w].reverse().find((c) => c >= '가' && c <= '힣'); return w + (ch && (ch.charCodeAt(0) - 0xac00) % 28 ? '을' : '를'); };
   const lines = expert.slice().sort((a, b) => a.source_author.localeCompare(b.source_author, 'ko')).slice(0, 4).map((r) => `<div class="ex">
@@ -132,7 +143,8 @@ footer{position:absolute;left:80px;right:80px;bottom:60px;display:flex;justify-c
 </style></head><body>${cards.map((c) => c.replace('__TOTAL__', String(total))).join('\n')}</body></html>`;
 
 mkdirSync(outDir, { recursive: true });
-for (const f of ['cardnews.html']) rmSync(path.join(outDir, f), { force: true });
+// r15: old card PNGs are removed first so a rehearsal run never sits next to stale DO-NOT-PUBLISH files
+for (const f of ['cardnews.html', ...readdirSync(outDir).filter((n) => /^cardnews-.*\.png$/.test(n))]) rmSync(path.join(outDir, f), { force: true });
 const htmlPath = path.join(outDir, 'cardnews.html');
 writeFileSync(htmlPath, html);
 
@@ -152,7 +164,7 @@ try {
 }
 console.log(`build-cardnews: ${files.length} PNG (1080x1350) -> ${path.relative(process.cwd(), outDir)}${verified ? '' : ` · ${BADGE} (reviews.draft.json, 공개 금지)`}`);
 files.forEach((f) => console.log(`  ${path.basename(f)}`));
-console.log(`  source: ${verified ? `reviews.json human_checked ${rows.length}행` : `reviews.draft.json ${rows.length}행 (human_checked 전)`} · 링크: ${siteUrl ? 'CARLENS_URL' : '[행사 후 링크] 자리표시자'}`);
+console.log(`  source: ${rehearsal ? '리허설 모드(D-75): 후기 없음, 공식 가격표만' : verified ? `reviews.json human_checked ${rows.length}행` : `reviews.draft.json ${rows.length}행 (human_checked 전)`} · 링크: ${siteUrl ? 'CARLENS_URL' : '[행사 후 링크] 자리표시자'}`);
 
 const audit = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'audit-url.mjs'), htmlPath, '--cardnews', '--data', dataDir, '--out', path.join(outDir, 'audit')], { cwd: ROOT, encoding: 'utf8' });
 process.stdout.write(audit.stdout || '');
