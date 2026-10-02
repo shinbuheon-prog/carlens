@@ -39,6 +39,10 @@ npx playwright test
    ```
    지정하지 않은 출처는 들어가지 않는다. 출처를 추가할 때도 지금까지 대조한 출처를 모두 다시 나열한다.
 
+대조한 출처를 매번 명령줄에 나열하는 대신 `data/verified_sources.json`에 적어 둘 수 있다. 이 파일은 사용자만 채우는 JSON 배열이고(처음에는 `[]`), 원문 대조를 끝낸 출처의 URL이나 `validate:reviews`가 출력한 출처 번호를 넣는다. 예: `["https://v.daum.net/v/…", 3]`. 그다음 `node scripts/set-checked.mjs data/reviews.draft.json --sources-file data/verified_sources.json --out data/reviews.json --dry-run`으로 확인하고, `--dry-run` 없이 실행한 뒤 `node scripts/embed-data.mjs`로 화면에 넣는다. 목록이 비어 있거나 초안에 없는 출처가 있으면 아무것도 쓰지 않고 중단한다. 번호는 초안 행 순서가 바뀌면 달라지므로 오래 둘 목록에는 URL을 권장한다.
+
+source_type은 blog, youtube, community, article, survey 중 하나여야 한다(D-51).
+
 국내 항목(AS_NETWORK, RESIDUAL, PROMOTION_VOLATILITY, KR_OPTION_FIT)은 `data/kr_source_hosts.json`에 있는 호스트의 출처에서만 허용된다.
 
 ## 실데이터 미리보기 스크린샷: 초안 데이터, 원문 대조 전, 공개 금지
