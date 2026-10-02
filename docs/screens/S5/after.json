@@ -1,0 +1,38 @@
+[
+  {
+    "route": "/admin/vehicles/g60",
+    "w": 1280,
+    "status": 200,
+    "file": "after-admin_vehicles_g60-1280.png"
+  },
+  {
+    "route": "/admin/mappings",
+    "w": 1280,
+    "status": 200,
+    "file": "after-admin_mappings-1280.png"
+  },
+  {
+    "route": "/admin/mappings?review=3992f2c0-825c-4525-b096-8e67acfd86e1",
+    "w": 1280,
+    "status": 200,
+    "file": "after-admin_mappings_detail-1280.png"
+  },
+  {
+    "route": "/admin/vehicles/g60",
+    "w": 390,
+    "status": 200,
+    "file": "after-admin_vehicles_g60-390.png"
+  },
+  {
+    "route": "/admin/mappings",
+    "w": 390,
+    "status": 200,
+    "file": "after-admin_mappings-390.png"
+  },
+  {
+    "route": "/admin/mappings?review=3992f2c0-825c-4525-b096-8e67acfd86e1",
+    "w": 390,
+    "status": 200,
+    "file": "after-admin_mappings_detail-390.png"
+  }
+]

@@ -151,12 +151,12 @@
 ### Session 5 — Fact Check·트림 매핑 (Day 7)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T5.1 | /admin/vehicles/{generation}: KR 트림 편집, 가격 이력 추가, verified_at 갱신 | CC | page.tsx, routes | 가격 이력 valid_to 자동 종료 | T3.3 | todo |
-| T5.2 | FACT 검증 패널 → claim_verifications (VERIFIED/CONFLICT/UNVERIFIABLE) | CC | 동일 | 테스트 | T5.1 | todo |
-| T5.3 | Matcher: reviewed_trim_candidate ↔ KR trims 후보 + confidence, < 0.85 → NEEDS_HUMAN | CC | matcher.ts | 테스트 | T4.3 | todo |
-| T5.4 | KR 리뷰 self-mapping(SAME) 자동 생성 | CC | ingest 후처리 | 테스트 | T5.3 | todo |
-| T5.5 | POST /admin/mappings (equivalence, delta_notes, 14축 applicability, CONFIRMED, review → MAPPED HUMAN) | CC | route.ts | CONFIRMED 매핑 14행 제약 테스트, MAPPED는 HUMAN만 | T5.3 | todo |
-| T5.6 | /admin/mappings?review= 화면 (후보, 그리드, 확정) | CC | page.tsx | 픽스처 4편 MAPPED | T5.5 | todo |
+| T5.1 | /admin/vehicles/{generation}: KR 트림 편집, 가격 이력 추가, verified_at 갱신 | CC | page.tsx, routes | 가격 이력 valid_to 자동 종료 | T3.3 | done (S5: /admin/vehicles/{generation}. KR 트림 추가·수정, 가격 추가 시 열린 행을 하루 전으로 종료, "오늘 확인함" → verified_at·verified_by. 30일 초과는 "확인 필요") |
+| T5.2 | FACT 검증 패널 → claim_verifications (VERIFIED/CONFLICT/UNVERIFIABLE) | CC | 동일 | 테스트 | T5.1 | done (S5: FACT만, 결과·방법·근거 출처·메모, 추가 전용(D-26). 공식 문서로 VERIFIED는 근거 출처 필수) |
+| T5.3 | Matcher: reviewed_trim_candidate ↔ KR trims 후보 + confidence, < 0.85 → NEEDS_HUMAN | CC | matcher.ts | 테스트 | T4.3 | done (S5: matcher.ts 코드만(D-12). 모델 토큰·구동·패키지 점수, 동점은 나눔, < 0.85 → NEEDS_HUMAN. Extract 직후 자동 실행 + 목록의 "매처 실행") |
+| T5.4 | KR 리뷰 self-mapping(SAME) 자동 생성 | CC | ingest 후처리 | 테스트 | T5.3 | done (S5: KR 리뷰는 매처에서 SAME PROPOSED + 14축 APPLICABLE(D-15), 같은 트림에 CONFIRMED가 있으면 재사용) |
+| T5.5 | POST /admin/mappings (equivalence, delta_notes, 14축 applicability, CONFIRMED, review → MAPPED HUMAN) | CC | route.ts | CONFIRMED 매핑 14행 제약 테스트, MAPPED는 HUMAN만 | T5.3 | done (S5: PROPOSED → 14행 → CONFIRMED 순서(지연 트리거), 리뷰 트림 없으면 사람이 리뷰 표기대로 생성, SAME 아니면 차이 메모 필수, MAPPED는 HUMAN(사용자 클라이언트)) |
+| T5.6 | /admin/mappings?review= 화면 (후보, 그리드, 확정) | CC | page.tsx | 픽스처 4편 MAPPED | T5.5 | done (S5: 후보·점수, 관계, 차이 메모, 14축 그리드(SAME이면 전부 적용 기본). E2E와 DB 테스트에서 픽스처 4편 MAPPED) |
 
 ### Session 6 — Consensus (Day 8)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -231,6 +231,7 @@
 | 2 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/02-schema. 마이그레이션 0001~0012(M1~M11 + 0012 트리거 수정), pgTAP 8파일(헬퍼 1 + 테스트 7), Vitest 문서 대조 테스트 2개, Supabase 타입 생성. 2A·M8·M9·M10·M11을 단계별로 db reset 검증 후 각각 커밋 | `supabase test db` 9파일 128/128 통과(PR #4 리뷰 반영: 080_function_audit, D-26 UPDATE·DELETE 차단, EMPTY_SET passed 검증, 0013 pg_temp 고정·섀도잉 테스트, #13·#3 전용 테스트), `pnpm test` 79/79 통과, `pnpm typecheck` 통과 | Session 3 전에 Lovable 타깃 결정 메모 검토 필요 |
 | 3 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s03-sources. seed.ts, 매직링크 로그인·proxy.ts(/admin 가드), server.ts·user.ts·transition.ts(DENIED 기록), POST /api/v1/admin/sources·/{id}/rights·/{id}/ingest, /admin·/admin/sources, robots·문단 분리·1회 fetch. 사람 차례: T3.1 trims_kr.csv, T3.2 sources.csv | `pnpm test` 91 · `pnpm test:db` 13 · `supabase test db` 128 · `pnpm e2e` 3 · `pnpm build` | S4 (T3.1·T3.2는 S10 전까지 사람) |
 | 4 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s04-extractor. Entity Parser·Extractor(상한·재시도·청크·비용), POST …/sources/{id}/extract, PATCH /admin/claims/{id}, POST …/transition, /admin/claims. 사람 차례: T4.8(실제 소스 1개, API 키 필요) | `pnpm test` 97 · `pnpm test:db` 21 · `pnpm e2e` 4 · `supabase test db` 128 · `pnpm build` | S5 |
+| 5 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s05-mapping. matcher.ts(코드), KR self-mapping, mappings/service(확정 → MAPPED), vehicles/service(트림·가격·확인·FACT 검증), API: reviews/{id}/match, mappings, trims, trims/{id}, trims/{id}/prices, claims/{id}/verify. 화면 /admin/vehicles/{generation}, /admin/mappings | `pnpm test` 100 · `pnpm test:db` 26 · `pnpm e2e` 5 · `supabase test db` 128 · `pnpm build` | S6 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -256,6 +257,7 @@
 | 2026-10-02 | 3 전 | §K D-14·D-16 결정됨, D-28~D-34 추가(결정됨), §L C-15 추가, T3.3 seed.ts 범위 정정, T3.4·§G middleware.ts → proxy.ts | Session 3 사전 점검 결정 승인(00_DECISIONS ba442a2). Next.js 16에서 middleware.ts 파일 규약이 proxy.ts로 바뀜(설치된 Next 문서 확인). 티켓 03의 seed 범위 문구보다 계획서 §C·§F가 정본 |
 | 2026-10-03 | 3 | T3.5 lint를 eslint 규칙 대신 Vitest 소스 검사로 구현, POST /api/v1/admin/sources/{id}/rights 추가 | 저장소에 eslint가 없고(Next 16은 next lint 없음) 같은 검사를 `pnpm test`에서 강제할 수 있음. D-31 "사람이 rights 확인 후 전이"를 할 API가 03 §2 표에 없어 같은 세션 범위로 추가 |
 | 2026-10-03 | 4 | 리뷰 트림 후보를 reviews.test_conditions.reviewed_trim_candidate에 저장 | 02 §3.2 reviews에 후보 텍스트 컬럼이 없음. 스키마 변경 없이 S5 Matcher가 읽는다 |
+| 2026-10-03 | 5 | 해외 리뷰의 리뷰 시장 트림 행은 매핑 확정 때 사람이 리뷰 표기대로 만든다(에이전트는 trims를 쓰지 않음). 편집자가 읽지 못하는 마스터 테이블(generations 등)은 서버에서 service 클라이언트로 읽기 전용 조회 | 규칙 7(트림을 지어내지 않음)과 02 §7 RLS(편집자 목록에 generations 없음)를 지키기 위함. RLS 변경 없이 화면 표시만 해결 |
 | 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
 | 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 | 2026-10-02 | E-track r2 | T-E3 결과 갱신(참조 화면 전 섹션 구현, reviews.json 렌더링 규칙, 목업 비교 5라운드) | Lovable 리허설 기준 화면을 명세 전 섹션으로 완성. 목업 v2 모바일 PNG가 없어 v2 HTML을 390px로 렌더링해 대신 비교 |
