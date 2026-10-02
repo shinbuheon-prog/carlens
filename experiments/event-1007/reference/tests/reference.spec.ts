@@ -22,13 +22,15 @@ function trackExternal(page: Page) {
   page.on('request', (r) => { if (!r.url().startsWith('file:')) external.push(r.url()); });
   return external;
 }
-// Writes a copy of the page with the FIXTURE reviews embedded (data/ stays empty).
+// Writes a copy of the page with FIXTURE reviews/images embedded (data/ stays empty).
 function fixturePage(outDir: string) {
-  const fixture = readFileSync(path.join(root, 'tests', 'fixtures', 'reviews.fixture.json'), 'utf8').trim();
-  const html = readFileSync(pagePath, 'utf8').replace(
-    /(<script type="application\/json" id="reviews-data">\r?\n)[\s\S]*?(\r?\n<\/script>)/,
-    (_m, a, b) => a + fixture + b,
+  const fx = (f: string) => readFileSync(path.join(root, 'tests', 'fixtures', f), 'utf8').trim();
+  const put = (html: string, id: string, json: string) => html.replace(
+    new RegExp(String.raw`(<script type="application/json" id="${id}">\r?\n)[\s\S]*?(\r?\n</script>)`),
+    (_m, a, b) => a + json + b,
   );
+  const html = put(put(readFileSync(pagePath, 'utf8'), 'reviews-data', fx('reviews.fixture.json')),
+    'images-data', fx('images.fixture.json'));
   mkdirSync(outDir, { recursive: true });
   const out = path.join(outDir, 'fixture-page.html');
   writeFileSync(out, html);
@@ -37,15 +39,17 @@ function fixturePage(outDir: string) {
 
 test.describe('reference page (E-track, D-38~D-43)', () => {
   // ---------- existing 8 (kept; selectors follow the new layout)
-  test('embedded data equals data/cars.json, trims_preview.json and reviews.json', async ({ page }) => {
+  test('embedded data equals data/cars.json, trims_preview.json, reviews.json and images.json', async ({ page }) => {
     await page.goto(pageUrl);
     const cars = await page.$eval('#cars-data', (e) => JSON.parse(e.textContent || ''));
     const trims = await page.$eval('#trims-data', (e) => JSON.parse(e.textContent || ''));
     const reviews = await page.$eval('#reviews-data', (e) => JSON.parse(e.textContent || ''));
+    const images = await page.$eval('#images-data', (e) => JSON.parse(e.textContent || ''));
+    expect(images).toEqual(readJson('data/images.json'));
     expect(cars).toEqual(readJson('data/cars.json'));
     expect(trims).toEqual(readJson('data/trims_preview.json'));
     expect(reviews).toEqual(readJson('data/reviews.json'));
-    expect(cars.cars).toHaveLength(8);
+    expect(cars.cars).toHaveLength(10);
     expect(trims.trims.filter((t: { car_slug: string }) => t.car_slug === 'bmw-5-g60')).toHaveLength(13);
     expect(trims.trims.filter((t: { car_slug: string }) => t.car_slug === 'benz-e-w214')).toHaveLength(9);
   });
@@ -65,9 +69,9 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
 
   test('chip filters show the matching cars', async ({ page }) => {
     await page.goto(pageUrl);
-    expect(await visibleSlugs(page)).toHaveLength(8);
+    expect(await visibleSlugs(page)).toHaveLength(10);
     await page.click('[data-chip="body"][data-value="SUV"]');
-    expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'bmw-x7', 'defender-rangerover-sport', 'lexus-rx500h', 'taycan-xc90']);
+    expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'bmw-x7', 'defender', 'range-rover-sport', 'rx-500h', 'xc90']);
     await page.click('[data-chip="band"][data-value="1억~2억"]');
     expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'bmw-x7']);
     await page.click('#filter-reset');
@@ -97,8 +101,8 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pageUrl);
-    await expect(page.locator('#cards .car')).toHaveCount(8);
-    const btn = page.locator('[data-interest="lexus-rx500h"]');
+    await expect(page.locator('#cards .car')).toHaveCount(10);
+    const btn = page.locator('[data-interest="rx-500h"]');
     await btn.click();
     await expect(btn).toHaveText('보고 싶어요 · 1 (눌렀어요)');
     await expect(page.locator('#my-count')).toHaveText('1');
@@ -108,7 +112,8 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
   test('no network requests, sample labels, ad label, consent on notify only, mailto for contacts (D-42)', async ({ page }) => {
     const external = trackExternal(page);
     await page.goto(pageUrl);
-    await expect(page.locator('#consensus-map .badge.sample')).toHaveCount(4);
+    await expect(page.locator('#consensus-map .badge.sample')).toHaveCount(3);
+    await expect(page.locator('[data-cell="이런 분께 맞음"]')).toHaveCount(0);
     await expect(page.locator('[data-contact="partner"] .badge.ad')).toHaveText('광고');
     await expect(page.locator('img')).toHaveCount(0);
 
@@ -157,14 +162,16 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
 
     await page.click('[data-chip="body"][data-value="세단"]');
     await page.click('[data-chip="fuel"][data-value="electrified"]');
-    expect(await visibleSlugs(page)).toEqual(['benz-e-w214', 'bmw-5-g60']);
+    expect(await visibleSlugs(page)).toEqual(['benz-e-w214', 'bmw-5-g60', 'taycan']);
     await page.click('[data-chip="body"][data-value="SUV"]');
+    expect(await visibleSlugs(page)).toEqual(['rx-500h']);            // xc90 fuel is null -> excluded (D-47)
+    await page.click('[data-chip="band"][data-value="2억 이상"]');
     expect(await visibleSlugs(page)).toEqual([]);
     await expect(page.locator('#empty-msg')).toBeVisible();
     await expect(page.locator('#result-count')).toHaveText('0개 차종');
 
     await page.click('#filter-reset');
-    expect(await visibleSlugs(page)).toHaveLength(8);
+    expect(await visibleSlugs(page)).toHaveLength(10);
     await expect(page.locator('#empty-msg')).toBeHidden();
     await expect(page.locator('#browse [aria-pressed="true"]')).toHaveCount(0);
   });
@@ -208,19 +215,27 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
     const map = page.locator('#consensus-map');
     await expect(map).not.toContainText('미확인');            // human_checked=false row never shown
     await expect(map).not.toContainText('COMFORT');           // not a claim_dimension value
-    await expect(page.locator('#consensus-meta')).toContainText('출처 4개');
+    await expect(page.locator('#consensus-meta')).toContainText('출처 6개');
     const pros = page.locator('[data-cell="공통 특장점"]');
-    await expect(pros.locator('[data-dimension="RIDE"] [data-nm]')).toHaveAttribute('data-nm', '2/4');
-    await expect(pros.locator('[data-dimension="NVH"] [data-nm]')).toHaveAttribute('data-nm', '1/4');
+    // RIDE: 3 sources positive (source 1 has a POS/NEG tie -> no vote, VOTE_RULE) -> common (3 >= 3)
+    await expect(pros.locator('[data-dimension="RIDE"]')).toHaveAttribute('data-kind', 'common');
+    await expect(pros.locator('[data-dimension="RIDE"] [data-nm]')).toHaveAttribute('data-nm', '3/6');
     await expect(pros.locator('[data-dimension="RIDE"] .bar i')).toHaveAttribute('style', /width: 50%/);
-    await expect(page.locator('[data-cell="공통 아쉬운 점"] [data-dimension="VALUE"] [data-nm]')).toHaveAttribute('data-nm', '1/4');
+    await expect(page.locator('#consensus-map')).not.toContainText('딱딱하다');
+    // NVH / VALUE: 1 source -> "참고 의견(출처 1개)" (D-44)
+    await expect(pros.locator('[data-dimension="NVH"]')).toHaveAttribute('data-kind', 'reference');
+    await expect(pros.locator('[data-dimension="NVH"]')).toContainText('참고 의견(출처 1개)');
+    await expect(pros.locator('[data-dimension="NVH"] [data-nm]')).toHaveAttribute('data-nm', '1/6');
+    const cons = page.locator('[data-cell="공통 아쉬운 점"]');
+    await expect(cons.locator('[data-dimension="VALUE"]')).toHaveAttribute('data-kind', 'reference');
+    await expect(cons).toContainText('출처 3개 이상이 같은 평가를 한 항목이 아직 없습니다.');
     await expect(page.locator('[data-cell="엇갈리는 평가"] [data-dimension="HANDLING"] [data-split]')).toHaveAttribute('data-split', '1/1');
     await expect(page.locator('[data-cell="공통 특장점"] [data-dimension="HANDLING"]')).toHaveCount(0);
-    await expect(page.locator('[data-cell="이런 분께 맞음"] .badge.sample')).toHaveCount(1);
+    await expect(page.locator('[data-cell="이런 분께 맞음"]')).toHaveCount(0);       // hidden even with data (D-44)
     await expect(page.locator('#consensus-map')).not.toContainText(/총점|순위|승자/);
     // the other car has no checked reviews -> sample placeholders
     await page.click('#consensus-tabs [data-slug="benz-e-w214"]');
-    await expect(page.locator('#consensus-map .badge.sample')).toHaveCount(4);
+    await expect(page.locator('#consensus-map .badge.sample')).toHaveCount(3);
   });
 
   test('YouTube embed makes no request until clicked (FIXTURE)', async ({ page }, info) => {
@@ -284,6 +299,48 @@ test.describe('reference page (E-track, D-38~D-43)', () => {
         .filter((x) => x.h < 44));
     expect(small).toEqual([]);
     await expect(page.getByLabel('이메일')).toHaveCount(1);
+  });
+
+  test('MIN_REVIEWS_FOR_DISPLAY on the page equals docs/00_DECISIONS (D-44 uses the existing value)', async () => {
+    const decisions = readFileSync(path.join(repo, 'docs', '00_DECISIONS.md'), 'utf8');
+    const docValue = decisions.match(/^\| MIN_REVIEWS_FOR_DISPLAY \| (\d+) \|/m)?.[1];
+    const pageValue = readFileSync(pagePath, 'utf8').match(/var MIN_REVIEWS_FOR_DISPLAY = (\d+);/)?.[1];
+    expect(docValue).toBeDefined();
+    expect(pageValue).toBe(docValue);
+  });
+
+  test('images.json: only human_checked rows render, with author/license/source credit (FIXTURE, D-45)', async ({ page }, info) => {
+    const external = trackExternal(page);
+    await page.goto(fixturePage(info.outputDir));
+    const g60 = page.locator('#cards .car[data-slug="bmw-5-g60"]');
+    await expect(g60.locator('img[data-image="bmw-5-g60"]')).toHaveCount(1);
+    await expect(g60).toContainText('사진: FIXTURE 사진가 1 · FIXTURE-LICENSE');
+    await expect(g60.locator('.credit a')).toHaveAttribute('href', 'https://fixture.invalid/photo-1');
+    const w214 = page.locator('#cards .car[data-slug="benz-e-w214"]');
+    await expect(w214.locator('img')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('FIXTURE 사진가 2');
+    await expect(page.locator('#media-slot figure.pic img')).toHaveCount(1);
+    await expect(page.locator('#media-slot figure.pic')).toContainText('FIXTURE-LICENSE');
+    await page.click('#consensus-tabs [data-slug="benz-e-w214"]');
+    await expect(page.locator('#media-slot figure.pic')).toHaveCount(0);
+    expect(external).toEqual([]);
+  });
+
+  test('10 model cards with unique slugs; "보고 싶어요" toggles each model separately (D-46)', async ({ page }) => {
+    await page.goto(pageUrl);
+    const slugs = await page.$$eval('#cards .car', (cs) => cs.map((c) => (c as HTMLElement).dataset.slug));
+    expect(slugs).toHaveLength(10);
+    expect(new Set(slugs).size).toBe(10);
+    for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    await page.click('[data-interest="taycan"]');
+    await page.click('[data-interest="xc90"]');
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('carlens.interest.v1')))!)).toEqual({ taycan: true, xc90: true });
+    await expect(page.locator('[data-interest="defender"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-interest="range-rover-sport"]')).toHaveAttribute('aria-pressed', 'false');
+    await page.click('[data-interest="taycan"]');
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem('carlens.interest.v1')))!)).toEqual({ xc90: true });
+    await expect(page.locator('#my-count')).toHaveText('1');
+    await expect(page.locator('#cards .car[data-slug="taycan"]')).toContainText('연료 electric (일반 상식, 공식 확인 전)');
   });
 
   test('page DIMENSIONS equal the claim_dimension enum in packages/schemas', async ({ page }) => {
