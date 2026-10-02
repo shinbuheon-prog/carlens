@@ -84,8 +84,10 @@ test.describe('r11 browse strip', () => {
     expect(overlay).toBe('rgb(255, 255, 255)');
     await expect(g60.locator('.shade')).toHaveCount(1);
     await g60.locator('[data-open-detail]').click();
-    await expect(page.locator('#car-detail figure')).toHaveCount(3);
-    await expect(page.locator('#car-detail figure').first()).toContainText('CC BY-SA 4.0');
+    // r13: one large photo + thumbnails, each with its credit
+    await expect(page.locator('#car-detail figure')).toHaveCount(1);
+    await expect(page.locator('#car-detail .d-thumb')).toHaveCount(3);
+    await expect(page.locator('#car-detail figure')).toContainText('CC BY-SA 4.0');
     await page.setViewportSize({ width: 375, height: 812 });
     await page.locator('#browse').screenshot({ path: path.join(screens, 'r11-browse-photos-375.png') });
     expect(external).toEqual([]);
