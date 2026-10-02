@@ -1,29 +1,50 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
-const pageUrl = pathToFileURL(path.join(root, 'reference', 'index.html')).href;
+const repo = path.resolve(root, '..', '..');
+const pagePath = path.join(root, 'reference', 'index.html');
+const pageUrl = pathToFileURL(pagePath).href;
 const screens = path.join(root, 'reference', 'screens');
 const readJson = (p: string) => JSON.parse(readFileSync(path.join(root, p), 'utf8'));
 
 async function noHorizontalScroll(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 }
-
 async function visibleSlugs(page: Page) {
-  return page.$$eval('#cards .card:not([hidden])', (cards) => cards.map((c) => (c as HTMLElement).dataset.slug));
+  return page.$$eval('#cards .car:not([hidden])', (cards) => cards.map((c) => (c as HTMLElement).dataset.slug).sort());
+}
+function trackExternal(page: Page) {
+  const external: string[] = [];
+  page.on('request', (r) => { if (!r.url().startsWith('file:')) external.push(r.url()); });
+  return external;
+}
+// Writes a copy of the page with the FIXTURE reviews embedded (data/ stays empty).
+function fixturePage(outDir: string) {
+  const fixture = readFileSync(path.join(root, 'tests', 'fixtures', 'reviews.fixture.json'), 'utf8').trim();
+  const html = readFileSync(pagePath, 'utf8').replace(
+    /(<script type="application\/json" id="reviews-data">\r?\n)[\s\S]*?(\r?\n<\/script>)/,
+    (_m, a, b) => a + fixture + b,
+  );
+  mkdirSync(outDir, { recursive: true });
+  const out = path.join(outDir, 'fixture-page.html');
+  writeFileSync(out, html);
+  return pathToFileURL(out).href;
 }
 
-test.describe('reference page (E-track, D-38~D-41)', () => {
-  test('embedded data equals data/cars.json and data/trims_preview.json', async ({ page }) => {
+test.describe('reference page (E-track, D-38~D-43)', () => {
+  // ---------- existing 8 (kept; selectors follow the new layout)
+  test('embedded data equals data/cars.json, trims_preview.json and reviews.json', async ({ page }) => {
     await page.goto(pageUrl);
     const cars = await page.$eval('#cars-data', (e) => JSON.parse(e.textContent || ''));
     const trims = await page.$eval('#trims-data', (e) => JSON.parse(e.textContent || ''));
+    const reviews = await page.$eval('#reviews-data', (e) => JSON.parse(e.textContent || ''));
     expect(cars).toEqual(readJson('data/cars.json'));
     expect(trims).toEqual(readJson('data/trims_preview.json'));
+    expect(reviews).toEqual(readJson('data/reviews.json'));
     expect(cars.cars).toHaveLength(8);
     expect(trims.trims.filter((t: { car_slug: string }) => t.car_slug === 'bmw-5-g60')).toHaveLength(13);
     expect(trims.trims.filter((t: { car_slug: string }) => t.car_slug === 'benz-e-w214')).toHaveLength(9);
@@ -31,6 +52,7 @@ test.describe('reference page (E-track, D-38~D-41)', () => {
 
   for (const vp of [
     { name: 'desktop-1280', width: 1280, height: 800 },
+    { name: 'tablet-768', width: 768, height: 1024 },
     { name: 'mobile-390', width: 390, height: 844 },
   ]) {
     test(`no horizontal scroll at ${vp.width}px + screenshot`, async ({ page }) => {
@@ -44,34 +66,24 @@ test.describe('reference page (E-track, D-38~D-41)', () => {
   test('chip filters show the matching cars', async ({ page }) => {
     await page.goto(pageUrl);
     expect(await visibleSlugs(page)).toHaveLength(8);
-
     await page.click('[data-chip="body"][data-value="SUV"]');
-    expect((await visibleSlugs(page)).sort()).toEqual(
-      ['bmw-x5', 'bmw-x7', 'defender-rangerover-sport', 'lexus-rx500h', 'taycan-xc90'].sort(),
-    );
-
+    expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'bmw-x7', 'defender-rangerover-sport', 'lexus-rx500h', 'taycan-xc90']);
     await page.click('[data-chip="band"][data-value="1억~2억"]');
-    expect((await visibleSlugs(page)).sort()).toEqual(['bmw-x5', 'bmw-x7']);
-
-    await page.click('[data-chip="body"][data-value="전체"]');
+    expect(await visibleSlugs(page)).toEqual(['bmw-x5', 'bmw-x7']);
+    await page.click('#filter-reset');
     await page.click('[data-chip="band"][data-value="1억 미만"]');
-    expect((await visibleSlugs(page)).sort()).toEqual(['benz-e-w214', 'bmw-5-g60']);
+    expect(await visibleSlugs(page)).toEqual(['benz-e-w214', 'bmw-5-g60']);
     await expect(page.locator('#result-count')).toHaveText('2개 차종');
-
     await page.click('[data-chip="band"][data-value="2억 이상"]');
     expect(await visibleSlugs(page)).toEqual([]);
   });
 
-  test('"보고 싶어요" counts once per car per browser and survives reload', async ({ page }) => {
+  test('"보고 싶어요" counts at most once per car per browser and survives reload', async ({ page }) => {
     await page.goto(pageUrl);
     const btn = page.locator('[data-interest="bmw-x5"]');
     await expect(btn).toHaveText('보고 싶어요 · 0');
     await btn.click();
     await expect(btn).toHaveText('보고 싶어요 · 1 (눌렀어요)');
-    await expect(btn).toBeDisabled();
-    await btn.click({ force: true });
-    await expect(btn).toHaveText('보고 싶어요 · 1 (눌렀어요)');
-
     await page.reload();
     await expect(page.locator('[data-interest="bmw-x5"]')).toHaveText('보고 싶어요 · 1 (눌렀어요)');
     await expect(page.locator('[data-interest="bmw-x7"]')).toHaveText('보고 싶어요 · 0');
@@ -80,25 +92,22 @@ test.describe('reference page (E-track, D-38~D-41)', () => {
 
   test('page still works when localStorage throws', async ({ page }) => {
     await page.addInitScript(() => {
-      Object.defineProperty(window, 'localStorage', {
-        get() { throw new Error('storage blocked'); },
-      });
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked'); } });
     });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pageUrl);
-    await expect(page.locator('#cards .card')).toHaveCount(8);
+    await expect(page.locator('#cards .car')).toHaveCount(8);
     const btn = page.locator('[data-interest="lexus-rx500h"]');
     await btn.click();
     await expect(btn).toHaveText('보고 싶어요 · 1 (눌렀어요)');
+    await expect(page.locator('#my-count')).toHaveText('1');
     expect(errors).toEqual([]);
   });
 
   test('no network requests, sample labels, ad label, consent on notify only, mailto for contacts (D-42)', async ({ page }) => {
-    const external: string[] = [];
-    page.on('request', (r) => { if (!r.url().startsWith('file:')) external.push(r.url()); });
+    const external = trackExternal(page);
     await page.goto(pageUrl);
-
     await expect(page.locator('#consensus-map .badge.sample')).toHaveCount(4);
     await expect(page.locator('[data-contact="partner"] .badge.ad')).toHaveText('광고');
     await expect(page.locator('img')).toHaveCount(0);
@@ -111,7 +120,6 @@ test.describe('reference page (E-track, D-38~D-41)', () => {
     await form.locator('button[type="submit"]').click();
     await expect(form.locator('.form-msg')).toHaveText('리허설 화면입니다. 서버로 전송되지 않았습니다.');
 
-    // only the notify card collects an email (with consent); the other two are mailto links
     await expect(page.locator('form[data-form]')).toHaveCount(1);
     await expect(page.locator('input[name="consent"]')).toHaveCount(1);
     for (const key of ['dealer', 'partner']) {
@@ -120,23 +128,171 @@ test.describe('reference page (E-track, D-38~D-41)', () => {
       const href = await card.locator(`a[data-mailto="${key}"]`).getAttribute('href');
       expect(href).toMatch(/^mailto:EVENT_EMAIL_PLACEHOLDER\?subject=/);
     }
-    // D-43 consent wording on the notify card
     const consent = form.locator('.consent-text');
     for (const part of ['수집 항목: 이메일', '이용 목적: 알림 발송', '수집 주체: carlens 베타 운영자(개인 명의)',
                         '연락처: [행사 전용 이메일', '보유 기간: [결정 필요]', '합의·구경 화면은 그대로 이용할 수 있습니다']) {
       await expect(consent).toContainText(part);
     }
-
     expect(external).toEqual([]);
   });
 
-  test('KR trim table shows 13 BMW and 9 Benz rows with source notes', async ({ page }) => {
+  test('KR trim tables show 13 BMW and 9 Benz rows with source notes', async ({ page }) => {
     await page.goto(pageUrl);
-    await expect(page.locator('#trim-rows tr')).toHaveCount(13);
-    await expect(page.locator('#trim-source')).toContainText('BMW 코리아 공식 가격표 2026년 9월');
-    await page.click('#trim-tabs .tab[data-slug="benz-e-w214"]');
-    await expect(page.locator('#trim-rows tr')).toHaveCount(9);
-    await expect(page.locator('#trim-source')).toContainText('VAT 여부 미확인');
-    await expect(page.locator('#trim-rows tr[data-trim="E 200 AVANTGARDE"] td.num')).toHaveText('77,500,000원');
+    await expect(page.locator('table[data-car="bmw-5-g60"] tbody tr')).toHaveCount(13);
+    await expect(page.locator('table[data-car="benz-e-w214"] tbody tr')).toHaveCount(9);
+    await expect(page.locator('.trim-source[data-car="bmw-5-g60"]')).toContainText('BMW 코리아 공식 가격표 2026년 9월');
+    await expect(page.locator('.trim-source[data-car="benz-e-w214"]')).toContainText('VAT 여부 미확인');
+    await expect(page.locator('table[data-car="benz-e-w214"] tr[data-trim="E 200 AVANTGARDE"] td.num')).toHaveText('77,500,000원');
+    await expect(page.locator('#trims')).toContainText('기준월: 2026년 9월');
+  });
+
+  // ---------- new
+  test('band is single-select; body and electrified combine; reset and empty message', async ({ page }) => {
+    await page.goto(pageUrl);
+    await page.click('[data-chip="band"][data-value="1억 미만"]');
+    await page.click('[data-chip="band"][data-value="1억~2억"]');
+    await expect(page.locator('[data-chip="band"][aria-pressed="true"]')).toHaveCount(1);
+    await page.click('[data-chip="band"][data-value="1억~2억"]');
+    await expect(page.locator('[data-chip="band"][aria-pressed="true"]')).toHaveCount(0);
+
+    await page.click('[data-chip="body"][data-value="세단"]');
+    await page.click('[data-chip="fuel"][data-value="electrified"]');
+    expect(await visibleSlugs(page)).toEqual(['benz-e-w214', 'bmw-5-g60']);
+    await page.click('[data-chip="body"][data-value="SUV"]');
+    expect(await visibleSlugs(page)).toEqual([]);
+    await expect(page.locator('#empty-msg')).toBeVisible();
+    await expect(page.locator('#result-count')).toHaveText('0개 차종');
+
+    await page.click('#filter-reset');
+    expect(await visibleSlugs(page)).toHaveLength(8);
+    await expect(page.locator('#empty-msg')).toBeHidden();
+    await expect(page.locator('#browse [aria-pressed="true"]')).toHaveCount(0);
+  });
+
+  test('"보고 싶어요" is a toggle with aria-pressed and fills the collapsible "내 구경 목록"', async ({ page }) => {
+    await page.goto(pageUrl);
+    const btn = page.locator('[data-interest="bmw-x5"]');
+    await expect(btn).toHaveAttribute('aria-pressed', 'false');
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#my-count')).toHaveText('1');
+    await expect(page.locator('#my-items li[data-mine="bmw-x5"]')).toBeHidden();
+    await page.click('#my-list summary');
+    await expect(page.locator('#my-items li[data-mine="bmw-x5"]')).toBeVisible();
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-pressed', 'false');
+    await expect(btn).toHaveText('보고 싶어요 · 0');
+    await expect(page.locator('#my-count')).toHaveText('0');
+    await expect(page.locator('#my-items li[data-empty]')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('carlens.interest.v1'))).toBe('{}');
+  });
+
+  test('consensus tabs switch by click and keyboard (←/→)', async ({ page }) => {
+    await page.goto(pageUrl);
+    const g60 = page.locator('#consensus-tabs [data-slug="bmw-5-g60"]');
+    const w214 = page.locator('#consensus-tabs [data-slug="benz-e-w214"]');
+    await expect(g60).toHaveAttribute('aria-selected', 'true');
+    await w214.click();
+    await expect(w214).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#consensus-meta')).toContainText('벤츠 E클래스');
+    await w214.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(g60).toHaveAttribute('aria-selected', 'true');
+    await expect(g60).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(w214).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('reviews.json rules: human_checked only, enum dimensions, N/M counts, mixed stance (FIXTURE)', async ({ page }, info) => {
+    await page.goto(fixturePage(info.outputDir));
+    const map = page.locator('#consensus-map');
+    await expect(map).not.toContainText('미확인');            // human_checked=false row never shown
+    await expect(map).not.toContainText('COMFORT');           // not a claim_dimension value
+    await expect(page.locator('#consensus-meta')).toContainText('출처 4개');
+    const pros = page.locator('[data-cell="공통 특장점"]');
+    await expect(pros.locator('[data-dimension="RIDE"] [data-nm]')).toHaveAttribute('data-nm', '2/4');
+    await expect(pros.locator('[data-dimension="NVH"] [data-nm]')).toHaveAttribute('data-nm', '1/4');
+    await expect(pros.locator('[data-dimension="RIDE"] .bar i')).toHaveAttribute('style', /width: 50%/);
+    await expect(page.locator('[data-cell="공통 아쉬운 점"] [data-dimension="VALUE"] [data-nm]')).toHaveAttribute('data-nm', '1/4');
+    await expect(page.locator('[data-cell="엇갈리는 평가"] [data-dimension="HANDLING"] [data-split]')).toHaveAttribute('data-split', '1/1');
+    await expect(page.locator('[data-cell="공통 특장점"] [data-dimension="HANDLING"]')).toHaveCount(0);
+    await expect(page.locator('[data-cell="이런 분께 맞음"] .badge.sample')).toHaveCount(1);
+    await expect(page.locator('#consensus-map')).not.toContainText(/총점|순위|승자/);
+    // the other car has no checked reviews -> sample placeholders
+    await page.click('#consensus-tabs [data-slug="benz-e-w214"]');
+    await expect(page.locator('#consensus-map .badge.sample')).toHaveCount(4);
+  });
+
+  test('YouTube embed makes no request until clicked (FIXTURE)', async ({ page }, info) => {
+    const external = trackExternal(page);
+    await page.route(/youtube/, (route) => route.abort());
+    await page.goto(fixturePage(info.outputDir));
+    const load = page.locator('[data-load-video="FIXTURE0001"]');
+    await expect(load).toBeVisible();
+    await expect(page.locator('#media-slot iframe')).toHaveCount(0);
+    expect(external).toEqual([]);
+    await load.click();
+    await expect(page.locator('#media-slot iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/FIXTURE0001');
+    await expect.poll(() => external.some((u) => u.includes('youtube-nocookie.com/embed/FIXTURE0001'))).toBe(true);
+  });
+
+  test('keyboard: chips, toggle and links work without a mouse', async ({ page }) => {
+    await page.goto(pageUrl);
+    await page.locator('[data-chip="body"][data-value="SUV"]').focus();
+    await page.keyboard.press('Space');
+    await expect(page.locator('[data-chip="body"][data-value="SUV"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-interest="bmw-x7"]').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-interest="bmw-x7"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#filter-reset').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-chip="body"][data-value="SUV"]')).toHaveAttribute('aria-pressed', 'false');
+    const outline = await page.locator('#filter-reset').evaluate((e) => getComputedStyle(e).outlineStyle);
+    expect(outline).not.toBe('none');
+  });
+
+  test('anchors: hero CTAs go to 구경 and 알림 신청; nav and privacy links resolve', async ({ page }) => {
+    await page.goto(pageUrl);
+    await expect(page.locator('[data-cta="browse"]')).toHaveAttribute('href', '#browse');
+    await expect(page.locator('[data-cta="notify"]')).toHaveAttribute('href', '#notify');
+    await page.click('[data-cta="notify"]');
+    await expect(page.locator('#notify')).toBeInViewport();
+    for (const href of await page.$$eval('a[href^="#"]', (as) => as.map((a) => a.getAttribute('href')))) {
+      expect(await page.locator(href === '#top' ? '#top' : href!).count(), `target of ${href}`).toBe(1);
+    }
+    await expect(page.locator('#privacy')).toContainText('[결정 필요]');
+  });
+
+  test('meta: lang, title, description, OG defaults, robots noindex', async ({ page }) => {
+    await page.goto(pageUrl);
+    expect(await page.getAttribute('html', 'lang')).toBe('ko');
+    await expect(page).toHaveTitle(/carlens/);
+    expect(await page.getAttribute('meta[name="description"]', 'content')).toBeTruthy();
+    expect(await page.getAttribute('meta[property="og:title"]', 'content')).toBeTruthy();
+    expect(await page.getAttribute('meta[property="og:description"]', 'content')).toBeTruthy();
+    expect(await page.getAttribute('meta[property="og:type"]', 'content')).toBe('website');
+    expect(await page.getAttribute('meta[name="robots"]', 'content')).toBe('noindex');
+    await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
+  });
+
+  test('mobile 390: touch targets ≥ 44px, labelled email input', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(pageUrl);
+    const small = await page.$$eval('button, a.btn, .chip, .tab, summary, nav a', (els) =>
+      els.filter((e) => (e as HTMLElement).offsetParent !== null)
+        .map((e) => ({ t: (e.textContent || '').trim().slice(0, 20), h: e.getBoundingClientRect().height }))
+        .filter((x) => x.h < 44));
+    expect(small).toEqual([]);
+    await expect(page.getByLabel('이메일')).toHaveCount(1);
+  });
+
+  test('page DIMENSIONS equal the claim_dimension enum in packages/schemas', async ({ page }) => {
+    await page.goto(pageUrl);
+    const src = readFileSync(path.join(repo, 'packages', 'schemas', 'src', 'enums.ts'), 'utf8');
+    const block = src.split('export const CLAIM_DIMENSION = [')[1]!.split('] as const')[0]!;
+    const enumValues = [...block.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]);
+    const html = readFileSync(pagePath, 'utf8');
+    const pageBlock = html.split('var DIMENSIONS = [')[1]!.split('];')[0]!;
+    expect([...pageBlock.matchAll(/'([A-Z_]+)'/g)].map((m) => m[1])).toEqual(enumValues);
   });
 });
