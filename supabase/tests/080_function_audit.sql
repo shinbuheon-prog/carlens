@@ -12,7 +12,7 @@ where n.nspname = 'public' and p.prosecdef;
 
 select set_eq('select proname::text from secdef',
   array['app_config_num', 'check_publish_gate', 'content_hash', 'current_app_role',
-        'is_admin', 'is_editor', 'publish_gate_report', 'replace_consensus_snapshots', 'transition'],  -- 0014 reviewed: service_role only
+        'is_admin', 'is_editor', 'publish_gate_report', 'replace_consensus_snapshots', 'transition', 'event_rate_check'],  -- 0014, 0016 reviewed: service_role only
   'known SECURITY DEFINER functions (a new one must be reviewed and added here)');
 -- 0013: search_path = public, pg_temp (pg_temp explicitly last)
 select is((select count(*)::int from secdef s join pg_proc p on p.oid = s.oid
