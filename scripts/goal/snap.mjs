@@ -4,7 +4,8 @@
 //   Shots: every route of the session in goal/goal.json at 1280 and 390 wide, full page,
 //   saved to docs/screens/<session>/<phase>-<route>-<width>.png, then docs/screens/<session>/README.md
 //   is rewritten with a before/after table. A route that does not exist yet is shot as it is (404).
-//   Admin routes: set SNAP_COOKIE="name=value; name2=value2" (a local test session) to see the signed-in page.
+//   Admin routes: SNAP_STORAGE=.auth/editor.json (from node scripts/dev/login-state.ts) shows the signed-in pages;
+//   SNAP_COOKIE="name=value; …" also works.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -48,7 +49,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const shots = [];
 try {
   for (const w of WIDTHS) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, ...(process.env.SNAP_STORAGE ? { storageState: process.env.SNAP_STORAGE } : {}) });
     if (process.env.SNAP_COOKIE) {
       const host = new URL(base).hostname;
       await ctx.addCookies(process.env.SNAP_COOKIE.split(';').map((p) => p.trim()).filter(Boolean).map((p) => {

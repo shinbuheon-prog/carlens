@@ -1,0 +1,140 @@
+// T3.3 seed: supabase/seed/*.csv -> brands, segments, vehicles, generations, trims (KR + review markets),
+// trim_price_history, OFFICIAL sources (D-14) and the editor's source list (sources.csv, status NEW).
+// state_transitions / app_config / markets are NOT written: they must equal migration 0007 (C-15, SEED_SCOPE);
+// any difference stops the run. Comment lines (#) are ignored. Empty price -> trim only + warning (D-33).
+// Usage: pnpm seed [--dir supabase/seed] [--allow-remote]
+//   Local stack by default (keys from `supabase status -o env`). A non-local URL needs --allow-remote,
+//   and the operational DB is never written by an agent (ticket 10).
+import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { parseCsv } from '../packages/schemas/src/csv.ts';
+import { urlHash, normalizeUrl } from '../packages/schemas/src/url.ts';
+import { URL_HASH } from '../config/ingest.ts';
+
+const TRACKING = { prefixes: URL_HASH.TRACKING_PARAM_PREFIXES, names: URL_HASH.TRACKING_PARAMS };
+const args = process.argv.slice(2);
+const dirArg = args.indexOf('--dir');
+const DIR = path.resolve(dirArg >= 0 && args[dirArg + 1] ? args[dirArg + 1]! : 'supabase/seed');
+const warnings: string[] = [];
+
+// fail() throws instead of process.exit(): exiting with open fetch handles crashes Node on Windows (0xC0000409)
+class SeedError extends Error {}
+process.on('uncaughtException', (e) => { console.error(e instanceof SeedError ? `seed: ${e.message}` : e); process.exitCode = 1; });
+function fail(msg: string): never { throw new SeedError(msg); }
+function csv(name: string): Record<string, string>[] {
+  const f = path.join(DIR, name);
+  return existsSync(f) ? parseCsv(readFileSync(f, 'utf8')) : [];
+}
+function connect(): SupabaseClient {
+  let url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+  let key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
+  if (!url || !key) {
+    try {
+      const out = execFileSync('supabase', ['status', '-o', 'env'], { encoding: 'utf8', shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'ignore'] });
+      const get = (k: string) => (out.match(new RegExp(`^${k}="?([^"\\n]+)"?$`, 'm')) ?? [])[1] ?? '';
+      url = get('API_URL'); key = get('SERVICE_ROLE_KEY');
+    } catch { fail('no DB: set NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY or start the local stack (pnpm db:start)'); }
+  }
+  const host = new URL(url).hostname;
+  if (!['127.0.0.1', 'localhost'].includes(host) && !args.includes('--allow-remote')) fail(`refusing to seed ${host} without --allow-remote`);
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>, what: string): Promise<T> {
+  const { data, error } = await p;
+  if (error) fail(`${what}: ${error.message}`);
+  return data;
+}
+
+const db = connect();
+
+// 1. parity with 0007 (canonical)
+const key = (r: Record<string, string>, cols: string[]) => cols.map((c) => String(r[c] ?? '').trim()).join('|');
+async function parity(table: string, file: string, cols: string[]) {
+  const rows = (await must(db.from(table).select(cols.join(',')), table)) as unknown as Record<string, string>[];
+  const inDb = new Set(rows.map((r) => key(r, cols)));
+  const inCsv = new Set(csv(file).map((r) => key(r, cols)));
+  const missing = [...inCsv].filter((k) => !inDb.has(k));
+  const extra = [...inDb].filter((k) => !inCsv.has(k));
+  if (missing.length || extra.length) fail(`${file} differs from migration 0007 (${table}): only in CSV ${JSON.stringify(missing)} · only in DB ${JSON.stringify(extra)}`);
+}
+await parity('markets', 'markets.csv', ['code', 'name_ko', 'locale', 'currency_code']);
+await parity('app_config', 'app_config.csv', ['key', 'value']);
+await parity('state_transitions', 'state_transitions.csv', ['entity_type', 'from_state', 'to_state', 'allowed_actor']);
+
+// 2. master data
+const brands = csv('brands.csv');
+await must(db.from('brands').upsert(brands.map((b) => ({ slug: b.slug, name: b.name, name_ko: b.name_ko || null, country_code: b.country_code || null })), { onConflict: 'slug' }), 'brands');
+const segments = csv('segments.csv');
+await must(db.from('segments').upsert(segments.map((s) => ({ code: s.code, name_ko: s.name_ko, body_type: s.body_type || null, default_weights: s.default_weights ? JSON.parse(s.default_weights) : null })), { onConflict: 'code' }), 'segments');
+const brandId = new Map(((await must(db.from('brands').select('id,slug'), 'brands')) as { id: string; slug: string }[]).map((b) => [b.slug, b.id]));
+const segId = new Map(((await must(db.from('segments').select('id,code'), 'segments')) as { id: string; code: string }[]).map((s) => [s.code, s.id]));
+const vehicles = csv('vehicles.csv');
+for (const v of vehicles) if (!brandId.has(v.brand_slug!) || !segId.has(v.segment_code!)) fail(`vehicles.csv: unknown brand ${v.brand_slug} or segment ${v.segment_code}`);
+await must(db.from('vehicles').upsert(vehicles.map((v) => ({ brand_id: brandId.get(v.brand_slug!), segment_id: segId.get(v.segment_code!), model_name: v.model_name, model_name_ko: v.model_name_ko || null, slug: v.slug })), { onConflict: 'brand_id,slug' }), 'vehicles');
+const vehRows = (await must(db.from('vehicles').select('id,slug'), 'vehicles')) as { id: string; slug: string }[];
+const vehId = new Map(vehRows.map((v) => [v.slug, v.id]));
+const generations = csv('generations.csv');
+for (const g of generations) if (!vehId.has(g.vehicle_slug!)) fail(`generations.csv: unknown vehicle ${g.vehicle_slug}`);
+const num = (s: string | undefined) => (s ? Number(s) : null);
+await must(db.from('generations').upsert(generations.map((g) => ({ vehicle_id: vehId.get(g.vehicle_slug!), code: g.code, slug: g.slug, start_year: num(g.start_year), end_year: num(g.end_year), global_launch_date: g.global_launch_date || null, kr_launch_date: g.kr_launch_date || null })), { onConflict: 'slug' }), 'generations');
+const genId = new Map(((await must(db.from('generations').select('id,slug'), 'generations')) as { id: string; slug: string }[]).map((g) => [g.slug, g.id]));
+
+// 3. OFFICIAL sources from trims_kr.official_source_url (D-14) + the editor's sources.csv (NEW)
+async function ensureSource(row: Record<string, unknown>): Promise<string> {
+  const hash = urlHash(String(row.canonical_url), TRACKING);
+  const found = (await must(db.from('sources').select('id').eq('url_hash', hash).maybeSingle(), 'sources')) as { id: string } | null;
+  if (found) return found.id;
+  const ins = (await must(db.from('sources').insert({ ...row, canonical_url: normalizeUrl(String(row.canonical_url), TRACKING), url_hash: hash }).select('id').single(), 'sources insert')) as { id: string };
+  return ins.id;
+}
+const trimsKr = csv('trims_kr.csv');
+const officialId = new Map<string, string>();
+for (const t of trimsKr) {
+  if (!t.official_source_url) { warnings.push(`trims_kr ${t.generation_slug} ${t.trim_name}: official_source_url 없음`); continue; }
+  if (!officialId.has(t.official_source_url)) {
+    officialId.set(t.official_source_url, await ensureSource({ canonical_url: t.official_source_url, source_type: 'OFFICIAL', ingestion_method: 'MANUAL_NOTE', rights_status: 'LINK_ONLY', country_code: 'KR', language: 'ko' }));
+  }
+}
+let editorSources = 0;
+for (const s of csv('sources.csv')) {
+  await ensureSource({
+    canonical_url: s.canonical_url, source_type: s.source_type, publisher: s.publisher || null, country_code: s.country_code || null,
+    language: s.language || null, title: s.title || null, published_at: s.published_at || null, ingestion_method: s.ingestion_method,
+    rights_status: s.rights_status || 'UNKNOWN', metadata: s.reviewer_name ? { reviewer_name: s.reviewer_name } : null,
+  });
+  editorSources++;
+}
+
+// 4. trims + prices
+async function upsertTrims(rows: Record<string, string>[], file: string) {
+  for (const t of rows) {
+    const gid = genId.get(t.generation_slug!);
+    if (!gid) fail(`${file}: unknown generation ${t.generation_slug}`);
+    if (!t.trim_name) fail(`${file}: trim_name missing`);
+    let powertrain: unknown = null;
+    if (t.powertrain_json) { try { powertrain = JSON.parse(t.powertrain_json); } catch { fail(`${file} ${t.trim_name}: powertrain_json is not JSON`); } }
+    await must(db.from('trims').upsert({
+      generation_id: gid, market_code: t.market_code, name: t.trim_name, powertrain, drivetrain: t.drivetrain || null,
+      official_source_id: t.official_source_url ? officialId.get(t.official_source_url) ?? null : null,
+      verified_at: t.verified_at || null,
+    }, { onConflict: 'generation_id,market_code,name' }), `${file} ${t.trim_name}`);
+  }
+}
+await upsertTrims(trimsKr, 'trims_kr.csv');
+await upsertTrims(csv('trims_review_markets.csv'), 'trims_review_markets.csv');
+let prices = 0;
+for (const t of trimsKr) {
+  if (!t.price) { warnings.push(`가격 빈 행: ${t.generation_slug} ${t.trim_name} (trim만 넣음, D-33)`); continue; }
+  if (!t.valid_from) fail(`trims_kr.csv ${t.trim_name}: price needs valid_from`);
+  const trim = (await must(db.from('trims').select('id').eq('generation_id', genId.get(t.generation_slug!)!).eq('market_code', t.market_code!).eq('name', t.trim_name!).single(), 'trim')) as { id: string };
+  const exists = (await must(db.from('trim_price_history').select('id').eq('trim_id', trim.id).eq('valid_from', t.valid_from).maybeSingle(), 'price')) as { id: string } | null;
+  if (exists) continue;
+  await must(db.from('trim_price_history').insert({ trim_id: trim.id, price: Number(t.price), currency: t.currency || 'KRW', valid_from: t.valid_from, source_id: t.official_source_url ? officialId.get(t.official_source_url) ?? null : null, verified_at: t.verified_at || null }), 'price insert');
+  prices++;
+}
+
+console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} · official sources ${officialId.size} · editor sources ${editorSources}`);
+for (const w of warnings) console.warn(`  ! ${w}`);
+if (!trimsKr.length) console.warn('  ! trims_kr.csv has no rows yet (T3.1: a person fills it from the official price lists)');

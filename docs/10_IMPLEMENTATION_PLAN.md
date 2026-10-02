@@ -126,15 +126,15 @@
 |---|---|---|---|---|---|---|
 | T3.1 | trims_kr.csv 실제 값 입력 (G60, W214 KR 트림·가격·공식 URL; 기준 D-33·D-35·D-36·D-37) | H | supabase/seed/trims_kr.csv | 빈 가격 행 0 | — | todo |
 | T3.2 | sources.csv 16개 URL 입력 (차량당 텍스트 6 + 영상 2, 국가 2+) | H | supabase/seed/sources.csv | 16행 | — | todo |
-| T3.3 | scripts/seed.ts (CSV → brands·segments·vehicles·generations·trims·trim_price_history·OFFICIAL sources(D-14), 주석 행 무시, 빈 가격은 trim만 넣고 경고(D-33). state_transitions·app_config·markets는 쓰지 않고 0007과 일치 검사만(C-15)) | CC | scripts/seed.ts, `pnpm seed` | 시드 후 G60/W214 KR 트림 조회 | T2.9 | todo |
-| T3.4 | Supabase Auth 매직링크 로그인, /admin 요청 가드(app_role 확인, Next 16 proxy.ts) | CC | apps/web/src/app/admin/layout.tsx, proxy.ts | EDITOR 아니면 403 테스트 | T2.5 | todo |
-| T3.5 | 서버 전용 DB 클라이언트 `src/lib/db/server.ts` + service role import 금지 lint | CC | server.ts, eslint rule | 다른 경로 import 시 lint 실패 | T3.4 | todo |
-| T3.6 | POST /api/v1/admin/sources (url_hash 중복 409) | CC | route.ts | 테스트 | T3.5 | todo |
-| T3.7 | Ingestor: ARTICLE fetch(robots 준수, 1회) → 본문 정제 → Storage `source-raw` → source_snapshots → reviews 행; 실패 시 fetch_error + fallback | CC | src/lib/ingest/*.ts, POST …/ingest | 로컬 정적 파일 URL로 INGESTED; robots 불허 → LINK_ONLY | T3.6 | todo |
-| T3.8 | MANUAL_NOTE / MANUAL_TEXT 입력 경로 | CC | 동일 | 텍스트 입력 → INGESTED | T3.7 | todo |
-| T3.9 | /admin/sources 화면 (등록 폼, 목록, status 필터, Ingest/Extract 버튼, fetch_error와 MANUAL_TEXT 영역) | CC | page.tsx | 수동 E2E | T3.8 | todo |
-| T3.10 | transition() 서버 래퍼: 예외 포착 후 별도 트랜잭션으로 workflow_runs DENIED 기록 + 테스트 (C-13, §F) | CC | src/lib/db/transition.ts | 거부된 전이마다 DENIED 행 1개 | T3.5 | todo |
-| T3.11 | 사용자 세션 DB 클라이언트 (D-22: 사람 전이는 사용자 JWT로 호출, service role 클라이언트와 분리) | CC | src/lib/db/user.ts | 사람 전이가 service role 클라이언트를 쓰지 않음(테스트) | T3.4 | todo |
+| T3.3 | scripts/seed.ts (CSV → brands·segments·vehicles·generations·trims·trim_price_history·OFFICIAL sources(D-14), 주석 행 무시, 빈 가격은 trim만 넣고 경고(D-33). state_transitions·app_config·markets는 쓰지 않고 0007과 일치 검사만(C-15)) | CC | scripts/seed.ts, `pnpm seed` | 시드 후 G60/W214 KR 트림 조회 | T2.9 | done (S3: scripts/seed.ts, `pnpm seed`. 0007 대조, 빈 가격 경고, OFFICIAL 소스 D-14, 원격은 --allow-remote 없으면 거부) |
+| T3.4 | Supabase Auth 매직링크 로그인, /admin 요청 가드(app_role 확인, Next 16 proxy.ts) | CC | apps/web/src/app/admin/layout.tsx, proxy.ts | EDITOR 아니면 403 테스트 | T2.5 | done (S3: 매직링크 + proxy.ts. 로그아웃 상태 /login·401, 역할 없음 403. E2E) |
+| T3.5 | 서버 전용 DB 클라이언트 `src/lib/db/server.ts` + service role import 금지 lint | CC | server.ts, eslint rule | 다른 경로 import 시 lint 실패 | T3.4 | done (S3: server.ts. eslint 대신 tests/guard-service-role.test.ts가 소스를 검사 — §F) |
+| T3.6 | POST /api/v1/admin/sources (url_hash 중복 409) | CC | route.ts | 테스트 | T3.5 | done (S3: 201 / 중복 409 DUPLICATE_URL / RLS 403) |
+| T3.7 | Ingestor: ARTICLE fetch(robots 준수, 1회) → 본문 정제 → Storage `source-raw` → source_snapshots → reviews 행; 실패 시 fetch_error + fallback | CC | src/lib/ingest/*.ts, POST …/ingest | 로컬 정적 파일 URL로 INGESTED; robots 불허 → LINK_ONLY | T3.6 | done (S3: robots → 1회 fetch → 문단 → source-raw → snapshot → review. 실패 시 fetch_error + MANUAL_TEXT, robots 불허는 "LINK_ONLY 권장" 표시만(C-04)) |
+| T3.8 | MANUAL_NOTE / MANUAL_TEXT 입력 경로 | CC | 동일 | 텍스트 입력 → INGESTED | T3.7 | done (S3: MANUAL_NOTE·MANUAL_TEXT, 실패한 ARTICLE에 본문 붙여 넣기) |
+| T3.9 | /admin/sources 화면 (등록 폼, 목록, status 필터, Ingest/Extract 버튼, fetch_error와 MANUAL_TEXT 영역) | CC | page.tsx | 수동 E2E | T3.8 | done (S3: 등록·목록·상태 필터·권리 확인·Ingest·MANUAL_TEXT 칸. Extract는 S4라 비활성. E2E) |
+| T3.10 | transition() 서버 래퍼: 예외 포착 후 별도 트랜잭션으로 workflow_runs DENIED 기록 + 테스트 (C-13, §F) | CC | src/lib/db/transition.ts | 거부된 전이마다 DENIED 행 1개 | T3.5 | done (S3: src/lib/db/transition.ts, 거부 시 DENIED 1행. DB 테스트) |
+| T3.11 | 사용자 세션 DB 클라이언트 (D-22: 사람 전이는 사용자 JWT로 호출, service role 클라이언트와 분리) | CC | src/lib/db/user.ts | 사람 전이가 service role 클라이언트를 쓰지 않음(테스트) | T3.4 | done (S3: src/lib/db/user.ts. 사람 전이는 사용자 JWT, service 클라이언트로 HUMAN 시도 시 FORBIDDEN. DB 테스트) |
 
 ### Session 4 — 추출·Claim Review (Day 5~6)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -229,6 +229,7 @@
 | 0 | 2026-10-02 | done (승인됨) | Plan Mode. 이 파일만 수정: §A·§B 작성, §C 확정, §G~§M 추가, T0.x 상태 갱신, T1.3 정정, T2.10 추가 | `pnpm test` 건너뜀(package.json 없음) | T0.2·T0.3·T0.6(§K의 S1 항목) 완료 후 Session 1 |
 | 1 | 2026-10-02 | done (승인·병합됨) | 브랜치 session/01-scaffold. pnpm 모노레포(apps/web, packages/schemas, packages/consensus), TS strict, Node 24 고정, Next.js 16 + Tailwind 4 빈 셸, enum 21종·ExtractorOutput·WriterOutput·EntityParserOutput Zod, config 4종, consensus 골격, synthetic 리뷰 4편 | `pnpm test` 64/64 통과, `pnpm typecheck` 통과, `pnpm build` 성공, dev GET / 200 | Session 2 (Docker 실행 + §K D-06·D-07·D-08·D-09·D-10 결정 필요) |
 | 2 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/02-schema. 마이그레이션 0001~0012(M1~M11 + 0012 트리거 수정), pgTAP 8파일(헬퍼 1 + 테스트 7), Vitest 문서 대조 테스트 2개, Supabase 타입 생성. 2A·M8·M9·M10·M11을 단계별로 db reset 검증 후 각각 커밋 | `supabase test db` 9파일 128/128 통과(PR #4 리뷰 반영: 080_function_audit, D-26 UPDATE·DELETE 차단, EMPTY_SET passed 검증, 0013 pg_temp 고정·섀도잉 테스트, #13·#3 전용 테스트), `pnpm test` 79/79 통과, `pnpm typecheck` 통과 | Session 3 전에 Lovable 타깃 결정 메모 검토 필요 |
+| 3 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s03-sources. seed.ts, 매직링크 로그인·proxy.ts(/admin 가드), server.ts·user.ts·transition.ts(DENIED 기록), POST /api/v1/admin/sources·/{id}/rights·/{id}/ingest, /admin·/admin/sources, robots·문단 분리·1회 fetch. 사람 차례: T3.1 trims_kr.csv, T3.2 sources.csv | `pnpm test` 91 · `pnpm test:db` 13 · `supabase test db` 128 · `pnpm e2e` 3 · `pnpm build` | S4 (T3.1·T3.2는 S10 전까지 사람) |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -252,6 +253,7 @@
 | 2026-10-02 | 2 | 마이그레이션 0013_secdef_search_path_pg_temp.sql 추가 (§C M1~M11 밖) | SECURITY DEFINER 함수 8개의 search_path가 public뿐이면 pg_temp가 암묵적으로 먼저 검색되어, EDITOR가 임시 테이블 approvals로 content 승인을 통과시킬 수 있었음(음성 대조로 확인). 커밋된 마이그레이션은 수정하지 않고 ALTER FUNCTION으로 public, pg_temp 고정 |
 | 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
 | 2026-10-02 | 3 전 | §K D-14·D-16 결정됨, D-28~D-34 추가(결정됨), §L C-15 추가, T3.3 seed.ts 범위 정정, T3.4·§G middleware.ts → proxy.ts | Session 3 사전 점검 결정 승인(00_DECISIONS ba442a2). Next.js 16에서 middleware.ts 파일 규약이 proxy.ts로 바뀜(설치된 Next 문서 확인). 티켓 03의 seed 범위 문구보다 계획서 §C·§F가 정본 |
+| 2026-10-03 | 3 | T3.5 lint를 eslint 규칙 대신 Vitest 소스 검사로 구현, POST /api/v1/admin/sources/{id}/rights 추가 | 저장소에 eslint가 없고(Next 16은 next lint 없음) 같은 검사를 `pnpm test`에서 강제할 수 있음. D-31 "사람이 rights 확인 후 전이"를 할 API가 03 §2 표에 없어 같은 세션 범위로 추가 |
 | 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
 | 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 | 2026-10-02 | E-track r2 | T-E3 결과 갱신(참조 화면 전 섹션 구현, reviews.json 렌더링 규칙, 목업 비교 5라운드) | Lovable 리허설 기준 화면을 명세 전 섹션으로 완성. 목업 v2 모바일 PNG가 없어 v2 HTML을 390px로 렌더링해 대신 비교 |

@@ -1,0 +1,50 @@
+[
+  {
+    "route": "/",
+    "w": 1280,
+    "status": 200,
+    "file": "after-home-1280.png"
+  },
+  {
+    "route": "/admin",
+    "w": 1280,
+    "status": 200,
+    "file": "after-admin-1280.png"
+  },
+  {
+    "route": "/admin/sources",
+    "w": 1280,
+    "status": 200,
+    "file": "after-admin_sources-1280.png"
+  },
+  {
+    "route": "/login",
+    "w": 1280,
+    "status": 200,
+    "file": "after-login-1280.png"
+  },
+  {
+    "route": "/",
+    "w": 390,
+    "status": 200,
+    "file": "after-home-390.png"
+  },
+  {
+    "route": "/admin",
+    "w": 390,
+    "status": 200,
+    "file": "after-admin-390.png"
+  },
+  {
+    "route": "/admin/sources",
+    "w": 390,
+    "status": 200,
+    "file": "after-admin_sources-390.png"
+  },
+  {
+    "route": "/login",
+    "w": 390,
+    "status": 200,
+    "file": "after-login-390.png"
+  }
+]
