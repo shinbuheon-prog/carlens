@@ -9,3 +9,5 @@
 - 2026-10-03 · seed.ts가 Windows에서 0xC0000409로 죽음 · fetch 핸들이 열린 채 process.exit() · 스크립트는 throw + process.exitCode로 끝낸다.
 - 2026-10-03 · 시스템 Node가 20(nvm 전역)이라 supabase-js·type stripping 실패 · 이 프로젝트 명령은 PATH 앞에 nvm v24.18.0을 붙여 실행(전역 nvm 설정은 바꾸지 않음).
 - 2026-10-03 · 매직링크 로그인 후 /login으로 되돌아감 · next dev의 request.url 호스트가 localhost라 127.0.0.1 쿠키를 잃음 · 리다이렉트는 Host 헤더 기준(sameOrigin)으로 만든다.
+- 2026-10-03 · before 워크트리 설치를 --offline으로 했다가 새 패키지가 빠져 before 화면이 빌드 오류로 찍힘 · 레지스트리 메타가 캐시에 없음 · --prefer-offline을 쓰고 before 스크린샷 상태코드가 500이면 다시 찍는다.
+- 2026-10-03 · claim 화면에 세대가 '미정'으로 나옴 · 편집자 RLS로 generations 조인이 비어 옴 · 마스터 테이블은 서버에서 service 클라이언트로 읽기 전용 조회(화면 결과를 스크린샷으로 확인).

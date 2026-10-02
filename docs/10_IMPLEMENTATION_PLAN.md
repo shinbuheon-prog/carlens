@@ -139,13 +139,13 @@
 ### Session 4 — 추출·Claim Review (Day 5~6)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T4.1 | Anthropic 클라이언트 래퍼: prompts/*.md frontmatter 로드, 구조화 출력, workflow_runs 기록(tokens, latency_ms, cost_usd, prompt_version) | CC | src/lib/agents/client.ts | 고정 응답 mock 테스트 | T3.5 | todo |
-| T4.2 | 호출 상한·비용 경보 (MAX_AGENT_CALLS_PER_SOURCE, COST_ALERT) | CC | client.ts | 테스트 14: 상한 초과 시 NEEDS_HUMAN | T4.1 | todo |
-| T4.3 | Entity Parser 에이전트 | CC | entity_parser.ts | 픽스처에서 generation/trim 후보 | T4.1 | todo |
-| T4.4 | Extractor: 청크 분할(40k/30k), Zod 검증, 재시도 ≤2, claims + claim_evidence 저장 | CC | extractor.ts | 픽스처 4편 → claim 생성, evidence ≥1 | T4.3 | todo |
-| T4.5 | POST …/sources/{id}/extract, source EXTRACTED 전이 | CC | route.ts | 전이는 transition() 경유 테스트 | T4.4 | todo |
-| T4.6 | PATCH /admin/claims/{id}, POST …/transition (APPROVED/REJECTED, HUMAN) | CC | route.ts | 수정 전후 workflow_runs 기록 | T4.5 | todo |
-| T4.7 | /admin/claims?review= 화면 (컨텍스트, 인라인 수정, 승인/거부+사유, 일괄 승인) | CC | page.tsx | 수동 E2E | T4.6 | todo |
+| T4.1 | Anthropic 클라이언트 래퍼: prompts/*.md frontmatter 로드, 구조화 출력, workflow_runs 기록(tokens, latency_ms, cost_usd, prompt_version) | CC | src/lib/agents/client.ts | 고정 응답 mock 테스트 | T3.5 | done (S4: src/lib/agents/{prompts,llm,client}.ts. fetch 기반 Messages API, frontmatter version, workflow_runs에 tokens·latency·cost·prompt_version. 고정 응답 mock 테스트) |
+| T4.2 | 호출 상한·비용 경보 (MAX_AGENT_CALLS_PER_SOURCE, COST_ALERT) | CC | client.ts | 테스트 14: 상한 초과 시 NEEDS_HUMAN | T4.1 | done (S4: 호출 전 소스별 호출 수·비용 확인, 상한이면 호출 없이 NEEDS_HUMAN(테스트 14), 비용 초과는 metrics.cost_alert, 단가는 config/model-pricing.ts(D-11)) |
+| T4.3 | Entity Parser 에이전트 | CC | entity_parser.ts | 픽스처에서 generation/trim 후보 | T4.1 | done (S4: generation 코드 일치 시 review.generation_id, 신뢰도 < 0.85면 NEEDS_HUMAN, 트림 후보는 reviews.test_conditions.reviewed_trim_candidate) |
+| T4.4 | Extractor: 청크 분할(40k/30k), Zod 검증, 재시도 ≤2, claims + claim_evidence 저장 | CC | extractor.ts | 픽스처 4편 → claim 생성, evidence ≥1 | T4.3 | done (S4: 40k 이하 1회, 넘으면 문단 경계 30k 청크·청크 3개 초과는 호출 없이 NEEDS_HUMAN(D-13), 재시도 ≤2, KR 축 Zod 거부, evidence 문단 번호 검증) |
+| T4.5 | POST …/sources/{id}/extract, source EXTRACTED 전이 | CC | route.ts | 전이는 transition() 경유 테스트 | T4.4 | done (S4: transition() SERVICE_AGENT로 INGESTED→EXTRACTED. 키 없으면 503 LLM_NOT_CONFIGURED) |
+| T4.6 | PATCH /admin/claims/{id}, POST …/transition (APPROVED/REJECTED, HUMAN) | CC | route.ts | 수정 전후 workflow_runs 기록 | T4.5 | done (S4: PATCH는 사용자 클라이언트, 수정 전후 workflow_runs CLAIM_EDIT. 승인 후 수정은 CLAIM_IMMUTABLE) |
+| T4.7 | /admin/claims?review= 화면 (컨텍스트, 인라인 수정, 승인/거부+사유, 일괄 승인) | CC | page.tsx | 수동 E2E | T4.6 | done (S4: 컨텍스트·인라인 수정·승인·거부(사유 필수)·일괄 승인·근거 문단. E2E) |
 | T4.8 | 실제 소스 1개로 추출 품질 수동 확인 (수정률 기록 시작) | H | 메모 | 수정률 수치 1건 | T4.7 | todo |
 
 ### Session 5 — Fact Check·트림 매핑 (Day 7)
@@ -230,6 +230,7 @@
 | 1 | 2026-10-02 | done (승인·병합됨) | 브랜치 session/01-scaffold. pnpm 모노레포(apps/web, packages/schemas, packages/consensus), TS strict, Node 24 고정, Next.js 16 + Tailwind 4 빈 셸, enum 21종·ExtractorOutput·WriterOutput·EntityParserOutput Zod, config 4종, consensus 골격, synthetic 리뷰 4편 | `pnpm test` 64/64 통과, `pnpm typecheck` 통과, `pnpm build` 성공, dev GET / 200 | Session 2 (Docker 실행 + §K D-06·D-07·D-08·D-09·D-10 결정 필요) |
 | 2 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/02-schema. 마이그레이션 0001~0012(M1~M11 + 0012 트리거 수정), pgTAP 8파일(헬퍼 1 + 테스트 7), Vitest 문서 대조 테스트 2개, Supabase 타입 생성. 2A·M8·M9·M10·M11을 단계별로 db reset 검증 후 각각 커밋 | `supabase test db` 9파일 128/128 통과(PR #4 리뷰 반영: 080_function_audit, D-26 UPDATE·DELETE 차단, EMPTY_SET passed 검증, 0013 pg_temp 고정·섀도잉 테스트, #13·#3 전용 테스트), `pnpm test` 79/79 통과, `pnpm typecheck` 통과 | Session 3 전에 Lovable 타깃 결정 메모 검토 필요 |
 | 3 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s03-sources. seed.ts, 매직링크 로그인·proxy.ts(/admin 가드), server.ts·user.ts·transition.ts(DENIED 기록), POST /api/v1/admin/sources·/{id}/rights·/{id}/ingest, /admin·/admin/sources, robots·문단 분리·1회 fetch. 사람 차례: T3.1 trims_kr.csv, T3.2 sources.csv | `pnpm test` 91 · `pnpm test:db` 13 · `supabase test db` 128 · `pnpm e2e` 3 · `pnpm build` | S4 (T3.1·T3.2는 S10 전까지 사람) |
+| 4 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s04-extractor. Entity Parser·Extractor(상한·재시도·청크·비용), POST …/sources/{id}/extract, PATCH /admin/claims/{id}, POST …/transition, /admin/claims. 사람 차례: T4.8(실제 소스 1개, API 키 필요) | `pnpm test` 97 · `pnpm test:db` 21 · `pnpm e2e` 4 · `supabase test db` 128 · `pnpm build` | S5 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -254,6 +255,7 @@
 | 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
 | 2026-10-02 | 3 전 | §K D-14·D-16 결정됨, D-28~D-34 추가(결정됨), §L C-15 추가, T3.3 seed.ts 범위 정정, T3.4·§G middleware.ts → proxy.ts | Session 3 사전 점검 결정 승인(00_DECISIONS ba442a2). Next.js 16에서 middleware.ts 파일 규약이 proxy.ts로 바뀜(설치된 Next 문서 확인). 티켓 03의 seed 범위 문구보다 계획서 §C·§F가 정본 |
 | 2026-10-03 | 3 | T3.5 lint를 eslint 규칙 대신 Vitest 소스 검사로 구현, POST /api/v1/admin/sources/{id}/rights 추가 | 저장소에 eslint가 없고(Next 16은 next lint 없음) 같은 검사를 `pnpm test`에서 강제할 수 있음. D-31 "사람이 rights 확인 후 전이"를 할 API가 03 §2 표에 없어 같은 세션 범위로 추가 |
+| 2026-10-03 | 4 | 리뷰 트림 후보를 reviews.test_conditions.reviewed_trim_candidate에 저장 | 02 §3.2 reviews에 후보 텍스트 컬럼이 없음. 스키마 변경 없이 S5 Matcher가 읽는다 |
 | 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
 | 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 | 2026-10-02 | E-track r2 | T-E3 결과 갱신(참조 화면 전 섹션 구현, reviews.json 렌더링 규칙, 목업 비교 5라운드) | Lovable 리허설 기준 화면을 명세 전 섹션으로 완성. 목업 v2 모바일 PNG가 없어 v2 HTML을 390px로 렌더링해 대신 비교 |
