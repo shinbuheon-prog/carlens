@@ -214,6 +214,15 @@
 |---|---|---|---|---|---|---|
 | T-L1 | Lovable 스파이크: 공개 비교 페이지 1개를 Lovable(TanStack Start, SSR)로 만들어 SSR 출력·메타·sitemap·JSON-LD·301·재검증(ISR 대체 가능 여부) 확인 (D-27) | CC + H | 스파이크 보고서, 공개 사이트 이전 여부 결정(D-xx) | 30일 게이트 통과 후에만 착수. 로컬 또는 별도 스테이징 Supabase에서만, 운영 프로젝트 공유 금지 | 30일 Go 판정 | blocked (30일 게이트 대기) |
 
+#### E-track (행사 실험, Phase 2+, D-38~D-41) — V1 범위 밖, experiments/event-1007/ 에만
+| # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
+|---|---|---|---|---|---|---|
+| T-E1 | 실험 결정 기록 + 데이터(cars.json 8행, trims_preview.json BMW 13·벤츠 9행) | CC | docs/00 D-38~D-41, experiments/event-1007/data/*.json | 가격은 D-41 공식 가격표 값만, 이미지 null | — | doing |
+| T-E2 | 참조 구현(단일 HTML, 빌드 없음) + Playwright 스크린샷·동작 테스트 | CC | experiments/event-1007/reference/ | 1280·390에서 가로 스크롤 없음, 칩 필터·보고 싶어요 테스트 통과, 서버 전송 없음 | T-E1 | doing |
+| T-E3 | Lovable 프롬프트 팩(첫 프롬프트, 후속 5, 대체 2, 2시간 진행표, 선택 백엔드 안) | CC | experiments/event-1007/lovable/*.md | D-27·D-40 규칙 반영(운영 Supabase 미공유, service-role 미사용) | T-E1 | doing |
+| T-E4 | 리허설 1회(프롬프트 팩으로 2시간 안에 구현·배포 가능한지) | H | timeline_2h.md 리허설 기록 표 | 막힌 점 기록 | T-E3 | todo |
+| T-E5 | 10/07 Bloom x Lovable 행사 구현·배포 | H | Lovable 공개 URL | D-40 위반 0(가짜 후기·AI 차량 이미지·광고 미표기 없음) | T-E4 | todo |
+
 ## E. 세션 로그
 | 세션 | 날짜 | 상태 | 변경 요약 | 테스트 | 다음 |
 |---|---|---|---|---|---|
@@ -242,6 +251,7 @@
 | 2026-10-02 | 2 | 공유 DB 테스트 헬퍼 위치 supabase/tests/000_helpers.sql (계획의 tests/helpers 대신) | supabase test db는 supabase/tests만 실행. 헬퍼는 tests 스키마에 커밋되고 이후 파일이 재사용 |
 | 2026-10-02 | 2 | 마이그레이션 0013_secdef_search_path_pg_temp.sql 추가 (§C M1~M11 밖) | SECURITY DEFINER 함수 8개의 search_path가 public뿐이면 pg_temp가 암묵적으로 먼저 검색되어, EDITOR가 임시 테이블 approvals로 content 승인을 통과시킬 수 있었음(음성 대조로 확인). 커밋된 마이그레이션은 수정하지 않고 ALTER FUNCTION으로 public, pg_temp 고정 |
 | 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
+| 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
