@@ -7,6 +7,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { sameOrigin } from './lib/http';
 
+const SESSION_COOKIE = 'cl_sid'; // same name as lib/events/collect.ts
+const SESSION_MAX_AGE_S = 365 * 24 * 60 * 60; // SESSION_ID: 1 year (config/analytics.ts)
+
 const FORBIDDEN_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>권한 없음 · carlens</title></head>
 <body style="font-family:system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem"><h1>403 · 권한이 없습니다</h1>
 <p>관리자 화면은 편집자(EDITOR)나 관리자(ADMIN) 역할이 있는 계정만 쓸 수 있습니다. 역할은 운영자가 부여합니다.</p>
@@ -32,7 +35,16 @@ function publicPages(request: NextRequest): NextResponse | null {
     res.headers.set('x-robots-tag', 'noindex, nofollow');
     return res;
   }
-  return pathname.startsWith('/compare/') || pathname.startsWith('/cars/') ? NextResponse.next() : null;
+  if (pathname.startsWith('/compare/') || pathname.startsWith('/cars/')) {
+    // SESSION_ID (00 §8): the anonymous session cookie is issued with the page, so the page's first events
+    // (VIEW and anything right after it) share one session instead of racing to create two
+    const res = NextResponse.next();
+    if (!request.cookies.get(SESSION_COOKIE)) {
+      res.cookies.set(SESSION_COOKIE, crypto.randomUUID(), { maxAge: SESSION_MAX_AGE_S, httpOnly: true, sameSite: 'lax', secure: request.nextUrl.protocol === 'https:', path: '/' });
+    }
+    return res;
+  }
+  return null;
 }
 
 export async function proxy(request: NextRequest) {

@@ -5,6 +5,7 @@ import { trimExplained } from '@carlens/consensus';
 import { Bar, Grade, KrBadge, Legend, Disclosure, Breadcrumbs } from './bits';
 import { CompareView } from './compare-view';
 import { ScopeTabs } from './scope-tabs';
+import { EvidenceButton, SourceLink, TrackView } from './evidence';
 import { claimsFor, consensusFor, deltasFor, hubsByGeneration, type ConsensusRow, type Hub, type PublicClaim, type PublishedContent, type Views } from '@/lib/public/data';
 import { ALL_DIMS, DIM_LABEL, EQUIV_LABEL, GLOBAL_DIMS, GRADE_LABEL, STALE_FACT_DAYS_WARN, kstDate, krBadge, siteUrl, won } from '@/lib/public/labels';
 
@@ -13,6 +14,9 @@ const lastVerified = (hubs: Hub[]) => hubs.flatMap((h) => h.kr_trims.map((t) => 
 const sourceCount = (claims: PublicClaim[]) => new Set(claims.map((c) => c.canonical_url)).size;
 const pick = (rows: ConsensusRow[], slug: string, d: string, scope: string) => rows.find((r) => r.generation_slug === slug && r.dimension === d && r.scope === scope) ?? null;
 const repClaim = (claims: PublicClaim[], slug: string, d: string, polarity: 'POS' | 'NEG') => claims.find((c) => c.generation_slug === slug && c.dimension === d && c.polarity === polarity);
+
+// published pages count views; previews (contentId null) do not
+const cid = (content: PublishedContent, preview: boolean) => (preview ? null : content.content_id);
 
 function ContentSections({ content }: { content: PublishedContent }) {
   const sections = content.body?.sections ?? [];
@@ -24,17 +28,18 @@ function ContentSections({ content }: { content: PublishedContent }) {
   );
 }
 
-function ClaimLine({ c }: { c: PublicClaim | undefined }) {
+function ClaimLine({ c, contentId }: { c: PublicClaim | undefined; contentId: string | null }) {
   if (!c) return null;
   return (
     <p className="text-sm">
       {c.paraphrase_ko}{' '}
-      <a href={c.canonical_url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-700 underline">{c.publisher ?? '원문'}{c.country_code ? ` · ${c.country_code}` : ''}</a>
+      <SourceLink href={c.canonical_url} contentId={contentId} className="text-xs text-blue-700 underline">{c.publisher ?? '원문'}{c.country_code ? ` · ${c.country_code}` : ''}</SourceLink>
     </p>
   );
 }
 
-export async function CompareBody({ db, v, content, slugs }: { db: SupabaseClient; v: Views; content: PublishedContent; slugs: [string, string] }) {
+export async function CompareBody({ db, v, content, slugs, preview = false }: { db: SupabaseClient; v: Views; content: PublishedContent; slugs: [string, string]; preview?: boolean }) {
+  const contentId = cid(content, preview);
   const [hubs, rows, claims, deltas] = await Promise.all([hubsByGeneration(db, v, slugs), consensusFor(db, v, slugs), claimsFor(db, v, slugs), deltasFor(db, v, slugs)]);
   const [ha, hb] = slugs.map((s) => hubs.find((h) => h.generation_slug === s));
   if (!ha || !hb) return <p role="alert">비교할 차량 데이터를 찾을 수 없습니다.</p>;
@@ -50,15 +55,16 @@ export async function CompareBody({ db, v, content, slugs }: { db: SupabaseClien
       </header>
       <ContentSections content={content} />
       <Legend />
-      <CompareView data={{ a: { slug: ha.generation_slug, name: hubName(ha) }, b: { slug: hb.generation_slug, name: hubName(hb) }, rows }} />
+      {contentId ? <TrackView contentId={contentId} pageType="COMPARE" /> : null}
+      <CompareView data={{ a: { slug: ha.generation_slug, name: hubName(ha) }, b: { slug: hb.generation_slug, name: hubName(hb) }, rows, claims, contentId }} />
       {split.length ? (
         <section aria-labelledby="split-h" className="flex flex-col gap-3">
           <h2 id="split-h" className="text-lg font-semibold">의견이 갈리는 항목</h2>
           {split.map((r) => (
             <div key={`${r.generation_slug}${r.dimension}`} className="rounded border p-3">
               <p className="text-sm font-medium">{DIM_LABEL[r.dimension]} · {hubName(r.generation_slug === ha.generation_slug ? ha : hb)} · {GRADE_LABEL[r.grade!]} {r.disagreement_index?.toFixed(2)}</p>
-              <ClaimLine c={repClaim(claims, r.generation_slug, r.dimension, 'POS')} />
-              <ClaimLine c={repClaim(claims, r.generation_slug, r.dimension, 'NEG')} />
+              <ClaimLine c={repClaim(claims, r.generation_slug, r.dimension, 'POS')} contentId={contentId} />
+              <ClaimLine c={repClaim(claims, r.generation_slug, r.dimension, 'NEG')} contentId={contentId} />
             </div>
           ))}
         </section>
@@ -79,7 +85,7 @@ export async function CompareBody({ db, v, content, slugs }: { db: SupabaseClien
   );
 }
 
-function TrimTable({ hub }: { hub: Hub }) {
+function TrimTable({ hub, contentId }: { hub: Hub; contentId: string | null }) {
   return (
     <div className="overflow-x-auto rounded border">
       <table className="w-full text-sm" data-kr-trims>
@@ -94,7 +100,7 @@ function TrimTable({ hub }: { hub: Hub }) {
                 <td className="p-2 text-right tabular-nums">{won(t.price) ?? '-'}{t.valid_from ? <div className="text-xs text-neutral-500">{t.valid_from}부터</div> : null}</td>
                 <td className="p-2 text-xs">
                   {days === null || days > STALE_FACT_DAYS_WARN ? <span className="rounded bg-amber-100 px-1.5 text-amber-900">확인 필요</span> : <span>{kstDate(t.verified_at)} 확인</span>}
-                  {t.official_source_url ? <> · <a className="text-blue-700 underline" href={t.official_source_url} target="_blank" rel="noopener noreferrer">공식 가격표</a></> : null}
+                  {t.official_source_url ? <> · <SourceLink kind="OUTBOUND_CLICK" href={t.official_source_url} contentId={contentId}>공식 가격표</SourceLink></> : null}
                 </td>
               </tr>
             );
@@ -106,8 +112,9 @@ function TrimTable({ hub }: { hub: Hub }) {
   );
 }
 
-export async function HubBody({ db, v, content, hub }: { db: SupabaseClient; v: Views; content: PublishedContent; hub: Hub }) {
+export async function HubBody({ db, v, content, hub, preview = false }: { db: SupabaseClient; v: Views; content: PublishedContent; hub: Hub; preview?: boolean }) {
   const slug = hub.generation_slug;
+  const contentId = cid(content, preview);
   const [rows, claims] = await Promise.all([consensusFor(db, v, [slug]), claimsFor(db, v, [slug])]);
   const kr = GLOBAL_DIMS.map((d) => pick(rows, slug, d, 'KR_APPLICABLE')).filter((r): r is ConsensusRow => !!r && !r.insufficient);
   const ratio = (r: ConsensusRow, k: 'pos' | 'neg') => r[k] / r.review_count;
@@ -125,7 +132,8 @@ export async function HubBody({ db, v, content, hub }: { db: SupabaseClient; v: 
         <p className="text-sm text-neutral-600">현재 세대 {hub.generation_code}{hub.kr_launch_date ? ` · 한국 출시 ${hub.kr_launch_date}` : ''}</p>
       </header>
       <ContentSections content={content} />
-      <section aria-labelledby="trim-h" className="flex flex-col gap-2"><h2 id="trim-h" className="text-lg font-semibold">한국 트림 · 공식 가격</h2><TrimTable hub={hub} /></section>
+      {contentId ? <TrackView contentId={contentId} pageType="VEHICLE_HUB" /> : null}
+      <section aria-labelledby="trim-h" className="flex flex-col gap-2"><h2 id="trim-h" className="text-lg font-semibold">한국 트림 · 공식 가격</h2><TrimTable hub={hub} contentId={contentId} /></section>
       <section aria-labelledby="sum-h" className="flex flex-col gap-3">
         <h2 id="sum-h" className="text-lg font-semibold">리뷰 합의 (한국 판매 트림에 해당하는 리뷰)</h2>
         <Legend />
@@ -137,7 +145,7 @@ export async function HubBody({ db, v, content, hub }: { db: SupabaseClient; v: 
             return (
               <div key={d} className="grid grid-cols-[7rem_1fr] items-center gap-2" data-dim={d}>
                 <span className="text-sm">{DIM_LABEL[d]}</span>
-                <div className="flex flex-wrap items-center gap-2"><Bar row={r} label={DIM_LABEL[d]!} /><Grade row={r} /><KrBadge badge={krBadge(g.review_count, r?.review_count ?? 0)} /></div>
+                <div className="flex flex-wrap items-center gap-2"><Bar row={r} label={DIM_LABEL[d]!} /><Grade row={r} /><KrBadge badge={krBadge(g.review_count, r?.review_count ?? 0)} /><EvidenceButton dimension={d} claims={claims} contentId={contentId} /></div>
               </div>
             );
           })}
@@ -146,11 +154,11 @@ export async function HubBody({ db, v, content, hub }: { db: SupabaseClient; v: 
       </section>
       <div className="grid gap-6 md:grid-cols-2">
         <section aria-labelledby="str-h"><h2 id="str-h" className="text-lg font-semibold">긍정 평가가 많은 항목</h2>
-          {strengths.map((r) => <div key={r.dimension} className="mt-2"><p className="text-sm font-medium">{DIM_LABEL[r.dimension]} ({r.pos}/{r.review_count})</p><ClaimLine c={repClaim(claims, slug, r.dimension, 'POS')} /></div>)}
+          {strengths.map((r) => <div key={r.dimension} className="mt-2"><p className="text-sm font-medium">{DIM_LABEL[r.dimension]} ({r.pos}/{r.review_count})</p><ClaimLine c={repClaim(claims, slug, r.dimension, 'POS')} contentId={contentId} /></div>)}
           {!strengths.length ? <p className="mt-2 text-sm text-neutral-500">리뷰 3편 이상인 항목이 아직 없습니다.</p> : null}
         </section>
         <section aria-labelledby="wk-h"><h2 id="wk-h" className="text-lg font-semibold">아쉬운 평가가 많은 항목</h2>
-          {weaknesses.map((r) => <div key={r.dimension} className="mt-2"><p className="text-sm font-medium">{DIM_LABEL[r.dimension]} ({r.neg}/{r.review_count})</p><ClaimLine c={repClaim(claims, slug, r.dimension, 'NEG')} /></div>)}
+          {weaknesses.map((r) => <div key={r.dimension} className="mt-2"><p className="text-sm font-medium">{DIM_LABEL[r.dimension]} ({r.neg}/{r.review_count})</p><ClaimLine c={repClaim(claims, slug, r.dimension, 'NEG')} contentId={contentId} /></div>)}
           {!weaknesses.length ? <p className="mt-2 text-sm text-neutral-500">리뷰 3편 이상인 항목이 아직 없습니다.</p> : null}
         </section>
       </div>
@@ -163,7 +171,7 @@ export async function HubBody({ db, v, content, hub }: { db: SupabaseClient; v: 
   );
 }
 
-function DimensionTable({ rows, slug, scope }: { rows: ConsensusRow[]; slug: string; scope: 'GLOBAL' | 'KR_APPLICABLE' }) {
+function DimensionTable({ rows, slug, scope, claims, contentId }: { rows: ConsensusRow[]; slug: string; scope: 'GLOBAL' | 'KR_APPLICABLE'; claims: PublicClaim[]; contentId: string | null }) {
   const dims = ALL_DIMS.filter((d) => pick(rows, slug, d, 'GLOBAL') || (GLOBAL_DIMS.includes(d)));
   return (
     <table className="w-full text-sm" data-scope-table={scope}>
@@ -173,7 +181,7 @@ function DimensionTable({ rows, slug, scope }: { rows: ConsensusRow[]; slug: str
           return (
             <tr key={d} className="border-t" data-dim={d}>
               <th scope="row" className="w-28 p-2 text-left font-medium">{DIM_LABEL[d]}</th>
-              <td className="p-2"><div className="flex flex-wrap items-center gap-2"><Bar row={r} label={DIM_LABEL[d]!} /><Grade row={r} />{r?.source_count ? <span className="text-xs text-neutral-500">출처 {r.source_count}</span> : null}</div></td>
+              <td className="p-2"><div className="flex flex-wrap items-center gap-2"><Bar row={r} label={DIM_LABEL[d]!} /><Grade row={r} />{r?.source_count ? <span className="text-xs text-neutral-500">출처 {r.source_count}</span> : null}<EvidenceButton dimension={d} claims={claims} contentId={contentId} /></div></td>
             </tr>
           );
         })}
@@ -182,8 +190,9 @@ function DimensionTable({ rows, slug, scope }: { rows: ConsensusRow[]; slug: str
   );
 }
 
-export async function GlobalBody({ db, v, content, hub }: { db: SupabaseClient; v: Views; content: PublishedContent; hub: Hub }) {
+export async function GlobalBody({ db, v, content, hub, preview = false }: { db: SupabaseClient; v: Views; content: PublishedContent; hub: Hub; preview?: boolean }) {
   const slug = hub.generation_slug;
+  const contentId = cid(content, preview);
   const [rows, claims] = await Promise.all([consensusFor(db, v, [slug]), claimsFor(db, v, [slug])]);
   const sources = [...new Map(claims.map((c) => [c.canonical_url, c])).values()].sort((a, b) => (a.publisher ?? '').localeCompare(b.publisher ?? ''));
   const disagreements = rows.filter((r) => r.scope === 'GLOBAL' && !r.insufficient && (r.grade === 'SOME_DISAGREEMENT' || r.grade === 'DISAGREEMENT'));
@@ -197,7 +206,8 @@ export async function GlobalBody({ db, v, content, hub }: { db: SupabaseClient; 
       <h1 className="text-2xl font-bold">{hubName(hub)} 해외·국내 리뷰</h1>
       <ContentSections content={content} />
       <Legend />
-      <ScopeTabs kr={<DimensionTable rows={rows} slug={slug} scope="KR_APPLICABLE" />} global={<DimensionTable rows={rows} slug={slug} scope="GLOBAL" />} />
+      {contentId ? <TrackView contentId={contentId} pageType="GLOBAL_REVIEWS" /> : null}
+      <ScopeTabs kr={<DimensionTable rows={rows} slug={slug} scope="KR_APPLICABLE" claims={claims} contentId={contentId} />} global={<DimensionTable rows={rows} slug={slug} scope="GLOBAL" claims={claims} contentId={contentId} />} />
       <section aria-labelledby="dis-h" className="flex flex-col gap-2">
         <h2 id="dis-h" className="text-lg font-semibold">의견이 갈리는 항목</h2>
         {others.map((r) => <p key={r.dimension} className="text-sm">{DIM_LABEL[r.dimension]} · {GRADE_LABEL[r.grade!]} {r.disagreement_index?.toFixed(2)} (+{r.pos} · {r.neu} · −{r.neg})</p>)}
@@ -212,7 +222,7 @@ export async function GlobalBody({ db, v, content, hub }: { db: SupabaseClient; 
         <div className="overflow-x-auto rounded border">
           <table className="w-full min-w-[640px] text-sm" data-reviewers>
             <thead className="bg-neutral-50 text-left text-xs text-neutral-600"><tr><th className="p-2">매체</th><th className="p-2">국가</th><th className="p-2">리뷰 트림</th><th className="p-2">한국 트림과의 관계</th><th className="p-2">원문</th></tr></thead>
-            <tbody>{sources.map((s) => <tr key={s.canonical_url} className="border-t"><td className="p-2">{s.publisher ?? '-'}</td><td className="p-2">{s.country_code ?? '-'}</td><td className="p-2">{s.reviewed_trim_name ?? '-'}</td><td className="p-2">{s.mapping_equivalence ? EQUIV_LABEL[s.mapping_equivalence] : '-'}</td><td className="p-2"><a className="text-blue-700 underline" href={s.canonical_url} target="_blank" rel="noopener noreferrer">원문 보기</a></td></tr>)}</tbody>
+            <tbody>{sources.map((s) => <tr key={s.canonical_url} className="border-t"><td className="p-2">{s.publisher ?? '-'}</td><td className="p-2">{s.country_code ?? '-'}</td><td className="p-2">{s.reviewed_trim_name ?? '-'}</td><td className="p-2">{s.mapping_equivalence ? EQUIV_LABEL[s.mapping_equivalence] : '-'}</td><td className="p-2"><SourceLink href={s.canonical_url} contentId={contentId}>원문 보기</SourceLink></td></tr>)}</tbody>
           </table>
         </div>
       </section>

@@ -1,13 +1,15 @@
 'use client';
 // Weight panel + scope toggle + dimension rows (04 §1 compare). Weights only reorder and highlight the 7 slider axes;
 // nothing is summed, ranked or declared a winner (release test 12). State lives in the URL query (w, scope).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { EvidenceButton } from './evidence';
+import { track } from '@/lib/events/track';
 import { Bar, Grade, KrBadge } from './bits';
 import { DIM_LABEL, SLIDER_DIMS, ALL_DIMS, DEFAULT_WEIGHT, krBadge } from '@/lib/public/labels';
-import type { ConsensusRow } from '@/lib/public/data';
+import type { ConsensusRow, PublicClaim } from '@/lib/public/data';
 
 type Side = { slug: string; name: string };
-export type CompareData = { a: Side; b: Side; rows: ConsensusRow[] };
+export type CompareData = { a: Side; b: Side; rows: ConsensusRow[]; claims: PublicClaim[]; contentId: string | null };
 
 function parseWeights(q: string | null): Record<string, number> {
   const w: Record<string, number> = Object.fromEntries(SLIDER_DIMS.map((d) => [d, DEFAULT_WEIGHT]));
@@ -38,6 +40,18 @@ export function CompareView({ data }: { data: CompareData }) {
     const s = q.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${s ? `?${s}` : ''}`);
   }
+  // WEIGHT_CHANGE: one event per axis after the slider settles (not one per step of a drag)
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const startW = useRef<Record<string, number>>({});
+  function changed(d: string, from: number, to: number) {
+    if (!(d in startW.current)) startW.current[d] = from;
+    clearTimeout(timers.current[d]);
+    timers.current[d] = setTimeout(() => {
+      const f = startW.current[d]!;
+      delete startW.current[d];
+      if (f !== to) track('WEIGHT_CHANGE', { content_id: data.contentId, dimension: d, payload: { from: f, to } });
+    }, 400);
+  }
   const find = (slug: string, d: string, sc: string) => data.rows.find((r) => r.generation_slug === slug && r.dimension === d && r.scope === sc) ?? null;
   // stable sort: higher weight first, ties keep the default axis order
   const ordered = useMemo(() => [...SLIDER_DIMS].sort((x, y) => weights[y]! - weights[x]! || SLIDER_DIMS.indexOf(x) - SLIDER_DIMS.indexOf(y)), [weights]);
@@ -46,14 +60,18 @@ export function CompareView({ data }: { data: CompareData }) {
   const rowFor = (d: string) => {
     const emphasized = SLIDER_DIMS.includes(d) && weights[d]! >= 4;
     return (
-      <tr key={d} className={`border-t align-top ${emphasized ? 'bg-amber-50' : ''}`} data-dim={d} data-weight={weights[d] ?? null}>
-        <th scope="row" className="p-3 text-left font-medium">{DIM_LABEL[d]}{emphasized ? <span className="ml-1 text-xs text-amber-800">중요</span> : null}</th>
+      <tr key={d} className={`block border-t align-top sm:table-row ${emphasized ? 'bg-amber-50' : ''}`} data-dim={d} data-weight={weights[d] ?? null}>
+        <th scope="row" className="flex items-center justify-between gap-2 p-3 pb-0 text-left font-medium sm:table-cell sm:pb-3">
+          <div>{DIM_LABEL[d]}{emphasized ? <span className="ml-1 text-xs text-amber-800">중요</span> : null}</div>
+          <EvidenceButton dimension={d} claims={data.claims} contentId={data.contentId} />
+        </th>
         {[data.a, data.b].map((side) => {
           const r = find(side.slug, d, scope);
           const g = find(side.slug, d, 'GLOBAL');
           const kr = find(side.slug, d, 'KR_APPLICABLE');
           return (
-            <td key={side.slug} className="p-3" data-side={side.slug}>
+            <td key={side.slug} className="block p-3 pt-2 sm:table-cell sm:pt-3" data-side={side.slug}>
+              <span className="mb-1 block text-xs text-neutral-500 sm:hidden">{side.name}</span>
               <Bar row={r} label={`${side.name} ${DIM_LABEL[d]}`} />
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 <Grade row={r} />
@@ -76,7 +94,7 @@ export function CompareView({ data }: { data: CompareData }) {
             <label key={d} className="flex items-center gap-2 text-sm">
               <span className="w-24 shrink-0">{DIM_LABEL[d]}</span>
               <input type="range" min={1} max={5} step={1} value={weights[d]} aria-label={`${DIM_LABEL[d]} 중요도`} className="h-11 min-w-0 flex-1"
-                onChange={(e) => { const next = { ...weights, [d]: Number(e.target.value) }; setWeights(next); sync(next, scope); }} />
+                onChange={(e) => { const to = Number(e.target.value); changed(d, weights[d]!, to); const next = { ...weights, [d]: to }; setWeights(next); sync(next, scope); }} />
               <span className="w-4 text-right tabular-nums">{weights[d]}</span>
             </label>
           ))}
@@ -89,15 +107,15 @@ export function CompareView({ data }: { data: CompareData }) {
         ))}
       </div>
       <div className="overflow-x-auto rounded border">
-        <table className="w-full min-w-[640px] text-sm" data-compare-table>
-          <thead className="bg-neutral-50 text-left text-xs text-neutral-600"><tr><th className="p-3">항목</th><th className="p-3">{data.a.name}</th><th className="p-3">{data.b.name}</th></tr></thead>
-          <tbody>{ordered.map(rowFor)}</tbody>
+        <table className="w-full text-sm sm:min-w-[640px]" data-compare-table>
+          <thead className="hidden bg-neutral-50 text-left text-xs text-neutral-600 sm:table-header-group"><tr><th className="p-3">항목</th><th className="p-3">{data.a.name}</th><th className="p-3">{data.b.name}</th></tr></thead>
+          <tbody className="block sm:table-row-group">{ordered.map(rowFor)}</tbody>
         </table>
       </div>
       {more.length ? (
         <details className="rounded border">
           <summary className="min-h-11 cursor-pointer p-3 text-sm">더 보기 ({more.length}개 항목)</summary>
-          <table className="w-full text-sm"><tbody>{more.map(rowFor)}</tbody></table>
+          <table className="w-full text-sm"><tbody className="block sm:table-row-group">{more.map(rowFor)}</tbody></table>
         </details>
       ) : null}
     </div>
