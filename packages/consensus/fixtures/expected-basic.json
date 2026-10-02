@@ -1,0 +1,121 @@
+[
+  {
+    "generation_id": "fx-gen-1",
+    "dimension": "RIDE",
+    "scope": "GLOBAL",
+    "review_count": 3,
+    "pos": 2,
+    "neu": 0,
+    "neg": 1,
+    "disagreement_index": 0.6667,
+    "grade": "DISAGREEMENT",
+    "insufficient": false,
+    "trim_split": [
+      {
+        "trim_id": "fx-trim-a",
+        "pos": 2,
+        "neu": 0,
+        "neg": 0
+      },
+      {
+        "trim_id": "fx-trim-b",
+        "pos": 0,
+        "neu": 0,
+        "neg": 1
+      }
+    ],
+    "source_ids": [
+      "fx-source-1",
+      "fx-source-2",
+      "fx-source-3"
+    ],
+    "algorithm_version": "gini_v1"
+  },
+  {
+    "generation_id": "fx-gen-1",
+    "dimension": "RIDE",
+    "scope": "KR_APPLICABLE",
+    "review_count": 2,
+    "pos": 2,
+    "neu": 0,
+    "neg": 0,
+    "disagreement_index": 0,
+    "grade": "AGREEMENT",
+    "insufficient": true,
+    "trim_split": null,
+    "source_ids": [
+      "fx-source-1",
+      "fx-source-2"
+    ],
+    "algorithm_version": "gini_v1"
+  },
+  {
+    "generation_id": "fx-gen-1",
+    "dimension": "NVH",
+    "scope": "GLOBAL",
+    "review_count": 4,
+    "pos": 2,
+    "neu": 1,
+    "neg": 1,
+    "disagreement_index": 0.9375,
+    "grade": "DISAGREEMENT",
+    "insufficient": false,
+    "trim_split": null,
+    "source_ids": [
+      "fx-source-1",
+      "fx-source-2",
+      "fx-source-3",
+      "fx-source-4"
+    ],
+    "algorithm_version": "gini_v1"
+  },
+  {
+    "generation_id": "fx-gen-1",
+    "dimension": "NVH",
+    "scope": "KR_APPLICABLE",
+    "review_count": 0,
+    "pos": 0,
+    "neu": 0,
+    "neg": 0,
+    "disagreement_index": null,
+    "grade": null,
+    "insufficient": true,
+    "trim_split": null,
+    "source_ids": [],
+    "algorithm_version": "gini_v1"
+  },
+  {
+    "generation_id": "fx-gen-1",
+    "dimension": "VALUE",
+    "scope": "GLOBAL",
+    "review_count": 1,
+    "pos": 0,
+    "neu": 1,
+    "neg": 0,
+    "disagreement_index": 0,
+    "grade": "AGREEMENT",
+    "insufficient": true,
+    "trim_split": null,
+    "source_ids": [
+      "fx-source-4"
+    ],
+    "algorithm_version": "gini_v1"
+  },
+  {
+    "generation_id": "fx-gen-1",
+    "dimension": "VALUE",
+    "scope": "KR_APPLICABLE",
+    "review_count": 1,
+    "pos": 0,
+    "neu": 1,
+    "neg": 0,
+    "disagreement_index": 0,
+    "grade": "AGREEMENT",
+    "insufficient": true,
+    "trim_split": null,
+    "source_ids": [
+      "fx-source-4"
+    ],
+    "algorithm_version": "gini_v1"
+  }
+]

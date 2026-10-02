@@ -190,6 +190,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@carlens/consensus':
+        specifier: workspace:*
+        version: link:../../packages/consensus
       '@carlens/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
@@ -237,6 +240,9 @@ importers:
         specifier: workspace:*
         version: link:../schemas
     devDependencies:
+      '@types/node':
+        specifier: ^24.19.0
+        version: 24.19.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

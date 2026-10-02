@@ -161,10 +161,10 @@
 ### Session 6 — Consensus (Day 8)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T6.1 | packages/consensus: votes → snapshot rows, gini_v1, grade, insufficient(<3) | CC | index.ts | 단위 테스트 ≥10, gini 경계 0·1 | T2.6 | todo |
-| T6.2 | 픽스처 votes와 기대 snapshot JSON (바이트 비교) | CC | fixtures/*.json | 두 번 실행 동일 | T6.1 | todo |
-| T6.3 | scripts/recompute.ts + POST /admin/consensus/recompute (is_latest 갱신) | CC | scripts, route | DB에 snapshot 행 | T6.2 | todo |
-| T6.4 | /admin/consensus/{generation} 미리보기 (원표, GLOBAL/KR, diff) | CC | page.tsx | 수동 E2E | T6.3 | todo |
+| T6.1 | packages/consensus: votes → snapshot rows, gini_v1, grade, insufficient(<3) | CC | index.ts | 단위 테스트 ≥10, gini 경계 0·1 | T2.6 | done (S6: computeSnapshots, gini_v1 정수 분수로 계산 후 4자리·2자리 반올림(D-06), KR은 APPLICABLE·PARTIAL만, insufficient(<3), trim_split·trimExplained(D-21). 단위 테스트 15) |
+| T6.2 | 픽스처 votes와 기대 snapshot JSON (바이트 비교) | CC | fixtures/*.json | 두 번 실행 동일 | T6.1 | done (S6: fixtures/votes-basic.json → expected-basic.json 바이트 비교, 입력 순서를 바꿔도 같은 바이트) |
+| T6.3 | scripts/recompute.ts + POST /admin/consensus/recompute (is_latest 갱신) | CC | scripts, route | DB에 snapshot 행 | T6.2 | done (S6: packages/consensus/src/recompute.ts + scripts/recompute.ts(`pnpm recompute`) + POST /api/v1/admin/consensus/recompute(ADMIN). 0014 replace_consensus_snapshots로 is_latest 원자적 교체) |
+| T6.4 | /admin/consensus/{generation} 미리보기 (원표, GLOBAL/KR, diff) | CC | page.tsx | 수동 E2E | T6.3 | done (S6: /admin/consensus/{generation}: GLOBAL/KR 막대·이견 등급·데이터 부족, 원표(미매핑·해외·일부 표시), 이전 계산과 비교, 재계산은 ADMIN. E2E) |
 
 ### Session 7 — 공개 API·페이지 (Day 9~10)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -232,6 +232,7 @@
 | 3 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s03-sources. seed.ts, 매직링크 로그인·proxy.ts(/admin 가드), server.ts·user.ts·transition.ts(DENIED 기록), POST /api/v1/admin/sources·/{id}/rights·/{id}/ingest, /admin·/admin/sources, robots·문단 분리·1회 fetch. 사람 차례: T3.1 trims_kr.csv, T3.2 sources.csv | `pnpm test` 91 · `pnpm test:db` 13 · `supabase test db` 128 · `pnpm e2e` 3 · `pnpm build` | S4 (T3.1·T3.2는 S10 전까지 사람) |
 | 4 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s04-extractor. Entity Parser·Extractor(상한·재시도·청크·비용), POST …/sources/{id}/extract, PATCH /admin/claims/{id}, POST …/transition, /admin/claims. 사람 차례: T4.8(실제 소스 1개, API 키 필요) | `pnpm test` 97 · `pnpm test:db` 21 · `pnpm e2e` 4 · `supabase test db` 128 · `pnpm build` | S5 |
 | 5 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s05-mapping. matcher.ts(코드), KR self-mapping, mappings/service(확정 → MAPPED), vehicles/service(트림·가격·확인·FACT 검증), API: reviews/{id}/match, mappings, trims, trims/{id}, trims/{id}/prices, claims/{id}/verify. 화면 /admin/vehicles/{generation}, /admin/mappings | `pnpm test` 100 · `pnpm test:db` 26 · `pnpm e2e` 5 · `supabase test db` 128 · `pnpm build` | S6 |
+| 6 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s06-consensus. packages/consensus(계산·재계산), 마이그레이션 0014(replace_consensus_snapshots, service_role 전용), scripts/recompute.ts, POST /api/v1/admin/consensus/recompute, /admin/consensus/{generation} | `pnpm test` 115 · `pnpm test:db` 29 · `pnpm e2e` 6 · `supabase test db` 137 · `pnpm build` | S7 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -258,6 +259,7 @@
 | 2026-10-03 | 3 | T3.5 lint를 eslint 규칙 대신 Vitest 소스 검사로 구현, POST /api/v1/admin/sources/{id}/rights 추가 | 저장소에 eslint가 없고(Next 16은 next lint 없음) 같은 검사를 `pnpm test`에서 강제할 수 있음. D-31 "사람이 rights 확인 후 전이"를 할 API가 03 §2 표에 없어 같은 세션 범위로 추가 |
 | 2026-10-03 | 4 | 리뷰 트림 후보를 reviews.test_conditions.reviewed_trim_candidate에 저장 | 02 §3.2 reviews에 후보 텍스트 컬럼이 없음. 스키마 변경 없이 S5 Matcher가 읽는다 |
 | 2026-10-03 | 5 | 해외 리뷰의 리뷰 시장 트림 행은 매핑 확정 때 사람이 리뷰 표기대로 만든다(에이전트는 trims를 쓰지 않음). 편집자가 읽지 못하는 마스터 테이블(generations 등)은 서버에서 service 클라이언트로 읽기 전용 조회 | 규칙 7(트림을 지어내지 않음)과 02 §7 RLS(편집자 목록에 generations 없음)를 지키기 위함. RLS 변경 없이 화면 표시만 해결 |
+| 2026-10-03 | 6 | 마이그레이션 0014 추가(replace_consensus_snapshots), 080 함수 감사 목록에 등록. ReviewDimensionVote 입력에 source_id·kr_trim_id 추가 | 최신 스냅샷 교체가 REST 호출 두 번이면 중간 실패 시 최신 행이 없어짐 → 한 트랜잭션 함수로. source_ids(02 §3.2)와 trim_split(D-21)에 필요한 값이 votes 뷰에 없어 재계산 때 reviews·trim_mappings에서 붙임(뷰는 그대로). PARTIAL 개수는 스냅샷에 칸이 없어 KR 배지는 D-20 규칙(표 수 비교)으로 표시 |
 | 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
 | 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 | 2026-10-02 | E-track r2 | T-E3 결과 갱신(참조 화면 전 섹션 구현, reviews.json 렌더링 규칙, 목업 비교 5라운드) | Lovable 리허설 기준 화면을 명세 전 섹션으로 완성. 목업 v2 모바일 PNG가 없어 v2 HTML을 390px로 렌더링해 대신 비교 |

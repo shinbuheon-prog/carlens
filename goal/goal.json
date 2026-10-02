@@ -55,7 +55,7 @@
       "id": "S6",
       "ticket": "06",
       "branch": "v1/s06-consensus",
-      "status": "todo",
+      "status": "done",
       "title": "합의 계산",
       "routes": [
         "/admin/consensus/g60"

@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@carlens/schemas'],
+  transpilePackages: ['@carlens/schemas', '@carlens/consensus'],
   // Project agent rules live in the repo-root CLAUDE.md; stop `next dev` from writing its own.
   agentRules: false,
   // no floating dev badge over the before/after screenshots
