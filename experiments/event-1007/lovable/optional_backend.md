@@ -13,6 +13,7 @@ node scripts/check-optional-backend.mjs --exec
 ## 전제 (D-27, D-39, D-40, D-42)
 - service-role 키는 Lovable 코드·환경변수에 두지 않는다. 브라우저는 anon 키와 아래 함수, 알림 신청 INSERT만 쓴다.
 - "보고 싶어요"에는 이름·이메일·IP·기기 식별자를 저장하지 않는다(D-39). 서버는 같은 사람의 중복 누름을 구분하지 않고, "브라우저당 1회"는 클라이언트(localStorage)에서만 지킨다.
+- '보고 싶어요'와 서버 집계는 cars.json의 coming_soon 8개만 대상이다. bmw-5-g60·benz-e-w214(consensus_ready) 카드에는 버튼이 없어 브라우저 저장도 서버 집계도 하지 않는다.
 - 집계 값은 다음 차종 정리 순서를 참고하는 데만 쓰고, consensus 점수·순위나 매출 KPI로 바꾸지 않는다(D-39).
 - 알림 신청 이메일은 동의한 경우에만 받는다(D-42, D-43).
 

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
@@ -71,6 +71,21 @@ test.describe('optional_backend.sql (D-53)', () => {
     const r = run('check-optional-backend.mjs', []);
     expect(r.code, r.out).toBe(0);
     expect(r.out).toContain('static: PASS · exec: NOT RUN (no --exec)');
+  });
+
+  test('server counter slugs equal the coming_soon slugs in cars.json, and only those cards have "보고 싶어요" (D-39, D-46)', async ({ page }) => {
+    const cars = JSON.parse(readFileSync(path.join(root, 'data', 'cars.json'), 'utf8')).cars as { slug: string; status: string }[];
+    const comingSoon = cars.filter((c) => c.status === 'coming_soon').map((c) => c.slug);
+    const sql = readFileSync(path.join(root, 'lovable', 'optional_backend.sql'), 'utf8');
+    const seed = sql.match(/insert into public\.interest_counts \(car_slug\) values([\s\S]*?);/i);
+    expect(seed, 'interest_counts seed insert').not.toBeNull();
+    const seeded = [...seed![1].matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
+    expect([...seeded].sort()).toEqual([...comingSoon].sort());
+    expect(seeded).not.toContain('bmw-5-g60');
+    expect(seeded).not.toContain('benz-e-w214');
+    await page.goto(pathToFileURL(path.join(root, 'reference', 'index.html')).href);
+    const buttons = await page.$$eval('[data-interest]', (bs) => bs.map((b) => (b as HTMLElement).dataset.interest));
+    expect([...buttons].sort()).toEqual([...comingSoon].sort());
   });
 
   test('static checks fail on a copy that grants SELECT on notify_signups or mentions service_role', ({}, info) => {
