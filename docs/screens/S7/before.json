@@ -1,0 +1,38 @@
+[
+  {
+    "route": "/compare/g60-vs-w214",
+    "w": 1280,
+    "status": 404,
+    "file": "before-compare_g60_vs_w214-1280.png"
+  },
+  {
+    "route": "/cars/bmw/5-series",
+    "w": 1280,
+    "status": 404,
+    "file": "before-cars_bmw_5_series-1280.png"
+  },
+  {
+    "route": "/cars/bmw/5-series/global-reviews",
+    "w": 1280,
+    "status": 404,
+    "file": "before-cars_bmw_5_series_global_reviews-1280.png"
+  },
+  {
+    "route": "/compare/g60-vs-w214",
+    "w": 390,
+    "status": 404,
+    "file": "before-compare_g60_vs_w214-390.png"
+  },
+  {
+    "route": "/cars/bmw/5-series",
+    "w": 390,
+    "status": 404,
+    "file": "before-cars_bmw_5_series-390.png"
+  },
+  {
+    "route": "/cars/bmw/5-series/global-reviews",
+    "w": 390,
+    "status": 404,
+    "file": "before-cars_bmw_5_series_global_reviews-390.png"
+  }
+]

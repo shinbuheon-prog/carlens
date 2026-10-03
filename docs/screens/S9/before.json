@@ -1,0 +1,14 @@
+[
+  {
+    "route": "/admin/publish",
+    "w": 1280,
+    "status": 404,
+    "file": "before-admin_publish-1280.png"
+  },
+  {
+    "route": "/admin/publish",
+    "w": 390,
+    "status": 404,
+    "file": "before-admin_publish-390.png"
+  }
+]

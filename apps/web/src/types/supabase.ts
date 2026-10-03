@@ -40,6 +40,12 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "contents"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "analytics_events_content_id_fkey"
+      columns: ["content_id"]
+isOneToOne: false
+      referencedRelation: "v_published_contents"
+      referencedColumns: ["content_id"]
     }
                   ]
                 },"app_config": {
@@ -91,6 +97,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "contents"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "assets_content_id_fkey"
+      columns: ["content_id"]
+isOneToOne: false
+      referencedRelation: "v_published_contents"
+      referencedColumns: ["content_id"]
     }
                   ]
                 },"brands": {
@@ -130,6 +142,12 @@ isOneToOne: false
       referencedRelation: "v_claim_public"
       referencedColumns: ["claim_id"]
     },{
+      foreignKeyName: "claim_evidence_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "v_claim_public_preview"
+      referencedColumns: ["claim_id"]
+    },{
       foreignKeyName: "claim_evidence_source_id_fkey"
       columns: ["source_id"]
 isOneToOne: false
@@ -159,6 +177,12 @@ isOneToOne: false
       columns: ["claim_id"]
 isOneToOne: false
       referencedRelation: "v_claim_public"
+      referencedColumns: ["claim_id"]
+    },{
+      foreignKeyName: "claim_verifications_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "v_claim_public_preview"
       referencedColumns: ["claim_id"]
     },{
       foreignKeyName: "claim_verifications_evidence_source_id_fkey"
@@ -232,7 +256,19 @@ isOneToOne: false
       foreignKeyName: "consensus_snapshots_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     }
                   ]
@@ -260,11 +296,23 @@ isOneToOne: false
       referencedRelation: "v_claim_public"
       referencedColumns: ["claim_id"]
     },{
+      foreignKeyName: "content_claims_claim_id_fkey"
+      columns: ["claim_id"]
+isOneToOne: false
+      referencedRelation: "v_claim_public_preview"
+      referencedColumns: ["claim_id"]
+    },{
       foreignKeyName: "content_claims_content_id_fkey"
       columns: ["content_id"]
 isOneToOne: false
       referencedRelation: "contents"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "content_claims_content_id_fkey"
+      columns: ["content_id"]
+isOneToOne: false
+      referencedRelation: "v_published_contents"
+      referencedColumns: ["content_id"]
     }
                   ]
                 },"contents": {
@@ -292,6 +340,19 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"event_rate_hits": {
+                  Row: {
+                    "bucket": string,"hits": number,"key_hash": string,"kind": string
+                  }
+                  Insert: {
+                    "bucket": string,"hits"?: number,"key_hash": string,"kind": string
+                  }
+                  Update: {
+                    "bucket"?: string,"hits"?: number,"key_hash"?: string,"kind"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"generations": {
                   Row: {
                     "code": string,"created_at": string,"end_year": number | null,"facelift_of": string | null,"global_launch_date": string | null,"id": string,"kr_launch_date": string | null,"slug": string,"start_year": number | null,"status": string,"updated_at": string,"vehicle_id": string | null
@@ -313,7 +374,19 @@ isOneToOne: false
       foreignKeyName: "generations_facelift_of_fkey"
       columns: ["facelift_of"]
 isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "generations_facelift_of_fkey"
+      columns: ["facelift_of"]
+isOneToOne: false
       referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "generations_facelift_of_fkey"
+      columns: ["facelift_of"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "generations_vehicle_id_fkey"
@@ -359,6 +432,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "contents"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "publications_content_id_fkey"
+      columns: ["content_id"]
+isOneToOne: false
+      referencedRelation: "v_published_contents"
+      referencedColumns: ["content_id"]
     }
                   ]
                 },"reviewers": {
@@ -395,7 +474,19 @@ isOneToOne: false
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "reviews_reviewed_trim_id_fkey"
@@ -571,7 +662,19 @@ isOneToOne: false
       foreignKeyName: "trims_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "trims_market_code_fkey"
@@ -675,7 +778,19 @@ isOneToOne: false
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     }
                   ]
@@ -694,7 +809,50 @@ isOneToOne: false
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
+                },"v_claim_public_preview": {
+                  Row: {
+                    "canonical_url": string | null,"claim_id": string | null,"claim_type": Database["public"]['Enums']["claim_type"] | null,"country_code": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"evidence_url": string | null,"generation_id": string | null,"generation_slug": string | null,"intensity": number | null,"locator_type": string | null,"locator_value": string | null,"mapping_equivalence": Database["public"]['Enums']["trim_equivalence"] | null,"paraphrase_ko": string | null,"polarity": Database["public"]['Enums']["claim_polarity"] | null,"published_at": string | null,"publisher": string | null,"review_market_code": string | null,"reviewed_trim_name": string | null,"source_type": Database["public"]['Enums']["source_type"] | null,"trim_dependent": boolean | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     }
                   ]
@@ -705,9 +863,16 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"v_compare_preview": {
+                  Row: {
+                    "a_as_of": string | null,"a_disagreement_index": number | null,"a_grade": string | null,"a_insufficient": boolean | null,"a_neg": number | null,"a_neu": number | null,"a_pos": number | null,"a_review_count": number | null,"a_source_count": number | null,"b_as_of": string | null,"b_disagreement_index": number | null,"b_grade": string | null,"b_insufficient": boolean | null,"b_neg": number | null,"b_neu": number | null,"b_pos": number | null,"b_review_count": number | null,"b_source_count": number | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"generation_a_slug": string | null,"generation_b_slug": string | null,"scope": Database["public"]['Enums']["consensus_scope"] | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"v_consensus_latest": {
                   Row: {
-                    "algorithm_version": string | null,"as_of": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"disagreement_index": number | null,"generation_id": string | null,"generation_slug": string | null,"grade": string | null,"insufficient": boolean | null,"neg": number | null,"neu": number | null,"pos": number | null,"review_count": number | null,"scope": Database["public"]['Enums']["consensus_scope"] | null,"source_count": number | null
+                    "algorithm_version": string | null,"as_of": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"disagreement_index": number | null,"generation_id": string | null,"generation_slug": string | null,"grade": string | null,"insufficient": boolean | null,"neg": number | null,"neu": number | null,"pos": number | null,"review_count": number | null,"scope": Database["public"]['Enums']["consensus_scope"] | null,"source_count": number | null,"trim_split": Json | null
                   }
                   Relationships: [
                     {
@@ -720,11 +885,100 @@ isOneToOne: false
       foreignKeyName: "consensus_snapshots_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     }
                   ]
+                },"v_consensus_latest_preview": {
+                  Row: {
+                    "algorithm_version": string | null,"as_of": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"disagreement_index": number | null,"generation_id": string | null,"generation_slug": string | null,"grade": string | null,"insufficient": boolean | null,"neg": number | null,"neu": number | null,"pos": number | null,"review_count": number | null,"scope": Database["public"]['Enums']["consensus_scope"] | null,"source_count": number | null,"trim_split": Json | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
+                },"v_published_contents": {
+                  Row: {
+                    "body": Json | null,"canonical_path": string | null,"content_id": string | null,"generation_slugs": (string)[] | null,"locale": string | null,"page_type": Database["public"]['Enums']["page_type"] | null,"published_at": string | null,"slug": string | null,"title": string | null,"updated_at": string | null,"version": number | null
+                  }
+                  Insert: {
+                           "body"?: Json | null,"canonical_path"?: string | null,"content_id"?: string | null,"generation_slugs"?: never,"locale"?: string | null,"page_type"?: Database["public"]['Enums']["page_type"] | null,"published_at"?: string | null,"slug"?: string | null,"title"?: string | null,"updated_at"?: string | null,"version"?: number | null
+                         }
+                        Update: {
+                           "body"?: Json | null,"canonical_path"?: string | null,"content_id"?: string | null,"generation_slugs"?: never,"locale"?: string | null,"page_type"?: Database["public"]['Enums']["page_type"] | null,"published_at"?: string | null,"slug"?: string | null,"title"?: string | null,"updated_at"?: string | null,"version"?: number | null
+                         }
+                        Relationships: [
+                    
+                  ]
+                },"v_trim_deltas": {
+                  Row: {
+                    "delta_notes": string | null,"equivalence": Database["public"]['Enums']["trim_equivalence"] | null,"generation_slug": string | null,"kr_trim_name": string | null,"review_market_code": string | null,"review_trim_name": string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trims_market_code_fkey"
+      columns: ["review_market_code"]
+isOneToOne: false
+      referencedRelation: "markets"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"v_trim_deltas_preview": {
+                  Row: {
+                    "delta_notes": string | null,"equivalence": Database["public"]['Enums']["trim_equivalence"] | null,"generation_id": string | null,"generation_slug": string | null,"kr_trim_name": string | null,"review_market_code": string | null,"review_trim_name": string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trims_market_code_fkey"
+      columns: ["review_market_code"]
+isOneToOne: false
+      referencedRelation: "markets"
+      referencedColumns: ["code"]
+    }
+                  ]
                 },"v_vehicle_hub": {
+                  Row: {
+                    "brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"competitor_slugs": Json | null,"consensus": Json | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"kr_launch_date": string | null,"kr_trims": Json | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"segment_code": string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"v_vehicle_hub_preview": {
                   Row: {
                     "brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"competitor_slugs": Json | null,"consensus": Json | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"kr_launch_date": string | null,"kr_trims": Json | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"segment_code": string | null
                   }
@@ -749,6 +1003,9 @@ isOneToOne: false
 "disagreement_grade":
 { Args: { "p_index": number }; Returns: string
                            },
+"event_rate_check":
+{ Args: { "p_ip_hash": string,"p_ip_per_minute": number,"p_session_hash": string,"p_session_per_hour": number }; Returns: string
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -757,6 +1014,9 @@ isOneToOne: false
                            },
 "publish_gate_report":
 { Args: { "p_content_id": string }; Returns: Json
+                           },
+"replace_consensus_snapshots":
+{ Args: { "p_as_of": string,"p_generation_id": string,"p_rows": Json }; Returns: number
                            },
 "transition":
 { Args: { "p_actor": Database["public"]['Enums']["actor_type"],"p_actor_user_id"?: string,"p_entity_id": string,"p_entity_type": string,"p_note"?: string,"p_to_state": string }; Returns: string

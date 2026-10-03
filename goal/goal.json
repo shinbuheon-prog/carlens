@@ -8,55 +8,117 @@
   ],
   "sessions": [
     {
-      "id": "S3", "ticket": "03", "branch": "v1/s03-sources", "status": "todo",
+      "id": "S3",
+      "ticket": "03",
+      "branch": "v1/s03-sources",
+      "status": "done",
       "title": "시드 · Source Inbox · 수집",
-      "routes": ["/", "/admin", "/admin/sources", "/login"],
-      "human": []
+      "routes": [
+        "/",
+        "/admin",
+        "/admin/sources",
+        "/login"
+      ],
+      "human": [],
+      "pending_human": [
+        "T3.1 supabase/seed/trims_kr.csv: G60·W214 KR 트림·가격·공식 URL·verified_at (공식 가격표에서)",
+        "T3.2 supabase/seed/sources.csv: 차량당 텍스트 6 + 영상 2, 국가 2개 이상"
+      ]
     },
     {
-      "id": "S4", "ticket": "04", "branch": "v1/s04-extractor", "status": "todo",
+      "id": "S4",
+      "ticket": "04",
+      "branch": "v1/s04-extractor",
+      "status": "done",
       "title": "추출 · Claim 검수",
-      "routes": ["/admin/claims"],
-      "human": ["ANTHROPIC_API_KEY와 LLM_MODEL_EXTRACT를 .env.local에 넣기(실제 소스 1개 추출 확인용, T4.8)"]
+      "routes": [
+        "/admin/claims"
+      ],
+      "human": [],
+      "pending_human": [
+        "T4.8 ANTHROPIC_API_KEY·LLM_MODEL_EXTRACT를 apps/web/.env.local에 넣고 실제 소스 1개 Extract → 수정률 메모"
+      ]
     },
     {
-      "id": "S5", "ticket": "05", "branch": "v1/s05-mapping", "status": "todo",
+      "id": "S5",
+      "ticket": "05",
+      "branch": "v1/s05-mapping",
+      "status": "done",
       "title": "사실 검증 · 트림 매핑",
-      "routes": ["/admin/vehicles/g60", "/admin/mappings"],
+      "routes": [
+        "/admin/vehicles/g60",
+        "/admin/mappings"
+      ],
       "human": []
     },
     {
-      "id": "S6", "ticket": "06", "branch": "v1/s06-consensus", "status": "todo",
+      "id": "S6",
+      "ticket": "06",
+      "branch": "v1/s06-consensus",
+      "status": "done",
       "title": "합의 계산",
-      "routes": ["/admin/consensus/g60"],
+      "routes": [
+        "/admin/consensus/g60"
+      ],
       "human": []
     },
     {
-      "id": "S7", "ticket": "07", "branch": "v1/s07-public", "status": "todo",
+      "id": "S7",
+      "ticket": "07",
+      "branch": "v1/s07-public",
+      "status": "done",
       "title": "공개 API · 페이지",
-      "routes": ["/compare/g60-vs-w214", "/cars/bmw/5-series", "/cars/bmw/5-series/global-reviews"],
+      "routes": [
+        "/compare/g60-vs-w214",
+        "/cars/bmw/5-series",
+        "/cars/bmw/5-series/global-reviews"
+      ],
       "human": []
     },
     {
-      "id": "S8", "ticket": "08", "branch": "v1/s08-evidence", "status": "todo",
+      "id": "S8",
+      "ticket": "08",
+      "branch": "v1/s08-evidence",
+      "status": "done",
       "title": "근거 서랍 · 이벤트",
-      "routes": ["/compare/g60-vs-w214", "/privacy"],
+      "routes": [
+        "/compare/g60-vs-w214",
+        "/privacy"
+      ],
       "human": []
     },
     {
-      "id": "S9", "ticket": "09", "branch": "v1/s09-writer", "status": "todo",
+      "id": "S9",
+      "ticket": "09",
+      "branch": "v1/s09-writer",
+      "status": "done",
       "title": "Writer · 게시 관문",
-      "routes": ["/admin/publish"],
+      "routes": [
+        "/admin/publish"
+      ],
       "human": []
     },
     {
-      "id": "S10", "ticket": "10", "branch": "v1/s10-real-data", "status": "todo",
+      "id": "S10",
+      "ticket": "10",
+      "branch": "v1/s10-real-data",
+      "status": "human_wait",
       "title": "실데이터 · 배포",
-      "routes": ["/compare/g60-vs-w214"],
+      "routes": [
+        "/compare/g60-vs-w214"
+      ],
       "human": [
         "Supabase 원격 프로젝트 생성·로그인, Vercel 로그인(계정 작업은 사용자만)",
         "실제 소스 16개 등록과 claim 검수·트림 매핑 확정·콘텐츠 승인(HUMAN 전이)",
         "원격 마이그레이션 push와 배포 명령 실행 직전 확인"
+      ],
+      "pending_human": [
+        "T3.1·T3.2 실제 트림·소스 CSV",
+        "T4.8 ANTHROPIC_API_KEY·LLM_MODEL_*",
+        "Supabase 원격 프로젝트·Vercel 연결(README 배포 체크리스트 1~2절)",
+        "README 3절 7~9단계 원격 push(실행 직전 확인)",
+        "T10.1~T10.4 실데이터 검수·매핑·승인, T10.7 게시·사이트맵 제출, T10.8 판정",
+        "report-human-time.sql 결과를 docs/10 §N에 기록"
       ]
     }
   ]

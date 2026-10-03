@@ -1,0 +1,5 @@
+generation_slug,market_code,trim_name,powertrain_json,drivetrain,price,currency,valid_from,official_source_url,verified_at
+# SYNTHETIC fixture for tests/db/seed.db.test.ts only. Trim names, prices and URLs are not real.
+g60,KR,FIXTURE G60 Trim A,"{""fuel"":""gasoline""}",RWD,10000000,KRW,2026-09-01,https://price-list.fixture.invalid/g60,2026-10-01T00:00:00+09:00
+g60,KR,FIXTURE G60 Trim B,"{""fuel"":""phev""}",AWD,,KRW,2026-09-01,https://price-list.fixture.invalid/g60,
+w214,KR,FIXTURE W214 Trim A,"{""fuel"":""diesel""}",AWD,20000000,KRW,2026-09-01,https://price-list.fixture.invalid/w214,2026-10-01T00:00:00+09:00

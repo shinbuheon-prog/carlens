@@ -1,0 +1,26 @@
+[
+  {
+    "route": "/admin/claims",
+    "w": 1280,
+    "status": 404,
+    "file": "before-admin_claims-1280.png"
+  },
+  {
+    "route": "/admin/claims?review=0c3aabcf-9e3f-464f-a164-7d33f4d9b6e7",
+    "w": 1280,
+    "status": 404,
+    "file": "before-admin_claims_detail-1280.png"
+  },
+  {
+    "route": "/admin/claims",
+    "w": 390,
+    "status": 404,
+    "file": "before-admin_claims-390.png"
+  },
+  {
+    "route": "/admin/claims?review=0c3aabcf-9e3f-464f-a164-7d33f4d9b6e7",
+    "w": 390,
+    "status": 404,
+    "file": "before-admin_claims_detail-390.png"
+  }
+]

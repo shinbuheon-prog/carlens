@@ -6,3 +6,22 @@
 - 2026-10-03 · .env.local의 값이 모두 비어 있었음(주석만 있음) · `KEY=   # 설명` 형식이라 값처럼 보임 · 값 존재 여부는 길이로 확인하고, 로컬 Supabase 키는 `supabase status`에서 읽는다.
 - (E-track에서) Python heredoc 패치가 `\n`·백틱을 깨뜨림 · 패치 스크립트는 파일로 쓰고 raw string 사용.
 - (E-track에서) Playwright 전체 실행이 메모리 부족으로 흔들림 · `--workers=1`.
+- 2026-10-03 · seed.ts가 Windows에서 0xC0000409로 죽음 · fetch 핸들이 열린 채 process.exit() · 스크립트는 throw + process.exitCode로 끝낸다.
+- 2026-10-03 · 시스템 Node가 20(nvm 전역)이라 supabase-js·type stripping 실패 · 이 프로젝트 명령은 PATH 앞에 nvm v24.18.0을 붙여 실행(전역 nvm 설정은 바꾸지 않음).
+- 2026-10-03 · 매직링크 로그인 후 /login으로 되돌아감 · next dev의 request.url 호스트가 localhost라 127.0.0.1 쿠키를 잃음 · 리다이렉트는 Host 헤더 기준(sameOrigin)으로 만든다.
+- 2026-10-03 · before 워크트리 설치를 --offline으로 했다가 새 패키지가 빠져 before 화면이 빌드 오류로 찍힘 · 레지스트리 메타가 캐시에 없음 · --prefer-offline을 쓰고 before 스크린샷 상태코드가 500이면 다시 찍는다.
+- 2026-10-03 · claim 화면에 세대가 '미정'으로 나옴 · 편집자 RLS로 generations 조인이 비어 옴 · 마스터 테이블은 서버에서 service 클라이언트로 읽기 전용 조회(화면 결과를 스크린샷으로 확인).
+- 2026-10-03 · 확인일이 하루 전 날짜로 보임 · UTC 타임스탬프를 slice(0,10)으로 표시 · 날짜 표시는 Asia/Seoul로 변환한다.
+- 2026-10-03 · 전체 E2E에서만 매핑 확정 메시지 확인이 실패 · 저장 후 router.refresh가 폼을 '확정됨' 화면으로 바꿔 성공 메시지가 사라짐 · 상태가 바뀌는 화면은 바뀐 뒤 화면에도 같은 결과 문구를 둔다.
+- 2026-10-03 · before 서버(:3100)가 TaskStop 뒤에도 살아남아 다음 실행이 포트 충돌로 실패 · Windows에서 백그라운드 셸만 끝나고 손자 node 프로세스는 남음 · before는 snap.mjs --root <worktree>로 띄워 taskkill /T로 같이 끝낸다.
+- 2026-10-03 · 스크래치패드 워크트리에서 pnpm --filter 실행이 실패(os error 3) · 경로가 Windows 260자 제한을 넘음 · before 서버는 apps/web에서 npx next dev로 직접 띄운다.
+- 2026-10-03 · 금지어 검사가 내가 쓴 고지 문구('총점·순위·추천은 만들지 않습니다')에 걸림 · 부정문도 같은 단어를 씀 · 공개 문구는 금지어 자체를 쓰지 않고 다르게 표현한다.
+- 2026-10-03 · 새로고침 직후 URL 가중치 정렬 검사가 실패 · 하이드레이션 전에 읽음 · 클라이언트 상태 검사는 expect.poll로 기다린다.
+- 2026-10-03 · 같은 사용자의 첫 이벤트들이 서로 다른 세션으로 기록됨 · 쿠키 없이 동시에 나간 요청마다 서버가 새 세션을 만듦 · 익명 세션 쿠키는 페이지 응답(proxy)에서 먼저 발급한다.
+- 2026-10-03 · 승인 이력·작업 기록이 비어 보임 · 없는 열(users.email, workflow_runs.created_at)을 select해 supabase-js가 오류 대신 data=null을 돌려줌 · 새 쿼리는 실제 컬럼을 information_schema로 확인하고, 화면에 "없음"이 나오면 error부터 본다.
+- 2026-10-03 · E2E 게이트가 "출처 7/8"로 실패 · 셋업의 추출 하나가 스키마 오류(polarity null)로 NEEDS_HUMAN이 됐는데 셋업이 조용히 계속함 · 셋업 단계는 기대 상태가 아니면 바로 throw한다.
+- 2026-10-03 · before 서버가 libuv fs-event assertion으로 죽음 · 스크래치패드 경로를 8.3 짧은 이름(SHIN~1.BUH)으로 넘김 · --root에는 긴 경로를 쓴다.
+- 2026-10-03 · Publish 보드가 1280px에서 11번째 열이 잘리고 모바일에서 3열만 보임 · min-w 고정 가로 스크롤 · 데스크톱은 11열 고정 폭, 모바일은 상태별 세로 목록.
+- 2026-10-03 · push 절차 리허설에서 apps/web/src/types/supabase.ts가 0014~0016을 반영하지 않은 상태로 발견 · 마이그레이션을 추가한 세션에서 db:types를 돌리지 않음 · 마이그레이션을 추가한 세션은 끝에 pnpm db:types 후 diff를 커밋한다.
+- 2026-10-03 · 내부용 뷰 review_dimension_votes를 anon에서만 revoke해 로그인한 비편집자가 전체 표를 읽을 수 있었음 · 일반 뷰는 소유자 권한으로 돌아 RLS가 적용되지 않음 · v_*가 아닌 뷰는 anon·authenticated 모두 revoke하고 pgTAP 120으로 고정.
+- 2026-10-03 · 전체 E2E에서 s08 rate-limit 테스트가 한 번 실패(단독 재실행은 통과) · 앞 테스트들이 같은 IP 분 버킷을 채움 · 원인 확인 전까지 flaky로 기록, 전체 실행에서 실패하면 단독 재실행으로 구분.

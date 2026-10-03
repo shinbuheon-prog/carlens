@@ -7,3 +7,6 @@ supabase/.temp
 next-env.d.ts
 *.tsbuildinfo
 coverage
+.auth/
+test-results/
+playwright-report/

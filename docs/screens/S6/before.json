@@ -1,0 +1,14 @@
+[
+  {
+    "route": "/admin/consensus/g60",
+    "w": 1280,
+    "status": 404,
+    "file": "before-admin_consensus_g60-1280.png"
+  },
+  {
+    "route": "/admin/consensus/g60",
+    "w": 390,
+    "status": 404,
+    "file": "before-admin_consensus_g60-390.png"
+  }
+]

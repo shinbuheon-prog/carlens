@@ -1,11 +1,13 @@
 // Before/after screenshots for one goal session.
 // Usage: node scripts/goal/snap.mjs --session S3 --phase before|after [--base http://localhost:3100]
-//   Without --base it starts `next dev` on port 3100 for the run and stops it afterwards.
+//   Without --base it starts `next dev` on port 3100 (from --root <checkout>, default this repo) and stops it afterwards.
 //   Shots: every route of the session in goal/goal.json at 1280 and 390 wide, full page,
 //   saved to docs/screens/<session>/<phase>-<route>-<width>.png, then docs/screens/<session>/README.md
 //   is rewritten with a before/after table. A route that does not exist yet is shot as it is (404).
-//   Admin routes: set SNAP_COOKIE="name=value; name2=value2" (a local test session) to see the signed-in page.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+//   Admin routes: SNAP_STORAGE=.auth/editor.json (from node scripts/dev/login-state.ts) shows the signed-in pages;
+//   SNAP_COOKIE="name=value; …" also works.
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync, openSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +26,10 @@ const goal = JSON.parse(readFileSync(path.join(ROOT, 'goal', 'goal.json'), 'utf8
 const session = goal.sessions.find((s) => s.id === sessionId);
 if (!session) { console.error(`unknown session ${sessionId}`); process.exit(1); }
 const WIDTHS = [1280, 390];
-const slug = (r) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '_'));
+// --extra adds routes that need an id known only at run time, e.g. --extra "/admin/claims?review=<uuid>"
+const extra = args.flatMap((a, i) => (a === '--extra' && args[i + 1] ? [args[i + 1]] : []));
+const routes = [...session.routes, ...extra];
+const slug = (r) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/[?=].*$/, '').replace(/[^a-z0-9]+/gi, '_') + (r.includes('?') ? '_detail' : ''));
 const outDir = path.join(ROOT, 'docs', 'screens', sessionId);
 mkdirSync(outDir, { recursive: true });
 
@@ -39,16 +44,25 @@ async function waitFor(url, ms) {
   return false;
 }
 if (!base) {
-  base = 'http://localhost:3100';
-  server = spawn('pnpm', ['--filter', '@carlens/web', 'exec', 'next', 'dev', '-p', '3100'], { cwd: ROOT, shell: process.platform === 'win32', stdio: 'ignore' });
-  if (!(await waitFor(base, 120000))) { console.error('next dev did not start on :3100'); server.kill(); process.exit(1); }
+  base = 'http://127.0.0.1:3100';
+  // --root <checkout>: serve another checkout (e.g. the before worktree); the whole process tree is stopped at the end
+  const serveRoot = opt('--root', ROOT);
+  const logFile = path.join(tmpdir(), `carlens-snap-${sessionId}-${phase}.log`);
+  const log = openSync(logFile, 'w');
+  // next directly from apps/web: pnpm's task-state file breaks on long Windows paths (worktrees in the scratchpad)
+  server = spawn('npx', ['next', 'dev', '-p', '3100', '-H', '127.0.0.1'], { cwd: path.join(serveRoot, 'apps', 'web'), shell: process.platform === 'win32', stdio: ['ignore', log, log] });
+  if (!(await waitFor(`${base}/login`, 240000))) {
+    console.error(`next dev did not start on :3100 (log: ${logFile})`);
+    if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/t', '/f']); else server.kill();
+    process.exit(1);
+  }
 }
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const shots = [];
 try {
   for (const w of WIDTHS) {
-    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, ...(process.env.SNAP_STORAGE ? { storageState: process.env.SNAP_STORAGE } : {}) });
     if (process.env.SNAP_COOKIE) {
       const host = new URL(base).hostname;
       await ctx.addCookies(process.env.SNAP_COOKIE.split(';').map((p) => p.trim()).filter(Boolean).map((p) => {
@@ -57,7 +71,7 @@ try {
       }));
     }
     const page = await ctx.newPage();
-    for (const r of session.routes) {
+    for (const r of routes) {
       let status = 0;
       try {
         const resp = await page.goto(base + r, { waitUntil: 'networkidle', timeout: 60000 });
@@ -78,7 +92,7 @@ try {
 // README with a before/after table (only images that exist)
 const files = new Set(readdirSync(outDir));
 const rows = [];
-for (const r of session.routes) for (const w of WIDTHS) {
+for (const r of routes) for (const w of WIDTHS) {
   const b = `before-${slug(r)}-${w}.png`;
   const a = `after-${slug(r)}-${w}.png`;
   rows.push(`| \`${r}\` ${w}px | ${files.has(b) ? `![before](${b})` : '—'} | ${files.has(a) ? `![after](${a})` : '—'} |`);

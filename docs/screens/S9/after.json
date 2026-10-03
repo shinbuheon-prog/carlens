@@ -1,0 +1,26 @@
+[
+  {
+    "route": "/admin/publish",
+    "w": 1280,
+    "status": 200,
+    "file": "after-admin_publish-1280.png"
+  },
+  {
+    "route": "/admin/publish?id=0c661a8f-280f-4de2-9169-0dcc6e034fce",
+    "w": 1280,
+    "status": 200,
+    "file": "after-admin_publish_detail-1280.png"
+  },
+  {
+    "route": "/admin/publish",
+    "w": 390,
+    "status": 200,
+    "file": "after-admin_publish-390.png"
+  },
+  {
+    "route": "/admin/publish?id=0c661a8f-280f-4de2-9169-0dcc6e034fce",
+    "w": 390,
+    "status": 200,
+    "file": "after-admin_publish_detail-390.png"
+  }
+]

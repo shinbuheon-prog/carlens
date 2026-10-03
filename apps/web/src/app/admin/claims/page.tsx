@@ -1,0 +1,74 @@
+// T4.7 Claim Review: /admin/claims (reviews waiting) and /admin/claims?review=<id> (context + claim table).
+import { userClient } from '@/lib/db/user';
+import { serviceClient } from '@/lib/db/server';
+import { INGEST } from '../../../../../../config/ingest';
+import { ClaimTable, type ClaimRow } from './claim-table';
+
+type ReviewRow = { id: string; status: string; summary: string | null; test_conditions: Record<string, unknown> | null; generation_id: string | null; sources: { id: string; title: string | null; canonical_url: string; publisher: string | null; country_code: string | null; raw_ref: string | null } | null };
+
+export default async function ClaimsPage({ searchParams }: { searchParams: Promise<{ review?: string; source?: string }> }) {
+  const sp = await searchParams;
+  const db = await userClient();
+  // master tables are not editor-readable under RLS (02 §7); read-only lookup on the server
+  const { data: gens } = await serviceClient().from('generations').select('id,code');
+  const genCode = (id: string | null) => (id ? (gens ?? []).find((g) => g.id === id)?.code ?? null : null);
+  let reviewId = sp.review;
+  if (!reviewId && sp.source) {
+    const { data } = await db.from('reviews').select('id').eq('source_id', sp.source).limit(1).maybeSingle();
+    reviewId = (data?.id as string | undefined) ?? undefined;
+  }
+  if (!reviewId) {
+    const { data } = await db.from('reviews').select('id,status,generation_id,sources(title,canonical_url,publisher),claims(status)').order('extracted_at', { ascending: false, nullsFirst: false }).limit(200);
+    const rows = (data ?? []) as unknown as (Omit<ReviewRow, 'summary' | 'test_conditions'> & { claims: { status: string }[] })[];
+    return (
+      <main className="flex flex-col gap-4">
+        <h1 className="text-xl font-bold">Claim Review</h1>
+        <div className="overflow-x-auto rounded border bg-white">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="bg-neutral-100 text-left text-xs text-neutral-600"><tr><th className="p-2">리뷰</th><th className="p-2">세대</th><th className="p-2">리뷰 상태</th><th className="p-2 text-right">검수 대기 / 승인 / 거부</th></tr></thead>
+            <tbody>
+              {rows.map((r) => {
+                const n = (s: string) => r.claims.filter((c) => c.status === s).length;
+                return (
+                  <tr key={r.id} className="border-t" data-review-id={r.id}>
+                    <td className="p-2"><a className="underline" href={`/admin/claims?review=${r.id}`}>{r.sources?.title ?? r.sources?.canonical_url ?? r.id}</a><div className="text-xs text-neutral-500">{r.sources?.publisher}</div></td>
+                    <td className="p-2 font-mono text-xs">{genCode(r.generation_id) ?? '미정'}</td>
+                    <td className="p-2 font-mono text-xs">{r.status}</td>
+                    <td className="p-2 text-right tabular-nums">{n('EXTRACTED')} / {n('APPROVED')} / {n('REJECTED')}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {!rows.length ? <p className="p-4 text-sm text-neutral-500">추출된 리뷰가 없습니다. Source Inbox에서 Extract를 실행하세요.</p> : null}
+        </div>
+      </main>
+    );
+  }
+
+  const { data: rv } = await db.from('reviews').select('id,status,summary,test_conditions,generation_id,sources(id,title,canonical_url,publisher,country_code,raw_ref)').eq('id', reviewId).maybeSingle();
+  const review = rv as unknown as ReviewRow | null;
+  if (!review) return <main><p role="alert">리뷰를 찾을 수 없습니다.</p></main>;
+  const { data: cl } = await db.from('claims').select('id,dimension,polarity,intensity,claim_type,paraphrase_ko,original_excerpt,trim_dependent,confidence,status,rejected_reason,claim_evidence(locator_type,locator_value)').eq('review_id', review.id).order('created_at');
+  // stored paragraphs for the evidence column (private bucket, read on the server only)
+  let paras: Record<string, string> = {};
+  if (review.sources?.raw_ref) {
+    const f = await serviceClient().storage.from(INGEST.RAW_BUCKET).download(review.sources.raw_ref.replace(`${INGEST.RAW_BUCKET}/`, ''));
+    if (f.data) paras = Object.fromEntries((JSON.parse(await f.data.text()) as { paragraphs: { n: number; text: string }[] }).paragraphs.map((p) => [String(p.n), p.text]));
+  }
+  const tc = review.test_conditions ?? {};
+  return (
+    <main className="flex flex-col gap-4">
+      <p className="text-sm"><a className="underline" href="/admin/claims">← 리뷰 목록</a></p>
+      <h1 className="text-xl font-bold">{review.sources?.title ?? '리뷰'}</h1>
+      <section aria-label="소스 컨텍스트" className="grid gap-2 rounded border bg-white p-4 text-sm sm:grid-cols-2">
+        <div><span className="text-neutral-500">원문 </span><a className="break-all text-blue-700 underline" href={review.sources?.canonical_url} target="_blank" rel="noopener noreferrer">{review.sources?.canonical_url}</a></div>
+        <div><span className="text-neutral-500">매체·국가 </span>{[review.sources?.publisher, review.sources?.country_code].filter(Boolean).join(' · ')}</div>
+        <div><span className="text-neutral-500">세대 </span>{genCode(review.generation_id) ?? '미정'} · <span className="text-neutral-500">리뷰 트림 후보 </span>{String(tc.reviewed_trim_candidate ?? '없음')}</div>
+        <div><span className="text-neutral-500">리뷰 상태 </span><span className="font-mono text-xs">{review.status}</span>{tc.entity_confidence != null ? <> · <span className="text-neutral-500">식별 신뢰도 </span>{String(tc.entity_confidence)}</> : null}</div>
+        {review.summary ? <p className="sm:col-span-2"><span className="text-neutral-500">요약 </span>{review.summary}</p> : null}
+      </section>
+      <ClaimTable rows={(cl ?? []) as unknown as ClaimRow[]} paragraphs={paras} />
+    </main>
+  );
+}

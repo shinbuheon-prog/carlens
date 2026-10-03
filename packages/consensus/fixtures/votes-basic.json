@@ -1,0 +1,10 @@
+[
+  { "review_id": "fx-review-1", "generation_id": "fx-gen-1", "dimension": "RIDE", "polarity": "POS", "applicability": "APPLICABLE", "claim_ids": ["fx-claim-1"], "source_id": "fx-source-1", "kr_trim_id": "fx-trim-a" },
+  { "review_id": "fx-review-2", "generation_id": "fx-gen-1", "dimension": "RIDE", "polarity": "POS", "applicability": "PARTIAL", "claim_ids": ["fx-claim-2"], "source_id": "fx-source-2", "kr_trim_id": "fx-trim-a" },
+  { "review_id": "fx-review-3", "generation_id": "fx-gen-1", "dimension": "RIDE", "polarity": "NEG", "applicability": "NOT_APPLICABLE", "claim_ids": ["fx-claim-3"], "source_id": "fx-source-3", "kr_trim_id": "fx-trim-b" },
+  { "review_id": "fx-review-1", "generation_id": "fx-gen-1", "dimension": "NVH", "polarity": "POS", "applicability": null, "claim_ids": ["fx-claim-4"], "source_id": "fx-source-1", "kr_trim_id": null },
+  { "review_id": "fx-review-2", "generation_id": "fx-gen-1", "dimension": "NVH", "polarity": "NEU", "applicability": null, "claim_ids": ["fx-claim-5"], "source_id": "fx-source-2", "kr_trim_id": null },
+  { "review_id": "fx-review-3", "generation_id": "fx-gen-1", "dimension": "NVH", "polarity": "NEG", "applicability": null, "claim_ids": ["fx-claim-6"], "source_id": "fx-source-3", "kr_trim_id": null },
+  { "review_id": "fx-review-4", "generation_id": "fx-gen-1", "dimension": "NVH", "polarity": "POS", "applicability": null, "claim_ids": ["fx-claim-7"], "source_id": "fx-source-4", "kr_trim_id": null },
+  { "review_id": "fx-review-4", "generation_id": "fx-gen-1", "dimension": "VALUE", "polarity": "NEU", "applicability": "APPLICABLE", "claim_ids": ["fx-claim-8"], "source_id": "fx-source-4", "kr_trim_id": "fx-trim-a" }
+]

@@ -126,76 +126,76 @@
 |---|---|---|---|---|---|---|
 | T3.1 | trims_kr.csv 실제 값 입력 (G60, W214 KR 트림·가격·공식 URL; 기준 D-33·D-35·D-36·D-37) | H | supabase/seed/trims_kr.csv | 빈 가격 행 0 | — | todo |
 | T3.2 | sources.csv 16개 URL 입력 (차량당 텍스트 6 + 영상 2, 국가 2+) | H | supabase/seed/sources.csv | 16행 | — | todo |
-| T3.3 | scripts/seed.ts (CSV → brands·segments·vehicles·generations·trims·trim_price_history·OFFICIAL sources(D-14), 주석 행 무시, 빈 가격은 trim만 넣고 경고(D-33). state_transitions·app_config·markets는 쓰지 않고 0007과 일치 검사만(C-15)) | CC | scripts/seed.ts, `pnpm seed` | 시드 후 G60/W214 KR 트림 조회 | T2.9 | todo |
-| T3.4 | Supabase Auth 매직링크 로그인, /admin 요청 가드(app_role 확인, Next 16 proxy.ts) | CC | apps/web/src/app/admin/layout.tsx, proxy.ts | EDITOR 아니면 403 테스트 | T2.5 | todo |
-| T3.5 | 서버 전용 DB 클라이언트 `src/lib/db/server.ts` + service role import 금지 lint | CC | server.ts, eslint rule | 다른 경로 import 시 lint 실패 | T3.4 | todo |
-| T3.6 | POST /api/v1/admin/sources (url_hash 중복 409) | CC | route.ts | 테스트 | T3.5 | todo |
-| T3.7 | Ingestor: ARTICLE fetch(robots 준수, 1회) → 본문 정제 → Storage `source-raw` → source_snapshots → reviews 행; 실패 시 fetch_error + fallback | CC | src/lib/ingest/*.ts, POST …/ingest | 로컬 정적 파일 URL로 INGESTED; robots 불허 → LINK_ONLY | T3.6 | todo |
-| T3.8 | MANUAL_NOTE / MANUAL_TEXT 입력 경로 | CC | 동일 | 텍스트 입력 → INGESTED | T3.7 | todo |
-| T3.9 | /admin/sources 화면 (등록 폼, 목록, status 필터, Ingest/Extract 버튼, fetch_error와 MANUAL_TEXT 영역) | CC | page.tsx | 수동 E2E | T3.8 | todo |
-| T3.10 | transition() 서버 래퍼: 예외 포착 후 별도 트랜잭션으로 workflow_runs DENIED 기록 + 테스트 (C-13, §F) | CC | src/lib/db/transition.ts | 거부된 전이마다 DENIED 행 1개 | T3.5 | todo |
-| T3.11 | 사용자 세션 DB 클라이언트 (D-22: 사람 전이는 사용자 JWT로 호출, service role 클라이언트와 분리) | CC | src/lib/db/user.ts | 사람 전이가 service role 클라이언트를 쓰지 않음(테스트) | T3.4 | todo |
+| T3.3 | scripts/seed.ts (CSV → brands·segments·vehicles·generations·trims·trim_price_history·OFFICIAL sources(D-14), 주석 행 무시, 빈 가격은 trim만 넣고 경고(D-33). state_transitions·app_config·markets는 쓰지 않고 0007과 일치 검사만(C-15)) | CC | scripts/seed.ts, `pnpm seed` | 시드 후 G60/W214 KR 트림 조회 | T2.9 | done (S3: scripts/seed.ts, `pnpm seed`. 0007 대조, 빈 가격 경고, OFFICIAL 소스 D-14, 원격은 --allow-remote 없으면 거부) |
+| T3.4 | Supabase Auth 매직링크 로그인, /admin 요청 가드(app_role 확인, Next 16 proxy.ts) | CC | apps/web/src/app/admin/layout.tsx, proxy.ts | EDITOR 아니면 403 테스트 | T2.5 | done (S3: 매직링크 + proxy.ts. 로그아웃 상태 /login·401, 역할 없음 403. E2E) |
+| T3.5 | 서버 전용 DB 클라이언트 `src/lib/db/server.ts` + service role import 금지 lint | CC | server.ts, eslint rule | 다른 경로 import 시 lint 실패 | T3.4 | done (S3: server.ts. eslint 대신 tests/guard-service-role.test.ts가 소스를 검사 — §F) |
+| T3.6 | POST /api/v1/admin/sources (url_hash 중복 409) | CC | route.ts | 테스트 | T3.5 | done (S3: 201 / 중복 409 DUPLICATE_URL / RLS 403) |
+| T3.7 | Ingestor: ARTICLE fetch(robots 준수, 1회) → 본문 정제 → Storage `source-raw` → source_snapshots → reviews 행; 실패 시 fetch_error + fallback | CC | src/lib/ingest/*.ts, POST …/ingest | 로컬 정적 파일 URL로 INGESTED; robots 불허 → LINK_ONLY | T3.6 | done (S3: robots → 1회 fetch → 문단 → source-raw → snapshot → review. 실패 시 fetch_error + MANUAL_TEXT, robots 불허는 "LINK_ONLY 권장" 표시만(C-04)) |
+| T3.8 | MANUAL_NOTE / MANUAL_TEXT 입력 경로 | CC | 동일 | 텍스트 입력 → INGESTED | T3.7 | done (S3: MANUAL_NOTE·MANUAL_TEXT, 실패한 ARTICLE에 본문 붙여 넣기) |
+| T3.9 | /admin/sources 화면 (등록 폼, 목록, status 필터, Ingest/Extract 버튼, fetch_error와 MANUAL_TEXT 영역) | CC | page.tsx | 수동 E2E | T3.8 | done (S3: 등록·목록·상태 필터·권리 확인·Ingest·MANUAL_TEXT 칸. Extract는 S4라 비활성. E2E) |
+| T3.10 | transition() 서버 래퍼: 예외 포착 후 별도 트랜잭션으로 workflow_runs DENIED 기록 + 테스트 (C-13, §F) | CC | src/lib/db/transition.ts | 거부된 전이마다 DENIED 행 1개 | T3.5 | done (S3: src/lib/db/transition.ts, 거부 시 DENIED 1행. DB 테스트) |
+| T3.11 | 사용자 세션 DB 클라이언트 (D-22: 사람 전이는 사용자 JWT로 호출, service role 클라이언트와 분리) | CC | src/lib/db/user.ts | 사람 전이가 service role 클라이언트를 쓰지 않음(테스트) | T3.4 | done (S3: src/lib/db/user.ts. 사람 전이는 사용자 JWT, service 클라이언트로 HUMAN 시도 시 FORBIDDEN. DB 테스트) |
 
 ### Session 4 — 추출·Claim Review (Day 5~6)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T4.1 | Anthropic 클라이언트 래퍼: prompts/*.md frontmatter 로드, 구조화 출력, workflow_runs 기록(tokens, latency_ms, cost_usd, prompt_version) | CC | src/lib/agents/client.ts | 고정 응답 mock 테스트 | T3.5 | todo |
-| T4.2 | 호출 상한·비용 경보 (MAX_AGENT_CALLS_PER_SOURCE, COST_ALERT) | CC | client.ts | 테스트 14: 상한 초과 시 NEEDS_HUMAN | T4.1 | todo |
-| T4.3 | Entity Parser 에이전트 | CC | entity_parser.ts | 픽스처에서 generation/trim 후보 | T4.1 | todo |
-| T4.4 | Extractor: 청크 분할(40k/30k), Zod 검증, 재시도 ≤2, claims + claim_evidence 저장 | CC | extractor.ts | 픽스처 4편 → claim 생성, evidence ≥1 | T4.3 | todo |
-| T4.5 | POST …/sources/{id}/extract, source EXTRACTED 전이 | CC | route.ts | 전이는 transition() 경유 테스트 | T4.4 | todo |
-| T4.6 | PATCH /admin/claims/{id}, POST …/transition (APPROVED/REJECTED, HUMAN) | CC | route.ts | 수정 전후 workflow_runs 기록 | T4.5 | todo |
-| T4.7 | /admin/claims?review= 화면 (컨텍스트, 인라인 수정, 승인/거부+사유, 일괄 승인) | CC | page.tsx | 수동 E2E | T4.6 | todo |
+| T4.1 | Anthropic 클라이언트 래퍼: prompts/*.md frontmatter 로드, 구조화 출력, workflow_runs 기록(tokens, latency_ms, cost_usd, prompt_version) | CC | src/lib/agents/client.ts | 고정 응답 mock 테스트 | T3.5 | done (S4: src/lib/agents/{prompts,llm,client}.ts. fetch 기반 Messages API, frontmatter version, workflow_runs에 tokens·latency·cost·prompt_version. 고정 응답 mock 테스트) |
+| T4.2 | 호출 상한·비용 경보 (MAX_AGENT_CALLS_PER_SOURCE, COST_ALERT) | CC | client.ts | 테스트 14: 상한 초과 시 NEEDS_HUMAN | T4.1 | done (S4: 호출 전 소스별 호출 수·비용 확인, 상한이면 호출 없이 NEEDS_HUMAN(테스트 14), 비용 초과는 metrics.cost_alert, 단가는 config/model-pricing.ts(D-11)) |
+| T4.3 | Entity Parser 에이전트 | CC | entity_parser.ts | 픽스처에서 generation/trim 후보 | T4.1 | done (S4: generation 코드 일치 시 review.generation_id, 신뢰도 < 0.85면 NEEDS_HUMAN, 트림 후보는 reviews.test_conditions.reviewed_trim_candidate) |
+| T4.4 | Extractor: 청크 분할(40k/30k), Zod 검증, 재시도 ≤2, claims + claim_evidence 저장 | CC | extractor.ts | 픽스처 4편 → claim 생성, evidence ≥1 | T4.3 | done (S4: 40k 이하 1회, 넘으면 문단 경계 30k 청크·청크 3개 초과는 호출 없이 NEEDS_HUMAN(D-13), 재시도 ≤2, KR 축 Zod 거부, evidence 문단 번호 검증) |
+| T4.5 | POST …/sources/{id}/extract, source EXTRACTED 전이 | CC | route.ts | 전이는 transition() 경유 테스트 | T4.4 | done (S4: transition() SERVICE_AGENT로 INGESTED→EXTRACTED. 키 없으면 503 LLM_NOT_CONFIGURED) |
+| T4.6 | PATCH /admin/claims/{id}, POST …/transition (APPROVED/REJECTED, HUMAN) | CC | route.ts | 수정 전후 workflow_runs 기록 | T4.5 | done (S4: PATCH는 사용자 클라이언트, 수정 전후 workflow_runs CLAIM_EDIT. 승인 후 수정은 CLAIM_IMMUTABLE) |
+| T4.7 | /admin/claims?review= 화면 (컨텍스트, 인라인 수정, 승인/거부+사유, 일괄 승인) | CC | page.tsx | 수동 E2E | T4.6 | done (S4: 컨텍스트·인라인 수정·승인·거부(사유 필수)·일괄 승인·근거 문단. E2E) |
 | T4.8 | 실제 소스 1개로 추출 품질 수동 확인 (수정률 기록 시작) | H | 메모 | 수정률 수치 1건 | T4.7 | todo |
 
 ### Session 5 — Fact Check·트림 매핑 (Day 7)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T5.1 | /admin/vehicles/{generation}: KR 트림 편집, 가격 이력 추가, verified_at 갱신 | CC | page.tsx, routes | 가격 이력 valid_to 자동 종료 | T3.3 | todo |
-| T5.2 | FACT 검증 패널 → claim_verifications (VERIFIED/CONFLICT/UNVERIFIABLE) | CC | 동일 | 테스트 | T5.1 | todo |
-| T5.3 | Matcher: reviewed_trim_candidate ↔ KR trims 후보 + confidence, < 0.85 → NEEDS_HUMAN | CC | matcher.ts | 테스트 | T4.3 | todo |
-| T5.4 | KR 리뷰 self-mapping(SAME) 자동 생성 | CC | ingest 후처리 | 테스트 | T5.3 | todo |
-| T5.5 | POST /admin/mappings (equivalence, delta_notes, 14축 applicability, CONFIRMED, review → MAPPED HUMAN) | CC | route.ts | CONFIRMED 매핑 14행 제약 테스트, MAPPED는 HUMAN만 | T5.3 | todo |
-| T5.6 | /admin/mappings?review= 화면 (후보, 그리드, 확정) | CC | page.tsx | 픽스처 4편 MAPPED | T5.5 | todo |
+| T5.1 | /admin/vehicles/{generation}: KR 트림 편집, 가격 이력 추가, verified_at 갱신 | CC | page.tsx, routes | 가격 이력 valid_to 자동 종료 | T3.3 | done (S5: /admin/vehicles/{generation}. KR 트림 추가·수정, 가격 추가 시 열린 행을 하루 전으로 종료, "오늘 확인함" → verified_at·verified_by. 30일 초과는 "확인 필요") |
+| T5.2 | FACT 검증 패널 → claim_verifications (VERIFIED/CONFLICT/UNVERIFIABLE) | CC | 동일 | 테스트 | T5.1 | done (S5: FACT만, 결과·방법·근거 출처·메모, 추가 전용(D-26). 공식 문서로 VERIFIED는 근거 출처 필수) |
+| T5.3 | Matcher: reviewed_trim_candidate ↔ KR trims 후보 + confidence, < 0.85 → NEEDS_HUMAN | CC | matcher.ts | 테스트 | T4.3 | done (S5: matcher.ts 코드만(D-12). 모델 토큰·구동·패키지 점수, 동점은 나눔, < 0.85 → NEEDS_HUMAN. Extract 직후 자동 실행 + 목록의 "매처 실행") |
+| T5.4 | KR 리뷰 self-mapping(SAME) 자동 생성 | CC | ingest 후처리 | 테스트 | T5.3 | done (S5: KR 리뷰는 매처에서 SAME PROPOSED + 14축 APPLICABLE(D-15), 같은 트림에 CONFIRMED가 있으면 재사용) |
+| T5.5 | POST /admin/mappings (equivalence, delta_notes, 14축 applicability, CONFIRMED, review → MAPPED HUMAN) | CC | route.ts | CONFIRMED 매핑 14행 제약 테스트, MAPPED는 HUMAN만 | T5.3 | done (S5: PROPOSED → 14행 → CONFIRMED 순서(지연 트리거), 리뷰 트림 없으면 사람이 리뷰 표기대로 생성, SAME 아니면 차이 메모 필수, MAPPED는 HUMAN(사용자 클라이언트)) |
+| T5.6 | /admin/mappings?review= 화면 (후보, 그리드, 확정) | CC | page.tsx | 픽스처 4편 MAPPED | T5.5 | done (S5: 후보·점수, 관계, 차이 메모, 14축 그리드(SAME이면 전부 적용 기본). E2E와 DB 테스트에서 픽스처 4편 MAPPED) |
 
 ### Session 6 — Consensus (Day 8)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T6.1 | packages/consensus: votes → snapshot rows, gini_v1, grade, insufficient(<3) | CC | index.ts | 단위 테스트 ≥10, gini 경계 0·1 | T2.6 | todo |
-| T6.2 | 픽스처 votes와 기대 snapshot JSON (바이트 비교) | CC | fixtures/*.json | 두 번 실행 동일 | T6.1 | todo |
-| T6.3 | scripts/recompute.ts + POST /admin/consensus/recompute (is_latest 갱신) | CC | scripts, route | DB에 snapshot 행 | T6.2 | todo |
-| T6.4 | /admin/consensus/{generation} 미리보기 (원표, GLOBAL/KR, diff) | CC | page.tsx | 수동 E2E | T6.3 | todo |
+| T6.1 | packages/consensus: votes → snapshot rows, gini_v1, grade, insufficient(<3) | CC | index.ts | 단위 테스트 ≥10, gini 경계 0·1 | T2.6 | done (S6: computeSnapshots, gini_v1 정수 분수로 계산 후 4자리·2자리 반올림(D-06), KR은 APPLICABLE·PARTIAL만, insufficient(<3), trim_split·trimExplained(D-21). 단위 테스트 15) |
+| T6.2 | 픽스처 votes와 기대 snapshot JSON (바이트 비교) | CC | fixtures/*.json | 두 번 실행 동일 | T6.1 | done (S6: fixtures/votes-basic.json → expected-basic.json 바이트 비교, 입력 순서를 바꿔도 같은 바이트) |
+| T6.3 | scripts/recompute.ts + POST /admin/consensus/recompute (is_latest 갱신) | CC | scripts, route | DB에 snapshot 행 | T6.2 | done (S6: packages/consensus/src/recompute.ts + scripts/recompute.ts(`pnpm recompute`) + POST /api/v1/admin/consensus/recompute(ADMIN). 0014 replace_consensus_snapshots로 is_latest 원자적 교체) |
+| T6.4 | /admin/consensus/{generation} 미리보기 (원표, GLOBAL/KR, diff) | CC | page.tsx | 수동 E2E | T6.3 | done (S6: /admin/consensus/{generation}: GLOBAL/KR 막대·이견 등급·데이터 부족, 원표(미매핑·해외·일부 표시), 이전 계산과 비교, 재계산은 ADMIN. E2E) |
 
 ### Session 7 — 공개 API·페이지 (Day 9~10)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T7.1 | 공개 GET 3개 (vehicles, consensus, compare) — v_* 뷰만, compare 파라미터 사전순 정규화 | CC | routes | 테스트: 테이블 직접 쿼리 없음(grep) | T6.3 | todo |
-| T7.2 | preview_token 발급·검증 미들웨어, noindex, sitemap(PUBLISHED만) | CC | middleware, sitemap.ts | 테스트 10 | T7.1 | todo |
-| T7.3 | /compare/{a}-vs-{b}: 가중치 7축 슬라이더(URL query), 축별 바, 이견 등급, KR 배지, 소스 수, verified_at, scope 토글, 역순 301 | CC | page.tsx, 컴포넌트 | 테스트 11·12 | T7.2 | todo |
-| T7.4 | /cars/{brand}/{model} 허브 (KR 트림·가격·verified_at 배지, 요약, 강약점, 경쟁 링크) | CC | page.tsx | SSR 렌더 | T7.2 | todo |
-| T7.5 | /cars/{brand}/{model}/global-reviews (14축, 리뷰어 표, 이견 분리) | CC | page.tsx | SSR 렌더 | T7.4 | todo |
-| T7.6 | generateMetadata, BreadcrumbList JSON-LD, ISR revalidate 훅 | CC | 공통 | Lighthouse SEO 경고 0 | T7.5 | todo |
+| T7.1 | 공개 GET 3개 (vehicles, consensus, compare) — v_* 뷰만, compare 파라미터 사전순 정규화 | CC | routes | 테스트: 테이블 직접 쿼리 없음(grep) | T6.3 | done (S7: GET vehicles·generations/{slug}/consensus·compare, anon 키·v_* 뷰만, compare는 사전순 정규화. G6 검사 테스트(변수 뷰 이름 포함)) |
+| T7.2 | preview_token 발급·검증 미들웨어, noindex, sitemap(PUBLISHED만) | CC | middleware, sitemap.ts | 테스트 10 | T7.1 | done (S7: D-19 HMAC 토큰(7일, sha256 저장으로 재발급 시 이전 링크 무효), proxy가 ?preview=를 /preview/*로 rewrite + X-Robots-Tag noindex, v_*_preview(service_role 전용, 0015), sitemap은 v_published_contents만. 테스트 10) |
+| T7.3 | /compare/{a}-vs-{b}: 가중치 7축 슬라이더(URL query), 축별 바, 이견 등급, KR 배지, 소스 수, verified_at, scope 토글, 역순 301 | CC | page.tsx, 컴포넌트 | 테스트 11·12 | T7.2 | done (S7: 7축 슬라이더(URL w), 범위 토글(URL scope, KR 데이터 없으면 전체로 시작), 축별 절대 수 막대, 이견 등급·지수, KR 배지(D-20), 출처 수, 마지막 검증일, 갈림 상위 3, KR delta 표, 역순 301(proxy). 테스트 11·12) |
+| T7.4 | /cars/{brand}/{model} 허브 (KR 트림·가격·verified_at 배지, 요약, 강약점, 경쟁 링크) | CC | page.tsx | SSR 렌더 | T7.2 | done (S7: KR 트림·가격·확인 배지(30일), KR 기준 요약 막대, 가장 모인/갈린 항목, 긍정·아쉬운 항목 상위 3 + 대표 claim·출처, 경쟁 비교 링크) |
+| T7.5 | /cars/{brand}/{model}/global-reviews (14축, 리뷰어 표, 이견 분리) | CC | page.tsx | SSR 렌더 | T7.4 | done (S7: 14축 범위 토글, 리뷰 출처 표(매체·국가·리뷰 트림·관계·원문), 이견과 "트림 차이로 설명되는 이견"(D-21) 분리) |
+| T7.6 | generateMetadata, BreadcrumbList JSON-LD, ISR revalidate 훅 | CC | 공통 | Lighthouse SEO 경고 0 | T7.5 | done (S7: generateMetadata(title·description·canonical·OG), BreadcrumbList JSON-LD, ISR revalidate 3600 + revalidateContent() 훅(S9 게시에서 호출), robots.txt. Lighthouse는 미설치로 미실행 — 같은 SEO 항목을 E2E로 검사) |
 
 ### Session 8 — Evidence drawer·Analytics (Day 11)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T8.1 | GET /api/v1/claims/{id}/evidence (v_claim_public) | CC | route | 응답에 excerpt 필드 없음 테스트 | T7.1 | todo |
-| T8.2 | Evidence drawer 컴포넌트 (3개 공개 페이지 공용) | CC | 컴포넌트 | 수동 E2E | T8.1 | todo |
-| T8.3 | POST /api/v1/events: 익명 세션 쿠키, rate limit(60/min IP, 300/h 세션), bot 필터, service role INSERT | CC | route, middleware | 429 테스트 | T3.5 | todo |
-| T8.4 | 5개 이벤트 클라이언트 훅 (VIEW, WEIGHT_CHANGE, CLAIM_CLICK, SOURCE_CLICK, OUTBOUND_CLICK) | CC | hooks | Playwright: 3행 기록 | T8.3 | todo |
-| T8.5 | /privacy 정적 고지 | CC | page.tsx | 존재 | — | todo |
+| T8.1 | GET /api/v1/claims/{id}/evidence (v_claim_public) | CC | route | 응답에 excerpt 필드 없음 테스트 | T7.1 | done (S8: v_claim_public만, 응답에 original_excerpt·excerpt 없음 테스트, 없는 claim 404) |
+| T8.2 | Evidence drawer 컴포넌트 (3개 공개 페이지 공용) | CC | 컴포넌트 | 수동 E2E | T8.1 | done (S8: 축 → 근거 서랍(dialog), claim 열면 리뷰 트림·매핑·위치·원문 링크. compare·허브·global 공용. 원문 미표시) |
+| T8.3 | POST /api/v1/events: 익명 세션 쿠키, rate limit(60/min IP, 300/h 세션), bot 필터, service role INSERT | CC | route, middleware | 429 테스트 | T3.5 | done (S8: 익명 세션 쿠키 cl_sid 1년(페이지 응답에서 먼저 발급), bot UA 무시(204), IP 60/min·세션 300/h는 0016 event_rate_check(해시만, 2시간 보관, D-18), service role INSERT. 429 테스트) |
+| T8.4 | 5개 이벤트 클라이언트 훅 (VIEW, WEIGHT_CHANGE, CLAIM_CLICK, SOURCE_CLICK, OUTBOUND_CLICK) | CC | hooks | Playwright: 3행 기록 | T8.3 | done (S8: VIEW(페이지당 1), WEIGHT_CHANGE(400ms 정착 후 1건, from/to), CLAIM_CLICK, SOURCE_CLICK, OUTBOUND_CLICK(공식 가격표). 미리보기에서는 보내지 않음. E2E: 3행+VIEW) |
+| T8.5 | /privacy 정적 고지 | CC | page.tsx | 존재 | — | done (S8: /privacy 정적 고지, 공개 페이지 바닥글 링크) |
 
 ### Session 9 — Writer·게시 (Day 12)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
 |---|---|---|---|---|---|---|
-| T9.1 | Writer 에이전트 (prompts/writer.md, WriterOutput) | CC | writer.ts | 픽스처로 초안 생성 | T4.1, T6.3 | todo |
-| T9.2 | scripts/validate-citations.ts (문장 단위 claim_ids/trim_ids) + lint-phrases 검사 | CC | scripts, lib | 테스트 8 | T9.1 | todo |
-| T9.3 | POST /admin/contents → DRAFT (검증 실패 422), content_claims 기록 | CC | route | 테스트 | T9.2 | todo |
-| T9.4 | POST /admin/approvals (entity_hash), /contents/{id}/transition | CC | routes | 테스트 4 | T2.4 | todo |
-| T9.5 | POST /admin/publications (Idempotency-Key, SCHEDULED→PUBLISHED, revalidate) | CC | route | 중복 호출 1회만 게시 | T9.4 | todo |
-| T9.6 | /admin/publish 보드 (11 상태, 미리보기, publish_gate_report, 승인 버튼 조건부 활성, 승인 이력) | CC | page.tsx | 게이트 미충족 시 버튼 비활성 | T9.5 | todo |
-| T9.7 | Playwright E2E 1개: 픽스처→PUBLISHED→공개 URL 200+이벤트 | CC | tests/e2e | `pnpm e2e` 녹색 | T9.6 | todo |
-| T9.8 | 빌드 산출물 service role 키 grep 테스트 (테스트 9) | CC | scripts/check-bundle.ts | 통과 | T9.7 | todo |
+| T9.1 | Writer 에이전트 (prompts/writer.md, WriterOutput) | CC | writer.ts | 픽스처로 초안 생성 | T4.1, T6.3 | done (S9: lib/agents/writer.ts. 입력은 *_preview 뷰에서 APPROVED claim·합의·KR 트림·트림 차이. FACT는 최신 검증 VERIFIED만. callAgent(job WRITE, entity content), workflow_runs 기록) |
+| T9.2 | scripts/validate-citations.ts (문장 단위 claim_ids/trim_ids) + lint-phrases 검사 | CC | scripts, lib | 테스트 8 | T9.1 | done (S9: packages/schemas citations.ts(문장 분리, UNCITED·UNKNOWN_ID·LINT_PHRASE·SCORE_WORD 등) + scripts/validate-citations.ts(파일 또는 --content). non-SAME claim 인용 시 kr_delta 섹션 요구. 테스트 8) |
+| T9.3 | POST /admin/contents → DRAFT (검증 실패 422), content_claims 기록 | CC | route | 테스트 | T9.2 | done (S9: POST /api/v1/admin/contents. IDEA→INGESTED(SYSTEM)→DRAFT(SERVICE_AGENT). 검증 실패 422 + WRITE_VALIDATE FAILED 기록, 본문·content_claims 저장 안 함. LLM 미설정 503) |
+| T9.4 | POST /admin/approvals (entity_hash), /contents/{id}/transition | CC | routes | 테스트 4 | T2.4 | done (S9: POST /approvals(ADMIN, content_hash 기록, 승인 제외 게이트 통과 + REVIEW_REQUIRED만), /contents/{id}/transition(DRAFT→FACT_CHECK는 인용 재검사 후 SYSTEM, 나머지 HUMAN). 테스트 4: 승인 후 본문 변경 → APPROVAL_HASH:HASH_MISMATCH로 게시 실패) |
+| T9.5 | POST /admin/publications (Idempotency-Key, SCHEDULED→PUBLISHED, revalidate) | CC | route | 중복 호출 1회만 게시 | T9.4 | done (S9: POST /publications(ADMIN, Idempotency-Key 필수). SCHEDULED 전에 전체 게이트 확인, 실패 시 publications FAILED + DENIED 기록, APPROVED 유지. 같은 키 두 번 → 1회만 게시. 성공 시 revalidate) |
+| T9.6 | /admin/publish 보드 (11 상태, 미리보기, publish_gate_report, 승인 버튼 조건부 활성, 승인 이력) | CC | page.tsx | 게이트 미충족 시 버튼 비활성 | T9.5 | done (S9: /admin/publish. 데스크톱 11열·모바일 상태별 목록, 카드(유형·세대·버전), 상세(해시·경로·게이트 항목별 사유·승인 이력·작업 기록), 미리보기 링크, 전이 버튼, 승인 버튼은 ADMIN+REVIEW_REQUIRED+승인 제외 게이트 통과일 때만) |
+| T9.7 | Playwright E2E 1개: 픽스처→PUBLISHED→공개 URL 200+이벤트 | CC | tests/e2e | `pnpm e2e` 녹색 | T9.6 | done (S9: tests/e2e/s09-publish.spec.ts. 격리 SYNTHETIC 세대, 픽스처 8개→추출→claim 승인→매처/매핑→FACT 검증→재계산→Writer 초안(mock)→UI 전이·승인·게시→공개 URL 200·VIEW·sitemap. EDITOR 403) |
+| T9.8 | 빌드 산출물 service role 키 grep 테스트 (테스트 9) | CC | scripts/check-bundle.ts | 통과 | T9.7 | done (S9: scripts/check-bundle.ts, `pnpm check:bundle`. .next/static에서 키 값·JWT 서명부·변수명 검사. 심은 카나리로 검출 확인 후 제거) |
 
 ### Session 10 — 실제 데이터·배포 (Day 13~14)
 | # | 태스크 | 담당 | 산출물 | 완료 조건 | 의존 | 상태 |
@@ -204,8 +204,8 @@
 | T10.2 | claim 검수 (차량당 30~60), 수정률 기록 | H | DB, workflow_runs | 수정률 ≤30% | T10.1 | todo |
 | T10.3 | 트림 매핑 확정, FACT 검증 | H | DB | 매핑 100%, FACT ≥70% | T10.2 | todo |
 | T10.4 | consensus 재계산, Writer 초안, 검수, 승인 | H | DB | compare + 허브 2 + global 2 = 5 콘텐츠 APPROVED | T10.3 | todo |
-| T10.5 | 진행 중 버그 수정만 (새 기능 금지) | CC | 커밋 | 테스트 녹색 유지 | T10.1 | todo |
-| T10.6 | Vercel·Supabase 환경변수, 원격 마이그레이션 push 절차 README, scripts/report-human-time.sql | CC | README, scripts | 절차 문서화 | T10.5 | todo |
+| T10.5 | 진행 중 버그 수정만 (새 기능 금지) | CC | 커밋 | 테스트 녹색 유지 | T10.1 | 진행 중 (S10 CC: 실제 데이터 작업 전. push 절차 리허설에서 타입 파일이 0014~0016 이후 갱신되지 않은 것을 발견해 재생성. push 전 권한 점검에서 review_dimension_votes(소유자 권한 뷰)를 역할 없는 로그인 사용자도 읽을 수 있는 것을 발견 → 0017 revoke + pgTAP 120. 실데이터 버그는 사람이 진행하면서 보고 → 이 행에 누적) |
+| T10.6 | Vercel·Supabase 환경변수, 원격 마이그레이션 push 절차 README, scripts/report-human-time.sql | CC | README, scripts | 절차 문서화 | T10.5 | done (S10: README "배포 체크리스트" 1~5절(환경변수 표, Supabase 대시보드 설정·편집자 권한 SQL, push 9단계, 게시 후 확인, 운영 SQL), scripts/report-human-time.sql(D-78, SELECT만) + tests/db/human-time.db.test.ts, 이벤트 보관은 수동 DELETE(D-79). 로컬에서 1~6단계 실행 확인) |
 | T10.7 | 운영 배포, 게시, Search Console·서치어드바이저 사이트맵 제출 | H | 공개 URL | compare 페이지 PUBLISHED, 색인 요청 | T10.4, T10.6 | todo |
 | T10.8 | 14일 Go/Pivot/No-Go 판정 (01_PRD §6) | H | 이 파일 §E | 판정 기록 | T10.7 | todo |
 
@@ -229,6 +229,14 @@
 | 0 | 2026-10-02 | done (승인됨) | Plan Mode. 이 파일만 수정: §A·§B 작성, §C 확정, §G~§M 추가, T0.x 상태 갱신, T1.3 정정, T2.10 추가 | `pnpm test` 건너뜀(package.json 없음) | T0.2·T0.3·T0.6(§K의 S1 항목) 완료 후 Session 1 |
 | 1 | 2026-10-02 | done (승인·병합됨) | 브랜치 session/01-scaffold. pnpm 모노레포(apps/web, packages/schemas, packages/consensus), TS strict, Node 24 고정, Next.js 16 + Tailwind 4 빈 셸, enum 21종·ExtractorOutput·WriterOutput·EntityParserOutput Zod, config 4종, consensus 골격, synthetic 리뷰 4편 | `pnpm test` 64/64 통과, `pnpm typecheck` 통과, `pnpm build` 성공, dev GET / 200 | Session 2 (Docker 실행 + §K D-06·D-07·D-08·D-09·D-10 결정 필요) |
 | 2 | 2026-10-02 | done (사람 승인 대기) | 브랜치 session/02-schema. 마이그레이션 0001~0012(M1~M11 + 0012 트리거 수정), pgTAP 8파일(헬퍼 1 + 테스트 7), Vitest 문서 대조 테스트 2개, Supabase 타입 생성. 2A·M8·M9·M10·M11을 단계별로 db reset 검증 후 각각 커밋 | `supabase test db` 9파일 128/128 통과(PR #4 리뷰 반영: 080_function_audit, D-26 UPDATE·DELETE 차단, EMPTY_SET passed 검증, 0013 pg_temp 고정·섀도잉 테스트, #13·#3 전용 테스트), `pnpm test` 79/79 통과, `pnpm typecheck` 통과 | Session 3 전에 Lovable 타깃 결정 메모 검토 필요 |
+| 3 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s03-sources. seed.ts, 매직링크 로그인·proxy.ts(/admin 가드), server.ts·user.ts·transition.ts(DENIED 기록), POST /api/v1/admin/sources·/{id}/rights·/{id}/ingest, /admin·/admin/sources, robots·문단 분리·1회 fetch. 사람 차례: T3.1 trims_kr.csv, T3.2 sources.csv | `pnpm test` 91 · `pnpm test:db` 13 · `supabase test db` 128 · `pnpm e2e` 3 · `pnpm build` | S4 (T3.1·T3.2는 S10 전까지 사람) |
+| 4 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s04-extractor. Entity Parser·Extractor(상한·재시도·청크·비용), POST …/sources/{id}/extract, PATCH /admin/claims/{id}, POST …/transition, /admin/claims. 사람 차례: T4.8(실제 소스 1개, API 키 필요) | `pnpm test` 97 · `pnpm test:db` 21 · `pnpm e2e` 4 · `supabase test db` 128 · `pnpm build` | S5 |
+| 5 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s05-mapping. matcher.ts(코드), KR self-mapping, mappings/service(확정 → MAPPED), vehicles/service(트림·가격·확인·FACT 검증), API: reviews/{id}/match, mappings, trims, trims/{id}, trims/{id}/prices, claims/{id}/verify. 화면 /admin/vehicles/{generation}, /admin/mappings | `pnpm test` 100 · `pnpm test:db` 26 · `pnpm e2e` 5 · `supabase test db` 128 · `pnpm build` | S6 |
+| 6 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s06-consensus. packages/consensus(계산·재계산), 마이그레이션 0014(replace_consensus_snapshots, service_role 전용), scripts/recompute.ts, POST /api/v1/admin/consensus/recompute, /admin/consensus/{generation} | `pnpm test` 115 · `pnpm test:db` 29 · `pnpm e2e` 6 · `supabase test db` 137 · `pnpm build` | S7 |
+| 7 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s07-public. 마이그레이션 0015(v_published_contents, v_trim_deltas, v_*_preview, v_consensus_latest.trim_split), 공개 API 3개, /compare·/cars 허브·global-reviews(ISR), 미리보기(토큰·rewrite·noindex), sitemap·robots | `pnpm test` 120 · `pnpm test:db` 29 · `pnpm e2e` 12 · `supabase test db` 149 · `pnpm build` · Lighthouse 미실행 | S8 |
+| 8 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s08-evidence. 마이그레이션 0016(event_rate_hits, event_rate_check), GET /api/v1/claims/{id}/evidence, POST /api/v1/events, 근거 서랍, 이벤트 훅, /privacy, compare 모바일 세로 배치 | `pnpm test` 125 · `pnpm test:db` 29 · `pnpm e2e` 17 · `supabase test db` 156 · `pnpm build` | S9 |
+| 9 | 2026-10-03 | done (PR 대기) | 브랜치 v1/s09-writer. 마이그레이션 없음. Writer·인용 검증·lint, content API 5개(contents, transition, approvals, publications, publish-gate), /admin/publish, check-bundle, 전체 흐름 E2E | `pnpm test` 130 · `pnpm test:db` 34 · `pnpm e2e` 19 · `supabase test db` 156 · `pnpm build` · `pnpm check:bundle` 0 hits | S10 |
+| 10 | 2026-10-03 | CC 부분 done, 사람 대기 | 브랜치 v1/s10-real-data. README 배포 체크리스트·push 절차, report-human-time.sql(D-78), 이벤트 보관 절차(D-79), DB 타입 재생성. 실데이터·원격 push·배포·게시는 사람 차례 | `pnpm db:reset` · `pnpm db:test` 156 · `pnpm test` 130 · `pnpm test:db` 35 · `pnpm build` · `pnpm check:bundle` 0 hits | 사람: T10.1~T10.4, T10.7, T10.8 |
 
 ## F. 변경 이력 (태스크 추가·삭제 사유)
 | 날짜 | 세션 | 변경 | 사유 |
@@ -252,6 +260,12 @@
 | 2026-10-02 | 2 | 마이그레이션 0013_secdef_search_path_pg_temp.sql 추가 (§C M1~M11 밖) | SECURITY DEFINER 함수 8개의 search_path가 public뿐이면 pg_temp가 암묵적으로 먼저 검색되어, EDITOR가 임시 테이블 approvals로 content 승인을 통과시킬 수 있었음(음성 대조로 확인). 커밋된 마이그레이션은 수정하지 않고 ALTER FUNCTION으로 public, pg_temp 고정 |
 | 2026-10-02 | 2 후 | §K D-27 추가(결정됨), 보류 항목 T-L1 추가 | 최종 배포 타깃으로 Lovable이 제기됨. V1 범위·스택은 유지하고, 공개 사이트 이전은 30일 게이트 후 스파이크 결과로 별도 결정 |
 | 2026-10-02 | 3 전 | §K D-14·D-16 결정됨, D-28~D-34 추가(결정됨), §L C-15 추가, T3.3 seed.ts 범위 정정, T3.4·§G middleware.ts → proxy.ts | Session 3 사전 점검 결정 승인(00_DECISIONS ba442a2). Next.js 16에서 middleware.ts 파일 규약이 proxy.ts로 바뀜(설치된 Next 문서 확인). 티켓 03의 seed 범위 문구보다 계획서 §C·§F가 정본 |
+| 2026-10-03 | 3 | T3.5 lint를 eslint 규칙 대신 Vitest 소스 검사로 구현, POST /api/v1/admin/sources/{id}/rights 추가 | 저장소에 eslint가 없고(Next 16은 next lint 없음) 같은 검사를 `pnpm test`에서 강제할 수 있음. D-31 "사람이 rights 확인 후 전이"를 할 API가 03 §2 표에 없어 같은 세션 범위로 추가 |
+| 2026-10-03 | 4 | 리뷰 트림 후보를 reviews.test_conditions.reviewed_trim_candidate에 저장 | 02 §3.2 reviews에 후보 텍스트 컬럼이 없음. 스키마 변경 없이 S5 Matcher가 읽는다 |
+| 2026-10-03 | 5 | 해외 리뷰의 리뷰 시장 트림 행은 매핑 확정 때 사람이 리뷰 표기대로 만든다(에이전트는 trims를 쓰지 않음). 편집자가 읽지 못하는 마스터 테이블(generations 등)은 서버에서 service 클라이언트로 읽기 전용 조회 | 규칙 7(트림을 지어내지 않음)과 02 §7 RLS(편집자 목록에 generations 없음)를 지키기 위함. RLS 변경 없이 화면 표시만 해결 |
+| 2026-10-03 | 6 | 마이그레이션 0014 추가(replace_consensus_snapshots), 080 함수 감사 목록에 등록. ReviewDimensionVote 입력에 source_id·kr_trim_id 추가 | 최신 스냅샷 교체가 REST 호출 두 번이면 중간 실패 시 최신 행이 없어짐 → 한 트랜잭션 함수로. source_ids(02 §3.2)와 trim_split(D-21)에 필요한 값이 votes 뷰에 없어 재계산 때 reviews·trim_mappings에서 붙임(뷰는 그대로). PARTIAL 개수는 스냅샷에 칸이 없어 KR 배지는 D-20 규칙(표 수 비교)으로 표시 |
+| 2026-10-03 | 7 | 마이그레이션 0015 추가. 미리보기는 proxy rewrite로 별도 동적 라우트(/preview/*)에서 처리. POST /api/v1/admin/contents/{id}/preview-token 추가 | 공개 페이지를 ISR로 두면서 ?preview=를 읽으려면 같은 라우트에서 searchParams를 쓸 수 없음. KR delta·published 목록·trim_split은 기존 v_*에 없어 공개 뷰를 추가(C-06 미리보기 쌍 포함). 토큰 발급 API가 03 §2 표에 없어 같은 세션 범위로 추가 |
+| 2026-10-03 | 8 | 마이그레이션 0016. IP 해시 키는 새 환경변수 대신 PREVIEW_TOKEN_SECRET에서 용도 접두어로 파생. 세션 쿠키를 proxy에서도 발급 | D-18 "솔트는 서버 환경변수 + 날짜"를 새 env 키 없이 충족(00 §10 목록 유지). 첫 이벤트가 동시에 나가 세션이 둘로 갈리는 문제 해결. EVENT_RETENTION_MONTHS(13) 삭제 작업은 아직 없음 → S10 운영 체크리스트 |
 | 2026-10-02 | 3 전 | §K D-35·D-36·D-37 추가(결정됨), T3.1에 참조 추가 | trims_kr.csv 입력 전에 가격 기준·시드 범위·속성 표기 규칙을 사람이 결정. trim_price_history에 source_id·verified_at 컬럼이 있어 D-37 적용 가능(스키마 변경 없음) |
 | 2026-10-02 | E-track | 보류 섹션에 E-track T-E1~T-E5 추가, 00에 D-38~D-41 | 10/07 Bloom x Lovable 행사 대비 Phase 2+ 실험(구경형). V1 범위·데이터층 불변. 번호는 PR #5(D-28~D-37)와 충돌하지 않게 D-38부터 |
 | 2026-10-02 | E-track r2 | T-E3 결과 갱신(참조 화면 전 섹션 구현, reviews.json 렌더링 규칙, 목업 비교 5라운드) | Lovable 리허설 기준 화면을 명세 전 섹션으로 완성. 목업 v2 모바일 PNG가 없어 v2 HTML을 390px로 렌더링해 대신 비교 |
@@ -268,6 +282,9 @@
 | 2026-10-02 | E-track r13 | 00에 D-67 추가, 8개 차종 Commons 사진 24장(human_checked:false), 상세 패널 갤러리, 구경 띠를 필터 위로, 한국 가격 접기, proposals/source_collection_review.md(다채널 후기 축적·크롤링 검토), T-E3 결과 갱신 | "원하는 차를 고화질 사진·인포그래픽으로 보고 싶다"는 니즈를 우선으로, 가격은 보조로 |
 | 2026-10-02 | E-track r14 | 00에 D-70~D-74 추가, 상세 패널 "전문가는 이렇게 봤어요"(comments-data), 근거 패널 연결, 카드뉴스 6번째 장(확인 행 2개 이상), validate-reviews 따옴표·80자·timestamp·채널명 검사, verified_sources 객체 항목(summary_tool·summary_note_url), data/disclosure.json, audit 전문가 카드·관계 공개 검사, T-E3 결과 갱신 | 유튜브 리뷰어 관점을 출처 링크와 함께 보여 주되 인용·평가·미확인 노출을 막고, AI 요약 도구 사용과 앰배서더 관계를 밝힘 |
 | 2026-10-02 | E-track r15 | 00에 D-75~D-77 추가, scripts/lib/mode.mjs·make-photo-sheet·set-photo-checked·build-lovable-assets 추가, 화면·audit-url·번들(MODE 줄, IMAGES 블록)·백업·카드뉴스에 리허설 모드, 초안 1행 문구 수정(WhichCar 520i 실내), rehearsal_1_checklist.md | 확인된 후기 없이도 링크로 확인할 수 있는 단계(리허설)를 만들기 위함. 확인 전 후기·사진·샘플 수치는 어떤 모드에서도 공개하지 않는다. 카드뉴스는 초안을 더 이상 쓰지 않는다. Lovable 사진 한도는 공식 문서(채팅 첨부) 기준, 30장 모두 승인 시 메시지당 10장 초과라 선택지만 보고(결정 대기) |
+| 2026-10-03 | S9 | T9.1~T9.8 완료, L에 C-16 추가 | 승인 뒤 되돌아갈 전이가 없어, 게시 직전 전체 게이트를 SCHEDULED 전에 검사하도록 구현(콘텐츠는 APPROVED에 남음) |
+| 2026-10-03 | S10 | 00에 D-78(사람 시간 계산법)·D-79(이벤트 보관 수동 실행) 추가, README 배포 절 추가 | 티켓 10의 SQL과 절차에 필요한 값이 00에 없어 권장안으로 추가(사용자 일괄 채택 방침) |
+| 2026-10-03 | S10 | 마이그레이션 0017(review_dimension_votes·published_generations를 anon·authenticated에서 revoke), supabase/tests/120 | 외부 리서치 보고서 DC-07(뷰는 RLS를 우회)로 push 전 점검 → 실제 노출 확인(로그인 비편집자 57행). 원격 push 전에 포함 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -334,7 +351,7 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | 5 | 같은 votes → 같은 snapshot | consensus | packages/consensus/*.test.ts | S6 |
 | 6 | review·dimension당 claim이 여러 개여도 vote 1개 | DB view | supabase/tests/votes_view.sql | S2 |
 | 7 | NOT_APPLICABLE은 KR_APPLICABLE에서 제외 | view + consensus | votes_view.sql, consensus test | S2, S6 |
-| 8 | 미인용 Writer 문장 거부 | citation | apps/web/src/lib/citations/*.test.ts | S9 |
+| 8 | 미인용 Writer 문장 거부 | citation | packages/schemas/src/citations.test.ts, tests/db/publish.db.test.ts | S9 |
 | 9 | client bundle에 service role 키 없음 | build | scripts/check-bundle.ts | S9 (lint는 S3) |
 | 10 | 비공개 콘텐츠는 preview_token 없이 접근 불가 | route/E2E | apps/web tests + Playwright | S7 |
 | 11 | 역순 compare slug 301 | route | compare route test | S7 |
@@ -428,8 +445,9 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | C-13 | 05 §9 "비정상 전이 시도는 workflow_runs에 기록(DB 함수)" ↔ 02 §5·티켓 02 (b) "예외를 던진다" | PL/pgSQL 예외는 같은 트랜잭션의 INSERT를 롤백하므로 둘을 동시에 만족할 수 없음 | **결정됨** (2026-10-02, 00 C-13 TRANSITION_DENIAL_LOGGING): DB는 예외만 던지고, 서버 래퍼가 별도 트랜잭션으로 DENIED 기록(T3.10) |
 | C-14 | 02 §3.1 UNIQUE(review_trim_id, kr_trim_id) WHERE CONFIRMED ↔ 02 §4 "해당 review의 CONFIRMED mapping"(단수) | 리뷰 트림 하나에 CONFIRMED 매핑이 여럿이면 vote가 중복되어 규칙 3·테스트 #6이 깨짐 | **결정됨** (2026-10-02, 00 C-14 MAPPING_UNIQUENESS): partial UNIQUE(review_trim_id) WHERE status='CONFIRMED' 로 대체 |
 | C-15 | 티켓 03 "seed.ts가 state_transitions·app_config 적재" ↔ 계획서 §C·§F "정적 시드 정본은 0007, seed.ts는 일치 검사만" | 두 곳이 같은 데이터를 쓰면 정본이 둘이 됨 | **결정됨** (2026-10-02, 00 SEED_SCOPE): 계획서가 정본. seed.ts는 0007과 일치 검사만 하고 다르면 실패 |
+| C-16 | 02 §6 content 전이표 ↔ 02 §5 APPROVAL_HASH, 04 §2 | APPROVED·SCHEDULED에서 DRAFT로 가는 전이가 없다. 승인 뒤 본문이 바뀌면(해시 불일치) 다시 승인할 길이 없어 콘텐츠가 APPROVED에 갇힌다 | DOC_CHANGE_PROPOSAL: APPROVED→DRAFT, SCHEDULED→DRAFT (HUMAN, 사유 필수)를 02 §6에 추가. 현재 구현은 우회: SCHEDULED 전에 전체 게이트를 검사해 실패 시 APPROVED 유지 |
 
-DOC_CHANGE_PROPOSAL: C-01~C-10의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
+DOC_CHANGE_PROPOSAL: C-01~C-10, C-16의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
 
 ## M. 14일 V1을 막을 수 있는 위험
 
@@ -443,3 +461,20 @@ DOC_CHANGE_PROPOSAL: C-01~C-10의 "권고 해결"이 곧 docs/00~05와 prompts�
 | R6 | Docker 미실행·Node 버전 차이 | Session 2부터 로컬 DB 테스트 불가 | J 항목 선처리 |
 | R7 | 원격 저장소 없음 | PR 단위 리뷰·rollback 불가 | Session 1 전에 GitHub 연결 |
 | R8 | D-11(단가) 미정이면 cost_usd를 기록할 수 없음 | 규칙 11 위반 | Session 4 전에 결정 |
+
+## N. V1 완료 보고 (2026-10-03 기준)
+
+### Claude Code 몫 (S1~S10) — 완료
+- 세션별 PR(스택): S3 #22 · S4 #23 · S5 #24 · S6 #25 · S7 #26 · S8 #27 · S9 #28 · S10(이 브랜치). 머지는 사람이 순서대로.
+- 마지막 로컬 검증(S10, db reset 직후): pgTAP 156 · unit 130 · DB 35 · E2E 19(S9 기준) · build · check:bundle 0 hits.
+- 출시 테스트 1~13 대응: 4(해시) · 8(미인용 422) · 9(번들 키) · 13(evidence 제거) S9, 나머지는 S2~S8 (§I).
+- 열린 DOC_CONFLICT/제안: C-16(APPROVED·SCHEDULED→DRAFT 전이 없음, §L).
+
+### 사람 몫 — 남음 (V1 완료 조건)
+| 조건 | 상태 | 할 일 |
+|---|---|---|
+| G60/W214 compare가 check_publish_gate 통과해 PUBLISHED | 미완 (로컬 `/compare/g60-vs-w214` 404: 실데이터 없음) | T3.1 트림 CSV, T3.2 소스 16개, T4.8 API 키 → T10.1~T10.4 → README 3절 push → 배포 → `/admin/publish`에서 승인·게시 |
+| 차량 1대당 사람 시간 계산 | 도구 완료, 값은 운영 데이터 필요 | 게시 후 운영 SQL Editor에서 `scripts/report-human-time.sql` 실행 → 결과를 이 절에 기록(목표 ≤4h) |
+| 14일 Go/Pivot/No-Go (01 §6) | 미완 | T10.8 판정을 §E에 기록 |
+
+결과 기록란 (사람이 채움): G60 __ h · W214 __ h · compare 게시일 ____ · 판정 ____

@@ -81,5 +81,10 @@ if (args.includes('--json')) {
     console.log('\n검사:');
     for (const [name, st, detail] of result.checks) console.log(`  ${st.padEnd(5)} ${name}${detail ? ` — ${detail}` : ''}`);
   }
+  const pending = goal.sessions.flatMap((s) => (s.pending_human ?? []).map((h) => `${s.id} ${h}`));
+  if (pending.length) {
+    console.log('\n사람 차례(반복은 멈추지 않음, S10 전까지 필요):');
+    for (const p of pending) console.log(`  - ${p}`);
+  }
   console.log(`\nNEXT: ${result.next}`);
 }
