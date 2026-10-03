@@ -237,6 +237,21 @@ C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10은 계획서 §L의 '권고
 | HUMAN_TIME_METHOD (D-78) | 01 §6 "차량 1대당 사람 시간" = workflow_runs의 actor_type=HUMAN 행을 사람별 시간순으로 묶어, 앞 행과 15분 넘게 떨어지면 새 작업 구간으로 본다. 구간의 첫 행은 2분, 나머지 행은 앞 행과의 간격을 그 행의 시간으로 친다. 행은 entity로 세대에 배분한다(claim→review, review, source→그 review들, content→generation_ids 균등 분할). 집계 기간 기본 14일 | `scripts/report-human-time.sql`(SELECT만). V1에서 workflow_runs에 HUMAN 행이 남지 않는 작업(트림·가격 편집, FACT 검증 폼, 화면 밖 읽기)은 빠지므로 하한값이다 |
 | EVENT_RETENTION_EXECUTION (D-79) | EVENT_RETENTION_MONTHS(13)는 V1에서 자동 작업 없이 사람이 월 1회 README의 DELETE 문을 실행해 지킨다 | 예약 작업(cron)은 V1 범위에 넣지 않는다(S10 "새 기능 금지") |
 
+### Phase 2 결정 — Discovery·카탈로그 (2026-10-03, 사용자 선택: 권장안 4개)
+
+V1(G60·W214 리뷰 합의) 위에 구경형 레이어와 차종 카탈로그를 더한다. 이 절은 앞의 V1 값을 바꾸지 않고 추가만 한다. CLAUDE.md·docs/01·02·04·05는 2026-10-03 사용자 승인으로 이 결정에 맞게 고쳤다(docs/10 §L C-17~C-20).
+
+| key | value | note |
+|---|---|---|
+| CATALOG_SCOPE (D-80) | 카탈로그 대상은 사용자가 지정한 약 55개 모델 라인: BMW 3·5·7시리즈, X 라인, 전기차(i) 라인 / 벤츠 E·S클래스, SUV 라인, G클래스, 마이바흐 라인, 전기차(EQ) 라인 / 아우디 A5·A6·A7·Q5·Q7·Q8·e-tron 라인 / 랜드로버 디펜더·레인지로버·레인지로버 스포츠·디스커버리·이보크 / 렉서스 ES 300h·NX 350h·NX 450h+·RX 350·RX 450h+·RX 500h / 볼보 XC40·XC60·XC90·EX30·EX90·ES90·S90(EX60은 국내 출시 확인 후) / 테슬라 모델 Y·모델 3·사이버트럭(국내 판매 확인 후) / 포르쉐 카이엔·911·타이칸·파나메라·마칸 / 지프 랭글러 / 벤틀리 벤테이가. 세대 코드·국내 판매 여부는 공식 출처로 확인한 것만 넣는다(추정 금지) | 2026-10-03 사용자 지정. "라인"은 S11에서 모델 단위로 펼쳐 사람이 확정한다 |
+| CATALOG_TIERS (D-81) | TIER_A = V1과 같은 리뷰 합의(소스 ≥8·2개국·검수·매핑·게시 게이트). TIER_B = 구경 단계: 공식 국내 트림·가격(D-35·D-66 규칙 그대로), 공식 제원 일부, 권리 확인된 사진(D-83), 검증된 리뷰 링크 목록(요약·평가 없음), "리뷰 분석 준비 중" 표시. TIER_B 화면에는 합의 막대·이견 등급·점수를 만들지 않는다. TIER_A 시작 목록은 G60·W214 + 사람이 고르는 8~10개(DECISION_NEEDED: TIER_A_LIST) | 2026-10-03 사용자 선택(2단계 운영) |
+| PUBLIC_VISUAL_SCOPE (D-82) | 구경 화면(/discover, 차량 허브 상단, Dream Garage, 가격 사다리)은 사진·카드·인포그래픽 허용. 리뷰 합의 화면(compare 표, 근거 서랍, global-reviews 합의 부분)은 CLAUDE.md 규칙 13 그대로(데이터 막대·등급·배지·출처 수·verified_at). 어떤 화면에서도 총점·우승차·추천 차량은 만들지 않는다. 자동 재생 영상·과한 모션 없음(prefers-reduced-motion 존중) | 2026-10-03 사용자 선택. 리서치 보고서 DC-01·DC-02 해소안 |
+| VEHICLE_IMAGE_SOURCES (D-83) | 차량 사진은 ① Wikimedia Commons의 명시적 라이선스(CC BY·CC BY-SA·CC0·PD) 파일, ② 사람이 이용 조건을 확인한 제조사 공식 미디어센터 보도사진만. 행마다 source_page_url, license, author, retrieved_at, human_checked를 저장하고 human_checked=true만 렌더링하며 화면에 출처·라이선스를 표기한다. 리뷰 매체·딜러·커뮤니티·검색 결과 이미지, 유튜브 프레임은 금지. 기존 assets(OWN 전용, 02 §3.3)와 분리된 vehicle_images 테이블에 둔다 | 2026-10-03 사용자 선택. E-track D-45·D-67 형식 재사용 |
+| NEXT_CAR_RULE (D-84) | "이 차를 봤다면 다음 차"는 운영자가 검수한 discovery_edges(SAME_SEGMENT·PRICE_NEIGHBOR·ASPIRATIONAL·ALTERNATIVE)를 정해진 순서로 보여 준다. LLM 추천 금지 | 리서치 보고서 권장안 |
+| GARAGE_STORAGE (D-85) | Dream Garage는 로그인 없이 익명 세션(cl_sid)의 HMAC 해시로 서버에 저장한다. 원본 쿠키 값·개인정보 저장 없음. 브라우저가 테이블을 직접 쓰지 않고 Route Handler만 쓴다 | 리서치 보고서 권장안, D-18과 같은 해시 방식 |
+| PHASE2_PLACEMENT (D-86) | Phase 2는 carlens 본 앱(apps/web)에 추가한다. E-track(experiments/event-1007)의 데이터(cars·trims_preview·images·discovery_edges)는 출처·human_checked를 다시 확인한 뒤 옮겨 쓸 수 있다. E-track 코드는 옮기지 않는다 | 2026-10-03 사용자 선택 |
+| TIER_A_LIST (D-87) | TIER_A(리뷰 합의) 차종 = V1의 BMW 5시리즈 G60·벤츠 E클래스 W214 + BMW 3시리즈, BMW X5, 벤츠 S클래스, 벤츠 GLE, 포르쉐 카이엔, 테슬라 모델 Y, 볼보 XC60, 렉서스 ES, 레인지로버 스포츠, 랜드로버 디펜더(10개). 차종마다 국내 판매 중인 현행 세대 하나를 대상으로 하고, 세대 코드는 S12에서 공식 출처로 확인해 넣는다 | 2026-10-03 사용자 확정(권장 목록) |
+
 ### E-track 결정 (Phase 2+ 실험, 2026-10-02)
 
 번호는 PR #5(D-28~D-37)와 겹치지 않도록 D-38부터 부여한다. 이 절은 V1 범위·값을 바꾸지 않는다.

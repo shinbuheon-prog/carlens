@@ -283,6 +283,7 @@
 | 2026-10-02 | E-track r14 | 00에 D-70~D-74 추가, 상세 패널 "전문가는 이렇게 봤어요"(comments-data), 근거 패널 연결, 카드뉴스 6번째 장(확인 행 2개 이상), validate-reviews 따옴표·80자·timestamp·채널명 검사, verified_sources 객체 항목(summary_tool·summary_note_url), data/disclosure.json, audit 전문가 카드·관계 공개 검사, T-E3 결과 갱신 | 유튜브 리뷰어 관점을 출처 링크와 함께 보여 주되 인용·평가·미확인 노출을 막고, AI 요약 도구 사용과 앰배서더 관계를 밝힘 |
 | 2026-10-02 | E-track r15 | 00에 D-75~D-77 추가, scripts/lib/mode.mjs·make-photo-sheet·set-photo-checked·build-lovable-assets 추가, 화면·audit-url·번들(MODE 줄, IMAGES 블록)·백업·카드뉴스에 리허설 모드, 초안 1행 문구 수정(WhichCar 520i 실내), rehearsal_1_checklist.md | 확인된 후기 없이도 링크로 확인할 수 있는 단계(리허설)를 만들기 위함. 확인 전 후기·사진·샘플 수치는 어떤 모드에서도 공개하지 않는다. 카드뉴스는 초안을 더 이상 쓰지 않는다. Lovable 사진 한도는 공식 문서(채팅 첨부) 기준, 30장 모두 승인 시 메시지당 10장 초과라 선택지만 보고(결정 대기) |
 | 2026-10-03 | S9 | T9.1~T9.8 완료, L에 C-16 추가 | 승인 뒤 되돌아갈 전이가 없어, 게시 직전 전체 게이트를 SCHEDULED 전에 검사하도록 구현(콘텐츠는 APPROVED에 남음) |
+| 2026-10-03 | Phase 2 계획 | 00에 D-80~D-86, §L에 C-17~C-20, §O(S11~S15) 추가 | 사용자가 카탈로그 약 55개 라인·2단계 티어·구경 화면 시각화·사진 출처를 선택. CLAUDE.md·01~05는 승인 후 반영 |
 | 2026-10-03 | S10 | 00에 D-78(사람 시간 계산법)·D-79(이벤트 보관 수동 실행) 추가, README 배포 절 추가 | 티켓 10의 SQL과 절차에 필요한 값이 00에 없어 권장안으로 추가(사용자 일괄 채택 방침) |
 | 2026-10-03 | S10 | 마이그레이션 0017(review_dimension_votes·published_generations를 anon·authenticated에서 revoke), supabase/tests/120 | 외부 리서치 보고서 DC-07(뷰는 RLS를 우회)로 push 전 점검 → 실제 노출 확인(로그인 비편집자 57행). 원격 push 전에 포함 |
 | 2026-10-03 | S10 | 원격 Supabase(sijqwazaxkfnbsshmtey)에 0001~0017 push (master 9b3c70d 기준, migration list 로컬=원격, dry-run upToDate) | 사용자 승인 후 실행. 시드·데이터 쓰기 없음 |
@@ -448,7 +449,11 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | C-15 | 티켓 03 "seed.ts가 state_transitions·app_config 적재" ↔ 계획서 §C·§F "정적 시드 정본은 0007, seed.ts는 일치 검사만" | 두 곳이 같은 데이터를 쓰면 정본이 둘이 됨 | **결정됨** (2026-10-02, 00 SEED_SCOPE): 계획서가 정본. seed.ts는 0007과 일치 검사만 하고 다르면 실패 |
 | C-16 | 02 §6 content 전이표 ↔ 02 §5 APPROVAL_HASH, 04 §2 | APPROVED·SCHEDULED에서 DRAFT로 가는 전이가 없다. 승인 뒤 본문이 바뀌면(해시 불일치) 다시 승인할 길이 없어 콘텐츠가 APPROVED에 갇힌다 | DOC_CHANGE_PROPOSAL: APPROVED→DRAFT, SCHEDULED→DRAFT (HUMAN, 사유 필수)를 02 §6에 추가. 현재 구현은 우회: SCHEDULED 전에 전체 게이트를 검사해 실패 시 APPROVED 유지 |
 
-DOC_CHANGE_PROPOSAL: C-01~C-10, C-16의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
+| C-17 | CLAUDE.md "Scope: P0 / 14-day V1 only"(Targets G60·W214, out-of-scope "third-party vehicle images") ↔ 00 D-80·D-81·D-83 | Phase 2 카탈로그(약 55개 라인)와 권리 확인된 사진이 V1 범위 밖으로 막혀 있다 | DOC_CHANGE_PROPOSAL: Scope 절에 "Phase 2 (00 D-80~D-86): TIER_B catalog + Discovery layer" 항목 추가. out-of-scope의 "third-party vehicle images"를 "vehicle images except 00 D-83 sources (Commons with explicit license, OEM media images with human-checked terms)"로 바꾼다. "Targets" 문장은 "Review Intelligence (TIER_A) targets: G60, W214 + 00 TIER_A_LIST"로 <br>**결정됨** (2026-10-03): 사용자 승인으로 반영 |
+| C-18 | CLAUDE.md 규칙 13 "No animations, no magazine-style cards, no vehicle photography" ↔ 00 D-82 | 구경 화면에 사진·카드가 필요하다 | DOC_CHANGE_PROPOSAL: 규칙 13을 "Review-intelligence surfaces (compare table, evidence drawer, consensus sections) stay a data product: …(현행 문구)…. Browse surfaces (/discover, hub header, garage, price ladder) may use photos (00 D-83 only), cards and infographics; no overall score/winner/recommendation anywhere; respect prefers-reduced-motion."로 나눈다 <br>**결정됨** (2026-10-03): 사용자 승인으로 반영 |
+| C-19 | docs/01_PRD 대상 사용자(구매 예정자)·화면 목록, docs/04_SCREENS 공개 화면 4개 ↔ 00 D-80~D-85 | 구경형 사용자, /discover·/garage 화면이 없다 | DOC_CHANGE_PROPOSAL: 01에 "구경형 사용자(구매 의도 낮음)"와 Discovery KPI(SAVE·NEXT_CAR·세션 깊이·Garage 재방문, 기준값은 첫 트래픽 후)를 추가. 04 §1에 /discover·/garage와 허브 상단 구성(사진·가격 사다리·제원·리뷰 링크·다음 차·♡) 추가 <br>**결정됨** (2026-10-03): 사용자 승인으로 반영 |
+| C-20 | docs/02_DATA_MODEL assets "rights_status = OWN만", 이벤트 이름 5개 ↔ 00 D-83·D-85 | 차량 사진·Garage·Discovery 이벤트를 담을 곳이 없다 | DOC_CHANGE_PROPOSAL: assets는 그대로 두고 vehicle_images(출처·라이선스·human_checked), discovery_edges, garage_items(visitor_key_hash) 테이블과 이벤트 이름(DISCOVER_VIEW·CARD_IMPRESSION·SAVE·UNSAVE·NEXT_CAR_CLICK·GARAGE_VIEW)을 02 §3·§4에 추가. 05에 사진 권리 절(00 D-83) 추가 <br>**결정됨** (2026-10-03): 사용자 승인으로 반영 |
+DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
 
 ## M. 14일 V1을 막을 수 있는 위험
 
@@ -482,3 +487,28 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16의 "권고 해결"이 곧 docs/00~05와 pro
 | 14일 Go/Pivot/No-Go (01 §6) | 미완 | T10.8 판정을 §E에 기록 |
 
 결과 기록란 (사람이 채움): G60 __ h · W214 __ h · compare 게시일 ____ · 판정 ____
+
+## O. Phase 2 — Discovery·카탈로그 (2026-10-03 계획, 승인됨)
+
+근거: 00 D-80~D-86(사용자 선택 2026-10-03), 리서치 보고서(Discover → Vehicle Hub → Save → Next Car → Dream Garage → Compare → Review Intelligence).
+원칙: 리뷰 합의(V1) 불변식은 그대로다(HUMAN 승인, 근거 체인, 결정적 합의, 게이트). 구경 레이어는 승인·검증된 데이터만 조합하고 새 사실을 만들지 않는다.
+
+### 시작 조건 (사람)
+1. ~~§L C-17~C-20 반영~~ 완료(2026-10-03, 사용자 승인).
+2. ~~TIER_A_LIST~~ 확정(00 D-87). 남은 DECISION_NEEDED: CATALOG_LINE_EXPANSION(“X 라인” 등을 모델 목록으로 확정, S12에서 공식 가격표 기준 초안 → 사람 확인).
+3. V1 실데이터(T10.1~T10.4)는 병행한다. Phase 2가 V1 게시를 막지 않는다.
+
+### 세션
+| 세션 | 목표 | 산출물 | 완료 조건 |
+|---|---|---|---|
+| S11 카탈로그 스키마 | 차종 티어·사진·다음 차·Garage 저장 구조 | 마이그레이션 0018(vehicles.tier, vehicle_images, discovery_edges, garage_items, 이벤트 이름 확장 SAVE·UNSAVE·NEXT_CAR_CLICK·DISCOVER_VIEW·CARD_IMPRESSION·GARAGE_VIEW), v_discover_cards·v_vehicle_images·v_discovery_next 공개 뷰, pgTAP(anon은 human_checked 사진만, garage는 서버만), Zod | pgTAP·unit 녹색, 기존 V1 테스트 무변경 통과 |
+| S12 카탈로그 데이터 | 55개 라인 → 모델·세대 확정, 국내 트림·가격, 사진 | seed CSV(vehicles·generations·trims_kr 확장, vehicle_images, discovery_edges). 가격은 브랜드별 공식 가격표를 S10처럼 대조(사람이 받은 PDF·공식 링크 sha256), 사진은 Commons 라이선스 확인 + human_checked는 사람이 | 시드 로컬 2회 실행 무중복, 모든 가격 행 출처·verified_at, 렌더링 사진 100% human_checked |
+| S13 구경 화면 | /discover, 차량 허브 상단(사진·가격 사다리·제원·리뷰 링크), 다음 차, ♡ 저장, /garage | 페이지·Route Handler(garage), 디자인 토큰, 반응형(390px), 접근성(대비·키보드·reduced-motion) | E2E: discover→허브→저장→garage 재방문 유지→compare 이동, 이벤트 행 기록, 사진 출처 표기, before/after 스크린샷 |
+| S14 TIER_A 확장 | TIER_A_LIST 차종의 소스 후보 | sources.csv(차종당 기사 ≥8·영상 ≥2·국가 ≥2, URL 열람 확인), 사람 검수 흐름 | 소스 후보 PR, 사람 진행 체크리스트 |
+| S15 KPI·배포 | Discovery 지표와 운영 | 지표 SQL(SAVE rate, NEXT_CAR rate, 세션당 차종 수, Garage 재방문), sitemap에 TIER_B 허브 포함(게시 상태 규칙 정의 후), 배포 | 운영 배포·점검, 지표 SQL 결과 |
+
+### 위험
+- 사진 권리: Commons에 국내 사양·최신 연식 사진이 없을 수 있다 → 사진 없는 카드(자체 실루엣·타이포)로 대체, 추정 금지.
+- 가격표 수집량: 브랜드 9곳의 공식 가격표를 사람이 받아야 한다(벤츠처럼 터미널 다운로드를 막는 사이트).
+- TIER_B 허브가 "리뷰 사이트"처럼 보이는 오해 → 화면에 "리뷰 분석 준비 중"과 링크만, 요약·평가 금지.
+- 범위 팽창: 계정·공유 Garage·개인화 추천·AI 카피는 Phase 2에도 넣지 않는다(리서치 보고서 P2).

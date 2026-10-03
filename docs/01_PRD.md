@@ -16,6 +16,15 @@
 | Core Value | "무엇에 대부분 동의하는지, 어디에서 갈리는지, 그 평가가 한국에서 사는 차에도 적용되는지"를 출처와 함께 짧은 시간 안에 확인 |
 | 하지 않는 것 | "최고의 차" 추천, 총점, 승자 표시. 사용자 가중치는 정렬·강조에만 사용 |
 
+### Phase 2 고객 확장 (00 D-80~D-82, 2026-10-03)
+
+| 항목 | 정의 |
+|---|---|
+| 추가 고객 | 당장 살 계획은 없지만 차를 계속 구경하고 상상하는 사람(구경형). 구매 예정자는 그대로 핵심 고객이다 |
+| 흐름 | Discover → 차량 허브 → ♡ 저장 → 다음 차 → Dream Garage → Compare → 리뷰 근거. 구매 의도가 높아지면 리뷰 합의로 내려간다 |
+| 깊이 | TIER_A(리뷰 합의) / TIER_B(구경: 공식 트림·가격·제원·권리 확인 사진·검증된 리뷰 링크, 합의·점수 없음) |
+| 하지 않는 것 | 총점·우승차·추천 차량, LLM 추천, 계정·공유 Garage |
+
 ## 3. V1 핵심 가설 3개
 
 | 가설 | 검증 방법 | 성공 신호 |
@@ -51,6 +60,9 @@ A6(C9)·ES·G80 추가, n8n 소스 발견, 카드뉴스·Shorts 템플릿 렌더
 ### P2 (90일)
 시계열 consensus, reviewer reliability, 두 번째 세그먼트, B2B 수작업 export, 유료 리포트, Data API 설계.
 
+### Phase 2 (00 D-80~D-87, docs/10 §O)
+카탈로그 약 55개 모델 라인(TIER_B), TIER_A 확장 10개(D-87), /discover·차량 허브 상단 시각화·다음 차·Dream Garage, Discovery 이벤트와 지표.
+
 ### 명시적 제외 (V1)
 티스토리, 네이버 자동 로그인/RPA 게시, Instagram 자동 게시, Remotion, B2B SaaS, 결제, Data API 판매, 뉴스레터 개인정보 수집, 보험·리스 리드 직접 수집, "최고의 차" 총점, 타인 YouTube 영상·음원·프레임 재사용, YouTube 다운로드·자막 스크래핑, 무제한 크롤링, 원출처 대체용 긴 원문 공개 저장.
 
@@ -68,6 +80,7 @@ A6(C9)·ES·G80 추가, n8n 소스 발견, 카드뉴스·Shorts 템플릿 렌더
 | claim·source 클릭 | 발생 | 기준선 | 증가 | CLAIM_CLICK, SOURCE_CLICK |
 | 비교 페이지 재방문 | 추적 시작 | 존재 확인 | 재방문 세션 존재 | analytics_events |
 | 검색 유입 | 색인 확인 | 추세 관찰 | 4주 연속 증가 | Search Console, 서치어드바이저 |
+| Discovery: SAVE rate · NEXT_CAR rate · 세션당 차종 수 · Garage 재방문 (Phase 2) | 이벤트 정확히 기록 | 기준선 확정 | 기준선 이상 | analytics_events (SAVE, NEXT_CAR_CLICK, DISCOVER_VIEW, GARAGE_VIEW) |
 | B2B 지불의사 | — | 5명 인터뷰, ≥2명 구체적 | — | interview log |
 | 유료 고객 | — | — | ≥1 (수작업 파일럿 또는 리포트) | 계약 |
 
