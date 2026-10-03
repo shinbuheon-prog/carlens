@@ -238,7 +238,7 @@ for l in keep:
     if l.startswith('#'): b.write(l + '\n')
     else:
         r = (next(csv.reader([l])) + [''] * 14)[:14]  # idempotent: re-runs keep exactly 14 columns
-        r[13] = 'INCLUDED_STATED' if r[5] else ''      # the V1 block (G60) is from a list that states VAT (D-35)
+        r[13] = r[13] or ('INCLUDED_STATED' if r[5] else '')  # V1 block: G60 list states VAT (D-35); W214 is NOT_STATED (D-90)
         w.writerow(r)
 b.write('# PHASE2 (S12, 2026-10-04) — docs/research/catalog_kr_2026-10.md. vat_status INCLUDED_STATED = VAT 포함이 명시된 가격표(BMW·랜드로버). NOT_STATED = VAT 표기 없는 공식 소비자 가격(D-90: 구경 화면에만 라벨과 함께, 리뷰 분석 화면에는 안 씀). 사전계약가·세제혜택 후 가격·트림명 없는 페이지는 price_observed*만.\n')
 b.write('# PHASE2 BMW verified_at: bmw.co.kr 가격표 링크와 sha256이 같은 PDF로 Claude Code가 대조(사용자 지시 2026-10-03과 같은 방식). 랜드로버는 공식 URL 미확인이라 미확인. drivetrain은 이름에 xDrive·4MATIC 등이 있을 때만.\n')
