@@ -475,6 +475,8 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16의 "권고 해결"이 곧 docs/00~05와 pro
 | 조건 | 상태 | 할 일 |
 |---|---|---|
 | 원격 스키마 | 완료 (2026-10-03, 0001~0017) | — |
+| 운영 배포 | 완료 (2026-10-03) https://carlens-pi.vercel.app · Vercel env 9개(Secret 3개 Production 전용) · Supabase Site URL/Redirect `/**`/가입 차단 · ADMIN 1명 로그인 확인 | — |
+| KR 트림 시드 (T3.1) | 완료 (2026-10-03, 사람이 실행) G60 13·W214 9, 공식 가격표 출처 2개, 가격 G60 13행. W214 가격은 D-35(VAT 표기 없음)로 빈칸 | W214 VAT 확인, BMW i5·AMG E 53 범위 결정 |
 | G60/W214 compare가 check_publish_gate 통과해 PUBLISHED | 미완 (로컬 `/compare/g60-vs-w214` 404: 실데이터 없음) | T3.1 트림 CSV, T3.2 소스 16개, T4.8 API 키 → T10.1~T10.4 → README 3절 push → 배포 → `/admin/publish`에서 승인·게시 |
 | 차량 1대당 사람 시간 계산 | 도구 완료, 값은 운영 데이터 필요 | 게시 후 운영 SQL Editor에서 `scripts/report-human-time.sql` 실행 → 결과를 이 절에 기록(목표 ≤4h) |
 | 14일 Go/Pivot/No-Go (01 §6) | 미완 | T10.8 판정을 §E에 기록 |
