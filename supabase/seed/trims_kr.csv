@@ -1,28 +1,27 @@
 generation_slug,market_code,trim_name,powertrain_json,drivetrain,price,currency,valid_from,official_source_url,verified_at
-# DRAFT (2026-10-03, Claude Code) — experiments/event-1007/data/trims_preview.json(E-track, D-41·D-66)에서 G60·W214 행만 옮김. 사람이 공식 가격표와 한 줄씩 대조한 뒤 verified_at을 채운다.
-# 확인할 것: ① trim_name·price는 가격표 그대로인지 ② official_source_url(빈 칸) — BMW는 bmwfinancial.co.kr 가격표 PDF 주소, 벤츠는 벤츠코리아 공식 가격표 주소를 직접 넣는다(추정 금지, D-66 host 목록)
-# ③ valid_from — W214는 가격표 2026.09.10 기준. G60은 가격표 표기가 "2026년 9월"이라 1일로 둠(가격표에 날짜가 있으면 고친다)
-# ④ powertrain_json·drivetrain은 공식 사양 확인 전, 트림명 규칙으로 임시 표기(xDrive·4MATIC→AWD, 그 외 RWD / d→diesel, e→phev, 그 외 gasoline). 사양표로 확인
-# ⑤ 가격 기준: BMW VAT 포함·옵션·등록비 제외. 벤츠 VAT 여부 미확인(26년식만). verified_at이 빈 트림은 게시 게이트(FRESHNESS)를 통과하지 못한다
-g60,KR,520i,"{""fuel"":""gasoline""}",RWD,72000000,KRW,2026-09-01,,
-g60,KR,520i M 스포츠,"{""fuel"":""gasoline""}",RWD,76100000,KRW,2026-09-01,,
-g60,KR,530i xDrive,"{""fuel"":""gasoline""}",AWD,86500000,KRW,2026-09-01,,
-g60,KR,530i xDrive M 스포츠,"{""fuel"":""gasoline""}",AWD,91200000,KRW,2026-09-01,,
-g60,KR,523d,"{""fuel"":""diesel""}",RWD,79100000,KRW,2026-09-01,,
-g60,KR,523d M 스포츠,"{""fuel"":""diesel""}",RWD,83300000,KRW,2026-09-01,,
-g60,KR,523d xDrive,"{""fuel"":""diesel""}",AWD,82200000,KRW,2026-09-01,,
-g60,KR,523d xDrive M 스포츠,"{""fuel"":""diesel""}",AWD,86300000,KRW,2026-09-01,,
-g60,KR,530e,"{""fuel"":""phev""}",RWD,91500000,KRW,2026-09-01,,
-g60,KR,530e M 스포츠,"{""fuel"":""phev""}",RWD,94800000,KRW,2026-09-01,,
-g60,KR,530e xDrive M 스포츠,"{""fuel"":""phev""}",AWD,98000000,KRW,2026-09-01,,
-g60,KR,530e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,101200000,KRW,2026-09-01,,
-g60,KR,550e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,116700000,KRW,2026-09-01,,
-w214,KR,E 200 AVANTGARDE,"{""fuel"":""gasoline""}",RWD,77500000,KRW,2026-09-10,,
-w214,KR,E 200 EXCLUSIVE,"{""fuel"":""gasoline""}",RWD,77500000,KRW,2026-09-10,,
-w214,KR,E 200 AMG Line,"{""fuel"":""gasoline""}",RWD,81000000,KRW,2026-09-10,,
-w214,KR,E 220 d 4MATIC EXCLUSIVE,"{""fuel"":""diesel""}",AWD,87200000,KRW,2026-09-10,,
-w214,KR,E 300 4MATIC EXCLUSIVE,"{""fuel"":""gasoline""}",AWD,94800000,KRW,2026-09-10,,
-w214,KR,E 300 4MATIC AMG Line,"{""fuel"":""gasoline""}",AWD,99000000,KRW,2026-09-10,,
-w214,KR,E 350 e 4MATIC EXCLUSIVE,"{""fuel"":""phev""}",AWD,100000000,KRW,2026-09-10,,
-w214,KR,E 450 4MATIC AMG Line,"{""fuel"":""gasoline""}",AWD,116000000,KRW,2026-09-10,,
-w214,KR,E 450 4MATIC EXCLUSIVE,"{""fuel"":""gasoline""}",AWD,129600000,KRW,2026-09-10,,
+# 2026-10-03 대조(Claude Code, 사용자 지시로 사용자가 제공한 공식 가격표 PDF를 읽어 한 줄씩 비교): BMW september_2026_pricelist.pdf("2026년 9월 기준", VAT 포함 명시) · 벤츠 Mercedes-Benz-Korea-Price-List_20260910.pdf("일반 소비자 판매 가격표", 2026.09.10, VAT 표기 없음).
+# G60 13행: 트림명·가격·연료 구분(가솔린/디젤/플러그인 하이브리드) 일치. valid_from은 D-35대로 기준월 1일. 구동방식은 가격표에 없어 트림명 규칙(xDrive=AWD, 그 외 RWD).
+# W214 9행(26년식): 트림명 일치, 가격도 일치하지만 D-35(VAT 명시 없는 가격표는 VAT 확인 전 가격 빈칸)에 따라 price·valid_from을 비움 → seed는 트림만 넣는다(D-33). 연료·구동방식은 트림명 규칙(d=diesel, e=phev, 4MATIC=AWD).
+# 빈 칸 official_source_url: 가격표 PDF의 공식 다운로드 주소를 사람이 넣는다(BMW bmwfinancial.co.kr, 벤츠코리아). 제외한 것: BMW i5(별도 모델로 표기), Mercedes-AMG E 53 HYBRID 4MATIC+(26년식 148,400,000) — 범위 결정 필요.
+g60,KR,520i,"{""fuel"":""gasoline""}",RWD,72000000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,520i M 스포츠,"{""fuel"":""gasoline""}",RWD,76100000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,530i xDrive,"{""fuel"":""gasoline""}",AWD,86500000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,530i xDrive M 스포츠,"{""fuel"":""gasoline""}",AWD,91200000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,523d,"{""fuel"":""diesel""}",RWD,79100000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,523d M 스포츠,"{""fuel"":""diesel""}",RWD,83300000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,523d xDrive,"{""fuel"":""diesel""}",AWD,82200000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,523d xDrive M 스포츠,"{""fuel"":""diesel""}",AWD,86300000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,530e,"{""fuel"":""phev""}",RWD,91500000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,530e M 스포츠,"{""fuel"":""phev""}",RWD,94800000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,530e xDrive M 스포츠,"{""fuel"":""phev""}",AWD,98000000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,530e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,101200000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+g60,KR,550e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,116700000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+w214,KR,E 200 AVANTGARDE,"{""fuel"":""gasoline""}",RWD,,KRW,,,2026-10-03T16:00:00+09:00
+w214,KR,E 200 EXCLUSIVE,"{""fuel"":""gasoline""}",RWD,,KRW,,,2026-10-03T16:00:00+09:00
+w214,KR,E 200 AMG Line,"{""fuel"":""gasoline""}",RWD,,KRW,,,2026-10-03T16:00:00+09:00
+w214,KR,E 220 d 4MATIC EXCLUSIVE,"{""fuel"":""diesel""}",AWD,,KRW,,,2026-10-03T16:00:00+09:00
+w214,KR,E 300 4MATIC EXCLUSIVE,"{""fuel"":""gasoline""}",AWD,,KRW,,,2026-10-03T16:00:00+09:00
+w214,KR,E 300 4MATIC AMG Line,"{""fuel"":""gasoline""}",AWD,,KRW,,,2026-10-03T16:00:00+09:00
+w214,KR,E 350 e 4MATIC EXCLUSIVE,"{""fuel"":""phev""}",AWD,,KRW,,,2026-10-03T16:00:00+09:00
+w214,KR,E 450 4MATIC AMG Line,"{""fuel"":""gasoline""}",AWD,,KRW,,,2026-10-03T16:00:00+09:00
+w214,KR,E 450 4MATIC EXCLUSIVE,"{""fuel"":""gasoline""}",AWD,,KRW,,,2026-10-03T16:00:00+09:00
