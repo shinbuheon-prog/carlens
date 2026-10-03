@@ -1,2 +1,43 @@
-canonical_url,source_type,publisher,reviewer_name,country_code,language,title,published_at,ingestion_method,rights_status
-# TEMPLATE — generation당 텍스트 리뷰 6 + 영상 2 이상, 국가 2개 이상. 영상은 ingestion_method=MANUAL_NOTE 로 두고 시청 노트를 관리자에서 입력한다. rights_status 기본 UNKNOWN.
+canonical_url,source_type,publisher,reviewer_name,country_code,language,title,published_at,ingestion_method,rights_status,generation_slug
+# DRAFT (2026-10-03, Claude Code) — 후보만. 모든 URL은 2026-10-03에 열어서 확인(기사 HTTP 200·내용 확인, 영상 YouTube oEmbed). rights_status는 UNKNOWN: 권리 확인(LINK_ONLY 등)은 사람이 관리자 Source Inbox에서 한다(C-04).
+# generation_slug: Source Inbox 등록과 같이 소스 metadata에 저장되어, 수집(ingest) 때 그 세대의 review가 만들어진다. Entity Parser가 다른 세대라고 하면 NEEDS_HUMAN.
+# 기사는 ingestion_method=ARTICLE(가져오기 실패 시 관리자 화면에서 MANUAL_TEXT로 전환), 영상은 MANUAL_NOTE(시청 노트를 사람이 입력, 자막 수집 금지).
+# country_code = 매체 국가. 헤럴드 미주판(US)은 시승 장소가 한국, Carscoops(US)의 520i 리뷰는 호주 차량이다.
+# 맨 앞이 # 인 줄(예비)은 시드되지 않는다. 쓰려면 # 을 지운다.
+# ===== BMW 5 Series G60: 기사 11(KR2 AU2 US2 CA SG IE DE MY) + 영상 3 =====
+https://inews24.com/view/wrlted/1726091,ARTICLE,아이뉴스24,홍성효,KR,ko,"[Hong시승기] BMW 520i, 베스트셀링카에는 이유가 있다",2024-06-01,ARTICLE,UNKNOWN,g60
+https://www.mt.co.kr/industry/2023/10/07/2023100608565421639,ARTICLE,머니투데이,정한결,KR,ko,[시승기] 슈트 입은 짐승男…돌아온 BMW 5시리즈 '반전 매력',2023-10-07,ARTICLE,UNKNOWN,g60
+https://whichcar.com.au/reviews/2024-bmw-520i-review,ARTICLE,WhichCar,Andy Enright,AU,en,2024 BMW 5 Series review: Australian first drive,2023-11-21,ARTICLE,UNKNOWN,g60
+https://www.carsales.com.au/editorial/details/bmw-520i-2024-review-145278,ARTICLE,carsales,Bruce Newton,AU,en,BMW 520i 2024 Review,2024-04-02,ARTICLE,UNKNOWN,g60
+https://www.slashgear.com/1533826/2024-bmw-530i-xdrive-review-5-series-sedan,ARTICLE,SlashGear,Chris Davies,US,en,2024 BMW 530i xDrive Review: Luxury Sedan Evolves To Stay Relevant,2024-03-06,ARTICLE,UNKNOWN,g60
+https://www.autotrader.ca/editorial/expert-reviews/bmw/5-series/2024-bmw-530i-first-drive-review/,ARTICLE,AutoTrader.ca,Kunal D'souza,CA,en,2024 BMW 530i First Drive Review,2023-11-24,ARTICLE,UNKNOWN,g60
+https://www.oneshift.com/articles/car-reviews/bmw-520i-g60-launch-edition-review-softer-plusher-more-luxurious,ARTICLE,OneShift,Ronald Chua,SG,en,"BMW 520i (G60) Launch Edition Review: Softer, Plusher & More Luxurious",2024-01-31,ARTICLE,UNKNOWN,g60
+https://www.completecar.ie/car-reviews/article/BMW/5_Series/520i_M_Sport_Pro_(2024)/2338/13352/2024-BMW-520i-M-Sport-Pro-(2024)-review.html,ARTICLE,CompleteCar.ie,Shane O'Donoghue,IE,en,BMW 520i M Sport Pro (2024) review,2024-05-29,ARTICLE,UNKNOWN,g60
+https://www.autoscout24.de/informieren/testberichte/bmw/520/test-bmw-520d-g60-zwischen-tradition-und-moderne/,ARTICLE,AutoScout24,Thomas Vogelhuber,DE,de,Test BMW 520d (G60): Zwischen Tradition und Moderne,2024-03-15,ARTICLE,UNKNOWN,g60
+https://paultan.org/2025/08/21/2025-bmw-530i-m-sport-review-in-malaysia-rm400k-better-car-than-the-w214-mercedes-benz-e-class/,ARTICLE,paultan.org,Jonathan James Tan,MY,en,2025 G60 BMW 530i M Sport review in Malaysia – RM400k; is it a better car than the W214 E-Class?,2025-08-21,ARTICLE,UNKNOWN,g60
+https://www.carscoops.com/2025/01/2024-bmw-520i-review-a-premium-sedan-that-doesnt-thrill-but-does-soothe/,ARTICLE,Carscoops,Brad Anderson,US,en,"2025 BMW 520i Review: Efficient And Tech-Filled, But 205 HP Feels Like A Compromise",2025-01-05,ARTICLE,UNKNOWN,g60
+https://www.youtube.com/watch?v=5c25uyaKBIs,VIDEO,오토뷰(AutoView),,KR,ko,[리뷰] 2024 BMW 520i MSP / 오토뷰 로드테스트,2024-11-02,MANUAL_NOTE,UNKNOWN,g60
+https://www.youtube.com/watch?v=aoXRE2kob0o,VIDEO,Autogefühl,,DE,en,Shall we buy one of these? BMW 5 Series G60 REVIEW with engine comparison 4-cyl petrol vs 6-cyl PHEV,2025-04-25,MANUAL_NOTE,UNKNOWN,g60
+https://www.youtube.com/watch?v=Ulun13UJXMM,VIDEO,MotorWeek,,US,en,The 2024 BMW 530i A Luxury Car That Remains A Sport Sedan At Heart | MotorWeek Road Test,2024-09-23,MANUAL_NOTE,UNKNOWN,g60
+# G60 예비 영상 (What Car?는 트림 미표기, i5 포함 가능 → 시청 후 판단)
+# https://www.youtube.com/watch?v=2kBw63QXu4U,VIDEO,Sgcarmart,,SG,en,BMW 5 Series 520i Launch Edition | Sgcarmart Reviews,2024-06-11,MANUAL_NOTE,UNKNOWN,g60
+# https://www.youtube.com/watch?v=dLbmLA8Pd_Q,VIDEO,What Car?,,GB,en,NEW BMW 5 Series review – best ever? | What Car?,2024-09-29,MANUAL_NOTE,UNKNOWN,g60
+# ===== Mercedes-Benz E-Class W214: 기사 9(KR2 US2 AU3 CA NZ) + 영상 3 =====
+https://www.mt.co.kr/industry/2025/04/19/2025041809222474470,ARTICLE,머니투데이,강주헌,KR,ko,"""정숙함 속에 숨은 날카로움""…벤츠 E 300 4MATIC AMG 라인[시승기]",2025-04-19,ARTICLE,UNKNOWN,w214
+https://www.autoview.co.kr/ko-kr/articles/92066,ARTICLE,오토뷰,전인호,KR,ko,[시승기] 메르세데스-벤츠 E300 4매틱 AMG 라인,2024-07-04,ARTICLE,UNKNOWN,w214
+https://www.heraldk.com/article/2026033118261742122,ARTICLE,헤럴드경제 미주판,권제인,US,ko,'정숙한' 클래식 세단의 '발칙한' 스포티함 [권제인의 시승기 - 벤츠 E300 4MATIC AMG 라인],2026-03-31,ARTICLE,UNKNOWN,w214
+https://www.drive.com.au/reviews/2024-mercedes-benz-e300-review-australian-first-drive/,ARTICLE,Drive,James Ward,AU,en,2024 Mercedes-Benz E300 review: Australian first drive,2024-06-06,ARTICLE,UNKNOWN,w214
+https://www.whichcar.com.au/events/coty/2024-wheels-car-of-the-year-contender-mercedes-benz-e300,ARTICLE,Wheels (WhichCar),Dylan Campbell,AU,en,2024-25 Wheels Car of the Year Contender: MERCEDES-BENZ E300,2024-12-16,ARTICLE,UNKNOWN,w214
+https://carsales.com.au/editorial/details/mercedes-benz-e-class-2023-review-international-141727,ARTICLE,carsales,Gautam Sharma,AU,en,Mercedes-Benz E-Class 2023 Review – International,2023-07-25,ARTICLE,UNKNOWN,w214
+https://www.thedrive.com/car-reviews/2024-mercedes-benz-e350-review,ARTICLE,The Drive,Adam Ismail,US,en,2024 Mercedes-Benz E350 Review: An Expensive Cure for Motion Sickness,2024-07-12,ARTICLE,UNKNOWN,w214
+https://www.autotrader.ca/editorial/expert-reviews/mercedes-benz/e-class/2024-mercedes-benz-e-class-first-drive-review/,ARTICLE,AutoTrader.ca,Peter Bleakney,CA,en,2024 Mercedes-Benz E-Class First Drive Review,2023-07-24,ARTICLE,UNKNOWN,w214
+https://www.drivelife.co.nz/2025/02/2024-mercedes-benz-e300-car-review/,ARTICLE,DriveLife,Fred Alvrez,NZ,en,2024 Mercedes-Benz E300 | Car Review,2025-02-06,ARTICLE,UNKNOWN,w214
+https://www.youtube.com/watch?v=ccE26zz0h0U,VIDEO,김한용의 MOCAR,김한용,KR,ko,"벤츠 E클래스 시승기...가격 8990만원, 국내 옵션은 아쉽다",2024-02-10,MANUAL_NOTE,UNKNOWN,w214
+https://www.youtube.com/watch?v=q7zRhd7Hwdk,VIDEO,Autogefühl,,DE,en,Is the all-new E-Class now the best Mercedes? 2024 E450 AMG Line driving REVIEW,2023-07-24,MANUAL_NOTE,UNKNOWN,w214
+https://www.youtube.com/watch?v=STL7NLGq7Bs,VIDEO,MotorWeek,,US,en,The 2024 Mercedes-Benz E-Class Is At The Head Of The Class | MotorWeek Road Test,2024-09-16,MANUAL_NOTE,UNKNOWN,w214
+# W214 예비 영상
+# https://www.youtube.com/watch?v=2QQfmHbPTPQ,VIDEO,모트라인 MOTline,윤성로,KR,ko,"5시리즈보다 좋냐고?ㅋㅋ [2024 벤츠E300, 윤성로 시승기]",2024-05-03,MANUAL_NOTE,UNKNOWN,w214
+# https://www.youtube.com/watch?v=vRMiMHCXG_Y,VIDEO,Doug DeMuro,Doug DeMuro,US,en,2024 Mercedes-Benz E-Class Review: Still the Standard,2024-04-02,MANUAL_NOTE,UNKNOWN,w214
+# https://www.youtube.com/watch?v=AbKPoYFbmxo,VIDEO,savagegeese,,US,en,2024 Mercedes E-Class | The Tech is Holding it Back,2024-09-06,MANUAL_NOTE,UNKNOWN,w214
+# https://www.youtube.com/watch?v=vaDuKbiL9NU,VIDEO,carwow,,GB,en,The Truth About the Mercedes E-Class: High-Tech or Just Hype?,2023-07-26,MANUAL_NOTE,UNKNOWN,w214
+# https://www.youtube.com/watch?v=TZqk2AyZf3M,VIDEO,CarGurus UK,,GB,en,2024 Mercedes E-Class Review: Watch out BMW,2024-03-13,MANUAL_NOTE,UNKNOWN,w214

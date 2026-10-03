@@ -99,10 +99,13 @@ for (const t of trimsKr) {
 }
 let editorSources = 0;
 for (const s of csv('sources.csv')) {
+  // optional generation_slug: stored like the Source Inbox does (metadata), so ingest creates the review on that generation
+  if (s.generation_slug && !genId.has(s.generation_slug)) fail(`sources.csv ${s.canonical_url}: unknown generation_slug ${s.generation_slug}`);
+  const metadata = { ...(s.reviewer_name ? { reviewer_name: s.reviewer_name } : {}), ...(s.generation_slug ? { generation_slug: s.generation_slug } : {}) };
   await ensureSource({
     canonical_url: s.canonical_url, source_type: s.source_type, publisher: s.publisher || null, country_code: s.country_code || null,
     language: s.language || null, title: s.title || null, published_at: s.published_at || null, ingestion_method: s.ingestion_method,
-    rights_status: s.rights_status || 'UNKNOWN', metadata: s.reviewer_name ? { reviewer_name: s.reviewer_name } : null,
+    rights_status: s.rights_status || 'UNKNOWN', metadata: Object.keys(metadata).length ? metadata : null,
   });
   editorSources++;
 }
