@@ -67,6 +67,22 @@ describe('scripts/seed.ts', () => {
     expect(changed.out).toMatch(/price 31000000 differs from stored 30000000/);
   });
 
+  it('sources.csv generation_slug goes to metadata like the Source Inbox; an unknown slug stops the run', async () => {
+    const dir = fixtureDir();
+    const f = path.join(dir, 'sources.csv');
+    const tag = Date.now().toString(36);
+    const header = 'canonical_url,source_type,publisher,reviewer_name,country_code,language,title,published_at,ingestion_method,rights_status,generation_slug';
+    writeFileSync(f, `${header}\nhttps://review.fixture.invalid/seed-${tag},ARTICLE,SYNTHETIC Pub,SYNTHETIC Reviewer,US,en,SYNTHETIC title,2024-01-01,ARTICLE,UNKNOWN,w214\n`);
+    const ok = seed(dir);
+    expect(ok.code, ok.out).toBe(0);
+    const { data: s } = await service().from('sources').select('status,rights_status,metadata').eq('canonical_url', `https://review.fixture.invalid/seed-${tag}`).single();
+    expect(s).toEqual({ status: 'NEW', rights_status: 'UNKNOWN', metadata: { reviewer_name: 'SYNTHETIC Reviewer', generation_slug: 'w214' } });
+    writeFileSync(f, `${header}\nhttps://review.fixture.invalid/seed-bad-${tag},ARTICLE,SYNTHETIC Pub,,US,en,,,ARTICLE,UNKNOWN,nope\n`);
+    const bad = seed(dir);
+    expect(bad.code).toBe(1);
+    expect(bad.out).toContain('unknown generation_slug nope');
+  });
+
   it('stops when a static CSV differs from migration 0007', () => {
     const dir = fixtureDir();
     const f = path.join(dir, 'app_config.csv');
