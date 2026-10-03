@@ -97,4 +97,12 @@ describe('scripts/seed.ts', () => {
     expect(r.status).toBe(1);
     expect(`${r.stdout}${r.stderr}`).toContain('refusing to seed project.fixture.invalid without --allow-remote');
   });
+
+  it('refuses a key without a URL instead of silently seeding the local stack (lessons 2026-10-04)', () => {
+    const env: NodeJS.ProcessEnv = { ...process.env, SUPABASE_SERVICE_ROLE_KEY: 'not-a-key' };
+    delete env.NEXT_PUBLIC_SUPABASE_URL;
+    const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'seed.ts'), '--allow-remote'], { cwd: root, encoding: 'utf8', env });
+    expect(r.status).toBe(1);
+    expect(`${r.stdout}${r.stderr}`).toContain('only the key is set');
+  });
 });

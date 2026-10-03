@@ -72,7 +72,7 @@ export function DiscoverGrid({ cards }: { cards: DiscoverCard[] }) {
       </div>
       {shown.length
         ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-grid>{shown.map((c, i) => <CarCard key={c.generation_id} c={c} eager={i < 6} />)}</div>
-        : <p className="rounded-xl border border-dashed border-[var(--cl-line)] p-8 text-center text-[var(--cl-muted)]">조건에 맞는 차종이 없습니다. 필터를 하나 풀어 보세요.</p>}
+        : <p className="rounded-xl border border-dashed border-[var(--cl-line)] p-8 text-center text-[var(--cl-muted)]">{cards.length ? '조건에 맞는 차종이 없습니다. 필터를 하나 풀어 보세요.' : '공개된 차종을 준비하고 있습니다. 공식 가격표 대조와 사진 확인을 마친 차종부터 보여 드립니다.'}</p>}
     </section>
   );
 }
