@@ -25,3 +25,4 @@
 - 2026-10-03 · push 절차 리허설에서 apps/web/src/types/supabase.ts가 0014~0016을 반영하지 않은 상태로 발견 · 마이그레이션을 추가한 세션에서 db:types를 돌리지 않음 · 마이그레이션을 추가한 세션은 끝에 pnpm db:types 후 diff를 커밋한다.
 - 2026-10-03 · 내부용 뷰 review_dimension_votes를 anon에서만 revoke해 로그인한 비편집자가 전체 표를 읽을 수 있었음 · 일반 뷰는 소유자 권한으로 돌아 RLS가 적용되지 않음 · v_*가 아닌 뷰는 anon·authenticated 모두 revoke하고 pgTAP 120으로 고정.
 - 2026-10-03 · 전체 E2E에서 s08 rate-limit 테스트가 한 번 실패(단독 재실행은 통과) · 앞 테스트들이 같은 IP 분 버킷을 채움 · 원인 확인 전까지 flaky로 기록, 전체 실행에서 실패하면 단독 재실행으로 구분.
+- 2026-10-03 · 스택 PR #22~#29가 모두 머지됐는데 master에는 0013까지만 있었음 · 각 PR이 앞 세션 브랜치로만 머지됨 · 스택 PR 마지막에 최상단 브랜치→master 통합 PR을 만들고, push·배포 기준은 항상 origin/master의 마이그레이션 목록으로 확인한다.
