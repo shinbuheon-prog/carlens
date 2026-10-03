@@ -2,20 +2,20 @@ generation_slug,market_code,trim_name,powertrain_json,drivetrain,price,currency,
 # 2026-10-03 대조(Claude Code, 사용자 지시로 사용자가 제공한 공식 가격표 PDF를 읽어 한 줄씩 비교): BMW september_2026_pricelist.pdf("2026년 9월 기준", VAT 포함 명시) · 벤츠 Mercedes-Benz-Korea-Price-List_20260910.pdf("일반 소비자 판매 가격표", 2026.09.10, VAT 표기 없음).
 # G60 13행: 트림명·가격·연료 구분(가솔린/디젤/플러그인 하이브리드) 일치. valid_from은 D-35대로 기준월 1일. 구동방식은 가격표에 없어 트림명 규칙(xDrive=AWD, 그 외 RWD).
 # W214 9행(26년식): 트림명 일치, 가격도 일치하지만 D-35(VAT 명시 없는 가격표는 VAT 확인 전 가격 빈칸)에 따라 price·valid_from을 비움 → seed는 트림만 넣는다(D-33). 연료·구동방식은 트림명 규칙(d=diesel, e=phev, 4MATIC=AWD).
-# 빈 칸 official_source_url: 가격표 PDF의 공식 다운로드 주소를 사람이 넣는다(BMW bmwfinancial.co.kr, 벤츠코리아). 제외한 것: BMW i5(별도 모델로 표기), Mercedes-AMG E 53 HYBRID 4MATIC+(26년식 148,400,000) — 범위 결정 필요.
-g60,KR,520i,"{""fuel"":""gasoline""}",RWD,72000000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,520i M 스포츠,"{""fuel"":""gasoline""}",RWD,76100000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,530i xDrive,"{""fuel"":""gasoline""}",AWD,86500000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,530i xDrive M 스포츠,"{""fuel"":""gasoline""}",AWD,91200000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,523d,"{""fuel"":""diesel""}",RWD,79100000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,523d M 스포츠,"{""fuel"":""diesel""}",RWD,83300000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,523d xDrive,"{""fuel"":""diesel""}",AWD,82200000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,523d xDrive M 스포츠,"{""fuel"":""diesel""}",AWD,86300000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,530e,"{""fuel"":""phev""}",RWD,91500000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,530e M 스포츠,"{""fuel"":""phev""}",RWD,94800000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,530e xDrive M 스포츠,"{""fuel"":""phev""}",AWD,98000000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,530e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,101200000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
-g60,KR,550e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,116700000,KRW,2026-09-01,,2026-10-03T16:00:00+09:00
+# official_source_url: G60은 bmw.co.kr 상단 "가격표" 링크의 PDF(받은 파일과 sha256 동일 확인, 2026-10-03). W214는 벤츠코리아 가격표 페이지가 2026-10-02자 새 PDF로 바뀌어 새 파일 대조 후 넣는다. 제외한 것: BMW i5(별도 모델로 표기), Mercedes-AMG E 53 HYBRID 4MATIC+(26년식 148,400,000) — 범위 결정 필요.
+g60,KR,520i,"{""fuel"":""gasoline""}",RWD,72000000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,520i M 스포츠,"{""fuel"":""gasoline""}",RWD,76100000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530i xDrive,"{""fuel"":""gasoline""}",AWD,86500000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530i xDrive M 스포츠,"{""fuel"":""gasoline""}",AWD,91200000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,523d,"{""fuel"":""diesel""}",RWD,79100000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,523d M 스포츠,"{""fuel"":""diesel""}",RWD,83300000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,523d xDrive,"{""fuel"":""diesel""}",AWD,82200000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,523d xDrive M 스포츠,"{""fuel"":""diesel""}",AWD,86300000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530e,"{""fuel"":""phev""}",RWD,91500000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530e M 스포츠,"{""fuel"":""phev""}",RWD,94800000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530e xDrive M 스포츠,"{""fuel"":""phev""}",AWD,98000000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,101200000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,550e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,116700000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
 w214,KR,E 200 AVANTGARDE,"{""fuel"":""gasoline""}",RWD,,KRW,,,2026-10-03T16:00:00+09:00
 w214,KR,E 200 EXCLUSIVE,"{""fuel"":""gasoline""}",RWD,,KRW,,,2026-10-03T16:00:00+09:00
 w214,KR,E 200 AMG Line,"{""fuel"":""gasoline""}",RWD,,KRW,,,2026-10-03T16:00:00+09:00
