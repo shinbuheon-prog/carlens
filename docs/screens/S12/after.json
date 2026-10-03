@@ -3,72 +3,190 @@
     "route": "/discover",
     "w": 1280,
     "status": 200,
-    "file": "after-discover-1280.png"
+    "file": "after-discover-1280.png",
+    "qa": {
+      "images": 11,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 6,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": [
+      "로딩 안 끝난 이미지 6"
+    ]
   },
   {
     "route": "/cars/bmw/x5",
     "w": 1280,
     "status": 200,
-    "file": "after-cars_bmw_x5-1280.png"
+    "file": "after-cars_bmw_x5-1280.png",
+    "qa": {
+      "images": 4,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/cars/land-rover/defender",
     "w": 1280,
     "status": 200,
-    "file": "after-cars_land_rover_defender-1280.png"
+    "file": "after-cars_land_rover_defender-1280.png",
+    "qa": {
+      "images": 4,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/cars/bmw/5-series",
     "w": 1280,
     "status": 200,
-    "file": "after-cars_bmw_5_series-1280.png"
+    "file": "after-cars_bmw_5_series-1280.png",
+    "qa": {
+      "images": 4,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/garage",
     "w": 1280,
     "status": 200,
-    "file": "after-garage-1280.png"
+    "file": "after-garage-1280.png",
+    "qa": {
+      "images": 0,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/admin/catalog",
     "w": 1280,
     "status": 200,
-    "file": "after-admin_catalog-1280.png"
+    "file": "after-admin_catalog-1280.png",
+    "qa": {
+      "images": 0,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/discover",
     "w": 390,
     "status": 200,
-    "file": "after-discover-390.png"
+    "file": "after-discover-390.png",
+    "qa": {
+      "images": 11,
+      "broken": [
+        "https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC.jpg?width=800",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC.jpg?width=800",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC.jpg?width=800",
+        "https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC.jpg?width=800"
+      ],
+      "brokenCount": 4,
+      "pending": 1,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": [
+      "깨진 이미지 4",
+      "로딩 안 끝난 이미지 1"
+    ]
   },
   {
     "route": "/cars/bmw/x5",
     "w": 390,
     "status": 200,
-    "file": "after-cars_bmw_x5-390.png"
+    "file": "after-cars_bmw_x5-390.png",
+    "qa": {
+      "images": 4,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/cars/land-rover/defender",
     "w": 390,
     "status": 200,
-    "file": "after-cars_land_rover_defender-390.png"
+    "file": "after-cars_land_rover_defender-390.png",
+    "qa": {
+      "images": 4,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/cars/bmw/5-series",
     "w": 390,
     "status": 200,
-    "file": "after-cars_bmw_5_series-390.png"
+    "file": "after-cars_bmw_5_series-390.png",
+    "qa": {
+      "images": 4,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/garage",
     "w": 390,
     "status": 200,
-    "file": "after-garage-390.png"
+    "file": "after-garage-390.png",
+    "qa": {
+      "images": 0,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   },
   {
     "route": "/admin/catalog",
     "w": 390,
     "status": 200,
-    "file": "after-admin_catalog-390.png"
+    "file": "after-admin_catalog-390.png",
+    "qa": {
+      "images": 0,
+      "broken": [],
+      "brokenCount": 0,
+      "pending": 0,
+      "overflowX": 0,
+      "banned": []
+    },
+    "issues": []
   }
 ]

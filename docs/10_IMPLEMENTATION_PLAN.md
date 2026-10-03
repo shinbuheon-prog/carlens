@@ -521,3 +521,19 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - 가격표 수집량: 브랜드 9곳의 공식 가격표를 사람이 받아야 한다(벤츠처럼 터미널 다운로드를 막는 사이트).
 - TIER_B 허브가 "리뷰 사이트"처럼 보이는 오해 → 화면에 "리뷰 분석 준비 중"과 링크만, 요약·평가 금지.
 - 범위 팽창: 계정·공유 Garage·개인화 추천·AI 카피는 Phase 2에도 넣지 않는다(리서치 보고서 P2).
+
+## P. AI 네이티브 운영 체계 (2026-10-04, 오너 요청)
+
+근거: goal/intent.md(오너 의도), docs/strategy/ai_native_operating_system.md(비교 분석·권장안).
+
+| 구성 | 상태 | 내용 |
+|---|---|---|
+| `/coach` (.claude/commands/coach.md) | 완료 | 의도·목표·교훈·growth-report·열린 PR을 읽고 사람 결정 3 / Claude 실행 3을 고른다. 승인·게시·공개·원격 쓰기·머지·키 입력은 하지 않는다 |
+| `scripts/ops/growth-report.ts` | 완료 | 읽기 전용. TIER_A 게이트 공백, 구경 준비도, 수요(열람·저장·다음 차·나란히 본 조합), 다음 할 일 점수. SYNTHETIC 제외 |
+| `goal/intent.md` | 완료 | 오너가 직접 말한 의도만 날짜와 함께 |
+| snap 품질 점검 | 완료 | 스크린샷 때 깨진 이미지·로딩 미완료·가로 넘침·금지 표현을 README에 기록 |
+| TIER_A 소스 조사 | 진행 | 10개 차종, 서브에이전트 5개 병렬 → docs/research/sources_tier_a_2026-10.md → scripts/catalog/sources_from_research.py로 sources.csv |
+| 아침 루틴(예약, 읽기 전용) | 제안 | 2주 뒤, 오너 승인 후 |
+| Ops 코파일럿(/admin 검수 보조) | 제안 | 30일, 첫 기능 = 검수 순서 추천 + 근거 문단 하이라이트 |
+| 교차 구매 그래프 B2B 리포트 | 제안 | 표본 하한(DECISION_NEEDED: CROSS_SHOP_MIN_SESSIONS, 권장 30) 뒤, 30일 인터뷰 게이트 |
+

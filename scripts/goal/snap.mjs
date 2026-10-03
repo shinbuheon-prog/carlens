@@ -77,10 +77,23 @@ try {
         const resp = await page.goto(base + r, { waitUntil: 'networkidle', timeout: 60000 });
         status = resp ? resp.status() : 0;
       } catch (e) { status = -1; }
+      // quality checks (docs/strategy §4.1): scroll through so lazy images load, then look for what a person would see as broken
+      const qa = status > 0 ? await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
+        window.scrollTo(0, 0);
+        await new Promise((r) => setTimeout(r, 600));
+        const imgs = [...document.images].filter((i) => i.getAttribute('src'));
+        const broken = imgs.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src'));
+        const pending = imgs.filter((i) => !i.complete).length;
+        const overflowX = document.documentElement.scrollWidth - window.innerWidth;
+        const banned = document.body.innerText.match(/총점|종합 점수|1위|추천 차량|승자|최고의 차/g) ?? [];
+        return { images: imgs.length, broken: broken.slice(0, 5), brokenCount: broken.length, pending, overflowX: overflowX > 1 ? overflowX : 0, banned: [...new Set(banned)] };
+      }).catch(() => null) : null;
       const file = path.join(outDir, `${phase}-${slug(r)}-${w}.png`);
       await page.screenshot({ path: file, fullPage: true });
-      shots.push({ route: r, w, status, file: path.basename(file) });
-      console.log(`  ${phase} ${r} ${w}px → ${status} ${path.relative(ROOT, file)}`);
+      const issues = qa ? [qa.brokenCount && `깨진 이미지 ${qa.brokenCount}`, qa.pending && `로딩 안 끝난 이미지 ${qa.pending}`, qa.overflowX && `가로 넘침 ${qa.overflowX}px`, qa.banned.length && `금지 표현 ${qa.banned.join(',')}`].filter(Boolean) : [];
+      shots.push({ route: r, w, status, file: path.basename(file), qa, issues });
+      console.log(`  ${phase} ${r} ${w}px → ${status} ${path.relative(ROOT, file)}${issues.length ? `  ⚠ ${issues.join(' · ')}` : ''}`);
     }
     await ctx.close();
   }
@@ -105,6 +118,10 @@ writeFileSync(path.join(outDir, 'README.md'), [
   '| 화면 | before | after |',
   '|---|---|---|',
   ...rows,
+  '',
+  `## 품질 점검 (${phase})`,
+  '',
+  ...(shots.some((x) => x.issues.length) ? shots.filter((x) => x.issues.length).map((x) => `- ${x.route} ${x.w}px: ${x.issues.join(' · ')}`) : ['- 깨진 이미지·가로 넘침·금지 표현 없음']),
   '',
 ].join('\n'));
 writeFileSync(path.join(outDir, `${phase}.json`), JSON.stringify(shots, null, 2) + '\n');
