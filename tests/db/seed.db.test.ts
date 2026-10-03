@@ -27,7 +27,7 @@ describe('scripts/seed.ts', () => {
     const dir = fixtureDir();
     const first = seed(dir);
     expect(first.code, first.out).toBe(0);
-    expect(first.out).toMatch(/generations 3 · KR trims 3/);
+    expect(first.out).toMatch(/generations \d+ · KR trims 3 /); // the catalog (Phase 2) grows; the fixture trims stay 3
     expect(first.out).toContain('가격 빈 행: g60 FIXTURE G60 Trim B');
     const again = seed(dir);
     expect(again.code, again.out).toBe(0);

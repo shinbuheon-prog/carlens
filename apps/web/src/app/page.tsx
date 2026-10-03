@@ -1,3 +1,6 @@
+// / -> /discover: the browse entrance is the home page (Phase 2).
+import { redirect } from 'next/navigation';
+
 export default function Home() {
-  return <main className="p-4">carlens</main>;
+  redirect('/discover');
 }

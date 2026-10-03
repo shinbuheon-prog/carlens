@@ -120,6 +120,48 @@
         "T10.1~T10.4 실데이터 검수·매핑·승인, T10.7 게시·사이트맵 제출, T10.8 판정",
         "report-human-time.sql 결과를 docs/10 §N에 기록"
       ]
+    },
+    {
+      "id": "S11",
+      "ticket": "p2-11",
+      "branch": "v1/s11-catalog-schema",
+      "status": "done",
+      "title": "카탈로그·Discovery 스키마",
+      "routes": [],
+      "human": []
+    },
+    {
+      "id": "S12",
+      "ticket": "p2-12",
+      "branch": "v1/s12-catalog-data",
+      "status": "done",
+      "title": "카탈로그 데이터 초안",
+      "routes": [
+        "/discover",
+        "/cars/bmw/x5",
+        "/cars/land-rover/defender",
+        "/cars/bmw/5-series",
+        "/garage",
+        "/admin/catalog"
+      ],
+      "human": [
+        "W214·TIER_B 가격 VAT 결정(D-90 제안)",
+        "사진 human_checked",
+        "세대 공개(ADMIN)"
+      ]
+    },
+    {
+      "id": "S13",
+      "ticket": "p2-13",
+      "branch": "v1/s13-discover",
+      "status": "done",
+      "title": "구경 화면",
+      "routes": [
+        "/discover",
+        "/cars/bmw/x5",
+        "/garage"
+      ],
+      "human": []
     }
   ]
 }

@@ -4,7 +4,8 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { ANALYTICS } from '../../../../../config/analytics';
 
 export const SESSION_COOKIE = 'cl_sid';
-export const EVENT_NAMES = ['VIEW', 'WEIGHT_CHANGE', 'CLAIM_CLICK', 'SOURCE_CLICK', 'OUTBOUND_CLICK'] as const;
+// 00 §8 EVENTS (D-89: V1 5 + Phase 2 Discovery 8), one list for the DB enum, config and this collector
+export const EVENT_NAMES = ANALYTICS.EVENTS;
 const DIMENSIONS = ['RIDE', 'HANDLING', 'NVH', 'POWERTRAIN', 'EFFICIENCY', 'INTERIOR_QUALITY', 'INFOTAINMENT', 'SECOND_ROW', 'CARGO', 'VALUE', 'AS_NETWORK', 'RESIDUAL', 'PROMOTION_VOLATILITY', 'KR_OPTION_FIT'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 // BOT_FILTER: user-agent based (00 §8). Headless browsers used by people's tools are not bots by default.

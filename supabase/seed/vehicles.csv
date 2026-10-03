@@ -1,6 +1,72 @@
-brand_slug,slug,model_name,model_name_ko,segment_code
-bmw,5-series,5 Series,5시리즈,PREMIUM_MIDSIZE_SEDAN
-mercedes-benz,e-class,E-Class,E클래스,PREMIUM_MIDSIZE_SEDAN
-audi,a6,A6,A6,PREMIUM_MIDSIZE_SEDAN
-lexus,es,ES,ES,PREMIUM_MIDSIZE_SEDAN
-genesis,g80,G80,G80,PREMIUM_MIDSIZE_SEDAN
+brand_slug,slug,model_name,model_name_ko,segment_code,tier
+bmw,5-series,5 Series,5시리즈,PREMIUM_MIDSIZE_SEDAN,TIER_A
+mercedes-benz,e-class,E-Class,E클래스,PREMIUM_MIDSIZE_SEDAN,TIER_A
+audi,a6,A6,A6,PREMIUM_MIDSIZE_SEDAN,TIER_B
+genesis,g80,G80,G80,PREMIUM_MIDSIZE_SEDAN,TIER_B
+bmw,3-series,3 Series,3시리즈,PREMIUM_COMPACT_SEDAN,TIER_A
+bmw,7-series,7 Series,7시리즈,PREMIUM_FULLSIZE_SEDAN,TIER_B
+bmw,x1,X1,X1,PREMIUM_COMPACT_SUV,TIER_B
+bmw,x2,X2,X2,PREMIUM_COMPACT_SUV,TIER_B
+bmw,x3,X3,X3,PREMIUM_MIDSIZE_SUV,TIER_B
+bmw,x4,X4,X4,PREMIUM_MIDSIZE_SUV,TIER_B
+bmw,x5,X5,X5,PREMIUM_FULLSIZE_SUV,TIER_A
+bmw,x6,X6,X6,PREMIUM_FULLSIZE_SUV,TIER_B
+bmw,x7,X7,X7,PREMIUM_FULLSIZE_SUV,TIER_B
+bmw,i4,i4,i4,GRAN_COUPE,TIER_B
+bmw,i5,i5,i5,PREMIUM_MIDSIZE_SEDAN,TIER_B
+bmw,i7,i7,i7,PREMIUM_FULLSIZE_SEDAN,TIER_B
+bmw,ix,iX,iX,PREMIUM_FULLSIZE_SUV,TIER_B
+bmw,ix1,iX1,iX1,PREMIUM_COMPACT_SUV,TIER_B
+bmw,ix2,iX2,iX2,PREMIUM_COMPACT_SUV,TIER_B
+bmw,ix3,iX3,iX3,PREMIUM_MIDSIZE_SUV,TIER_B
+mercedes-benz,s-class,S-Class,S클래스,PREMIUM_FULLSIZE_SEDAN,TIER_A
+mercedes-benz,gla,GLA,GLA,PREMIUM_COMPACT_SUV,TIER_B
+mercedes-benz,glb,GLB,GLB,PREMIUM_COMPACT_SUV,TIER_B
+mercedes-benz,glc,GLC,GLC,PREMIUM_MIDSIZE_SUV,TIER_B
+mercedes-benz,glc-coupe,GLC Coupé,GLC 쿠페,PREMIUM_MIDSIZE_SUV,TIER_B
+mercedes-benz,gle,GLE,GLE,PREMIUM_FULLSIZE_SUV,TIER_A
+mercedes-benz,gle-coupe,GLE Coupé,GLE 쿠페,PREMIUM_FULLSIZE_SUV,TIER_B
+mercedes-benz,gls,GLS,GLS,PREMIUM_FULLSIZE_SUV,TIER_B
+mercedes-benz,g-class,G-Class,G클래스,OFFROAD_SUV,TIER_B
+mercedes-benz,g-class-electric,G-Class Electric,전기 G클래스,OFFROAD_SUV,TIER_B
+mercedes-benz,eqa,EQA,EQA,PREMIUM_COMPACT_SUV,TIER_B
+mercedes-benz,eqb,EQB,EQB,PREMIUM_COMPACT_SUV,TIER_B
+mercedes-benz,eqe,EQE,EQE,PREMIUM_MIDSIZE_SEDAN,TIER_B
+mercedes-benz,eqe-suv,EQE SUV,EQE SUV,PREMIUM_MIDSIZE_SUV,TIER_B
+mercedes-benz,eqs-suv,EQS SUV,EQS SUV,PREMIUM_FULLSIZE_SUV,TIER_B
+mercedes-benz,maybach-s-class,Mercedes-Maybach S-Class,마이바흐 S클래스,PREMIUM_FULLSIZE_SEDAN,TIER_B
+mercedes-benz,maybach-gls,Mercedes-Maybach GLS,마이바흐 GLS,PREMIUM_FULLSIZE_SUV,TIER_B
+mercedes-benz,maybach-eqs-suv,Mercedes-Maybach EQS SUV,마이바흐 EQS SUV,PREMIUM_FULLSIZE_SUV,TIER_B
+mercedes-benz,maybach-sl,Mercedes-Maybach SL,마이바흐 SL,LUXURY_ROADSTER,TIER_B
+audi,a5,A5,A5,PREMIUM_COMPACT_SEDAN,TIER_B
+audi,q5,Q5,Q5,PREMIUM_MIDSIZE_SUV,TIER_B
+audi,q7,Q7,Q7,PREMIUM_FULLSIZE_SUV,TIER_B
+audi,q8,Q8,Q8,PREMIUM_FULLSIZE_SUV,TIER_B
+audi,q4-e-tron,Q4 e-tron,Q4 e-tron,PREMIUM_COMPACT_SUV,TIER_B
+audi,q6-e-tron,Q6 e-tron,Q6 e-tron,PREMIUM_MIDSIZE_SUV,TIER_B
+audi,e-tron-gt,e-tron GT,e-tron GT,GRAN_COUPE,TIER_B
+porsche,cayenne,Cayenne,카이엔,PREMIUM_FULLSIZE_SUV,TIER_A
+porsche,cayenne-electric,Cayenne Electric,카이엔 일렉트릭,PREMIUM_FULLSIZE_SUV,TIER_B
+porsche,911,911,911,SPORTS_CAR,TIER_B
+porsche,taycan,Taycan,타이칸,GRAN_COUPE,TIER_B
+porsche,panamera,Panamera,파나메라,GRAN_COUPE,TIER_B
+porsche,macan-electric,Macan Electric,마칸 일렉트릭,PREMIUM_MIDSIZE_SUV,TIER_B
+tesla,model-y,Model Y,모델 Y,PREMIUM_MIDSIZE_SUV,TIER_A
+tesla,model-3,Model 3,모델 3,PREMIUM_COMPACT_SEDAN,TIER_B
+tesla,cybertruck,Cybertruck,사이버트럭,PICKUP,TIER_B
+lexus,es,ES,ES,PREMIUM_MIDSIZE_SEDAN,TIER_A
+lexus,nx,NX,NX,PREMIUM_MIDSIZE_SUV,TIER_B
+lexus,rx,RX,RX,PREMIUM_FULLSIZE_SUV,TIER_B
+volvo,xc40,XC40,XC40,PREMIUM_COMPACT_SUV,TIER_B
+volvo,xc60,XC60,XC60,PREMIUM_MIDSIZE_SUV,TIER_A
+volvo,xc90,XC90,XC90,PREMIUM_FULLSIZE_SUV,TIER_B
+volvo,ex30,EX30,EX30,PREMIUM_COMPACT_SUV,TIER_B
+volvo,ex90,EX90,EX90,PREMIUM_FULLSIZE_SUV,TIER_B
+volvo,es90,ES90,ES90,PREMIUM_MIDSIZE_SEDAN,TIER_B
+volvo,s90,S90,S90,PREMIUM_MIDSIZE_SEDAN,TIER_B
+jeep,wrangler,Wrangler,랭글러,OFFROAD_SUV,TIER_B
+land-rover,defender,Defender,디펜더,OFFROAD_SUV,TIER_A
+land-rover,range-rover,Range Rover,레인지로버,PREMIUM_FULLSIZE_SUV,TIER_B
+land-rover,range-rover-sport,Range Rover Sport,레인지로버 스포츠,PREMIUM_FULLSIZE_SUV,TIER_A
+land-rover,discovery,Discovery,디스커버리,PREMIUM_FULLSIZE_SUV,TIER_B
+land-rover,range-rover-evoque,Range Rover Evoque,레인지로버 이보크,PREMIUM_COMPACT_SUV,TIER_B

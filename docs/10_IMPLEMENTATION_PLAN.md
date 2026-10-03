@@ -428,6 +428,12 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | D-36 | V1_SEED_SCOPE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). G60 세단 내연·PHEV 13개 트림(520i~550e) + W214 세단 트림. i5·M5·투어링은 V1 시드 제외(30일 확장 후보) |
 | D-37 | TRIM_ATTRIBUTE_RULE | S3 | **결정됨** (2026-10-02, 00_DECISIONS). trim_name 공식 표기 그대로, powertrain_json은 fuel만, drivetrain은 xDrive 또는 4MATIC이면 AWD 그 외 RWD(공식 사양 확인 전 임시, verified_at 전 확인), 패키지는 trim_name에만, 가격 행 source_id·verified_at은 trim과 동일 |
 
+### Phase 2 DECISION_NEEDED (2026-10-04)
+
+| key | 권장안 | 메모 |
+|---|---|---|
+| VAT_STATEMENT_FOR_BROWSE_PRICES (D-90 제안) | **권장**: 한국 공식 사이트·가격표의 "권장소비자가격/소비자 판매가격/차량 가격"은 소비자 대상 표시 가격이므로 구경 화면(TIER_B)에는 "공식 표시 가격(VAT 표기 없음)" 라벨로 공개하고, 리뷰 합의·비교 계산에는 쓰지 않는다. 근거: 국내 가격표시 관행상 소비자 판매가격은 부가세 포함 표시가 원칙(법률 확인 필요). 대안: D-35 유지(벤츠·아우디·포르쉐·테슬라·렉서스·볼보·지프 가격 비공개) | S12 데이터의 price_observed* 열을 price로 옮기는 스크립트만 돌리면 된다. 사람 결정 전에는 바꾸지 않는다 |
+
 ## L. DOC_CONFLICT
 
 | ID | 파일·절 | 충돌 | 권고 해결 |
@@ -502,8 +508,11 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | 세션 | 목표 | 산출물 | 완료 조건 |
 |---|---|---|---|
 | S11 카탈로그 스키마 | 차종 티어·사진·다음 차·Garage 저장 구조 | 마이그레이션 0018(vehicles.tier, vehicle_images, discovery_edges, garage_items, 이벤트 이름 확장 SAVE·UNSAVE·NEXT_CAR_CLICK·DISCOVER_VIEW·CARD_IMPRESSION·GARAGE_VIEW), v_discover_cards·v_vehicle_images·v_discovery_next 공개 뷰, pgTAP(anon은 human_checked 사진만, garage는 서버만), Zod | pgTAP·unit 녹색, 기존 V1 테스트 무변경 통과 |
+| ↳ S11 결과 | done (2026-10-03, 브랜치 v1/s11-catalog-schema) | 0018: vehicles.tier, generations.listed_at·listed_by(D-88), vehicle_images(사람만 human_checked, 트리거), discovery_edges, garage_items(서비스 롤 전용), event_name +8, browse_current_prices(내부), v_discover_cards·v_vehicle_images·v_discovery_next. pgTAP 130(16), 080 허용 목록 갱신. Zod catalog.ts(+test), enums, 00 D-88·D-89, vehicles.csv tier(5시리즈·E클래스·ES = TIER_A), 타입 재생성 | pgTAP PASS · unit 135 · DB 37 · build · check:bundle 0. UI 변경 없음(스크린샷 생략) |
 | S12 카탈로그 데이터 | 55개 라인 → 모델·세대 확정, 국내 트림·가격, 사진 | seed CSV(vehicles·generations·trims_kr 확장, vehicle_images, discovery_edges). 가격은 브랜드별 공식 가격표를 S10처럼 대조(사람이 받은 PDF·공식 링크 sha256), 사진은 Commons 라이선스 확인 + human_checked는 사람이 | 시드 로컬 2회 실행 무중복, 모든 가격 행 출처·verified_at, 렌더링 사진 100% human_checked |
+| ↳ S12 결과 | done (2026-10-04, 브랜치 v1/s12-catalog-data, S13 위) | scripts/catalog/build_catalog_csv.py(재실행해도 같은 결과) → brands 10·segments 11(편집 분류)·vehicles 71·generations 70·KR 트림 262(+240). 가격 118행 = G60 13 + BMW 74(9월 가격표, VAT 포함, sha256 대조, verified) + 랜드로버 31(260408 가격표, VAT 포함, 미확인). 나머지 브랜드 공식 표시 가격은 price_observed*만(D-35). 사진 30장(Commons, 미확인), 다음 차 194개(같은 차급·가까운 가격 최대 3, 초안). 근거 docs/research/catalog_kr_2026-10.md. 화면 docs/screens/S12(로컬에서 가격 있는 세대만 공개·사진 확인 처리 후 촬영) | unit 139 · DB 42 · E2E s07·s13 통과 · 시드 2회 무중복 |
 | S13 구경 화면 | /discover, 차량 허브 상단(사진·가격 사다리·제원·리뷰 링크), 다음 차, ♡ 저장, /garage | 페이지·Route Handler(garage), 디자인 토큰, 반응형(390px), 접근성(대비·키보드·reduced-motion) | E2E: discover→허브→저장→garage 재방문 유지→compare 이동, 이벤트 행 기록, 사진 출처 표기, before/after 스크린샷 |
+| ↳ S13 결과 | done (2026-10-04, 브랜치 v1/s13-discover, S11 위) | 0019 v_browse_hub. /discover(브랜드·차체·가격대 칩+결과 수, 중립 정렬), 차량 허브 상단(사진 갤러리·출처 표기, 가격 사다리 SVG+표, 다음 차, ♡), /garage(익명 저장, 두 대 나란히 — 승자 없음), / → /discover, /admin/catalog(ADMIN 공개, 편집자 사진 확인), /api/v1/garage, Discovery 이벤트 수집, seed: vehicle_images.csv·discovery_edges.csv 로더. 벤치마크 docs/research/benchmark_discovery_2026-10.md | unit 138 · DB 42 · E2E 21(s13 2개 포함) · pgTAP PASS · build · bundle 0. 고친 것: proxy matcher에 /discover·/garage 누락(세션 분리), human-time 테스트 실행 간 간섭 |
 | S14 TIER_A 확장 | TIER_A_LIST 차종의 소스 후보 | sources.csv(차종당 기사 ≥8·영상 ≥2·국가 ≥2, URL 열람 확인), 사람 검수 흐름 | 소스 후보 PR, 사람 진행 체크리스트 |
 | S15 KPI·배포 | Discovery 지표와 운영 | 지표 SQL(SAVE rate, NEXT_CAR rate, 세션당 차종 수, Garage 재방문), sitemap에 TIER_B 허브 포함(게시 상태 규칙 정의 후), 배포 | 운영 배포·점검, 지표 SQL 결과 |
 
@@ -512,3 +521,24 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - 가격표 수집량: 브랜드 9곳의 공식 가격표를 사람이 받아야 한다(벤츠처럼 터미널 다운로드를 막는 사이트).
 - TIER_B 허브가 "리뷰 사이트"처럼 보이는 오해 → 화면에 "리뷰 분석 준비 중"과 링크만, 요약·평가 금지.
 - 범위 팽창: 계정·공유 Garage·개인화 추천·AI 카피는 Phase 2에도 넣지 않는다(리서치 보고서 P2).
+
+## P. AI 네이티브 운영 체계 (2026-10-04, 오너 요청)
+
+근거: goal/intent.md(오너 의도), docs/strategy/ai_native_operating_system.md(비교 분석·권장안).
+
+| 구성 | 상태 | 내용 |
+|---|---|---|
+| `/coach` (.claude/commands/coach.md) | 완료 | 의도·목표·교훈·growth-report·열린 PR을 읽고 사람 결정 3 / Claude 실행 3을 고른다. 승인·게시·공개·원격 쓰기·머지·키 입력은 하지 않는다 |
+| `scripts/ops/growth-report.ts` | 완료 | 읽기 전용. TIER_A 게이트 공백, 구경 준비도, 수요(열람·저장·다음 차·나란히 본 조합), 다음 할 일 점수. SYNTHETIC 제외 |
+| `goal/intent.md` | 완료 | 오너가 직접 말한 의도만 날짜와 함께 |
+| snap 품질 점검 | 완료 | 스크린샷 때 깨진 이미지·로딩 미완료·가로 넘침·금지 표현을 README에 기록 |
+| TIER_A 소스 조사 | 진행 | 10개 차종, 서브에이전트 5개 병렬 → docs/research/sources_tier_a_2026-10.md → scripts/catalog/sources_from_research.py로 sources.csv |
+| 아침 루틴(예약, 읽기 전용) | 제안 | 2주 뒤, 오너 승인 후 |
+| Ops 코파일럿(/admin 검수 보조) | 제안 | 30일, 첫 기능 = 검수 순서 추천 + 근거 문단 하이라이트 |
+| 교차 구매 그래프 B2B 리포트 | 제안 | 표본 하한(DECISION_NEEDED: CROSS_SHOP_MIN_SESSIONS, 권장 30) 뒤, 30일 인터뷰 게이트 |
+
+
+### 2026-10-04 아침 상태 (운영 레이어 세션 마감)
+- done: TIER_A 10개 차종 소스 리서치 → sources.csv. 활성 129행, 예비 행 주석, rights UNKNOWN. 로컬 시드 검증: editor sources 155. 통합 PR #40에 S11·S13·S12·운영 레이어를 묶음(#37–#39 대체).
+- next: 오너가 #40을 머지 → 원격 0018·0019 dry-run 후 push → 원격 시드 → /admin/catalog에서 세대 공개·사진 확인 → 차종 1개로 소스 권리 확인과 추출 품질 점검.
+- blocked: D-90(VAT 표기 없는 가격), 교차 구매 집계 표본 하한, 렉서스 ES 8세대 국내 시승기(10-13 출시 이후).

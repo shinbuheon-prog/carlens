@@ -11,7 +11,7 @@ beforeAll(async () => {
   localEnv();
   ensureSeeded();
   const svc = service();
-  const { uid } = await signedIn('ht-editor', 'EDITOR');
+  const { uid } = await signedIn(`ht-editor-${tag}`, 'EDITOR') // one person per run: earlier runs' rows (same 3-days-ago window) must not fall into this person's sessions;
   const b = await svc.from('brands').insert({ name: `SYNTHETIC HT ${tag}`, slug: `syn-ht-${tag}` }).select('id').single();
   const v = await svc.from('vehicles').insert({ brand_id: b.data!.id, model_name: 'SYNTHETIC', slug: `syn-ht-m-${tag}` }).select('id').single();
   code = `HT${tag.slice(-5).toUpperCase()}`;

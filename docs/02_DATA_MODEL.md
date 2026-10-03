@@ -55,7 +55,8 @@ create type page_type as enum ('VEHICLE_HUB','GLOBAL_REVIEWS','COMPARE');
 create type app_role as enum ('ADMIN','EDITOR','SERVICE_AGENT');
 create type actor_type as enum ('HUMAN','SERVICE_AGENT','SYSTEM');
 create type approval_decision as enum ('APPROVE','REJECT');
-create type event_name as enum ('VIEW','WEIGHT_CHANGE','CLAIM_CLICK','SOURCE_CLICK','OUTBOUND_CLICK');
+create type event_name as enum ('VIEW','WEIGHT_CHANGE','CLAIM_CLICK','SOURCE_CLICK','OUTBOUND_CLICK',
+  'DISCOVER_VIEW','CARD_IMPRESSION','VEHICLE_OPEN','SAVE','UNSAVE','NEXT_CAR_CLICK','GARAGE_VIEW','GARAGE_COMPARE_START');  -- Phase 2 값은 0018
 create type publication_channel as enum ('WEB');   -- V1. NAVER/YOUTUBE는 P1에 추가
 ```
 

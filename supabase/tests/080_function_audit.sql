@@ -43,8 +43,9 @@ join pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and not t.tgisinternal;
 
 select set_eq($$select tbl from trig where fn = 'set_updated_at'$$,
-  array['assets', 'claims', 'contents', 'generations', 'reviewers', 'sources', 'trims', 'users', 'vehicles'],
-  'set_updated_at is attached to exactly these 9 tables');
+  array['assets', 'claims', 'contents', 'discovery_edges', 'generations', 'reviewers', 'sources', 'trims', 'users',
+        'vehicle_images', 'vehicles'],
+  'set_updated_at is attached to exactly these 11 tables (0018 adds vehicle_images, discovery_edges)');
 select is((select count(*)::int from trig t where fn = 'set_updated_at'
            and not exists (select 1 from information_schema.columns c
                            where c.table_schema = 'public' and c.table_name = t.tbl and c.column_name = 'updated_at')),

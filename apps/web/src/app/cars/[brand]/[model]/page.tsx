@@ -1,8 +1,15 @@
-// /cars/{brand}/{model} — Vehicle Hub (public, ISR). PUBLISHED VEHICLE_HUB content only.
+// /cars/{brand}/{model} — Vehicle Hub (public, ISR).
+//   listed generation (D-88)       -> browse header (photos, KR price ladder, next car, ♡) on top
+//   PUBLISHED VEHICLE_HUB content  -> review-intelligence section (V1 HubBody, data styling, CLAUDE.md rule 13)
+//   neither                        -> 404
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { HubBody, hubName } from '@/components/public/pages';
+import { BrowseFrame } from '@/components/browse/chrome';
+import { HubHeader } from '@/components/browse/hub-header';
+import { HubView } from '@/components/browse/hub-view';
 import { anonClient, hubByModel, publishedContent, PUBLIC_VIEWS } from '@/lib/public/data';
+import { browseHubByModel, imageSrc, imagesFor, nextCars } from '@/lib/public/browse';
 import { pageMetadata } from '@/lib/public/route-meta';
 
 export const revalidate = 3600;
@@ -14,15 +21,32 @@ type P = { params: Promise<{ brand: string; model: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { brand, model } = await params;
   const db = anonClient();
-  const [c, hub] = await Promise.all([publishedContent(db, `/cars/${brand}/${model}`), hubByModel(db, PUBLIC_VIEWS, brand, model)]);
-  if (!c || !hub) return { title: 'carlens', robots: { index: false } };
-  return pageMetadata(hubName(hub), `${hubName(hub)} 한국 트림·공식 가격과 해외·국내 시승 리뷰의 항목별 합의를 출처와 함께 정리했습니다.`, c.canonical_path, false);
+  const [c, hub, browse] = await Promise.all([publishedContent(db, `/cars/${brand}/${model}`), hubByModel(db, PUBLIC_VIEWS, brand, model), browseHubByModel(db, brand, model)]);
+  if (c && hub) return pageMetadata(hubName(hub), `${hubName(hub)} 한국 트림·공식 가격과 해외·국내 시승 리뷰의 항목별 합의를 출처와 함께 정리했습니다.`, c.canonical_path, false);
+  if (browse) {
+    const name = `${browse.brand_name_ko ?? browse.brand_name} ${browse.model_name_ko ?? browse.model_name} (${browse.generation_code})`;
+    return pageMetadata(name, `${name} 국내 트림별 공식 가격과 사진, 함께 볼 만한 차.`, `/cars/${brand}/${model}`, false);
+  }
+  return { title: 'carlens', robots: { index: false } };
 }
 
 export default async function HubPage({ params }: P) {
   const { brand, model } = await params;
   const db = anonClient();
-  const [content, hub] = await Promise.all([publishedContent(db, `/cars/${brand}/${model}`), hubByModel(db, PUBLIC_VIEWS, brand, model)]);
-  if (!content || content.page_type !== 'VEHICLE_HUB' || !hub) notFound();
-  return <main className="mx-auto max-w-5xl p-4 sm:p-6"><HubBody db={db} v={PUBLIC_VIEWS} content={content} hub={hub} /></main>;
+  const [content, hub, browse] = await Promise.all([publishedContent(db, `/cars/${brand}/${model}`), hubByModel(db, PUBLIC_VIEWS, brand, model), browseHubByModel(db, brand, model)]);
+  const review = content && content.page_type === 'VEHICLE_HUB' && hub ? <HubBody db={db} v={PUBLIC_VIEWS} content={content} hub={hub} embedded={!!browse} /> : null;
+  if (!browse) {
+    if (!review) notFound();
+    return <main className="mx-auto max-w-5xl p-4 sm:p-6">{review}</main>;
+  }
+  const [images, next] = await Promise.all([imagesFor(db, browse.generation_slug), nextCars(db, browse.generation_slug)]);
+  return (
+    <BrowseFrame current="hub">
+      <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-6">
+        <HubView slug={browse.generation_slug} />
+        <HubHeader hub={browse} images={images} srcs={images.map((i) => imageSrc(i))} next={next} />
+        {review ? <div className="rounded-2xl border border-[var(--cl-line)] bg-white p-4 sm:p-6">{review}</div> : null}
+      </main>
+    </BrowseFrame>
+  );
 }

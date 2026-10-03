@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { imageSrc, priceRange, wonShort } from './browse';
+import { visitorKey } from '../garage/service';
+
+describe('KR price formatting (다나와식, 만원 단위)', () => {
+  it('formats 만 and 억 without decimals', () => {
+    expect(wonShort(72_000_000)).toBe('7,200만');
+    expect(wonShort(116_700_000)).toBe('1억 1,670만');
+    expect(wonShort(100_000_000)).toBe('1억');
+  });
+  it('range shows one value when there is one trim, null when no price', () => {
+    expect(priceRange(72_000_000, 116_700_000)).toBe('7,200만~1억 1,670만 원');
+    expect(priceRange(72_000_000, 72_000_000)).toBe('7,200만 원');
+    expect(priceRange(null, null)).toBeNull();
+  });
+});
+
+describe('garage visitor key (00 D-85)', () => {
+  it('is an HMAC of the session, never the session itself', () => {
+    process.env.PREVIEW_TOKEN_SECRET = 'SYNTHETIC-test-secret-0123456789abcdef';
+    const sid = '6f1c2a4e-1b7d-4c1a-9a7e-2f3b4c5d6e7f';
+    const k = visitorKey(sid);
+    expect(k).toMatch(/^[0-9a-f]{64}$/);
+    expect(k).not.toContain(sid.replace(/-/g, ''));
+    expect(visitorKey(sid)).toBe(k);
+    expect(visitorKey('7f1c2a4e-1b7d-4c1a-9a7e-2f3b4c5d6e7f')).not.toBe(k);
+  });
+});
+
+describe('imageSrc', () => {
+  it('asks Commons Special:FilePath for the requested width; other URLs unchanged', () => {
+    const u = 'https://commons.wikimedia.org/wiki/Special:FilePath/X.jpg?width=1600';
+    expect(imageSrc({ image_url: u }, 800)).toBe('https://commons.wikimedia.org/wiki/Special:FilePath/X.jpg?width=800');
+    expect(imageSrc({ image_url: u })).toBe(u);
+    expect(imageSrc({ image_url: 'https://media.example-oem.invalid/a.jpg' }, 800)).toBe('https://media.example-oem.invalid/a.jpg');
+    expect(imageSrc({ image_url: null })).toBeNull();
+  });
+});

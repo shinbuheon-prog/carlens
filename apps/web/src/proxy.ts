@@ -35,7 +35,7 @@ function publicPages(request: NextRequest): NextResponse | null {
     res.headers.set('x-robots-tag', 'noindex, nofollow');
     return res;
   }
-  if (pathname.startsWith('/compare/') || pathname.startsWith('/cars/')) {
+  if (pathname.startsWith('/compare/') || pathname.startsWith('/cars/') || pathname === '/discover' || pathname === '/garage') {
     // SESSION_ID (00 §8): the anonymous session cookie is issued with the page, so the page's first events
     // (VIEW and anything right after it) share one session instead of racing to create two
     const res = NextResponse.next();
@@ -87,5 +87,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/v1/admin/:path*', '/compare/:path*', '/cars/:path*', '/preview/:path*'],
+  matcher: ['/admin/:path*', '/api/v1/admin/:path*', '/compare/:path*', '/cars/:path*', '/preview/:path*', '/discover', '/garage'],
 };
