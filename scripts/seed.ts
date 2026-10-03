@@ -125,16 +125,25 @@ async function upsertTrims(rows: Record<string, string>[], file: string) {
 await upsertTrims(trimsKr, 'trims_kr.csv');
 await upsertTrims(csv('trims_review_markets.csv'), 'trims_review_markets.csv');
 let prices = 0;
+let pricesUpdated = 0;
 for (const t of trimsKr) {
   if (!t.price) { warnings.push(`가격 빈 행: ${t.generation_slug} ${t.trim_name} (trim만 넣음, D-33)`); continue; }
   if (!t.valid_from) fail(`trims_kr.csv ${t.trim_name}: price needs valid_from`);
   const trim = (await must(db.from('trims').select('id').eq('generation_id', genId.get(t.generation_slug!)!).eq('market_code', t.market_code!).eq('name', t.trim_name!).single(), 'trim')) as { id: string };
-  const exists = (await must(db.from('trim_price_history').select('id').eq('trim_id', trim.id).eq('valid_from', t.valid_from).maybeSingle(), 'price')) as { id: string } | null;
-  if (exists) continue;
-  await must(db.from('trim_price_history').insert({ trim_id: trim.id, price: Number(t.price), currency: t.currency || 'KRW', valid_from: t.valid_from, source_id: t.official_source_url ? officialId.get(t.official_source_url) ?? null : null, verified_at: t.verified_at || null }), 'price insert');
+  const sourceId = t.official_source_url ? officialId.get(t.official_source_url) ?? null : null;
+  const exists = (await must(db.from('trim_price_history').select('id,price,source_id,verified_at').eq('trim_id', trim.id).eq('valid_from', t.valid_from).maybeSingle(), 'price')) as { id: string; price: number; source_id: string | null; verified_at: string | null } | null;
+  if (exists) {
+    // same row seeded earlier (e.g. from the unverified draft): a different price is a new valid_from, never an overwrite;
+    // the source and verified_at a person added later are filled in where still empty
+    if (Number(exists.price) !== Number(t.price)) fail(`trims_kr.csv ${t.trim_name} ${t.valid_from}: price ${t.price} differs from stored ${exists.price} — add a row with a new valid_from instead`);
+    const patch = { ...(!exists.source_id && sourceId ? { source_id: sourceId } : {}), ...(!exists.verified_at && t.verified_at ? { verified_at: t.verified_at } : {}) };
+    if (Object.keys(patch).length) { await must(db.from('trim_price_history').update(patch).eq('id', exists.id), 'price update'); pricesUpdated++; }
+    continue;
+  }
+  await must(db.from('trim_price_history').insert({ trim_id: trim.id, price: Number(t.price), currency: t.currency || 'KRW', valid_from: t.valid_from, source_id: sourceId, verified_at: t.verified_at || null }), 'price insert');
   prices++;
 }
 
-console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} · official sources ${officialId.size} · editor sources ${editorSources}`);
+console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources}`);
 for (const w of warnings) console.warn(`  ! ${w}`);
 if (!trimsKr.length) console.warn('  ! trims_kr.csv has no rows yet (T3.1: a person fills it from the official price lists)');

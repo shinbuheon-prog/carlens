@@ -1,5 +1,27 @@
 generation_slug,market_code,trim_name,powertrain_json,drivetrain,price,currency,valid_from,official_source_url,verified_at
-# TEMPLATE — 사람이 BMW Korea / Mercedes-Benz Korea 공식 가격표를 보고 채운다. 가격·사양을 추정해서 넣지 않는다.
-# 예시 행 형식(값은 비워 둠):
-# g60,KR,520i,"{""engine"":""2.0 I4 turbo"",""fuel"":""gasoline""}",RWD,,KRW,2026-10-01,https://www.bmw.co.kr/...,2026-10-01T00:00:00+09:00
-# w214,KR,E 200 Exclusive,"{""engine"":""2.0 I4 turbo MHEV"",""fuel"":""gasoline""}",RWD,,KRW,2026-10-01,https://www.mercedes-benz.co.kr/...,2026-10-01T00:00:00+09:00
+# 2026-10-03 대조(Claude Code, 사용자 지시로 사용자가 제공한 공식 가격표 PDF를 읽어 한 줄씩 비교): BMW september_2026_pricelist.pdf("2026년 9월 기준", VAT 포함 명시) · 벤츠 Mercedes-Benz-Korea-Price-List_20260910.pdf("일반 소비자 판매 가격표", 2026.09.10, VAT 표기 없음).
+# G60 13행: 트림명·가격·연료 구분(가솔린/디젤/플러그인 하이브리드) 일치. valid_from은 D-35대로 기준월 1일. 구동방식은 가격표에 없어 트림명 규칙(xDrive=AWD, 그 외 RWD).
+# W214 9행(26년식): 2026.10.02판과 트림명·가격 일치하지만 D-35(VAT 명시 없는 가격표는 VAT 확인 전 가격 빈칸)에 따라 price·valid_from을 비움 → seed는 트림만 넣는다(D-33). 연료·구동방식은 트림명 규칙(d=diesel, e=phev, 4MATIC=AWD).
+# official_source_url: G60은 bmw.co.kr 상단 "가격표" 링크의 PDF(받은 파일과 sha256 동일 확인, 2026-10-03). W214는 벤츠코리아 가격표 페이지(mercedes-benz.co.kr → 가격표)의 현재 PDF(2026.10.02, 받은 파일과 sha256 동일). 09.10판과 비교해 E-Class(26년식) 9행은 트림명·가격 변화 없음(추가된 것은 CLA·CLE·AMG GT·SL 행뿐). 제외한 것: BMW i5(별도 모델로 표기), Mercedes-AMG E 53 HYBRID 4MATIC+(26년식 148,400,000) — 범위 결정 필요.
+g60,KR,520i,"{""fuel"":""gasoline""}",RWD,72000000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,520i M 스포츠,"{""fuel"":""gasoline""}",RWD,76100000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530i xDrive,"{""fuel"":""gasoline""}",AWD,86500000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530i xDrive M 스포츠,"{""fuel"":""gasoline""}",AWD,91200000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,523d,"{""fuel"":""diesel""}",RWD,79100000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,523d M 스포츠,"{""fuel"":""diesel""}",RWD,83300000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,523d xDrive,"{""fuel"":""diesel""}",AWD,82200000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,523d xDrive M 스포츠,"{""fuel"":""diesel""}",AWD,86300000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530e,"{""fuel"":""phev""}",RWD,91500000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530e M 스포츠,"{""fuel"":""phev""}",RWD,94800000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530e xDrive M 스포츠,"{""fuel"":""phev""}",AWD,98000000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,530e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,101200000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+g60,KR,550e xDrive M 스포츠 프로,"{""fuel"":""phev""}",AWD,116700000,KRW,2026-09-01,https://bmwfinancial.co.kr/bmw/bmw-pricelist-pdf/september_2026_pricelist.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 200 AVANTGARDE,"{""fuel"":""gasoline""}",RWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 200 EXCLUSIVE,"{""fuel"":""gasoline""}",RWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 200 AMG Line,"{""fuel"":""gasoline""}",RWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 220 d 4MATIC EXCLUSIVE,"{""fuel"":""diesel""}",AWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 300 4MATIC EXCLUSIVE,"{""fuel"":""gasoline""}",AWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 300 4MATIC AMG Line,"{""fuel"":""gasoline""}",AWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 350 e 4MATIC EXCLUSIVE,"{""fuel"":""phev""}",AWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 450 4MATIC AMG Line,"{""fuel"":""gasoline""}",AWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
+w214,KR,E 450 4MATIC EXCLUSIVE,"{""fuel"":""gasoline""}",AWD,,KRW,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf,2026-10-03T16:00:00+09:00
