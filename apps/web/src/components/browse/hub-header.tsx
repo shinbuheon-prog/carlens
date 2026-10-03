@@ -1,5 +1,5 @@
 // Vehicle hub header for browse surfaces (04 §1 Phase 2, benchmark hub-header spec): gallery 7/12 · facts 5/12,
-// price ladder (static SVG, prices ascending, no "best trim" mark), next car row from curated edges (D-84).
+// price ladder (static dots, prices ascending, no "best trim" mark), next car row from curated edges (D-84).
 import type { BrowseHub, NextCar, VehicleImage } from '@/lib/public/browse';
 import { BODY_KO, EDGE_KO, FUEL_KO, imageSrc, priceRange, wonShort } from '@/lib/public/browse';
 import { CarPhoto } from './car-card';
@@ -13,18 +13,21 @@ export function PriceLadder({ hub }: { hub: BrowseHub }) {
   const t = hub.kr_trims;
   if (!t.length) return <p className="text-sm text-[var(--cl-muted)]">공식 가격표 대조가 끝난 국내 트림이 아직 없습니다.</p>;
   const lo = t[0]!.price, hi = t[t.length - 1]!.price;
-  const x = (p: number) => (hi === lo ? 50 : 4 + ((p - lo) / (hi - lo)) * 92);
+  const x = (p: number) => (hi === lo ? 50 : 2 + ((p - lo) / (hi - lo)) * 96);
   const fuels = [...new Set(t.map((r) => r.fuel ?? 'unknown'))];
   const color: Record<string, string> = { gasoline: '#111214', diesel: '#6b6e76', phev: '#0b5cff', hev: '#0b8f6a', ev: '#0b8f6a', unknown: '#a0a3a8' };
   const sources = [...new Set(t.map((r) => r.official_source_url).filter(Boolean) as string[])];
   return (
     <div className="flex flex-col gap-3" data-price-ladder>
-      <svg viewBox="0 0 100 18" className="h-12 w-full" role="img" aria-label={`국내 트림 ${t.length}개, ${wonShort(lo)}원부터 ${wonShort(hi)}원까지`}>
-        <line x1="4" x2="96" y1="9" y2="9" stroke="#d6d6d1" strokeWidth="0.6" />
-        {t.map((r) => <circle key={r.trim_id} cx={x(r.price)} cy="9" r="1.6" fill={color[r.fuel ?? 'unknown'] ?? '#a0a3a8'}><title>{`${r.name} ${wonShort(r.price)}원`}</title></circle>)}
-        <text x="4" y="17" fontSize="3.2" fill="#6b6e76">{wonShort(lo)}</text>
-        <text x="96" y="17" fontSize="3.2" fill="#6b6e76" textAnchor="end">{wonShort(hi)}</text>
-      </svg>
+      <div className="relative h-16" role="img" aria-label={`국내 트림 ${t.length}개, ${wonShort(lo)}원부터 ${wonShort(hi)}원까지`}>
+        <div className="absolute inset-x-0 top-6 h-px bg-[var(--cl-line)]" />
+        {t.map((r) => (
+          <span key={r.trim_id} title={`${r.name} ${wonShort(r.price)}원`} className="absolute top-[18px] h-3.5 w-3.5 -translate-x-1/2 rounded-full ring-2 ring-white"
+            style={{ left: `${x(r.price)}%`, background: color[r.fuel ?? 'unknown'] ?? '#a0a3a8' }} />
+        ))}
+        <span className="cl-num absolute left-0 top-10 text-xs text-[var(--cl-muted)]">{wonShort(lo)}원</span>
+        <span className="cl-num absolute right-0 top-10 text-xs text-[var(--cl-muted)]">{wonShort(hi)}원</span>
+      </div>
       <div className="flex flex-wrap gap-3 text-xs text-[var(--cl-ink-2)]">{fuels.map((f) => <span key={f} className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full" style={{ background: color[f] ?? '#a0a3a8' }} />{FUEL_KO[f] ?? '연료 미표기'}</span>)}</div>
       <div className="overflow-x-auto rounded-xl border border-[var(--cl-line)] bg-white">
         <table className="w-full text-sm" data-trim-table>
@@ -56,7 +59,7 @@ export function NextCars({ items, from }: { items: NextCar[]; from: string }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {items.slice(0, 4).map((n) => (
           <NextCarLink key={`${n.to_generation_slug}-${n.edge_type}`} from={from} to={n.to_generation_slug} edge={n.edge_type} href={`/cars/${n.brand_slug}/${n.model_slug}`}>
-            <CarPhoto src={imageSrc(n)} alt={`${n.brand_name_ko ?? n.brand_name} ${n.model_name_ko ?? n.model_name}`} ratio="aspect-[4/3]" />
+            <CarPhoto src={imageSrc(n, 640)} alt={`${n.brand_name_ko ?? n.brand_name} ${n.model_name_ko ?? n.model_name}`} ratio="aspect-[4/3]" />
             <div className="p-3">
               <span className="rounded-full border border-[var(--cl-line)] px-2 py-0.5 text-[11px] text-[var(--cl-ink-2)]">{EDGE_KO[n.edge_type] ?? n.edge_type}</span>
               <p className="mt-1.5 text-sm font-semibold leading-snug">{n.brand_name_ko ?? n.brand_name} {n.model_name_ko ?? n.model_name}</p>
@@ -82,7 +85,7 @@ export function HubHeader({ hub, images, srcs, next }: { hub: BrowseHub; images:
         <div className="flex flex-col gap-4 lg:col-span-5">
           <div>
             <p className="text-sm font-medium uppercase tracking-wide text-[var(--cl-muted)]">{hub.brand_name_ko ?? hub.brand_name}</p>
-            <h1 className="text-3xl font-bold tracking-tight">{hub.model_name_ko ?? hub.model_name} <span className="text-xl font-normal text-[var(--cl-muted)]">{hub.generation_code}</span></h1>
+            <h1 className="text-3xl font-bold tracking-tight">{hub.model_name_ko ?? hub.model_name}{hub.generation_code !== '현행' ? <span className="text-xl font-normal text-[var(--cl-muted)]"> {hub.generation_code}</span> : null}</h1>
           </div>
           <p className="cl-num text-[28px] font-bold leading-none">{priceRange(lo, hi) ?? <span className="text-lg font-normal text-[var(--cl-muted)]">가격 확인 전</span>}</p>
           <div className="flex flex-wrap gap-2 text-sm">

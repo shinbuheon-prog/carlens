@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { priceRange, wonShort } from './browse';
+import { imageSrc, priceRange, wonShort } from './browse';
 import { visitorKey } from '../garage/service';
 
 describe('KR price formatting (다나와식, 만원 단위)', () => {
@@ -24,5 +24,15 @@ describe('garage visitor key (00 D-85)', () => {
     expect(k).not.toContain(sid.replace(/-/g, ''));
     expect(visitorKey(sid)).toBe(k);
     expect(visitorKey('7f1c2a4e-1b7d-4c1a-9a7e-2f3b4c5d6e7f')).not.toBe(k);
+  });
+});
+
+describe('imageSrc', () => {
+  it('asks Commons Special:FilePath for the requested width; other URLs unchanged', () => {
+    const u = 'https://commons.wikimedia.org/wiki/Special:FilePath/X.jpg?width=1600';
+    expect(imageSrc({ image_url: u }, 800)).toBe('https://commons.wikimedia.org/wiki/Special:FilePath/X.jpg?width=800');
+    expect(imageSrc({ image_url: u })).toBe(u);
+    expect(imageSrc({ image_url: 'https://media.example-oem.invalid/a.jpg' }, 800)).toBe('https://media.example-oem.invalid/a.jpg');
+    expect(imageSrc({ image_url: null })).toBeNull();
   });
 });

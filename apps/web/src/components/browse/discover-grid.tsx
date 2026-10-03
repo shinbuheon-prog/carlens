@@ -71,7 +71,7 @@ export function DiscoverGrid({ cards }: { cards: DiscoverCard[] }) {
         </div>
       </div>
       {shown.length
-        ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-grid>{shown.map((c) => <CarCard key={c.generation_id} c={c} />)}</div>
+        ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-grid>{shown.map((c, i) => <CarCard key={c.generation_id} c={c} eager={i < 6} />)}</div>
         : <p className="rounded-xl border border-dashed border-[var(--cl-line)] p-8 text-center text-[var(--cl-muted)]">조건에 맞는 차종이 없습니다. 필터를 하나 풀어 보세요.</p>}
     </section>
   );

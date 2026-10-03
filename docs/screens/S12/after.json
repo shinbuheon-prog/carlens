@@ -1,0 +1,74 @@
+[
+  {
+    "route": "/discover",
+    "w": 1280,
+    "status": 200,
+    "file": "after-discover-1280.png"
+  },
+  {
+    "route": "/cars/bmw/x5",
+    "w": 1280,
+    "status": 200,
+    "file": "after-cars_bmw_x5-1280.png"
+  },
+  {
+    "route": "/cars/land-rover/defender",
+    "w": 1280,
+    "status": 200,
+    "file": "after-cars_land_rover_defender-1280.png"
+  },
+  {
+    "route": "/cars/bmw/5-series",
+    "w": 1280,
+    "status": 200,
+    "file": "after-cars_bmw_5_series-1280.png"
+  },
+  {
+    "route": "/garage",
+    "w": 1280,
+    "status": 200,
+    "file": "after-garage-1280.png"
+  },
+  {
+    "route": "/admin/catalog",
+    "w": 1280,
+    "status": 200,
+    "file": "after-admin_catalog-1280.png"
+  },
+  {
+    "route": "/discover",
+    "w": 390,
+    "status": 200,
+    "file": "after-discover-390.png"
+  },
+  {
+    "route": "/cars/bmw/x5",
+    "w": 390,
+    "status": 200,
+    "file": "after-cars_bmw_x5-390.png"
+  },
+  {
+    "route": "/cars/land-rover/defender",
+    "w": 390,
+    "status": 200,
+    "file": "after-cars_land_rover_defender-390.png"
+  },
+  {
+    "route": "/cars/bmw/5-series",
+    "w": 390,
+    "status": 200,
+    "file": "after-cars_bmw_5_series-390.png"
+  },
+  {
+    "route": "/garage",
+    "w": 390,
+    "status": 200,
+    "file": "after-garage-390.png"
+  },
+  {
+    "route": "/admin/catalog",
+    "w": 390,
+    "status": 200,
+    "file": "after-admin_catalog-390.png"
+  }
+]

@@ -38,10 +38,13 @@ export function nextCars(db: SupabaseClient, slug: string): Promise<NextCar[]> {
 }
 
 // Public storage bucket for resized copies (S12); a Commons URL is used as is.
-export function imageSrc(i: { storage_path?: string | null; image_url?: string | null; image_storage_path?: string | null }): string | null {
+export function imageSrc(i: { storage_path?: string | null; image_url?: string | null; image_storage_path?: string | null }, width?: number): string | null {
   const path = i.storage_path ?? i.image_storage_path ?? null;
   if (path) return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${path}`;
-  return i.image_url ?? null;
+  const url = i.image_url ?? null;
+  // Commons Special:FilePath serves a resized copy; cards ask for a smaller one than the hub gallery
+  if (url && width && url.includes('/wiki/Special:FilePath/')) return url.replace(/([?&])width=\d+/, `$1width=${width}`).concat(url.includes('width=') ? '' : `${url.includes('?') ? '&' : '?'}width=${width}`);
+  return url;
 }
 
 // 7,200만~1억 1,670만 원 (다나와식, 만원 단위)
