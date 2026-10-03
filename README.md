@@ -41,7 +41,7 @@ Vercel 프로젝트 설정: Root Directory `apps/web`, Install `pnpm install --f
 
 ### 2. Supabase 원격 프로젝트 설정 (대시보드, 사람)
 
-- Authentication → URL Configuration: Site URL = 운영 도메인, Redirect URLs에 `https://<운영 도메인>/auth/callback` 추가.
+- Authentication → URL Configuration: Site URL = 운영 도메인, Redirect URLs에 `https://<운영 도메인>/**` 추가. 매직링크가 `/auth/callback?next=…`로 돌아오므로 `/auth/callback`만 등록하면 일치하지 않는다(로컬 config.toml도 `/**`).
 - Authentication → Providers → Email: Magic link 사용. **신규 가입(Allow new users to sign up)은 끈다.** 편집자는 Users → Invite로 초대한다.
 - 편집자 권한: 초대한 사용자가 처음 로그인한 뒤 SQL Editor에서 사람이 직접 실행한다.
   ```sql
