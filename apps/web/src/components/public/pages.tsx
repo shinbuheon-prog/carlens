@@ -112,7 +112,8 @@ function TrimTable({ hub, contentId }: { hub: Hub; contentId: string | null }) {
   );
 }
 
-export async function HubBody({ db, v, content, hub, preview = false }: { db: SupabaseClient; v: Views; content: PublishedContent; hub: Hub; preview?: boolean }) {
+// embedded: under the browse hub header (Phase 2), which already shows the title, breadcrumbs and the KR price table
+export async function HubBody({ db, v, content, hub, preview = false, embedded = false }: { db: SupabaseClient; v: Views; content: PublishedContent; hub: Hub; preview?: boolean; embedded?: boolean }) {
   const slug = hub.generation_slug;
   const contentId = cid(content, preview);
   const [rows, claims] = await Promise.all([consensusFor(db, v, [slug]), claimsFor(db, v, [slug])]);
@@ -125,15 +126,17 @@ export async function HubBody({ db, v, content, hub, preview = false }: { db: Su
   const url = siteUrl();
   const base = `/cars/${hub.brand_slug}/${hub.model_slug}`;
   return (
-    <article className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ name: 'carlens', url: `${url}/` }, { name: hubName(hub), url: `${url}${base}` }]} />
-      <header>
-        <h1 className="text-2xl font-bold">{hubName(hub)}</h1>
-        <p className="text-sm text-neutral-600">현재 세대 {hub.generation_code}{hub.kr_launch_date ? ` · 한국 출시 ${hub.kr_launch_date}` : ''}</p>
-      </header>
+    <article className="flex flex-col gap-6" id={embedded ? 'review-intelligence' : undefined}>
+      {!embedded ? <Breadcrumbs items={[{ name: 'carlens', url: `${url}/` }, { name: hubName(hub), url: `${url}${base}` }]} /> : null}
+      {!embedded ? (
+        <header>
+          <h1 className="text-2xl font-bold">{hubName(hub)}</h1>
+          <p className="text-sm text-neutral-600">현재 세대 {hub.generation_code}{hub.kr_launch_date ? ` · 한국 출시 ${hub.kr_launch_date}` : ''}</p>
+        </header>
+      ) : <h2 className="text-xl font-bold">해외·국내 리뷰 분석</h2>}
       <ContentSections content={content} />
       {contentId ? <TrackView contentId={contentId} pageType="VEHICLE_HUB" /> : null}
-      <section aria-labelledby="trim-h" className="flex flex-col gap-2"><h2 id="trim-h" className="text-lg font-semibold">한국 트림 · 공식 가격</h2><TrimTable hub={hub} contentId={contentId} /></section>
+      {!embedded ? <section aria-labelledby="trim-h" className="flex flex-col gap-2"><h2 id="trim-h" className="text-lg font-semibold">한국 트림 · 공식 가격</h2><TrimTable hub={hub} contentId={contentId} /></section> : null}
       <section aria-labelledby="sum-h" className="flex flex-col gap-3">
         <h2 id="sum-h" className="text-lg font-semibold">리뷰 합의 (한국 판매 트림에 해당하는 리뷰)</h2>
         <Legend />

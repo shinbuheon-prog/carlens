@@ -1,0 +1,27 @@
+// Shared frame for the browse surfaces: header (구경하기 · Garage ♡ n) and footer with the data-use notice.
+import type { ReactNode } from 'react';
+import { GarageCount } from './garage';
+
+export function BrowseFrame({ children, current }: { children: ReactNode; current?: 'discover' | 'garage' | 'hub' }) {
+  return (
+    <div className="cl-browse">
+      <header className="sticky top-0 z-20 border-b border-[var(--cl-line)] bg-[var(--cl-bg)]/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+          <a href="/discover" className="text-lg font-bold tracking-tight">carlens</a>
+          <nav aria-label="주 메뉴" className="flex items-center gap-5 text-sm">
+            <a href="/discover" aria-current={current === 'discover' ? 'page' : undefined} className={current === 'discover' ? 'font-semibold' : 'text-[var(--cl-ink-2)]'}>구경하기</a>
+            <a href="/garage" aria-current={current === 'garage' ? 'page' : undefined} className={`inline-flex items-center gap-1.5 ${current === 'garage' ? 'font-semibold' : 'text-[var(--cl-ink-2)]'}`}>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.9 0 6 3.9 4.5 7.3C19.5 16.4 12 21 12 21z" /></svg>
+              Garage <GarageCount />
+            </a>
+          </nav>
+        </div>
+      </header>
+      {children}
+      <footer className="mx-auto max-w-6xl px-4 py-10 text-xs leading-relaxed text-[var(--cl-muted)]">
+        <p>가격은 제조사 공식 가격표를 사람이 대조해 옮긴 값이며, 실제 구매가는 옵션·프로모션에 따라 다릅니다. 사진은 출처·라이선스를 표기한 공개 라이선스 또는 제조사 보도자료만 씁니다.</p>
+        <p className="mt-1">carlens는 차량 사이의 우열을 매기지 않습니다. <a className="underline" href="/privacy">개인정보·쿠키 안내</a></p>
+      </footer>
+    </div>
+  );
+}

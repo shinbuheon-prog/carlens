@@ -1,0 +1,96 @@
+// Session 13 E2E (Phase 2 browse, SYNTHETIC data): ADMIN lists two generations in /admin/catalog, an editor checks a
+// photo -> /discover shows both cards (filters, counts) -> hub with photo credit, price ladder and next car -> ♡ save ->
+// /garage keeps it after reload -> pick two, side by side (no winner) -> events recorded. No score anywhere.
+import { expect, test } from '@playwright/test';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { localEnv, service } from '../db/local';
+import { ensureUser, loginViaMagicLink } from './auth';
+
+test.describe.configure({ mode: 'serial' });
+let svc: SupabaseClient;
+const tag = Date.now().toString(36);
+const A = { brand: `syn-ea-${tag}`, model: `syn-sedan-${tag}`, slug: `syn-e2e-a-${tag}` };
+const B = { brand: `syn-eb-${tag}`, model: `syn-suv-${tag}`, slug: `syn-e2e-b-${tag}` };
+
+test.beforeAll(async () => {
+  localEnv();
+  svc = service();
+  const { data: seg } = await svc.from('segments').select('id').limit(1).single();
+  for (const [x, body, price] of [[A, 'SEDAN', 61_000_000], [B, 'SUV', 98_000_000]] as const) {
+    const b = await svc.from('brands').insert({ name: `SYNTHETIC ${x.brand}`, name_ko: `SYNTHETIC 브랜드 ${x === A ? 'A' : 'B'}`, slug: x.brand }).select('id').single();
+    const s = await svc.from('segments').insert({ code: `SYN_${x.slug.toUpperCase().replace(/-/g, '_')}`, name_ko: 'SYNTHETIC 차급', body_type: body }).select('id').single();
+    const v = await svc.from('vehicles').insert({ brand_id: b.data!.id, segment_id: s.data?.id ?? seg?.id, model_name: `SYNTHETIC ${body}`, model_name_ko: `SYNTHETIC ${body === 'SUV' ? 'SUV' : '세단'}`, slug: x.model }).select('id').single();
+    const g = await svc.from('generations').insert({ vehicle_id: v.data!.id, code: x === A ? 'SXA1' : 'SXB1', slug: x.slug, start_year: 2024 }).select('id').single();
+    for (const [n, p, d] of [['SYNTHETIC Base', price, 'RWD'], ['SYNTHETIC Top', price + 14_000_000, 'AWD']] as const) {
+      const t = await svc.from('trims').insert({ generation_id: g.data!.id, market_code: 'KR', name: n, active: true, drivetrain: d, powertrain: { fuel: 'gasoline' }, verified_at: new Date().toISOString() }).select('id').single();
+      await svc.from('trim_price_history').insert({ trim_id: t.data!.id, price: p, currency: 'KRW', valid_from: '2026-09-01' });
+    }
+    await svc.from('vehicle_images').insert({ generation_id: g.data!.id, image_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC-not-a-real-file.jpg', source_page_url: `https://commons.wikimedia.org/wiki/File:SYNTHETIC_${x.slug}.jpg`, license: 'CC BY-SA 4.0', author: 'SYNTHETIC Author', retrieved_at: '2026-10-04' });
+  }
+  const ids = await svc.from('generations').select('id,slug').in('slug', [A.slug, B.slug]);
+  const id = (s: string) => ids.data!.find((g) => g.slug === s)!.id;
+  await svc.from('discovery_edges').insert({ from_generation_id: id(A.slug), to_generation_id: id(B.slug), edge_type: 'PRICE_NEIGHBOR' });
+});
+
+test('admin lists both, editor checks a photo; the browse flow saves to the garage and compares side by side', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const adminPage = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
+  await loginViaMagicLink(adminPage, await ensureUser('e2e-admin', 'ADMIN'), '/admin/catalog');
+  for (const s of [A.slug, B.slug]) {
+    await adminPage.locator(`[data-listing="${s}"]`).click();
+    await expect(adminPage.locator(`[data-listing="${s}"]`)).toHaveText(/공개 중/);
+  }
+  await adminPage.goto(`/admin/catalog?gen=${A.slug}`);
+  await adminPage.locator('[data-photo-check]').first().click();
+  await expect(adminPage.locator('[data-photo-check]').first()).toHaveText(/확인함 · 취소/);
+
+  const ctx = await browser.newContext({ baseURL: 'http://127.0.0.1:3000' });
+  const page = await ctx.newPage();
+  // ISR: /discover may be cached for an hour; the listing API revalidates it, the dev server renders fresh anyway
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/discover$/);
+  await expect(page.locator(`[data-card="${A.slug}"]`)).toBeVisible();
+  await expect(page.locator(`[data-card="${B.slug}"]`)).toBeVisible();
+  await expect(page.locator(`[data-card="${A.slug}"]`)).toContainText('6,100만~7,500만 원');
+  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
+  await page.getByRole('button', { name: /^SUV/ }).click();
+  await expect(page.locator(`[data-card="${A.slug}"]`)).toHaveCount(0);
+  await page.getByRole('button', { name: /^SUV/ }).click();
+
+  await page.locator(`[data-card="${A.slug}"] a`).first().click();
+  await expect(page.locator(`[data-browse-hub="${A.slug}"]`)).toBeVisible();
+  await expect(page.locator('[data-photo-credit]')).toContainText('SYNTHETIC Author');
+  await expect(page.locator('[data-photo-credit]')).toContainText('CC BY-SA 4.0');
+  await expect(page.locator('[data-trim-table] tbody tr')).toHaveCount(2);
+  await expect(page.locator(`[data-next-car="${B.slug}"]`)).toContainText('비슷한 가격대');
+  await page.getByRole('button', { name: /Garage에 저장/ }).first().click();
+  await expect(page.locator('[data-garage-count]')).toHaveText('1');
+
+  await page.locator(`[data-next-car="${B.slug}"]`).click();
+  await expect(page.locator(`[data-browse-hub="${B.slug}"]`)).toBeVisible();
+  await page.getByRole('button', { name: /Garage에 저장/ }).first().click();
+  await expect(page.locator('[data-garage-count]')).toHaveText('2');
+
+  await page.goto('/garage');
+  await page.reload();
+  await expect(page.locator(`[data-card="${A.slug}"]`)).toBeVisible();
+  await page.locator(`[data-pick="${A.slug}"]`).check();
+  await page.locator(`[data-pick="${B.slug}"]`).check();
+  await page.getByRole('link', { name: '나란히 보기' }).click();
+  await expect(page.locator('[data-side-by-side]')).toContainText('6,100만~7,500만 원');
+  await expect(page.locator('[data-side-by-side]')).toContainText('9,800만~1억 1,200만 원');
+  await expect(page.locator('#side-by-side')).toContainText('어느 차가 낫다고 표시하지 않습니다');
+
+  const sid = (await ctx.cookies()).find((c) => c.name === 'cl_sid')?.value;
+  await expect.poll(async () => {
+    const { data } = await svc.from('analytics_events').select('event_name').eq('session_id', sid!);
+    return [...new Set((data ?? []).map((e) => e.event_name))].sort();
+  }, { timeout: 15_000 }).toEqual(expect.arrayContaining(['DISCOVER_VIEW', 'GARAGE_COMPARE_START', 'GARAGE_VIEW', 'NEXT_CAR_CLICK', 'SAVE', 'VEHICLE_OPEN']));
+});
+
+test('anon cannot reach the catalog desk or the listing API; garage API works without login', async ({ request }) => {
+  expect((await request.post('http://127.0.0.1:3000/api/v1/admin/catalog/listing', { data: { generation: A.slug, listed: false } })).status()).toBe(401);
+  const r = await request.get('http://127.0.0.1:3000/api/v1/garage');
+  expect(r.status()).toBe(200);
+  expect(await r.json()).toEqual({ generations: [] });
+});

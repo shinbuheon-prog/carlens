@@ -256,6 +256,12 @@ isOneToOne: false
       foreignKeyName: "consensus_snapshots_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_discover_cards"
       referencedColumns: ["generation_id"]
     },{
@@ -373,6 +379,12 @@ isOneToOne: false
       foreignKeyName: "discovery_edges_from_generation_id_fkey"
       columns: ["from_generation_id"]
 isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "discovery_edges_from_generation_id_fkey"
+      columns: ["from_generation_id"]
+isOneToOne: false
       referencedRelation: "v_discover_cards"
       referencedColumns: ["generation_id"]
     },{
@@ -399,6 +411,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discovery_edges_to_generation_id_fkey"
+      columns: ["to_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "discovery_edges_to_generation_id_fkey"
       columns: ["to_generation_id"]
@@ -459,6 +477,12 @@ isOneToOne: false
       foreignKeyName: "garage_items_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "garage_items_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_discover_cards"
       referencedColumns: ["generation_id"]
     },{
@@ -498,6 +522,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "generations_facelift_of_fkey"
+      columns: ["facelift_of"]
+isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "generations_facelift_of_fkey"
       columns: ["facelift_of"]
@@ -610,6 +640,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
@@ -832,6 +868,12 @@ isOneToOne: false
       foreignKeyName: "trims_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_discover_cards"
       referencedColumns: ["generation_id"]
     },{
@@ -908,6 +950,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicle_images_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "vehicle_images_generation_id_fkey"
       columns: ["generation_id"]
@@ -1008,6 +1056,12 @@ isOneToOne: false
       foreignKeyName: "trims_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_discover_cards"
       referencedColumns: ["generation_id"]
     },{
@@ -1052,6 +1106,12 @@ isOneToOne: false
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_discover_cards"
       referencedColumns: ["generation_id"]
     },{
@@ -1074,6 +1134,13 @@ isOneToOne: false
       referencedColumns: ["generation_id"]
     }
                   ]
+                },"v_browse_hub": {
+                  Row: {
+                    "body_type": string | null,"brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"has_review_intelligence": boolean | null,"kr_launch_date": string | null,"kr_trims": Json | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"segment_code": string | null,"segment_name_ko": string | null,"start_year": number | null,"tier": string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"v_claim_public": {
                   Row: {
                     "canonical_url": string | null,"claim_id": string | null,"claim_type": Database["public"]['Enums']["claim_type"] | null,"country_code": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"evidence_url": string | null,"generation_id": string | null,"generation_slug": string | null,"intensity": number | null,"locator_type": string | null,"locator_value": string | null,"mapping_equivalence": Database["public"]['Enums']["trim_equivalence"] | null,"paraphrase_ko": string | null,"polarity": Database["public"]['Enums']["claim_polarity"] | null,"published_at": string | null,"publisher": string | null,"review_market_code": string | null,"reviewed_trim_name": string | null,"source_type": Database["public"]['Enums']["source_type"] | null,"trim_dependent": boolean | null
@@ -1085,6 +1152,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
@@ -1122,6 +1195,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
@@ -1177,6 +1256,12 @@ isOneToOne: false
       foreignKeyName: "consensus_snapshots_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_discover_cards"
       referencedColumns: ["generation_id"]
     },{
@@ -1210,6 +1295,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_browse_hub"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "consensus_snapshots_generation_id_fkey"
       columns: ["generation_id"]

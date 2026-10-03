@@ -1,0 +1,46 @@
+'use client';
+// Discover card (benchmark spec: photo 16:9 · brand · model+code · KR price range · meta · data line). No score, no rank.
+import type { DiscoverCard } from '@carlens/schemas';
+import { BODY_KO, imageSrc, priceRange } from '@/lib/public/browse';
+import { track } from '@/lib/events/track';
+import { SaveButton } from './garage';
+
+export function CarPhoto({ src, alt, credit, ratio = 'aspect-[16/9]' }: { src: string | null; alt: string; credit?: string | null; ratio?: string }) {
+  return (
+    <div className={`relative ${ratio} w-full bg-[var(--cl-photo-bg)]`}>
+      {src
+        ? <img src={src} alt={alt} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        : <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-lg font-semibold text-[var(--cl-muted)]" aria-hidden="true">{alt}</div>}
+      {src && credit ? <span className="absolute bottom-1.5 left-2 max-w-[85%] truncate rounded bg-black/45 px-1.5 py-0.5 text-[10px] text-white">{credit}</span> : null}
+    </div>
+  );
+}
+
+export function CarCard({ c, surface = 'DISCOVER', compact = false }: { c: DiscoverCard; surface?: string; compact?: boolean }) {
+  const name = `${c.brand_name_ko ?? c.brand_name} ${c.model_name_ko ?? c.model_name}`;
+  const href = `/cars/${c.brand_slug}/${c.model_slug}`;
+  const credit = c.image_author ? `${c.image_author} · ${c.image_license}` : c.image_license;
+  const range = priceRange(c.start_price, c.top_price);
+  return (
+    <article className="cl-card cl-lift relative" data-card={c.generation_slug}>
+      <a href={href} className="block focus:outline-none" onClick={() => track('VEHICLE_OPEN', { payload: { generation: c.generation_slug, surface } })}>
+        <CarPhoto src={imageSrc(c)} alt={name} credit={credit} />
+        <div className={compact ? 'p-3' : 'p-4'}>
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--cl-muted)]">{c.brand_name_ko ?? c.brand_name}</p>
+          <h3 className={`${compact ? 'text-base' : 'text-[17px]'} mt-0.5 font-semibold leading-snug`}>{c.model_name_ko ?? c.model_name} <span className="font-normal text-[var(--cl-muted)]">({c.generation_code})</span></h3>
+          <p className="cl-num mt-2 text-[15px] font-bold">{range ?? <span className="font-normal text-[var(--cl-muted)]">가격 확인 전</span>}</p>
+          {!compact ? (
+            <>
+              <p className="mt-1 text-[13px] text-[var(--cl-muted)]">{[c.body_type ? BODY_KO[c.body_type] ?? c.body_type : null, c.priced_trim_count ? `국내 트림 ${c.priced_trim_count}` : null].filter(Boolean).join(' · ')}</p>
+              <p className="mt-3 text-xs text-[var(--cl-ink-2)]">
+                {c.has_review_intelligence ? <span className="rounded bg-[var(--cl-ink)] px-1.5 py-0.5 text-white">리뷰 분석 있음</span> : <span className="rounded border border-[var(--cl-line)] px-1.5 py-0.5">리뷰 분석 준비 중</span>}
+                {c.prices_verified_at ? <span className="ml-2 text-[var(--cl-muted)]">가격 확인 {new Date(c.prices_verified_at).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' })}</span> : null}
+              </p>
+            </>
+          ) : null}
+        </div>
+      </a>
+      <div className="absolute right-2 top-2"><SaveButton slug={c.generation_slug} name={name} surface={surface} /></div>
+    </article>
+  );
+}

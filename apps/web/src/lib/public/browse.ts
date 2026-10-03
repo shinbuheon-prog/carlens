@@ -1,0 +1,64 @@
+// Browse surfaces (Phase 2, 04 §1, 00 D-81·D-88): only the v_* browse views, anon key. Listed generations only.
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { DiscoverCard } from '@carlens/schemas';
+
+export type BrowseTrim = { trim_id: string; name: string; drivetrain: string | null; fuel: string | null; price: number; currency: string; valid_from: string; verified_at: string; official_source_url: string | null };
+export type BrowseHub = {
+  generation_id: string; generation_slug: string; generation_code: string; start_year: number | null; kr_launch_date: string | null;
+  brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null;
+  segment_code: string | null; segment_name_ko: string | null; body_type: string | null; tier: 'TIER_A' | 'TIER_B';
+  has_review_intelligence: boolean; kr_trims: BrowseTrim[];
+};
+export type VehicleImage = { image_id: string; generation_slug: string; storage_path: string | null; image_url: string | null; source_page_url: string; license: string; license_url: string | null; author: string | null; changes: string | null; alt_ko: string | null; sort_order: number };
+export type NextCar = { from_generation_slug: string; edge_type: string; rank: number; to_generation_slug: string; generation_code: string; brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null; tier: string; start_price: number | null; image_storage_path: string | null; image_url: string | null; image_license: string | null; image_author: string | null };
+
+async function rows<T>(p: PromiseLike<{ data: unknown; error: { message: string } | null }>, what: string): Promise<T[]> {
+  const { data, error } = await p;
+  if (error) throw new Error(`${what}: ${error.message}`);
+  return (data ?? []) as T[];
+}
+
+const CARD_COLS = 'generation_id,generation_slug,generation_code,brand_slug,brand_name,brand_name_ko,model_slug,model_name,model_name_ko,segment_code,body_type,tier,start_price,top_price,priced_trim_count,prices_verified_at,image_storage_path,image_url,image_license,image_author,image_source_page_url,has_review_intelligence,listed_at';
+
+export function discoverCards(db: SupabaseClient): Promise<DiscoverCard[]> {
+  return rows<DiscoverCard>(db.from('v_discover_cards').select(CARD_COLS).order('brand_slug').order('model_slug'), 'cards');
+}
+export function cardsBySlug(db: SupabaseClient, slugs: string[]): Promise<DiscoverCard[]> {
+  return slugs.length ? rows<DiscoverCard>(db.from('v_discover_cards').select(CARD_COLS).in('generation_slug', slugs), 'cards') : Promise.resolve([]);
+}
+export async function browseHubByModel(db: SupabaseClient, brand: string, model: string): Promise<BrowseHub | null> {
+  const r = await rows<BrowseHub>(db.from('v_browse_hub').select('*').eq('brand_slug', brand).eq('model_slug', model).order('start_year', { ascending: false, nullsFirst: false }), 'browse hub');
+  return r[0] ?? null;
+}
+export function imagesFor(db: SupabaseClient, slug: string): Promise<VehicleImage[]> {
+  return rows<VehicleImage>(db.from('v_vehicle_images').select('*').eq('generation_slug', slug).order('sort_order'), 'images');
+}
+export function nextCars(db: SupabaseClient, slug: string): Promise<NextCar[]> {
+  return rows<NextCar>(db.from('v_discovery_next').select('*').eq('from_generation_slug', slug).order('rank').limit(8), 'next');
+}
+
+// Public storage bucket for resized copies (S12); a Commons URL is used as is.
+export function imageSrc(i: { storage_path?: string | null; image_url?: string | null; image_storage_path?: string | null }): string | null {
+  const path = i.storage_path ?? i.image_storage_path ?? null;
+  if (path) return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${path}`;
+  return i.image_url ?? null;
+}
+
+// 7,200만~1억 1,670만 원 (다나와식, 만원 단위)
+export function wonShort(n: number): string {
+  const man = Math.round(n / 10_000);
+  const eok = Math.floor(man / 10_000);
+  const rest = man % 10_000;
+  if (!eok) return `${rest.toLocaleString('ko-KR')}만`;
+  return rest ? `${eok}억 ${rest.toLocaleString('ko-KR')}만` : `${eok}억`;
+}
+export function priceRange(lo: number | null, hi: number | null): string | null {
+  if (lo == null) return null;
+  if (hi == null || hi === lo) return `${wonShort(lo)} 원`;
+  return `${wonShort(lo)}~${wonShort(hi)} 원`;
+}
+export const BODY_KO: Record<string, string> = { SEDAN: '세단', SUV: 'SUV', COUPE: '쿠페', WAGON: '왜건', CONVERTIBLE: '컨버터블', HATCH: '해치백', PICKUP: '픽업' };
+export const FUEL_KO: Record<string, string> = { gasoline: '가솔린', diesel: '디젤', phev: 'PHEV', hev: '하이브리드', ev: '전기' };
+export const EDGE_KO: Record<string, string> = { SAME_SEGMENT: '같은 차급', PRICE_NEIGHBOR: '비슷한 가격대', ASPIRATIONAL: '한 단계 위', ALTERNATIVE: '다른 선택지' };
+export const modelName = (c: { brand_name: string; brand_name_ko: string | null; model_name: string; model_name_ko: string | null }) => `${c.model_name_ko ?? c.model_name}`;
+export const brandName = (c: { brand_name: string; brand_name_ko: string | null }) => c.brand_name_ko ?? c.brand_name;

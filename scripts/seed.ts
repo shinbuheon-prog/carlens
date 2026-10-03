@@ -111,6 +111,33 @@ for (const s of csv('sources.csv')) {
   editorSources++;
 }
 
+// 3b. Phase 2 (00 D-83·D-84): photo candidates and next-car edges. Photos always go in unchecked (human_checked is set
+//     by a signed-in editor in /admin/catalog); the same rules as packages/schemas catalog.ts are checked here.
+const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'OEM_MEDIA'];
+let photos = 0;
+for (const i of csv('vehicle_images.csv')) {
+  const gid = genId.get(i.generation_slug!);
+  if (!gid) fail(`vehicle_images.csv: unknown generation_slug ${i.generation_slug}`);
+  if (!LICENSES.includes(i.license!)) fail(`vehicle_images.csv ${i.source_page_url}: license must be one of ${LICENSES.join(', ')} (00 D-83)`);
+  if (!i.source_page_url?.startsWith('https://')) fail(`vehicle_images.csv: source_page_url must be https`);
+  if (i.license !== 'OEM_MEDIA' && !i.source_page_url.startsWith('https://commons.wikimedia.org/')) fail(`vehicle_images.csv ${i.source_page_url}: CC/PD photos come from Wikimedia Commons (00 D-83)`);
+  if (!i.image_url && !i.storage_path) fail(`vehicle_images.csv ${i.source_page_url}: image_url or storage_path`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(i.retrieved_at ?? '')) fail(`vehicle_images.csv ${i.source_page_url}: retrieved_at YYYY-MM-DD`);
+  const found = await must(db.from('vehicle_images').select('id').eq('generation_id', gid!).eq('source_page_url', i.source_page_url).maybeSingle(), 'images');
+  if (found) continue;
+  await must(db.from('vehicle_images').insert({ generation_id: gid, image_url: i.image_url || null, storage_path: i.storage_path || null, source_page_url: i.source_page_url, license: i.license, license_url: i.license_url || null, author: i.author || null, changes: i.changes || null, alt_ko: i.alt_ko || null, sort_order: i.sort_order ? Number(i.sort_order) : 100, retrieved_at: i.retrieved_at }), 'image insert');
+  photos++;
+}
+const EDGE_TYPES = ['SAME_SEGMENT', 'PRICE_NEIGHBOR', 'ASPIRATIONAL', 'ALTERNATIVE'];
+const edgeRows = csv('discovery_edges.csv').map((e) => {
+  const from = genId.get(e.from_generation_slug!), to = genId.get(e.to_generation_slug!);
+  if (!from || !to) fail(`discovery_edges.csv: unknown generation ${e.from_generation_slug} -> ${e.to_generation_slug}`);
+  if (from === to) fail(`discovery_edges.csv: self edge ${e.from_generation_slug}`);
+  if (!EDGE_TYPES.includes(e.edge_type!)) fail(`discovery_edges.csv: edge_type must be one of ${EDGE_TYPES.join(', ')} (00 D-84)`);
+  return { from_generation_id: from, to_generation_id: to, edge_type: e.edge_type, rank: e.rank ? Number(e.rank) : 100 };
+});
+if (edgeRows.length) await must(db.from('discovery_edges').upsert(edgeRows, { onConflict: 'from_generation_id,to_generation_id,edge_type' }), 'edges');
+
 // 4. trims + prices
 async function upsertTrims(rows: Record<string, string>[], file: string) {
   for (const t of rows) {
@@ -148,6 +175,6 @@ for (const t of trimsKr) {
   prices++;
 }
 
-console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources}`);
+console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length}`);
 for (const w of warnings) console.warn(`  ! ${w}`);
 if (!trimsKr.length) console.warn('  ! trims_kr.csv has no rows yet (T3.1: a person fills it from the official price lists)');

@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/mappings', label: 'Trim Mapping' },
   { href: '/admin/consensus/g60', label: 'Consensus' },
   { href: '/admin/publish', label: 'Publish Queue' },
+  { href: '/admin/catalog', label: 'Catalog' },
 ];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
