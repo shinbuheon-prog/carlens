@@ -72,7 +72,8 @@ const brandId = new Map(((await must(db.from('brands').select('id,slug'), 'brand
 const segId = new Map(((await must(db.from('segments').select('id,code'), 'segments')) as { id: string; code: string }[]).map((s) => [s.code, s.id]));
 const vehicles = csv('vehicles.csv');
 for (const v of vehicles) if (!brandId.has(v.brand_slug!) || !segId.has(v.segment_code!)) fail(`vehicles.csv: unknown brand ${v.brand_slug} or segment ${v.segment_code}`);
-await must(db.from('vehicles').upsert(vehicles.map((v) => ({ brand_id: brandId.get(v.brand_slug!), segment_id: segId.get(v.segment_code!), model_name: v.model_name, model_name_ko: v.model_name_ko || null, slug: v.slug })), { onConflict: 'brand_id,slug' }), 'vehicles');
+for (const v of vehicles) if (v.tier && !['TIER_A', 'TIER_B'].includes(v.tier)) fail(`vehicles.csv ${v.slug}: tier must be TIER_A or TIER_B (00 D-81)`);
+await must(db.from('vehicles').upsert(vehicles.map((v) => ({ brand_id: brandId.get(v.brand_slug!), segment_id: segId.get(v.segment_code!), model_name: v.model_name, model_name_ko: v.model_name_ko || null, slug: v.slug, ...(v.tier ? { tier: v.tier } : {}) })), { onConflict: 'brand_id,slug' }), 'vehicles');
 const vehRows = (await must(db.from('vehicles').select('id,slug'), 'vehicles')) as { id: string; slug: string }[];
 const vehId = new Map(vehRows.map((v) => [v.slug, v.id]));
 const generations = csv('generations.csv');

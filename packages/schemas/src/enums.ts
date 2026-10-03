@@ -29,7 +29,16 @@ export const PAGE_TYPE = ['VEHICLE_HUB', 'GLOBAL_REVIEWS', 'COMPARE'] as const;
 export const APP_ROLE = ['ADMIN', 'EDITOR', 'SERVICE_AGENT'] as const;
 export const ACTOR_TYPE = ['HUMAN', 'SERVICE_AGENT', 'SYSTEM'] as const;
 export const APPROVAL_DECISION = ['APPROVE', 'REJECT'] as const;
-export const EVENT_NAME = ['VIEW', 'WEIGHT_CHANGE', 'CLAIM_CLICK', 'SOURCE_CLICK', 'OUTBOUND_CLICK'] as const;
+export const EVENT_NAME = [
+  'VIEW', 'WEIGHT_CHANGE', 'CLAIM_CLICK', 'SOURCE_CLICK', 'OUTBOUND_CLICK',
+  // Phase 2 Discovery (0018, 02 §3.4)
+  'DISCOVER_VIEW', 'CARD_IMPRESSION', 'VEHICLE_OPEN', 'SAVE', 'UNSAVE', 'NEXT_CAR_CLICK', 'GARAGE_VIEW', 'GARAGE_COMPARE_START',
+] as const;
+
+// Phase 2 (0018): text CHECK values, not enums (C-08 style)
+export const VEHICLE_TIER = ['TIER_A', 'TIER_B'] as const;
+export const DISCOVERY_EDGE_TYPE = ['SAME_SEGMENT', 'PRICE_NEIGHBOR', 'ASPIRATIONAL', 'ALTERNATIVE'] as const;
+export const GARAGE_SURFACE = ['DISCOVER', 'VEHICLE_HUB', 'COMPARE', 'GARAGE', 'NEXT_CAR'] as const;
 export const PUBLICATION_CHANNEL = ['WEB'] as const;
 
 export const ClaimDimension = z.enum(CLAIM_DIMENSION);

@@ -256,6 +256,12 @@ isOneToOne: false
       foreignKeyName: "consensus_snapshots_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_trim_deltas_preview"
       referencedColumns: ["generation_id"]
     },{
@@ -340,6 +346,85 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"discovery_edges": {
+                  Row: {
+                    "active": boolean,"created_at": string,"created_by": string | null,"edge_type": string,"from_generation_id": string,"id": string,"rank": number,"to_generation_id": string,"updated_at": string
+                  }
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"edge_type": string,"from_generation_id": string,"id"?: string,"rank"?: number,"to_generation_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"edge_type"?: string,"from_generation_id"?: string,"id"?: string,"rank"?: number,"to_generation_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "discovery_edges_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discovery_edges_from_generation_id_fkey"
+      columns: ["from_generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discovery_edges_from_generation_id_fkey"
+      columns: ["from_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "discovery_edges_from_generation_id_fkey"
+      columns: ["from_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "discovery_edges_from_generation_id_fkey"
+      columns: ["from_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "discovery_edges_from_generation_id_fkey"
+      columns: ["from_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "discovery_edges_to_generation_id_fkey"
+      columns: ["to_generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "discovery_edges_to_generation_id_fkey"
+      columns: ["to_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "discovery_edges_to_generation_id_fkey"
+      columns: ["to_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "discovery_edges_to_generation_id_fkey"
+      columns: ["to_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "discovery_edges_to_generation_id_fkey"
+      columns: ["to_generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
                 },"event_rate_hits": {
                   Row: {
                     "bucket": string,"hits": number,"key_hash": string,"kind": string
@@ -353,15 +438,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"generations": {
+                },"garage_items": {
                   Row: {
-                    "code": string,"created_at": string,"end_year": number | null,"facelift_of": string | null,"global_launch_date": string | null,"id": string,"kr_launch_date": string | null,"slug": string,"start_year": number | null,"status": string,"updated_at": string,"vehicle_id": string | null
+                    "created_at": string,"deleted_at": string | null,"generation_id": string,"id": string,"source_surface": string | null,"visitor_key_hash": string
                   }
                   Insert: {
-                    "code": string,"created_at"?: string,"end_year"?: number | null,"facelift_of"?: string | null,"global_launch_date"?: string | null,"id"?: string,"kr_launch_date"?: string | null,"slug": string,"start_year"?: number | null,"status"?: string,"updated_at"?: string,"vehicle_id"?: string | null
+                    "created_at"?: string,"deleted_at"?: string | null,"generation_id": string,"id"?: string,"source_surface"?: string | null,"visitor_key_hash": string
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"end_year"?: number | null,"facelift_of"?: string | null,"global_launch_date"?: string | null,"id"?: string,"kr_launch_date"?: string | null,"slug"?: string,"start_year"?: number | null,"status"?: string,"updated_at"?: string,"vehicle_id"?: string | null
+                    "created_at"?: string,"deleted_at"?: string | null,"generation_id"?: string,"id"?: string,"source_surface"?: string | null,"visitor_key_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "garage_items_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "garage_items_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "garage_items_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "garage_items_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "garage_items_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
+                },"generations": {
+                  Row: {
+                    "code": string,"created_at": string,"end_year": number | null,"facelift_of": string | null,"global_launch_date": string | null,"id": string,"kr_launch_date": string | null,"listed_at": string | null,"listed_by": string | null,"slug": string,"start_year": number | null,"status": string,"updated_at": string,"vehicle_id": string | null
+                  }
+                  Insert: {
+                    "code": string,"created_at"?: string,"end_year"?: number | null,"facelift_of"?: string | null,"global_launch_date"?: string | null,"id"?: string,"kr_launch_date"?: string | null,"listed_at"?: string | null,"listed_by"?: string | null,"slug": string,"start_year"?: number | null,"status"?: string,"updated_at"?: string,"vehicle_id"?: string | null
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"end_year"?: number | null,"facelift_of"?: string | null,"global_launch_date"?: string | null,"id"?: string,"kr_launch_date"?: string | null,"listed_at"?: string | null,"listed_by"?: string | null,"slug"?: string,"start_year"?: number | null,"status"?: string,"updated_at"?: string,"vehicle_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -370,6 +498,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "generations_facelift_of_fkey"
+      columns: ["facelift_of"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "generations_facelift_of_fkey"
       columns: ["facelift_of"]
@@ -388,6 +522,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "generations_listed_by_fkey"
+      columns: ["listed_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "generations_vehicle_id_fkey"
       columns: ["vehicle_id"]
@@ -474,6 +614,12 @@ isOneToOne: false
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_trim_deltas_preview"
       referencedColumns: ["generation_id"]
     },{
@@ -488,6 +634,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_reviewed_trim_id_fkey"
+      columns: ["reviewed_trim_id"]
+isOneToOne: false
+      referencedRelation: "browse_current_prices"
+      referencedColumns: ["trim_id"]
     },{
       foreignKeyName: "reviews_reviewed_trim_id_fkey"
       columns: ["reviewed_trim_id"]
@@ -600,8 +752,20 @@ isOneToOne: false
       foreignKeyName: "trim_mappings_kr_trim_id_fkey"
       columns: ["kr_trim_id"]
 isOneToOne: false
+      referencedRelation: "browse_current_prices"
+      referencedColumns: ["trim_id"]
+    },{
+      foreignKeyName: "trim_mappings_kr_trim_id_fkey"
+      columns: ["kr_trim_id"]
+isOneToOne: false
       referencedRelation: "trims"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trim_mappings_review_trim_id_fkey"
+      columns: ["review_trim_id"]
+isOneToOne: false
+      referencedRelation: "browse_current_prices"
+      referencedColumns: ["trim_id"]
     },{
       foreignKeyName: "trim_mappings_review_trim_id_fkey"
       columns: ["review_trim_id"]
@@ -637,6 +801,12 @@ isOneToOne: false
       foreignKeyName: "trim_price_history_trim_id_fkey"
       columns: ["trim_id"]
 isOneToOne: false
+      referencedRelation: "browse_current_prices"
+      referencedColumns: ["trim_id"]
+    },{
+      foreignKeyName: "trim_price_history_trim_id_fkey"
+      columns: ["trim_id"]
+isOneToOne: false
       referencedRelation: "trims"
       referencedColumns: ["id"]
     }
@@ -658,6 +828,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "trims_generation_id_fkey"
       columns: ["generation_id"]
@@ -709,15 +885,76 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"vehicles": {
+                },"vehicle_images": {
                   Row: {
-                    "brand_id": string | null,"created_at": string,"id": string,"model_name": string,"model_name_ko": string | null,"segment_id": string | null,"slug": string,"status": string,"updated_at": string
+                    "alt_ko": string | null,"author": string | null,"changes": string | null,"checked_at": string | null,"checked_by": string | null,"created_at": string,"generation_id": string,"human_checked": boolean,"id": string,"image_url": string | null,"license": string,"license_url": string | null,"retrieved_at": string,"sort_order": number,"source_page_url": string,"storage_path": string | null,"trim_id": string | null,"updated_at": string
                   }
                   Insert: {
-                    "brand_id"?: string | null,"created_at"?: string,"id"?: string,"model_name": string,"model_name_ko"?: string | null,"segment_id"?: string | null,"slug": string,"status"?: string,"updated_at"?: string
+                    "alt_ko"?: string | null,"author"?: string | null,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id": string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license": string,"license_url"?: string | null,"retrieved_at": string,"sort_order"?: number,"source_page_url": string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "brand_id"?: string | null,"created_at"?: string,"id"?: string,"model_name"?: string,"model_name_ko"?: string | null,"segment_id"?: string | null,"slug"?: string,"status"?: string,"updated_at"?: string
+                    "alt_ko"?: string | null,"author"?: string | null,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id"?: string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license"?: string,"license_url"?: string | null,"retrieved_at"?: string,"sort_order"?: number,"source_page_url"?: string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicle_images_checked_by_fkey"
+      columns: ["checked_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicle_images_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicle_images_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "vehicle_images_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "vehicle_images_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "vehicle_images_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "vehicle_images_trim_id_fkey"
+      columns: ["trim_id"]
+isOneToOne: false
+      referencedRelation: "browse_current_prices"
+      referencedColumns: ["trim_id"]
+    },{
+      foreignKeyName: "vehicle_images_trim_id_fkey"
+      columns: ["trim_id"]
+isOneToOne: false
+      referencedRelation: "trims"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vehicles": {
+                  Row: {
+                    "brand_id": string | null,"created_at": string,"id": string,"model_name": string,"model_name_ko": string | null,"segment_id": string | null,"slug": string,"status": string,"tier": string,"updated_at": string
+                  }
+                  Insert: {
+                    "brand_id"?: string | null,"created_at"?: string,"id"?: string,"model_name": string,"model_name_ko"?: string | null,"segment_id"?: string | null,"slug": string,"status"?: string,"tier"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "brand_id"?: string | null,"created_at"?: string,"id"?: string,"model_name"?: string,"model_name_ko"?: string | null,"segment_id"?: string | null,"slug"?: string,"status"?: string,"tier"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -756,7 +993,44 @@ isOneToOne: false
                 }
           }
           Views: {
-            "published_generations": {
+            "browse_current_prices": {
+                  Row: {
+                    "currency": string | null,"drivetrain": string | null,"generation_id": string | null,"powertrain": Json | null,"price": number | null,"trim_id": string | null,"trim_name": string | null,"valid_from": string | null,"verified_at": string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "generations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_trim_deltas_preview"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "trims_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_vehicle_hub_preview"
+      referencedColumns: ["generation_id"]
+    }
+                  ]
+                },"published_generations": {
                   Row: {
                     "generation_id": string | null
                   }
@@ -774,6 +1048,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
@@ -809,6 +1089,12 @@ isOneToOne: false
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_trim_deltas_preview"
       referencedColumns: ["generation_id"]
     },{
@@ -836,6 +1122,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "generations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
     },{
       foreignKeyName: "reviews_generation_id_fkey"
       columns: ["generation_id"]
@@ -885,6 +1177,12 @@ isOneToOne: false
       foreignKeyName: "consensus_snapshots_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_trim_deltas_preview"
       referencedColumns: ["generation_id"]
     },{
@@ -916,6 +1214,12 @@ isOneToOne: false
       foreignKeyName: "consensus_snapshots_generation_id_fkey"
       columns: ["generation_id"]
 isOneToOne: false
+      referencedRelation: "v_discover_cards"
+      referencedColumns: ["generation_id"]
+    },{
+      foreignKeyName: "consensus_snapshots_generation_id_fkey"
+      columns: ["generation_id"]
+isOneToOne: false
       referencedRelation: "v_trim_deltas_preview"
       referencedColumns: ["generation_id"]
     },{
@@ -931,6 +1235,20 @@ isOneToOne: false
       referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     }
+                  ]
+                },"v_discover_cards": {
+                  Row: {
+                    "body_type": string | null,"brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"has_review_intelligence": boolean | null,"image_author": string | null,"image_license": string | null,"image_source_page_url": string | null,"image_storage_path": string | null,"image_url": string | null,"listed_at": string | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"priced_trim_count": number | null,"prices_verified_at": string | null,"segment_code": string | null,"start_price": number | null,"tier": string | null,"top_price": number | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"v_discovery_next": {
+                  Row: {
+                    "brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"edge_type": string | null,"from_generation_slug": string | null,"generation_code": string | null,"image_author": string | null,"image_license": string | null,"image_storage_path": string | null,"image_url": string | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"rank": number | null,"start_price": number | null,"tier": string | null,"to_generation_slug": string | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"v_published_contents": {
                   Row: {
@@ -985,6 +1303,25 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"v_vehicle_images": {
+                  Row: {
+                    "alt_ko": string | null,"author": string | null,"changes": string | null,"generation_slug": string | null,"image_id": string | null,"image_url": string | null,"license": string | null,"license_url": string | null,"sort_order": number | null,"source_page_url": string | null,"storage_path": string | null,"trim_id": string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicle_images_trim_id_fkey"
+      columns: ["trim_id"]
+isOneToOne: false
+      referencedRelation: "browse_current_prices"
+      referencedColumns: ["trim_id"]
+    },{
+      foreignKeyName: "vehicle_images_trim_id_fkey"
+      columns: ["trim_id"]
+isOneToOne: false
+      referencedRelation: "trims"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
@@ -1023,7 +1360,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "actor_type": "HUMAN"|"SERVICE_AGENT"|"SYSTEM","app_role": "ADMIN"|"EDITOR"|"SERVICE_AGENT","approval_decision": "APPROVE"|"REJECT","claim_dimension": "RIDE"|"HANDLING"|"NVH"|"POWERTRAIN"|"EFFICIENCY"|"INTERIOR_QUALITY"|"INFOTAINMENT"|"SECOND_ROW"|"CARGO"|"VALUE"|"AS_NETWORK"|"RESIDUAL"|"PROMOTION_VOLATILITY"|"KR_OPTION_FIT","claim_polarity": "POS"|"NEU"|"NEG","claim_status": "EXTRACTED"|"APPROVED"|"REJECTED","claim_type": "FACT"|"OPINION"|"COMPARISON","consensus_scope": "GLOBAL"|"KR_APPLICABLE","content_status": "IDEA"|"INGESTED"|"DRAFT"|"FACT_CHECK"|"RIGHTS_CHECK"|"REVIEW_REQUIRED"|"APPROVED"|"SCHEDULED"|"PUBLISHED"|"UPDATE_REQUIRED"|"ARCHIVED","dimension_applicability": "APPLICABLE"|"PARTIAL"|"NOT_APPLICABLE","event_name": "VIEW"|"WEIGHT_CHANGE"|"CLAIM_CLICK"|"SOURCE_CLICK"|"OUTBOUND_CLICK","ingestion_method": "ARTICLE"|"MANUAL_NOTE"|"MANUAL_TEXT","page_type": "VEHICLE_HUB"|"GLOBAL_REVIEWS"|"COMPARE","publication_channel": "WEB","review_status": "EXTRACTED"|"MATCHED"|"NEEDS_HUMAN"|"MAPPED","rights_status": "UNKNOWN"|"LINK_ONLY"|"LICENSED"|"OWN"|"RESTRICTED","source_status": "NEW"|"RIGHTS_CHECK"|"INGESTED"|"EXTRACTED"|"ARCHIVED","source_type": "ARTICLE"|"VIDEO"|"OFFICIAL"|"NEWS"|"RECALL","trim_equivalence": "SAME"|"CLOSE"|"DIFFERENT_POWERTRAIN"|"NOT_SOLD","verification_method": "OEM_DOC"|"OFFICIAL_SPEC"|"HUMAN","verification_result": "VERIFIED"|"CONFLICT"|"UNVERIFIABLE"
+            "actor_type": "HUMAN"|"SERVICE_AGENT"|"SYSTEM","app_role": "ADMIN"|"EDITOR"|"SERVICE_AGENT","approval_decision": "APPROVE"|"REJECT","claim_dimension": "RIDE"|"HANDLING"|"NVH"|"POWERTRAIN"|"EFFICIENCY"|"INTERIOR_QUALITY"|"INFOTAINMENT"|"SECOND_ROW"|"CARGO"|"VALUE"|"AS_NETWORK"|"RESIDUAL"|"PROMOTION_VOLATILITY"|"KR_OPTION_FIT","claim_polarity": "POS"|"NEU"|"NEG","claim_status": "EXTRACTED"|"APPROVED"|"REJECTED","claim_type": "FACT"|"OPINION"|"COMPARISON","consensus_scope": "GLOBAL"|"KR_APPLICABLE","content_status": "IDEA"|"INGESTED"|"DRAFT"|"FACT_CHECK"|"RIGHTS_CHECK"|"REVIEW_REQUIRED"|"APPROVED"|"SCHEDULED"|"PUBLISHED"|"UPDATE_REQUIRED"|"ARCHIVED","dimension_applicability": "APPLICABLE"|"PARTIAL"|"NOT_APPLICABLE","event_name": "VIEW"|"WEIGHT_CHANGE"|"CLAIM_CLICK"|"SOURCE_CLICK"|"OUTBOUND_CLICK"|"DISCOVER_VIEW"|"CARD_IMPRESSION"|"VEHICLE_OPEN"|"SAVE"|"UNSAVE"|"NEXT_CAR_CLICK"|"GARAGE_VIEW"|"GARAGE_COMPARE_START","ingestion_method": "ARTICLE"|"MANUAL_NOTE"|"MANUAL_TEXT","page_type": "VEHICLE_HUB"|"GLOBAL_REVIEWS"|"COMPARE","publication_channel": "WEB","review_status": "EXTRACTED"|"MATCHED"|"NEEDS_HUMAN"|"MAPPED","rights_status": "UNKNOWN"|"LINK_ONLY"|"LICENSED"|"OWN"|"RESTRICTED","source_status": "NEW"|"RIGHTS_CHECK"|"INGESTED"|"EXTRACTED"|"ARCHIVED","source_type": "ARTICLE"|"VIDEO"|"OFFICIAL"|"NEWS"|"RECALL","trim_equivalence": "SAME"|"CLOSE"|"DIFFERENT_POWERTRAIN"|"NOT_SOLD","verification_method": "OEM_DOC"|"OFFICIAL_SPEC"|"HUMAN","verification_result": "VERIFIED"|"CONFLICT"|"UNVERIFIABLE"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1143,7 +1480,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "actor_type": ["HUMAN", "SERVICE_AGENT", "SYSTEM"],"app_role": ["ADMIN", "EDITOR", "SERVICE_AGENT"],"approval_decision": ["APPROVE", "REJECT"],"claim_dimension": ["RIDE", "HANDLING", "NVH", "POWERTRAIN", "EFFICIENCY", "INTERIOR_QUALITY", "INFOTAINMENT", "SECOND_ROW", "CARGO", "VALUE", "AS_NETWORK", "RESIDUAL", "PROMOTION_VOLATILITY", "KR_OPTION_FIT"],"claim_polarity": ["POS", "NEU", "NEG"],"claim_status": ["EXTRACTED", "APPROVED", "REJECTED"],"claim_type": ["FACT", "OPINION", "COMPARISON"],"consensus_scope": ["GLOBAL", "KR_APPLICABLE"],"content_status": ["IDEA", "INGESTED", "DRAFT", "FACT_CHECK", "RIGHTS_CHECK", "REVIEW_REQUIRED", "APPROVED", "SCHEDULED", "PUBLISHED", "UPDATE_REQUIRED", "ARCHIVED"],"dimension_applicability": ["APPLICABLE", "PARTIAL", "NOT_APPLICABLE"],"event_name": ["VIEW", "WEIGHT_CHANGE", "CLAIM_CLICK", "SOURCE_CLICK", "OUTBOUND_CLICK"],"ingestion_method": ["ARTICLE", "MANUAL_NOTE", "MANUAL_TEXT"],"page_type": ["VEHICLE_HUB", "GLOBAL_REVIEWS", "COMPARE"],"publication_channel": ["WEB"],"review_status": ["EXTRACTED", "MATCHED", "NEEDS_HUMAN", "MAPPED"],"rights_status": ["UNKNOWN", "LINK_ONLY", "LICENSED", "OWN", "RESTRICTED"],"source_status": ["NEW", "RIGHTS_CHECK", "INGESTED", "EXTRACTED", "ARCHIVED"],"source_type": ["ARTICLE", "VIDEO", "OFFICIAL", "NEWS", "RECALL"],"trim_equivalence": ["SAME", "CLOSE", "DIFFERENT_POWERTRAIN", "NOT_SOLD"],"verification_method": ["OEM_DOC", "OFFICIAL_SPEC", "HUMAN"],"verification_result": ["VERIFIED", "CONFLICT", "UNVERIFIABLE"]
+            "actor_type": ["HUMAN", "SERVICE_AGENT", "SYSTEM"],"app_role": ["ADMIN", "EDITOR", "SERVICE_AGENT"],"approval_decision": ["APPROVE", "REJECT"],"claim_dimension": ["RIDE", "HANDLING", "NVH", "POWERTRAIN", "EFFICIENCY", "INTERIOR_QUALITY", "INFOTAINMENT", "SECOND_ROW", "CARGO", "VALUE", "AS_NETWORK", "RESIDUAL", "PROMOTION_VOLATILITY", "KR_OPTION_FIT"],"claim_polarity": ["POS", "NEU", "NEG"],"claim_status": ["EXTRACTED", "APPROVED", "REJECTED"],"claim_type": ["FACT", "OPINION", "COMPARISON"],"consensus_scope": ["GLOBAL", "KR_APPLICABLE"],"content_status": ["IDEA", "INGESTED", "DRAFT", "FACT_CHECK", "RIGHTS_CHECK", "REVIEW_REQUIRED", "APPROVED", "SCHEDULED", "PUBLISHED", "UPDATE_REQUIRED", "ARCHIVED"],"dimension_applicability": ["APPLICABLE", "PARTIAL", "NOT_APPLICABLE"],"event_name": ["VIEW", "WEIGHT_CHANGE", "CLAIM_CLICK", "SOURCE_CLICK", "OUTBOUND_CLICK", "DISCOVER_VIEW", "CARD_IMPRESSION", "VEHICLE_OPEN", "SAVE", "UNSAVE", "NEXT_CAR_CLICK", "GARAGE_VIEW", "GARAGE_COMPARE_START"],"ingestion_method": ["ARTICLE", "MANUAL_NOTE", "MANUAL_TEXT"],"page_type": ["VEHICLE_HUB", "GLOBAL_REVIEWS", "COMPARE"],"publication_channel": ["WEB"],"review_status": ["EXTRACTED", "MATCHED", "NEEDS_HUMAN", "MAPPED"],"rights_status": ["UNKNOWN", "LINK_ONLY", "LICENSED", "OWN", "RESTRICTED"],"source_status": ["NEW", "RIGHTS_CHECK", "INGESTED", "EXTRACTED", "ARCHIVED"],"source_type": ["ARTICLE", "VIDEO", "OFFICIAL", "NEWS", "RECALL"],"trim_equivalence": ["SAME", "CLOSE", "DIFFERENT_POWERTRAIN", "NOT_SOLD"],"verification_method": ["OEM_DOC", "OFFICIAL_SPEC", "HUMAN"],"verification_result": ["VERIFIED", "CONFLICT", "UNVERIFIABLE"]
           }
         }
 } as const

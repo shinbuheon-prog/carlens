@@ -251,6 +251,8 @@ V1(G60·W214 리뷰 합의) 위에 구경형 레이어와 차종 카탈로그를
 | GARAGE_STORAGE (D-85) | Dream Garage는 로그인 없이 익명 세션(cl_sid)의 HMAC 해시로 서버에 저장한다. 원본 쿠키 값·개인정보 저장 없음. 브라우저가 테이블을 직접 쓰지 않고 Route Handler만 쓴다 | 리서치 보고서 권장안, D-18과 같은 해시 방식 |
 | PHASE2_PLACEMENT (D-86) | Phase 2는 carlens 본 앱(apps/web)에 추가한다. E-track(experiments/event-1007)의 데이터(cars·trims_preview·images·discovery_edges)는 출처·human_checked를 다시 확인한 뒤 옮겨 쓸 수 있다. E-track 코드는 옮기지 않는다 | 2026-10-03 사용자 선택 |
 | TIER_A_LIST (D-87) | TIER_A(리뷰 합의) 차종 = V1의 BMW 5시리즈 G60·벤츠 E클래스 W214 + BMW 3시리즈, BMW X5, 벤츠 S클래스, 벤츠 GLE, 포르쉐 카이엔, 테슬라 모델 Y, 볼보 XC60, 렉서스 ES, 레인지로버 스포츠, 랜드로버 디펜더(10개). 차종마다 국내 판매 중인 현행 세대 하나를 대상으로 하고, 세대 코드는 S12에서 공식 출처로 확인해 넣는다 | 2026-10-03 사용자 확정(권장 목록) |
+| BROWSE_LISTING (D-88) | 구경 화면(/discover·허브 상단·다음 차·Garage)에 나오는 세대는 사람(ADMIN)이 generations.listed_at·listed_by로 올린 것만이다. 시드·에이전트는 올리지 않는다. 카드의 시작 가격은 확인된(verified_at) 활성 KR 트림의 현재 가격 행만 쓴다 | 2026-10-03 S11 구현 결정(권장안, 사용자 아침 확인 대상). V1의 "사람이 게시" 원칙을 구경 레이어에도 적용 |
+| EVENTS (D-89) | VIEW, WEIGHT_CHANGE, CLAIM_CLICK, SOURCE_CLICK, OUTBOUND_CLICK, DISCOVER_VIEW, CARD_IMPRESSION, VEHICLE_OPEN, SAVE, UNSAVE, NEXT_CAR_CLICK, GARAGE_VIEW, GARAGE_COMPARE_START | §8 EVENTS에 Phase 2 Discovery 이벤트 8개를 더한 값(0018). 같은 키의 앞 행을 대체한다 |
 
 ### E-track 결정 (Phase 2+ 실험, 2026-10-02)
 
