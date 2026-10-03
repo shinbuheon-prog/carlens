@@ -537,3 +537,8 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | Ops 코파일럿(/admin 검수 보조) | 제안 | 30일, 첫 기능 = 검수 순서 추천 + 근거 문단 하이라이트 |
 | 교차 구매 그래프 B2B 리포트 | 제안 | 표본 하한(DECISION_NEEDED: CROSS_SHOP_MIN_SESSIONS, 권장 30) 뒤, 30일 인터뷰 게이트 |
 
+
+### 2026-10-04 아침 상태 (운영 레이어 세션 마감)
+- done: TIER_A 10개 차종 소스 리서치 → sources.csv. 활성 129행, 예비 행 주석, rights UNKNOWN. 로컬 시드 검증: editor sources 155. 통합 PR #40에 S11·S13·S12·운영 레이어를 묶음(#37–#39 대체).
+- next: 오너가 #40을 머지 → 원격 0018·0019 dry-run 후 push → 원격 시드 → /admin/catalog에서 세대 공개·사진 확인 → 차종 1개로 소스 권리 확인과 추출 품질 점검.
+- blocked: D-90(VAT 표기 없는 가격), 교차 구매 집계 표본 하한, 렉서스 ES 8세대 국내 시승기(10-13 출시 이후).
