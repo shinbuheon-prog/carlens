@@ -35,6 +35,7 @@ export const DiscoverCard = z.object({
   image_source_page_url: z.string().nullable(),
   has_review_intelligence: z.boolean(),
   listed_at: z.string(),
+  prices_vat_not_stated: z.boolean(), // D-90: shown as "VAT 표기 없음"
 });
 export type DiscoverCard = z.infer<typeof DiscoverCard>;
 

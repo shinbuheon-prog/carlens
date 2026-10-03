@@ -1,7 +1,7 @@
 // Vehicle hub header for browse surfaces (04 §1 Phase 2, benchmark hub-header spec): gallery 7/12 · facts 5/12,
 // price ladder (static dots, prices ascending, no "best trim" mark), next car row from curated edges (D-84).
 import type { BrowseHub, NextCar, VehicleImage } from '@/lib/public/browse';
-import { BODY_KO, EDGE_KO, FUEL_KO, imageSrc, priceRange, wonShort } from '@/lib/public/browse';
+import { BODY_KO, EDGE_KO, FUEL_KO, imageSrc, priceRange, VAT_NOT_STATED_KO, wonShort } from '@/lib/public/browse';
 import { CarPhoto } from './car-card';
 import { Gallery } from './gallery';
 import { SaveButton } from './garage';
@@ -37,7 +37,7 @@ export function PriceLadder({ hub }: { hub: BrowseHub }) {
               <tr key={r.trim_id} className="border-t border-[var(--cl-line)]">
                 <td className="p-3 font-medium">{r.name}</td>
                 <td className="p-3 text-[var(--cl-ink-2)]">{[r.fuel ? FUEL_KO[r.fuel] ?? r.fuel : null, r.drivetrain].filter(Boolean).join(' · ')}</td>
-                <td className="cl-num p-3 text-right font-semibold">{r.price.toLocaleString('ko-KR')}원</td>
+                <td className="cl-num p-3 text-right font-semibold">{r.price.toLocaleString('ko-KR')}원{r.vat_status === 'NOT_STATED' ? <span className="block text-[11px] font-normal text-[var(--cl-muted)]">{VAT_NOT_STATED_KO}</span> : null}</td>
               </tr>
             ))}
           </tbody>
@@ -45,6 +45,7 @@ export function PriceLadder({ hub }: { hub: BrowseHub }) {
       </div>
       <p className="text-xs text-[var(--cl-muted)]">
         가격 기준 {kst(t[0]!.valid_from)}~ · 확인 {kst(t.map((r) => r.verified_at).sort().at(-1)!)} · 옵션·등록비·프로모션 제외 ·{' '}
+        {t.some((r) => r.vat_status === 'NOT_STATED') ? <>공식 페이지에 표시된 소비자 가격이며 VAT 포함 여부는 표기되어 있지 않습니다 ·{' '}</> : null}
         {sources.map((u, k) => <a key={u} className="underline" href={u} target="_blank" rel="noopener noreferrer">공식 가격표{sources.length > 1 ? ` ${k + 1}` : ''}</a>)}
       </p>
     </div>
@@ -63,7 +64,7 @@ export function NextCars({ items, from }: { items: NextCar[]; from: string }) {
             <div className="p-3">
               <span className="rounded-full border border-[var(--cl-line)] px-2 py-0.5 text-[11px] text-[var(--cl-ink-2)]">{EDGE_KO[n.edge_type] ?? n.edge_type}</span>
               <p className="mt-1.5 text-sm font-semibold leading-snug">{n.brand_name_ko ?? n.brand_name} {n.model_name_ko ?? n.model_name}</p>
-              <p className="cl-num text-xs text-[var(--cl-ink-2)]">{n.start_price ? `${wonShort(n.start_price)}원부터` : '가격 확인 전'}</p>
+              <p className="cl-num text-xs text-[var(--cl-ink-2)]">{n.start_price ? `${wonShort(n.start_price)}원부터${n.prices_vat_not_stated ? ` · ${VAT_NOT_STATED_KO}` : ''}` : '가격 확인 전'}</p>
             </div>
           </NextCarLink>
         ))}
@@ -88,6 +89,7 @@ export function HubHeader({ hub, images, srcs, next }: { hub: BrowseHub; images:
             <h1 className="text-3xl font-bold tracking-tight">{hub.model_name_ko ?? hub.model_name}{hub.generation_code !== '현행' ? <span className="text-xl font-normal text-[var(--cl-muted)]"> {hub.generation_code}</span> : null}</h1>
           </div>
           <p className="cl-num text-[28px] font-bold leading-none">{priceRange(lo, hi) ?? <span className="text-lg font-normal text-[var(--cl-muted)]">가격 확인 전</span>}</p>
+          {priceRange(lo, hi) && hub.kr_trims.some((r) => r.vat_status === 'NOT_STATED') ? <p className="-mt-2 text-sm text-[var(--cl-muted)]" data-vat-note>공식 표시 가격 · {VAT_NOT_STATED_KO}</p> : null}
           <div className="flex flex-wrap gap-2 text-sm">
             {[hub.segment_name_ko, hub.body_type ? BODY_KO[hub.body_type] ?? hub.body_type : null, ...fuels.map((f) => FUEL_KO[f] ?? f), ...drives, hub.start_year ? `${hub.start_year}~` : null]
               .filter(Boolean).map((c) => <span key={c as string} className="rounded-full bg-white px-3 py-1 text-[var(--cl-ink-2)] ring-1 ring-[var(--cl-line)]">{c}</span>)}

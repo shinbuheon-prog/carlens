@@ -542,3 +542,8 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - done: TIER_A 10개 차종 소스 리서치 → sources.csv. 활성 129행, 예비 행 주석, rights UNKNOWN. 로컬 시드 검증: editor sources 155. 통합 PR #40에 S11·S13·S12·운영 레이어를 묶음(#37–#39 대체).
 - next: 오너가 #40을 머지 → 원격 0018·0019 dry-run 후 push → 원격 시드 → /admin/catalog에서 세대 공개·사진 확인 → 차종 1개로 소스 권리 확인과 추출 품질 점검.
 - blocked: D-90(VAT 표기 없는 가격), 교차 구매 집계 표본 하한, 렉서스 ES 8세대 국내 시승기(10-13 출시 이후).
+
+### 2026-10-04 D-90 반영
+- done: 사용자 결정(공개). 0020 vat_status, 구경 뷰 라벨, 리뷰 분석 허브는 VAT 명시 가격만. trims_kr NOT_STATED 123행(벤츠 S·GLA·GLB·GLC·GLE, 아우디, 포르쉐, 테슬라, 렉서스 NX·RX, 볼보 XC40·60·90·S90, 지프). 제외 12행(렉서스 ES 사전계약가, 볼보 EX30 세제혜택가, EX90·ES90 트림명 없음).
+- done: 원격 0020 push(머지 전, 2026-10-04). W214 E-Class 9행도 사용자 결정으로 NOT_STATED 추가(261002·0910 가격표 동일). 리뷰 분석 허브에는 W214 가격이 나오지 않는다(D-90).
+- next: #43 머지 → 원격 시드 재실행(가격 +132) → /admin/catalog 공개.

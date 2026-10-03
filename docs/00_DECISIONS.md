@@ -253,6 +253,7 @@ V1(G60·W214 리뷰 합의) 위에 구경형 레이어와 차종 카탈로그를
 | TIER_A_LIST (D-87) | TIER_A(리뷰 합의) 차종 = V1의 BMW 5시리즈 G60·벤츠 E클래스 W214 + BMW 3시리즈, BMW X5, 벤츠 S클래스, 벤츠 GLE, 포르쉐 카이엔, 테슬라 모델 Y, 볼보 XC60, 렉서스 ES, 레인지로버 스포츠, 랜드로버 디펜더(10개). 차종마다 국내 판매 중인 현행 세대 하나를 대상으로 하고, 세대 코드는 S12에서 공식 출처로 확인해 넣는다 | 2026-10-03 사용자 확정(권장 목록) |
 | BROWSE_LISTING (D-88) | 구경 화면(/discover·허브 상단·다음 차·Garage)에 나오는 세대는 사람(ADMIN)이 generations.listed_at·listed_by로 올린 것만이다. 시드·에이전트는 올리지 않는다. 카드의 시작 가격은 확인된(verified_at) 활성 KR 트림의 현재 가격 행만 쓴다 | 2026-10-03 S11 구현 결정(권장안, 사용자 아침 확인 대상). V1의 "사람이 게시" 원칙을 구경 레이어에도 적용 |
 | EVENTS (D-89) | VIEW, WEIGHT_CHANGE, CLAIM_CLICK, SOURCE_CLICK, OUTBOUND_CLICK, DISCOVER_VIEW, CARD_IMPRESSION, VEHICLE_OPEN, SAVE, UNSAVE, NEXT_CAR_CLICK, GARAGE_VIEW, GARAGE_COMPARE_START | §8 EVENTS에 Phase 2 Discovery 이벤트 8개를 더한 값(0018). 같은 키의 앞 행을 대체한다 |
+| VAT_STATEMENT_FOR_BROWSE_PRICES (D-90) | 한국 공식 사이트·가격표의 소비자 가격(권장소비자가격·소비자 판매가격·차량 가격)이 VAT 포함 여부 표기 없이 나오면 trim_price_history.vat_status = NOT_STATED로 기록하고 구경 화면(/discover 카드, 허브 상단, 다음 차, Garage)에만 "VAT 표기 없음" 라벨과 함께 보인다. 리뷰 분석 화면(v_vehicle_hub·v_vehicle_hub_preview, 비교·합의)은 INCLUDED_STATED 가격만 쓴다. 사전계약가, 세제 혜택·보조금 적용 후 가격, 트림명이 없는 페이지 가격은 넣지 않는다(price_observed*에만). valid_from = 페이지·가격표 기준월 1일, verified_at = 공식 페이지를 읽은 시각(Claude Code가 읽음, 사람은 /admin/catalog 공개 때 확인). VAT 포함이 명시되면 D-35 그대로 INCLUDED_STATED | 2026-10-04 사용자 결정(권장안: 공개). D-35의 "명시 없으면 넣지 않는다"를 구경 화면에 한해 대체(0020) |
 
 ### E-track 결정 (Phase 2+ 실험, 2026-10-02)
 

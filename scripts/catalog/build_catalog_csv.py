@@ -5,7 +5,9 @@ Rules (00 D-35, D-66, D-80~D-88):
   Korean model page: Land Rover comes from the user-provided official price chart (260408, VAT included);
   Bentley is left out.
 - Prices go into price/valid_from only when the price list states VAT inclusion (BMW, Land Rover). Every other
-  observed official price goes to price_observed* columns, which the seed ignores, until a person decides (D-90 proposal).
+  observed official price goes to price_observed* columns. D-90 (2026-10-04): an official consumer price shown without a VAT
+  statement is also published as price with vat_status NOT_STATED (browse surfaces only, labelled); pre-contract prices,
+  prices after tax benefits and pages without trim names stay observed-only.
 - Generation codes only when an official page states them; otherwise code = "현행" (current, no official code).
 - drivetrain only when the trim name states it (xDrive / 4MATIC / quattro / AWD); otherwise blank (no guessing FWD/RWD).
 - verified_at: BMW rows were compared against the official PDF whose sha256 matches the bmw.co.kr link (same check as
@@ -106,7 +108,7 @@ def drive_of(name):
 T = []  # (gen_slug, trim, fuel, drive, price, valid_from, url, verified, observed, observed_src, observed_note)
 def bmw(gen, section, rows):
     for name, price in rows:
-        T.append((gen, name, fuel_of(name, section), drive_of(name), price, '2026-09-01', BMW_URL, BMW_CHECKED, '', '', ''))
+        T.append((gen, name, fuel_of(name, section), drive_of(name), price, '2026-09-01', BMW_URL, BMW_CHECKED, '', '', '', 'INCLUDED_STATED'))
 # BMW 2026년 9월 가격표 (VAT 포함 명시)
 bmw('bmw-3-series-g20', '가솔린', [('320i', 60800000), ('320i M 스포츠', 64000000), ('M340i 프로', 86300000)])
 bmw('bmw-3-series-g20', '디젤', [('320d', 63500000), ('320d M 스포츠', 66500000), ('320d xDrive', 66300000), ('320d xDrive M 스포츠', 69300000)])
@@ -138,17 +140,24 @@ bmw('bmw-ix3-na5', '순수 전기', [('iX3 50 xDrive SE', 79900000), ('iX3 50 xD
 # Land Rover official price chart 260408 (user-provided file, "단위: 원, 부가세 포함", dashcam·hi-pass·ONE CARE 포함). No URL reachable -> unverified.
 def lr(gen, rows):
     for name, price in rows:
-        T.append((gen, name, fuel_of(name), drive_of(name), price, '2026-04-01', '', '', '', '', '사용자 제공 공식 가격표 260408 (블랙박스·하이패스·ONE CARE 포함)'))
+        T.append((gen, name, fuel_of(name), drive_of(name), price, '2026-04-01', '', '', '', '', '사용자 제공 공식 가격표 260408 (블랙박스·하이패스·ONE CARE 포함)', 'INCLUDED_STATED'))
 lr('land-rover-range-rover-current', [('P550e Autobiography SWB', 248270000), ('P530 Autobiography SWB', 251670000), ('P530 Autobiography LWB', 263770000), ('P530 Autobiography LWB (7 seat)', 258770000), ('P615 LWB SV', 346070000), ('P615 LWB SV Black', 362670000)])
 lr('land-rover-range-rover-sport-current', [('P360 Dynamic SE', 136570000), ('P360 Dynamic HSE', 145270000), ('P400 Autobiography', 161970000), ('P550e Dynamic HSE', 181670000), ('P635 SV', 225670000), ('P635 SV Black', 235270000), ('P635 SV Carbon', 246870000)])
 lr('land-rover-range-rover-evoque-current', [('P250 S', 75900000), ('P250 Dynamic SE', 82370000)])
 lr('land-rover-defender-current', [('90 D250 X-Dynamic SE', 111370000), ('90 P400 X', 145070000), ('110 D250 X-Dynamic SE', 116570000), ('110 D300 X-Dynamic HSE', 130770000), ('110 P300 X-Dynamic SE', 120170000), ('110 P400 X', 154870000), ('110 P400 Trophy (Yellow)', 147570000), ('110 P400 Trophy (Green)', 147570000), ('110 P635 OCTA', 230170000), ('110 P635 OCTA Black', 245470000), ('130 P400 X-Dynamic HSE', 159270000), ('130 P400 Outbound', 147470000)])
 lr('land-rover-discovery-current', [('P300 S', 98400000), ('D350 Dynamic HSE', 129270000), ('P360 Dynamic HSE', 132170000), ('P360 Tempest', 138370000)])
 
-# official KR prices without a VAT statement -> observed only (D-35); trims go in without price
+# official KR prices without a VAT statement (D-35 -> D-90): published as NOT_STATED when the page is a consumer price list
+# with trim names; otherwise observed only. valid_from = month of the page/list (D-35), verified_at = when Claude Code read it.
+D90_EXCLUDE = ('사전계약', '세제 혜택', '트림명 미표시')
 def obs(gen, rows, src, at, note):
+    url = src if src.startswith('https://') else ''
+    ok = 'VAT 표기 없음' in note and not any(x in note for x in D90_EXCLUDE)
     for name, price in rows:
-        T.append((gen, name, fuel_of(name), drive_of(name), '', '', src if src.startswith('https://') else '', '', price, src, f'{at} {note}'.strip()))
+        if ok:
+            T.append((gen, name, fuel_of(name), drive_of(name), price, at[:7] + '-01', url, f'{at}T12:00+09:00', price, src, f'{at} {note}'.strip(), 'NOT_STATED'))
+        else:
+            T.append((gen, name, fuel_of(name), drive_of(name), '', '', url, '', price, src, f'{at} {note}'.strip(), ''))
 MB = 'https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/home/price-list/Mercedes-Benz-Korea-Price-List_261002.pdf'
 mb26 = lambda gen, rows: obs(gen, rows, MB, '2026-10-02', '26년식, VAT 표기 없음')
 mb26('mb-s-class-w223', [('S 350 d 4MATIC', 155000000), ('S 450 4MATIC', 162000000), ('S 450 4MATIC Long', 195000000), ('S 500 4MATIC Long', 217000000), ('S 580 4MATIC Long', 260000000)])
@@ -220,18 +229,21 @@ write('generations.csv', ['vehicle_slug', 'code', 'slug', 'start_year', 'end_yea
 # trims_kr: keep the checked V1 block (G60/W214) exactly, then the Phase 2 block
 old = (SEED / 'trims_kr.csv').read_text(encoding='utf-8').split('\n')
 head = old[0].split(',')
-extra = ['price_observed', 'price_observed_source', 'price_observed_note']
+extra = ['price_observed', 'price_observed_source', 'price_observed_note', 'vat_status']
 keep = [l for l in old[1:] if l and not l.startswith('# PHASE2') and not re.match(r'^(bmw-|mb-|audi-|porsche-|tesla-|lexus-|volvo-|jeep-|land-rover-|c9,)', l)]
 keep = [l for l in keep if not l.startswith('#') or 'PHASE2' not in l]
 b = io.StringIO(); w = csv.writer(b, lineterminator='\n')
 w.writerow(head[:10] + extra)
 for l in keep:
     if l.startswith('#'): b.write(l + '\n')
-    else: w.writerow((next(csv.reader([l])) + [''] * 13)[:13])  # idempotent: re-runs keep exactly 13 columns
-b.write('# PHASE2 (S12, 2026-10-04) — docs/research/catalog_kr_2026-10.md. price는 VAT 포함이 명시된 가격표(BMW·랜드로버)만. 나머지 공식 표시 가격은 price_observed*(시드가 읽지 않음, D-90 제안 결정 전까지 공개 안 됨).\n')
+    else:
+        r = (next(csv.reader([l])) + [''] * 14)[:14]  # idempotent: re-runs keep exactly 14 columns
+        r[13] = r[13] or ('INCLUDED_STATED' if r[5] else '')  # V1 block: G60 list states VAT (D-35); W214 is NOT_STATED (D-90)
+        w.writerow(r)
+b.write('# PHASE2 (S12, 2026-10-04) — docs/research/catalog_kr_2026-10.md. vat_status INCLUDED_STATED = VAT 포함이 명시된 가격표(BMW·랜드로버). NOT_STATED = VAT 표기 없는 공식 소비자 가격(D-90: 구경 화면에만 라벨과 함께, 리뷰 분석 화면에는 안 씀). 사전계약가·세제혜택 후 가격·트림명 없는 페이지는 price_observed*만.\n')
 b.write('# PHASE2 BMW verified_at: bmw.co.kr 가격표 링크와 sha256이 같은 PDF로 Claude Code가 대조(사용자 지시 2026-10-03과 같은 방식). 랜드로버는 공식 URL 미확인이라 미확인. drivetrain은 이름에 xDrive·4MATIC 등이 있을 때만.\n')
-for g, n, f, d, p, vf, url, ver, ob, obs_src, note in T:
-    w.writerow([g, 'KR', n, json.dumps({'fuel': f}, ensure_ascii=False), d, p, 'KRW', vf, url, ver, ob, obs_src, note])
+for g, n, f, d, p, vf, url, ver, ob, obs_src, note, vat in T:
+    w.writerow([g, 'KR', n, json.dumps({'fuel': f}, ensure_ascii=False), d, p, 'KRW', vf, url, ver, ob, obs_src, note, vat])
 (SEED / 'trims_kr.csv').write_text(b.getvalue(), encoding='utf-8')
 
 # photos: E-track Commons candidates (unchecked; a person checks them in /admin/catalog)

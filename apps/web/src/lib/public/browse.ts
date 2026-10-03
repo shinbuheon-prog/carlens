@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DiscoverCard } from '@carlens/schemas';
 
-export type BrowseTrim = { trim_id: string; name: string; drivetrain: string | null; fuel: string | null; price: number; currency: string; valid_from: string; verified_at: string; official_source_url: string | null };
+export type BrowseTrim = { trim_id: string; name: string; drivetrain: string | null; fuel: string | null; price: number; currency: string; valid_from: string; verified_at: string; official_source_url: string | null; vat_status: 'INCLUDED_STATED' | 'NOT_STATED' };
 export type BrowseHub = {
   generation_id: string; generation_slug: string; generation_code: string; start_year: number | null; kr_launch_date: string | null;
   brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null;
@@ -10,7 +10,7 @@ export type BrowseHub = {
   has_review_intelligence: boolean; kr_trims: BrowseTrim[];
 };
 export type VehicleImage = { image_id: string; generation_slug: string; storage_path: string | null; image_url: string | null; source_page_url: string; license: string; license_url: string | null; author: string | null; changes: string | null; alt_ko: string | null; sort_order: number };
-export type NextCar = { from_generation_slug: string; edge_type: string; rank: number; to_generation_slug: string; generation_code: string; brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null; tier: string; start_price: number | null; image_storage_path: string | null; image_url: string | null; image_license: string | null; image_author: string | null };
+export type NextCar = { from_generation_slug: string; edge_type: string; rank: number; to_generation_slug: string; generation_code: string; brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null; tier: string; start_price: number | null; image_storage_path: string | null; image_url: string | null; image_license: string | null; image_author: string | null; prices_vat_not_stated: boolean };
 
 async function rows<T>(p: PromiseLike<{ data: unknown; error: { message: string } | null }>, what: string): Promise<T[]> {
   const { data, error } = await p;
@@ -18,7 +18,7 @@ async function rows<T>(p: PromiseLike<{ data: unknown; error: { message: string 
   return (data ?? []) as T[];
 }
 
-const CARD_COLS = 'generation_id,generation_slug,generation_code,brand_slug,brand_name,brand_name_ko,model_slug,model_name,model_name_ko,segment_code,body_type,tier,start_price,top_price,priced_trim_count,prices_verified_at,image_storage_path,image_url,image_license,image_author,image_source_page_url,has_review_intelligence,listed_at';
+const CARD_COLS = 'generation_id,generation_slug,generation_code,brand_slug,brand_name,brand_name_ko,model_slug,model_name,model_name_ko,segment_code,body_type,tier,start_price,top_price,priced_trim_count,prices_verified_at,image_storage_path,image_url,image_license,image_author,image_source_page_url,has_review_intelligence,listed_at,prices_vat_not_stated';
 
 export function discoverCards(db: SupabaseClient): Promise<DiscoverCard[]> {
   return rows<DiscoverCard>(db.from('v_discover_cards').select(CARD_COLS).order('brand_slug').order('model_slug'), 'cards');
@@ -55,6 +55,9 @@ export function wonShort(n: number): string {
   if (!eok) return `${rest.toLocaleString('ko-KR')}만`;
   return rest ? `${eok}억 ${rest.toLocaleString('ko-KR')}만` : `${eok}억`;
 }
+// D-90: an official consumer price shown without a VAT statement carries this label wherever it appears
+export const VAT_NOT_STATED_KO = 'VAT 표기 없음';
+
 export function priceRange(lo: number | null, hi: number | null): string | null {
   if (lo == null) return null;
   if (hi == null || hi === lo) return `${wonShort(lo)} 원`;

@@ -163,18 +163,22 @@ let pricesUpdated = 0;
 for (const t of trimsKr) {
   if (!t.price) { warnings.push(`가격 빈 행: ${t.generation_slug} ${t.trim_name} (trim만 넣음, D-33)`); continue; }
   if (!t.valid_from) fail(`trims_kr.csv ${t.trim_name}: price needs valid_from`);
+  // D-35/D-90: files without the column are D-35 lists that state VAT; NOT_STATED is shown on browse surfaces only, labelled
+  const vat = t.vat_status || 'INCLUDED_STATED';
+  if (!['INCLUDED_STATED', 'NOT_STATED'].includes(vat)) fail(`trims_kr.csv ${t.trim_name}: vat_status must be INCLUDED_STATED or NOT_STATED (00 D-90)`);
   const trim = (await must(db.from('trims').select('id').eq('generation_id', genId.get(t.generation_slug!)!).eq('market_code', t.market_code!).eq('name', t.trim_name!).single(), 'trim')) as { id: string };
   const sourceId = t.official_source_url ? officialId.get(t.official_source_url) ?? null : null;
-  const exists = (await must(db.from('trim_price_history').select('id,price,source_id,verified_at').eq('trim_id', trim.id).eq('valid_from', t.valid_from).maybeSingle(), 'price')) as { id: string; price: number; source_id: string | null; verified_at: string | null } | null;
+  const exists = (await must(db.from('trim_price_history').select('id,price,source_id,verified_at,vat_status').eq('trim_id', trim.id).eq('valid_from', t.valid_from).maybeSingle(), 'price')) as { id: string; price: number; source_id: string | null; verified_at: string | null; vat_status: string } | null;
   if (exists) {
     // same row seeded earlier (e.g. from the unverified draft): a different price is a new valid_from, never an overwrite;
     // the source and verified_at a person added later are filled in where still empty
+    if (exists.vat_status !== vat) fail(`trims_kr.csv ${t.trim_name} ${t.valid_from}: vat_status ${vat} differs from stored ${exists.vat_status} — add a row with a new valid_from instead`);
     if (Number(exists.price) !== Number(t.price)) fail(`trims_kr.csv ${t.trim_name} ${t.valid_from}: price ${t.price} differs from stored ${exists.price} — add a row with a new valid_from instead`);
     const patch = { ...(!exists.source_id && sourceId ? { source_id: sourceId } : {}), ...(!exists.verified_at && t.verified_at ? { verified_at: t.verified_at } : {}) };
     if (Object.keys(patch).length) { await must(db.from('trim_price_history').update(patch).eq('id', exists.id), 'price update'); pricesUpdated++; }
     continue;
   }
-  await must(db.from('trim_price_history').insert({ trim_id: trim.id, price: Number(t.price), currency: t.currency || 'KRW', valid_from: t.valid_from, source_id: sourceId, verified_at: t.verified_at || null }), 'price insert');
+  await must(db.from('trim_price_history').insert({ trim_id: trim.id, price: Number(t.price), currency: t.currency || 'KRW', valid_from: t.valid_from, source_id: sourceId, verified_at: t.verified_at || null, vat_status: vat }), 'price insert');
   prices++;
 }
 

@@ -818,13 +818,13 @@ isOneToOne: false
                   ]
                 },"trim_price_history": {
                   Row: {
-                    "created_at": string,"currency": string,"id": string,"price": number,"source_id": string | null,"trim_id": string | null,"valid_from": string,"valid_to": string | null,"verified_at": string | null
+                    "created_at": string,"currency": string,"id": string,"price": number,"source_id": string | null,"trim_id": string | null,"valid_from": string,"valid_to": string | null,"vat_status": string,"verified_at": string | null
                   }
                   Insert: {
-                    "created_at"?: string,"currency": string,"id"?: string,"price": number,"source_id"?: string | null,"trim_id"?: string | null,"valid_from": string,"valid_to"?: string | null,"verified_at"?: string | null
+                    "created_at"?: string,"currency": string,"id"?: string,"price": number,"source_id"?: string | null,"trim_id"?: string | null,"valid_from": string,"valid_to"?: string | null,"vat_status"?: string,"verified_at"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"currency"?: string,"id"?: string,"price"?: number,"source_id"?: string | null,"trim_id"?: string | null,"valid_from"?: string,"valid_to"?: string | null,"verified_at"?: string | null
+                    "created_at"?: string,"currency"?: string,"id"?: string,"price"?: number,"source_id"?: string | null,"trim_id"?: string | null,"valid_from"?: string,"valid_to"?: string | null,"vat_status"?: string,"verified_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1043,7 +1043,7 @@ isOneToOne: false
           Views: {
             "browse_current_prices": {
                   Row: {
-                    "currency": string | null,"drivetrain": string | null,"generation_id": string | null,"powertrain": Json | null,"price": number | null,"trim_id": string | null,"trim_name": string | null,"valid_from": string | null,"verified_at": string | null
+                    "currency": string | null,"drivetrain": string | null,"generation_id": string | null,"powertrain": Json | null,"price": number | null,"trim_id": string | null,"trim_name": string | null,"valid_from": string | null,"vat_status": string | null,"verified_at": string | null
                   }
                   Relationships: [
                     {
@@ -1329,14 +1329,14 @@ isOneToOne: false
                   ]
                 },"v_discover_cards": {
                   Row: {
-                    "body_type": string | null,"brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"has_review_intelligence": boolean | null,"image_author": string | null,"image_license": string | null,"image_source_page_url": string | null,"image_storage_path": string | null,"image_url": string | null,"listed_at": string | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"priced_trim_count": number | null,"prices_verified_at": string | null,"segment_code": string | null,"start_price": number | null,"tier": string | null,"top_price": number | null
+                    "body_type": string | null,"brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"has_review_intelligence": boolean | null,"image_author": string | null,"image_license": string | null,"image_source_page_url": string | null,"image_storage_path": string | null,"image_url": string | null,"listed_at": string | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"priced_trim_count": number | null,"prices_vat_not_stated": boolean | null,"prices_verified_at": string | null,"segment_code": string | null,"start_price": number | null,"tier": string | null,"top_price": number | null
                   }
                   Relationships: [
                     
                   ]
                 },"v_discovery_next": {
                   Row: {
-                    "brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"edge_type": string | null,"from_generation_slug": string | null,"generation_code": string | null,"image_author": string | null,"image_license": string | null,"image_storage_path": string | null,"image_url": string | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"rank": number | null,"start_price": number | null,"tier": string | null,"to_generation_slug": string | null
+                    "brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"edge_type": string | null,"from_generation_slug": string | null,"generation_code": string | null,"image_author": string | null,"image_license": string | null,"image_storage_path": string | null,"image_url": string | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"prices_vat_not_stated": boolean | null,"rank": number | null,"start_price": number | null,"tier": string | null,"to_generation_slug": string | null
                   }
                   Relationships: [
                     

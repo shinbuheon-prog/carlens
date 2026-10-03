@@ -3,7 +3,7 @@
 // the comparison lines up facts; values that differ are only marked as "다름".
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DiscoverCard } from '@carlens/schemas';
-import { BODY_KO, priceRange } from '@/lib/public/browse';
+import { BODY_KO, priceRange, VAT_NOT_STATED_KO } from '@/lib/public/browse';
 import { track } from '@/lib/events/track';
 import { CarCard } from './car-card';
 import { useGarage } from './garage';
@@ -62,7 +62,7 @@ export function GarageView() {
 
 function SideBySide({ a, b, comparePath }: { a: DiscoverCard; b: DiscoverCard; comparePath: string | null }) {
   const rows: [string, (c: DiscoverCard) => string][] = [
-    ['국내 가격', (c) => priceRange(c.start_price, c.top_price) ?? '가격 확인 전'],
+    ['국내 가격', (c) => { const r = priceRange(c.start_price, c.top_price); return r ? (c.prices_vat_not_stated ? `${r} (${VAT_NOT_STATED_KO})` : r) : '가격 확인 전'; }],
     ['차체', (c) => (c.body_type ? BODY_KO[c.body_type] ?? c.body_type : '—')],
     ['국내 트림 수', (c) => (c.priced_trim_count ? `${c.priced_trim_count}개` : '—')],
     ['리뷰 분석', (c) => (c.has_review_intelligence ? '있음' : '준비 중')],
