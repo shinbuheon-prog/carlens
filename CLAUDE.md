@@ -15,8 +15,13 @@ deterministic consensus). Pages are renderings of that data, never the product.
 - `docs/10_IMPLEMENTATION_PLAN.md` — yours. Keep it current every session.
 - `prompts/sessions/*.md` — the ticket for each session. Run exactly one per session.
 
-## Scope: P0 / 14-day V1 only
-Targets: BMW 5 Series G60, Mercedes-Benz E-Class W214 (KR market trims).
+## Scope: V1 (P0) + Phase 2 (docs/00 D-80~D-87)
+Review Intelligence (TIER_A) targets: BMW 5 Series G60, Mercedes-Benz E-Class
+W214 (KR market trims), then the TIER_A_LIST in docs/00 D-87.
+Phase 2: TIER_B browse catalog (~55 model lines: official KR trims/prices,
+specs, rights-checked photos, verified review links; no consensus, no score)
++ Discovery layer (/discover, hub header, Next Car, Dream Garage). Follow
+docs/10 §O session order.
 In scope: schema+RLS, Source Inbox, ingestion (ARTICLE | MANUAL_NOTE |
 MANUAL_TEXT), claim extraction, human claim review, FACT verification,
 trim mapping desk, consensus, vehicle hub / global-reviews / compare pages,
@@ -24,8 +29,11 @@ approval state machine, analytics events, preview+publish.
 Out of scope (do not build, do not scaffold, no placeholders): n8n, Make,
 Zapier, Remotion, Instagram, Tistory, Naver auto-posting, YouTube upload API,
 B2B, payments, Data API, newsletter/PII collection, insurance/lease leads,
-overall "winner" score, third-party vehicle images, YouTube download or
-transcript scraping, autonomous publishing, general-purpose crawler.
+overall "winner" score or recommended car, vehicle images other than
+docs/00 D-83 sources (Commons with explicit license, OEM media images whose
+terms a human checked), accounts/login or shared garages, personalized or
+LLM recommendations, YouTube download or transcript scraping, autonomous
+publishing, general-purpose crawler.
 
 ## Hard rules
 1. Agents never create APPROVED. For contents, only `transition()` with actor
@@ -61,9 +69,15 @@ transcript scraping, autonomous publishing, general-purpose crawler.
 12. ARTICLE fetch failure (robots, paywall, JS rendering, markup, network) is
     recorded and the source is offered MANUAL_TEXT. Never bypass access
     controls; never grow ingestion into a crawler.
-13. V1 public UI is a data product: per-dimension pos/neu/neg bars,
-    disagreement grade, KR applicability badge, source count, verified_at.
-    No animations, no magazine-style cards, no vehicle photography.
+13. Review-intelligence surfaces (compare table, evidence drawer, consensus
+    sections of hub/global-reviews) stay a data product: per-dimension
+    pos/neu/neg bars, disagreement grade, KR applicability badge, source
+    count, verified_at; no animations, no magazine-style cards, no photos.
+    Browse surfaces (/discover, hub header, garage, price ladder) may use
+    cards, infographics and photos from docs/00 D-83 only (human_checked,
+    attribution shown), respecting prefers-reduced-motion. No overall
+    score, winner or recommended car on any surface. Browse surfaces only
+    combine approved/verified data; they never create new facts.
     Priority: correctness > provenance > testability > maintainability > polish.
 
 ## Stack (fixed)

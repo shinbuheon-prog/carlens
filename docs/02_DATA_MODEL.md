@@ -106,6 +106,18 @@ create type publication_channel as enum ('WEB');   -- V1. NAVER/YOUTUBE는 P1에
 
 `monetization_links`는 V1 마이그레이션에 포함하지 않는다(P1).
 
+### 3.4 Phase 2 — 카탈로그·Discovery (00 D-80~D-86)
+
+| 테이블 | 핵심 컬럼 | 규칙 |
+|---|---|---|
+| `vehicles.tier` (추가 컬럼) | text CHECK IN ('TIER_A','TIER_B') DEFAULT 'TIER_B' | TIER_B 차종에는 consensus·콘텐츠를 만들지 않는다 |
+| `vehicle_images` | id, generation_id FK, trim_id FK NULL, storage_path 또는 image_url, source_page_url NN, license NN, license_url, author, changes, retrieved_at NN, human_checked bool NN DEFAULT false, checked_by FK users NULL, checked_at | 공개 뷰는 human_checked=true만. 출처는 00 D-83(Commons 명시 라이선스, 확인된 제조사 보도사진)만. 기존 `assets`(OWN 전용)와 분리 |
+| `discovery_edges` | id, from_generation_id FK, to_generation_id FK, edge_type text CHECK IN ('SAME_SEGMENT','PRICE_NEIGHBOR','ASPIRATIONAL','ALTERNATIVE'), rank int, active bool, created_by FK users | UNIQUE(from, to, edge_type). 운영자가 정한 순서만(LLM 금지, D-84) |
+| `garage_items` | id, visitor_key_hash text NN, generation_id FK, source_surface text, created_at, deleted_at | visitor_key_hash = HMAC(cl_sid). partial UNIQUE(visitor_key_hash, generation_id) WHERE deleted_at IS NULL. anon·authenticated 직접 접근 금지, 서버 Route Handler만(D-85) |
+| `event_name` enum 추가 | DISCOVER_VIEW, CARD_IMPRESSION, VEHICLE_OPEN, SAVE, UNSAVE, NEXT_CAR_CLICK, GARAGE_VIEW, GARAGE_COMPARE_START | 개인정보 없음(D-18 규칙 그대로) |
+
+Phase 2 공개 뷰: `v_discover_cards`(차종 카드: 이름·세대·시작 가격·사진 1장·티어·TIER_A면 합의 요약), `v_vehicle_images`(human_checked만), `v_discovery_next`(active edge). anon은 이 뷰들만 읽는다.
+
 ## 4. 뷰
 
 | 뷰 | 정의 | 용도 |

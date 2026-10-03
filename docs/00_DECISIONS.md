@@ -239,7 +239,7 @@ C-01, C-03, C-04, C-05, C-06, C-07, C-08, C-09, C-10은 계획서 §L의 '권고
 
 ### Phase 2 결정 — Discovery·카탈로그 (2026-10-03, 사용자 선택: 권장안 4개)
 
-V1(G60·W214 리뷰 합의) 위에 구경형 레이어와 차종 카탈로그를 더한다. 이 절은 앞의 V1 값을 바꾸지 않고 추가만 한다. CLAUDE.md·docs/01~05의 해당 문구는 아직 V1 기준이며, 바꾸는 안은 docs/10 §L C-17~C-20(DOC_CHANGE_PROPOSAL)에 있다. 사람이 그 변경을 승인·반영하기 전에는 Phase 2 코드를 시작하지 않는다.
+V1(G60·W214 리뷰 합의) 위에 구경형 레이어와 차종 카탈로그를 더한다. 이 절은 앞의 V1 값을 바꾸지 않고 추가만 한다. CLAUDE.md·docs/01·02·04·05는 2026-10-03 사용자 승인으로 이 결정에 맞게 고쳤다(docs/10 §L C-17~C-20).
 
 | key | value | note |
 |---|---|---|
@@ -250,6 +250,7 @@ V1(G60·W214 리뷰 합의) 위에 구경형 레이어와 차종 카탈로그를
 | NEXT_CAR_RULE (D-84) | "이 차를 봤다면 다음 차"는 운영자가 검수한 discovery_edges(SAME_SEGMENT·PRICE_NEIGHBOR·ASPIRATIONAL·ALTERNATIVE)를 정해진 순서로 보여 준다. LLM 추천 금지 | 리서치 보고서 권장안 |
 | GARAGE_STORAGE (D-85) | Dream Garage는 로그인 없이 익명 세션(cl_sid)의 HMAC 해시로 서버에 저장한다. 원본 쿠키 값·개인정보 저장 없음. 브라우저가 테이블을 직접 쓰지 않고 Route Handler만 쓴다 | 리서치 보고서 권장안, D-18과 같은 해시 방식 |
 | PHASE2_PLACEMENT (D-86) | Phase 2는 carlens 본 앱(apps/web)에 추가한다. E-track(experiments/event-1007)의 데이터(cars·trims_preview·images·discovery_edges)는 출처·human_checked를 다시 확인한 뒤 옮겨 쓸 수 있다. E-track 코드는 옮기지 않는다 | 2026-10-03 사용자 선택 |
+| TIER_A_LIST (D-87) | TIER_A(리뷰 합의) 차종 = V1의 BMW 5시리즈 G60·벤츠 E클래스 W214 + BMW 3시리즈, BMW X5, 벤츠 S클래스, 벤츠 GLE, 포르쉐 카이엔, 테슬라 모델 Y, 볼보 XC60, 렉서스 ES, 레인지로버 스포츠, 랜드로버 디펜더(10개). 차종마다 국내 판매 중인 현행 세대 하나를 대상으로 하고, 세대 코드는 S12에서 공식 출처로 확인해 넣는다 | 2026-10-03 사용자 확정(권장 목록) |
 
 ### E-track 결정 (Phase 2+ 실험, 2026-10-02)
 

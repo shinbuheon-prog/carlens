@@ -9,7 +9,8 @@
 | 긴 원문 복제 | `original_excerpt`·`claim_evidence.excerpt` ≤ 200자, 검수용. 공개 뷰(`v_claim_public`)에서 제외. 공개 본문은 paraphrase_ko만 | DB CHECK + 뷰 정의 |
 | 원문 저장 | 비공개 버킷 `source-raw`, retention 90일, 공개 코드 경로 import 금지 | Storage 정책 + lint |
 | YouTube 원본 | 다운로드·자막 스크래핑·프레임 캡처 구현 금지. URL + 공식 메타데이터 + 사람 시청 노트(MANUAL_NOTE)만 | 코드 리뷰 + CLAUDE.md |
-| 영상 프레임·OEM 이미지 | V1 공개 페이지 이미지 없음. `assets.rights_status`는 OWN만 허용 | DB CHECK |
+| 영상 프레임·OEM 이미지 | 영상 프레임·리뷰 매체·딜러·커뮤니티·검색 결과 이미지는 사용 금지. `assets.rights_status`는 OWN만 허용 | DB CHECK |
+| 차량 사진 (Phase 2, 00 D-83) | Wikimedia Commons의 명시적 라이선스 파일과 사람이 이용 조건을 확인한 제조사 공식 미디어센터 보도사진만. `vehicle_images`에 출처·라이선스·작성자·retrieved_at 저장, human_checked=true만 공개, 화면에 출처·라이선스 표기. 변형(크기·포맷)은 changes에 기록 | `v_vehicle_images` 뷰 조건 + pgTAP |
 | rights_status UNKNOWN | 공개 근거로 사용 불가. 사람이 LINK_ONLY/LICENSED/RESTRICTED로 확정해야 승인 가능 | `check_publish_gate` |
 | RESTRICTED | 해당 source의 claim은 공개 콘텐츠 생성 차단 | `check_publish_gate` |
 | robots·paywall | ARTICLE fetch는 robots.txt 준수, 1회 시도, 실패 시 사유 기록 후 MANUAL_TEXT. 우회 금지 | Ingestor |

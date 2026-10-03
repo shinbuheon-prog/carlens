@@ -449,10 +449,10 @@ H 병행: T3.1 trims_kr(S3 전) · T3.2 sources 16개(S10 전) · Vercel/Supabas
 | C-15 | 티켓 03 "seed.ts가 state_transitions·app_config 적재" ↔ 계획서 §C·§F "정적 시드 정본은 0007, seed.ts는 일치 검사만" | 두 곳이 같은 데이터를 쓰면 정본이 둘이 됨 | **결정됨** (2026-10-02, 00 SEED_SCOPE): 계획서가 정본. seed.ts는 0007과 일치 검사만 하고 다르면 실패 |
 | C-16 | 02 §6 content 전이표 ↔ 02 §5 APPROVAL_HASH, 04 §2 | APPROVED·SCHEDULED에서 DRAFT로 가는 전이가 없다. 승인 뒤 본문이 바뀌면(해시 불일치) 다시 승인할 길이 없어 콘텐츠가 APPROVED에 갇힌다 | DOC_CHANGE_PROPOSAL: APPROVED→DRAFT, SCHEDULED→DRAFT (HUMAN, 사유 필수)를 02 §6에 추가. 현재 구현은 우회: SCHEDULED 전에 전체 게이트를 검사해 실패 시 APPROVED 유지 |
 
-| C-17 | CLAUDE.md "Scope: P0 / 14-day V1 only"(Targets G60·W214, out-of-scope "third-party vehicle images") ↔ 00 D-80·D-81·D-83 | Phase 2 카탈로그(약 55개 라인)와 권리 확인된 사진이 V1 범위 밖으로 막혀 있다 | DOC_CHANGE_PROPOSAL: Scope 절에 "Phase 2 (00 D-80~D-86): TIER_B catalog + Discovery layer" 항목 추가. out-of-scope의 "third-party vehicle images"를 "vehicle images except 00 D-83 sources (Commons with explicit license, OEM media images with human-checked terms)"로 바꾼다. "Targets" 문장은 "Review Intelligence (TIER_A) targets: G60, W214 + 00 TIER_A_LIST"로 |
-| C-18 | CLAUDE.md 규칙 13 "No animations, no magazine-style cards, no vehicle photography" ↔ 00 D-82 | 구경 화면에 사진·카드가 필요하다 | DOC_CHANGE_PROPOSAL: 규칙 13을 "Review-intelligence surfaces (compare table, evidence drawer, consensus sections) stay a data product: …(현행 문구)…. Browse surfaces (/discover, hub header, garage, price ladder) may use photos (00 D-83 only), cards and infographics; no overall score/winner/recommendation anywhere; respect prefers-reduced-motion."로 나눈다 |
-| C-19 | docs/01_PRD 대상 사용자(구매 예정자)·화면 목록, docs/04_SCREENS 공개 화면 4개 ↔ 00 D-80~D-85 | 구경형 사용자, /discover·/garage 화면이 없다 | DOC_CHANGE_PROPOSAL: 01에 "구경형 사용자(구매 의도 낮음)"와 Discovery KPI(SAVE·NEXT_CAR·세션 깊이·Garage 재방문, 기준값은 첫 트래픽 후)를 추가. 04 §1에 /discover·/garage와 허브 상단 구성(사진·가격 사다리·제원·리뷰 링크·다음 차·♡) 추가 |
-| C-20 | docs/02_DATA_MODEL assets "rights_status = OWN만", 이벤트 이름 5개 ↔ 00 D-83·D-85 | 차량 사진·Garage·Discovery 이벤트를 담을 곳이 없다 | DOC_CHANGE_PROPOSAL: assets는 그대로 두고 vehicle_images(출처·라이선스·human_checked), discovery_edges, garage_items(visitor_key_hash) 테이블과 이벤트 이름(DISCOVER_VIEW·CARD_IMPRESSION·SAVE·UNSAVE·NEXT_CAR_CLICK·GARAGE_VIEW)을 02 §3·§4에 추가. 05에 사진 권리 절(00 D-83) 추가 |
+| C-17 | CLAUDE.md "Scope: P0 / 14-day V1 only"(Targets G60·W214, out-of-scope "third-party vehicle images") ↔ 00 D-80·D-81·D-83 | Phase 2 카탈로그(약 55개 라인)와 권리 확인된 사진이 V1 범위 밖으로 막혀 있다 | DOC_CHANGE_PROPOSAL: Scope 절에 "Phase 2 (00 D-80~D-86): TIER_B catalog + Discovery layer" 항목 추가. out-of-scope의 "third-party vehicle images"를 "vehicle images except 00 D-83 sources (Commons with explicit license, OEM media images with human-checked terms)"로 바꾼다. "Targets" 문장은 "Review Intelligence (TIER_A) targets: G60, W214 + 00 TIER_A_LIST"로 <br>**결정됨** (2026-10-03): 사용자 승인으로 반영 |
+| C-18 | CLAUDE.md 규칙 13 "No animations, no magazine-style cards, no vehicle photography" ↔ 00 D-82 | 구경 화면에 사진·카드가 필요하다 | DOC_CHANGE_PROPOSAL: 규칙 13을 "Review-intelligence surfaces (compare table, evidence drawer, consensus sections) stay a data product: …(현행 문구)…. Browse surfaces (/discover, hub header, garage, price ladder) may use photos (00 D-83 only), cards and infographics; no overall score/winner/recommendation anywhere; respect prefers-reduced-motion."로 나눈다 <br>**결정됨** (2026-10-03): 사용자 승인으로 반영 |
+| C-19 | docs/01_PRD 대상 사용자(구매 예정자)·화면 목록, docs/04_SCREENS 공개 화면 4개 ↔ 00 D-80~D-85 | 구경형 사용자, /discover·/garage 화면이 없다 | DOC_CHANGE_PROPOSAL: 01에 "구경형 사용자(구매 의도 낮음)"와 Discovery KPI(SAVE·NEXT_CAR·세션 깊이·Garage 재방문, 기준값은 첫 트래픽 후)를 추가. 04 §1에 /discover·/garage와 허브 상단 구성(사진·가격 사다리·제원·리뷰 링크·다음 차·♡) 추가 <br>**결정됨** (2026-10-03): 사용자 승인으로 반영 |
+| C-20 | docs/02_DATA_MODEL assets "rights_status = OWN만", 이벤트 이름 5개 ↔ 00 D-83·D-85 | 차량 사진·Garage·Discovery 이벤트를 담을 곳이 없다 | DOC_CHANGE_PROPOSAL: assets는 그대로 두고 vehicle_images(출처·라이선스·human_checked), discovery_edges, garage_items(visitor_key_hash) 테이블과 이벤트 이름(DISCOVER_VIEW·CARD_IMPRESSION·SAVE·UNSAVE·NEXT_CAR_CLICK·GARAGE_VIEW)을 02 §3·§4에 추가. 05에 사진 권리 절(00 D-83) 추가 <br>**결정됨** (2026-10-03): 사용자 승인으로 반영 |
 DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/00~05와 prompts에 대한 변경 제안이다. CC는 이 문서들을 수정하지 않는다.
 
 ## M. 14일 V1을 막을 수 있는 위험
@@ -486,14 +486,14 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 
 결과 기록란 (사람이 채움): G60 __ h · W214 __ h · compare 게시일 ____ · 판정 ____
 
-## O. Phase 2 — Discovery·카탈로그 (2026-10-03 계획, 승인 대기)
+## O. Phase 2 — Discovery·카탈로그 (2026-10-03 계획, 승인됨)
 
 근거: 00 D-80~D-86(사용자 선택 2026-10-03), 리서치 보고서(Discover → Vehicle Hub → Save → Next Car → Dream Garage → Compare → Review Intelligence).
 원칙: 리뷰 합의(V1) 불변식은 그대로다(HUMAN 승인, 근거 체인, 결정적 합의, 게이트). 구경 레이어는 승인·검증된 데이터만 조합하고 새 사실을 만들지 않는다.
 
 ### 시작 조건 (사람)
-1. §L C-17~C-20의 CLAUDE.md·docs 변경을 사람이 승인하고 반영한다(또는 Claude Code에 반영을 지시).
-2. DECISION_NEEDED: TIER_A_LIST(G60·W214 외 8~10개), CATALOG_LINE_EXPANSION(“X 라인” 등을 모델 목록으로 확정).
+1. ~~§L C-17~C-20 반영~~ 완료(2026-10-03, 사용자 승인).
+2. ~~TIER_A_LIST~~ 확정(00 D-87). 남은 DECISION_NEEDED: CATALOG_LINE_EXPANSION(“X 라인” 등을 모델 목록으로 확정, S12에서 공식 가격표 기준 초안 → 사람 확인).
 3. V1 실데이터(T10.1~T10.4)는 병행한다. Phase 2가 V1 게시를 막지 않는다.
 
 ### 세션

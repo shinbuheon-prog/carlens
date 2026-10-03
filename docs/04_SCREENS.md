@@ -36,11 +36,21 @@
 | Disagreements | 축별 이견과 "트림 차이로 설명되는 이견" 분리 표시 |
 | Evidence drawer | 동일 |
 
+### Phase 2 구경 화면 (00 D-80~D-85)
+
+| 화면 | 내용 |
+|---|---|
+| `/discover` | "오늘은 어떤 차를 구경할까요?" 브랜드·차급·가격대 필터, 차종 카드(사진·이름·시작 가격·TIER_A면 합의 1~2축 요약·TIER_B면 "리뷰 분석 준비 중"), ♡ 저장, 구경하기 |
+| 차량 허브 상단 (`/cars/{brand}/{model}`) | 사진 갤러리(출처·라이선스 표기), 국내 가격 사다리(트림별 공식 가격·verified_at), 주요 제원, 다음 차(discovery_edges), ♡ 저장. TIER_A는 아래에 기존 합의 영역, TIER_B는 검증된 리뷰 링크 목록만 |
+| `/garage` | 저장한 차종 목록(로그인 없음, 익명 세션), 두 대 고르면 compare로 이동(둘 다 TIER_A일 때 합의 비교, 아니면 가격·제원 나란히) |
+
+구경 화면은 카드·사진·인포그래픽을 쓸 수 있다(CLAUDE.md 규칙 13). 리뷰 합의 영역은 V1 규칙 그대로. 총점·우승차·추천 표시는 어디에도 없다.
+
 ### 공통
 - SSR/ISR. `generateMetadata`로 title/description. BreadcrumbList JSON-LD.
 - PUBLISHED가 아니면 `?preview=<token>` 없이는 404, 있으면 `<meta name="robots" content="noindex">`.
 - `/compare/{b}-vs-{a}` → 301 `/compare/{a}-vs-{b}` (사전순).
-- 폰트·색: Tailwind 기본 + 긍/중/부 3색만. 다크모드 미지원(V1).
+- 폰트·색: 리뷰 합의 영역은 Tailwind 기본 + 긍/중/부 3색만. 구경 화면은 디자인 토큰(Phase 2 S13에서 정의)을 쓴다. 다크모드 미지원(V1).
 
 ## 2. 관리자 화면 (`/admin`, P0)
 
