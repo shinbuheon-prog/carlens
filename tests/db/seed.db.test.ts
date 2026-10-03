@@ -43,6 +43,30 @@ describe('scripts/seed.ts', () => {
     expect(src).toEqual({ source_type: 'OFFICIAL', ingestion_method: 'MANUAL_NOTE', rights_status: 'LINK_ONLY', status: 'NEW' });
   });
 
+  it('draft first, verified later: the rerun fills the price row source/verified_at; a changed price stops the run', async () => {
+    const dir = fixtureDir();
+    const f = path.join(dir, 'trims_kr.csv');
+    const tag = Date.now().toString(36);
+    const row = (url: string, at: string, price = '30000000') => `w214,KR,FIXTURE W214 Draft ${tag},"{""fuel"":""gasoline""}",RWD,${price},KRW,2026-09-10,${url},${at}`;
+    const header = readFileSync(f, 'utf8').split('\n')[0];
+    writeFileSync(f, `${header}\n${row('', '')}\n`);
+    expect(seed(dir).code).toBe(0);
+    writeFileSync(f, `${header}\n${row(`https://price-list.fixture.invalid/w214-${tag}`, '2026-10-03T15:00:00+09:00')}\n`);
+    const verified = seed(dir);
+    expect(verified.code, verified.out).toBe(0);
+    expect(verified.out).toContain('prices +0 (filled 1)');
+    const svc = service();
+    const { data: t } = await svc.from('trims').select('verified_at,official_source_id,trim_price_history(price,source_id,verified_at)').eq('name', `FIXTURE W214 Draft ${tag}`).single();
+    expect(t!.verified_at).not.toBeNull();
+    expect(t!.trim_price_history).toHaveLength(1);
+    expect(t!.trim_price_history[0]).toMatchObject({ price: 30000000, source_id: t!.official_source_id });
+    expect(t!.trim_price_history[0]!.verified_at).not.toBeNull();
+    writeFileSync(f, `${header}\n${row(`https://price-list.fixture.invalid/w214-${tag}`, '2026-10-03T15:00:00+09:00', '31000000')}\n`);
+    const changed = seed(dir);
+    expect(changed.code).toBe(1);
+    expect(changed.out).toMatch(/price 31000000 differs from stored 30000000/);
+  });
+
   it('stops when a static CSV differs from migration 0007', () => {
     const dir = fixtureDir();
     const f = path.join(dir, 'app_config.csv');
