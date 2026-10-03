@@ -23,3 +23,5 @@
 - 2026-10-03 · before 서버가 libuv fs-event assertion으로 죽음 · 스크래치패드 경로를 8.3 짧은 이름(SHIN~1.BUH)으로 넘김 · --root에는 긴 경로를 쓴다.
 - 2026-10-03 · Publish 보드가 1280px에서 11번째 열이 잘리고 모바일에서 3열만 보임 · min-w 고정 가로 스크롤 · 데스크톱은 11열 고정 폭, 모바일은 상태별 세로 목록.
 - 2026-10-03 · push 절차 리허설에서 apps/web/src/types/supabase.ts가 0014~0016을 반영하지 않은 상태로 발견 · 마이그레이션을 추가한 세션에서 db:types를 돌리지 않음 · 마이그레이션을 추가한 세션은 끝에 pnpm db:types 후 diff를 커밋한다.
+- 2026-10-03 · 내부용 뷰 review_dimension_votes를 anon에서만 revoke해 로그인한 비편집자가 전체 표를 읽을 수 있었음 · 일반 뷰는 소유자 권한으로 돌아 RLS가 적용되지 않음 · v_*가 아닌 뷰는 anon·authenticated 모두 revoke하고 pgTAP 120으로 고정.
+- 2026-10-03 · 전체 E2E에서 s08 rate-limit 테스트가 한 번 실패(단독 재실행은 통과) · 앞 테스트들이 같은 IP 분 버킷을 채움 · 원인 확인 전까지 flaky로 기록, 전체 실행에서 실패하면 단독 재실행으로 구분.

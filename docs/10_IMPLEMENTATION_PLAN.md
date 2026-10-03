@@ -204,7 +204,7 @@
 | T10.2 | claim 검수 (차량당 30~60), 수정률 기록 | H | DB, workflow_runs | 수정률 ≤30% | T10.1 | todo |
 | T10.3 | 트림 매핑 확정, FACT 검증 | H | DB | 매핑 100%, FACT ≥70% | T10.2 | todo |
 | T10.4 | consensus 재계산, Writer 초안, 검수, 승인 | H | DB | compare + 허브 2 + global 2 = 5 콘텐츠 APPROVED | T10.3 | todo |
-| T10.5 | 진행 중 버그 수정만 (새 기능 금지) | CC | 커밋 | 테스트 녹색 유지 | T10.1 | 진행 중 (S10 CC: 실제 데이터 작업 전. push 절차 리허설에서 타입 파일이 0014~0016 이후 갱신되지 않은 것을 발견해 재생성. 실데이터 버그는 사람이 진행하면서 보고 → 이 행에 누적) |
+| T10.5 | 진행 중 버그 수정만 (새 기능 금지) | CC | 커밋 | 테스트 녹색 유지 | T10.1 | 진행 중 (S10 CC: 실제 데이터 작업 전. push 절차 리허설에서 타입 파일이 0014~0016 이후 갱신되지 않은 것을 발견해 재생성. push 전 권한 점검에서 review_dimension_votes(소유자 권한 뷰)를 역할 없는 로그인 사용자도 읽을 수 있는 것을 발견 → 0017 revoke + pgTAP 120. 실데이터 버그는 사람이 진행하면서 보고 → 이 행에 누적) |
 | T10.6 | Vercel·Supabase 환경변수, 원격 마이그레이션 push 절차 README, scripts/report-human-time.sql | CC | README, scripts | 절차 문서화 | T10.5 | done (S10: README "배포 체크리스트" 1~5절(환경변수 표, Supabase 대시보드 설정·편집자 권한 SQL, push 9단계, 게시 후 확인, 운영 SQL), scripts/report-human-time.sql(D-78, SELECT만) + tests/db/human-time.db.test.ts, 이벤트 보관은 수동 DELETE(D-79). 로컬에서 1~6단계 실행 확인) |
 | T10.7 | 운영 배포, 게시, Search Console·서치어드바이저 사이트맵 제출 | H | 공개 URL | compare 페이지 PUBLISHED, 색인 요청 | T10.4, T10.6 | todo |
 | T10.8 | 14일 Go/Pivot/No-Go 판정 (01_PRD §6) | H | 이 파일 §E | 판정 기록 | T10.7 | todo |
@@ -284,6 +284,7 @@
 | 2026-10-02 | E-track r15 | 00에 D-75~D-77 추가, scripts/lib/mode.mjs·make-photo-sheet·set-photo-checked·build-lovable-assets 추가, 화면·audit-url·번들(MODE 줄, IMAGES 블록)·백업·카드뉴스에 리허설 모드, 초안 1행 문구 수정(WhichCar 520i 실내), rehearsal_1_checklist.md | 확인된 후기 없이도 링크로 확인할 수 있는 단계(리허설)를 만들기 위함. 확인 전 후기·사진·샘플 수치는 어떤 모드에서도 공개하지 않는다. 카드뉴스는 초안을 더 이상 쓰지 않는다. Lovable 사진 한도는 공식 문서(채팅 첨부) 기준, 30장 모두 승인 시 메시지당 10장 초과라 선택지만 보고(결정 대기) |
 | 2026-10-03 | S9 | T9.1~T9.8 완료, L에 C-16 추가 | 승인 뒤 되돌아갈 전이가 없어, 게시 직전 전체 게이트를 SCHEDULED 전에 검사하도록 구현(콘텐츠는 APPROVED에 남음) |
 | 2026-10-03 | S10 | 00에 D-78(사람 시간 계산법)·D-79(이벤트 보관 수동 실행) 추가, README 배포 절 추가 | 티켓 10의 SQL과 절차에 필요한 값이 00에 없어 권장안으로 추가(사용자 일괄 채택 방침) |
+| 2026-10-03 | S10 | 마이그레이션 0017(review_dimension_votes·published_generations를 anon·authenticated에서 revoke), supabase/tests/120 | 외부 리서치 보고서 DC-07(뷰는 RLS를 우회)로 push 전 점검 → 실제 노출 확인(로그인 비편집자 57행). 원격 push 전에 포함 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
