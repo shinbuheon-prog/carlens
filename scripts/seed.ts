@@ -30,6 +30,8 @@ function csv(name: string): Record<string, string>[] {
 function connect(): SupabaseClient {
   let url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   let key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
+  // a key without a URL (or the reverse) means the person meant a specific DB; never fall back to another one silently
+  if (!!url !== !!key) fail(`set both NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (only ${url ? 'the URL' : 'the key'} is set); for the local stack set neither`);
   if (!url || !key) {
     try {
       const out = execFileSync('supabase', ['status', '-o', 'env'], { encoding: 'utf8', shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -39,6 +41,7 @@ function connect(): SupabaseClient {
   }
   const host = new URL(url).hostname;
   if (!['127.0.0.1', 'localhost'].includes(host) && !args.includes('--allow-remote')) fail(`refusing to seed ${host} without --allow-remote`);
+  console.log(`seed target: ${host}`);
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>, what: string): Promise<T> {
