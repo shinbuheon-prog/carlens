@@ -285,6 +285,7 @@
 | 2026-10-03 | S9 | T9.1~T9.8 완료, L에 C-16 추가 | 승인 뒤 되돌아갈 전이가 없어, 게시 직전 전체 게이트를 SCHEDULED 전에 검사하도록 구현(콘텐츠는 APPROVED에 남음) |
 | 2026-10-03 | S10 | 00에 D-78(사람 시간 계산법)·D-79(이벤트 보관 수동 실행) 추가, README 배포 절 추가 | 티켓 10의 SQL과 절차에 필요한 값이 00에 없어 권장안으로 추가(사용자 일괄 채택 방침) |
 | 2026-10-03 | S10 | 마이그레이션 0017(review_dimension_votes·published_generations를 anon·authenticated에서 revoke), supabase/tests/120 | 외부 리서치 보고서 DC-07(뷰는 RLS를 우회)로 push 전 점검 → 실제 노출 확인(로그인 비편집자 57행). 원격 push 전에 포함 |
+| 2026-10-03 | S10 | 원격 Supabase(sijqwazaxkfnbsshmtey)에 0001~0017 push (master 9b3c70d 기준, migration list 로컬=원격, dry-run upToDate) | 사용자 승인 후 실행. 시드·데이터 쓰기 없음 |
 
 ## G. 파일·폴더 트리 (목표, V1 범위만)
 
@@ -473,6 +474,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16의 "권고 해결"이 곧 docs/00~05와 pro
 ### 사람 몫 — 남음 (V1 완료 조건)
 | 조건 | 상태 | 할 일 |
 |---|---|---|
+| 원격 스키마 | 완료 (2026-10-03, 0001~0017) | — |
 | G60/W214 compare가 check_publish_gate 통과해 PUBLISHED | 미완 (로컬 `/compare/g60-vs-w214` 404: 실데이터 없음) | T3.1 트림 CSV, T3.2 소스 16개, T4.8 API 키 → T10.1~T10.4 → README 3절 push → 배포 → `/admin/publish`에서 승인·게시 |
 | 차량 1대당 사람 시간 계산 | 도구 완료, 값은 운영 데이터 필요 | 게시 후 운영 SQL Editor에서 `scripts/report-human-time.sql` 실행 → 결과를 이 절에 기록(목표 ≤4h) |
 | 14일 Go/Pivot/No-Go (01 §6) | 미완 | T10.8 판정을 §E에 기록 |
