@@ -1,7 +1,7 @@
 'use client';
 // Discover card (benchmark spec: photo 16:9 · brand · model+code · KR price range · meta · data line). No score, no rank.
 import type { DiscoverCard } from '@carlens/schemas';
-import { BODY_KO, imageSrc, priceRange, VAT_NOT_STATED_KO } from '@/lib/public/browse';
+import { BODY_KO, imageSrc, licenseLabel, priceRange, VAT_NOT_STATED_KO } from '@/lib/public/browse';
 import { track } from '@/lib/events/track';
 import { SaveButton } from './garage';
 
@@ -24,7 +24,8 @@ export function CarPhoto({ src, alt, credit, ratio = 'aspect-[16/9]', eager = fa
 export function CarCard({ c, surface = 'DISCOVER', compact = false, eager = false }: { c: DiscoverCard; surface?: string; compact?: boolean; eager?: boolean }) {
   const name = `${c.brand_name_ko ?? c.brand_name} ${c.model_name_ko ?? c.model_name}`;
   const href = `/cars/${c.brand_slug}/${c.model_slug}`;
-  const credit = c.image_author ? `${c.image_author} · ${c.image_license}` : c.image_license;
+  const lic = c.image_license ? licenseLabel(c.image_license) : null;
+  const credit = c.image_author ? `${c.image_author} · ${lic}` : lic;
   const range = priceRange(c.start_price, c.top_price);
   return (
     <article className="cl-card cl-lift relative" data-card={c.generation_slug}>

@@ -5,6 +5,7 @@ import { BODY_KO, EDGE_KO, FUEL_KO, imageSrc, priceRange, VAT_NOT_STATED_KO, won
 import { CarPhoto } from './car-card';
 import { Gallery } from './gallery';
 import { SaveButton } from './garage';
+import { TestDriveLink } from './test-drive-link';
 import { NextCarLink } from './next-car-link';
 
 const kst = (s: string) => new Date(s).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -99,7 +100,7 @@ export function HubHeader({ hub, images, srcs, next }: { hub: BrowseHub; images:
               ? <>해외·국내 리뷰 분석이 있습니다. <a href="#review-intelligence" className="font-medium underline">항목별 합의 보기</a></>
               : <>이 차종의 리뷰 분석은 준비 중입니다. 지금은 공식 가격과 사진만 보여 드립니다.</>}
           </p>
-          <div className="flex flex-wrap gap-2"><SaveButton slug={hub.generation_slug} name={name} surface="VEHICLE_HUB" size="lg" /><a href="/garage" className="inline-flex h-12 items-center rounded-full border border-[var(--cl-line)] bg-white px-4 text-sm">Garage에서 비교하기</a></div>
+          <div className="flex flex-wrap gap-2"><SaveButton slug={hub.generation_slug} name={name} surface="VEHICLE_HUB" size="lg" /><a href="/garage" className="inline-flex h-12 items-center rounded-full border border-[var(--cl-line)] bg-white px-4 text-sm">Garage에서 비교하기</a>{hub.brand_test_drive_url ? <TestDriveLink href={hub.brand_test_drive_url} brand={hub.brand_slug} generation={hub.generation_slug} /> : null}</div>
         </div>
       </div>
       <section aria-labelledby="ladder-h" className="flex flex-col gap-3"><h2 id="ladder-h" className="text-lg font-semibold">국내 트림 · 공식 가격</h2><PriceLadder hub={hub} /></section>

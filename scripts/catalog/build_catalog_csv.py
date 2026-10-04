@@ -220,7 +220,11 @@ def write(name, header, rows, comments=()):
     for r in rows: w.writerow(r)
     (SEED / name).write_text(b.getvalue(), encoding='utf-8')
 
-write('brands.csv', ['slug', 'name', 'name_ko', 'country_code'], BRANDS)
+# D-92 test-drive links are curated in brands.csv by hand: keep them (and their comment) when regenerating
+_old = [l for l in (SEED / 'brands.csv').read_text(encoding='utf-8').splitlines() if l]
+_td = {r['slug']: (r.get('test_drive_url', ''), r.get('test_drive_checked_at', '')) for r in csv.DictReader([l for l in _old if not l.startswith('#')])}
+write('brands.csv', ['slug', 'name', 'name_ko', 'country_code', 'test_drive_url', 'test_drive_checked_at'],
+      [(*b_, *_td.get(b_[0], ('', ''))) for b_ in BRANDS], [l[2:] for l in _old if l.startswith('# ')])
 (SEED / 'segments.csv').write_text('code,name_ko,body_type,default_weights\n' + ''.join(f'{c},{k},{b},"{W}"\n' for c, k, b in SEGMENTS), encoding='utf-8')
 write('vehicles.csv', ['brand_slug', 'slug', 'model_name', 'model_name_ko', 'segment_code', 'tier'], [(b, s, n, k, seg, t) for b, s, n, k, seg, t, *_ in V])
 write('generations.csv', ['vehicle_slug', 'code', 'slug', 'start_year', 'end_year', 'global_launch_date', 'kr_launch_date'],
@@ -263,9 +267,10 @@ for k, im in enumerate(etrack):
                  im.get('license_url', ''), im.get('author', ''), 'Commons 제공 1600px 축소본', alt, (k % 3 + 1) * 10, im.get('retrieved_at', '2026-10-02')))
 # Phase 2 photo research (docs/research/photos_commons_*.csv, checked by scripts/catalog/verify_commons.py): same unchecked rule
 LIC2 = {'CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de'}
+seen_gen = {}  # sort_order keeps counting across files: round 1 (exteriors) first, later rounds (interiors, angles) after
+for g_, *_r in rows: seen_gen[g_] = seen_gen.get(g_, 0) + 1
 for d in sorted((ROOT / 'docs' / 'research').glob('photos_commons_*.csv')):
     retrieved = re.search(r'(\d{4}-\d{2})', d.name).group(1) + '-04'
-    seen_gen = {}
     for r in csv.DictReader(open(d, encoding='utf-8')):
         if r['generation_slug'].startswith('#') or r['license'] not in LIC2: continue
         n = seen_gen[r['generation_slug']] = seen_gen.get(r['generation_slug'], 0) + 1

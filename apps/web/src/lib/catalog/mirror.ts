@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export const IMAGE_BUCKET = 'vehicle-images';
 export const MIRROR_WIDTHS = [1600, 800] as const;
 const UA = 'carlens/1.0 (https://carlens-pi.vercel.app; copies of licensed Commons photos after human check)';
-const ALLOWED_HOSTS = ['commons.wikimedia.org', 'upload.wikimedia.org'];
+const ALLOWED_HOSTS = ['commons.wikimedia.org', 'upload.wikimedia.org', 'live.staticflickr.com', 'images.unsplash.com', 'images.pexels.com']; // D-83 sources
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export type Fetcher = (url: string, init: RequestInit) => Promise<Response>;

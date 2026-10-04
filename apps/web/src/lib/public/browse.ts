@@ -8,6 +8,7 @@ export type BrowseHub = {
   brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null;
   segment_code: string | null; segment_name_ko: string | null; body_type: string | null; tier: 'TIER_A' | 'TIER_B';
   has_review_intelligence: boolean; kr_trims: BrowseTrim[];
+  brand_test_drive_url: string | null; // D-92
 };
 export type VehicleImage = { image_id: string; generation_slug: string; storage_path: string | null; image_url: string | null; source_page_url: string; license: string; license_url: string | null; author: string | null; changes: string | null; alt_ko: string | null; sort_order: number };
 export type NextCar = { from_generation_slug: string; edge_type: string; rank: number; to_generation_slug: string; generation_code: string; brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null; tier: string; start_price: number | null; image_storage_path: string | null; image_url: string | null; image_license: string | null; image_author: string | null; prices_vat_not_stated: boolean };
@@ -56,6 +57,11 @@ export function wonShort(n: number): string {
   if (!eok) return `${rest.toLocaleString('ko-KR')}만`;
   return rest ? `${eok}억 ${rest.toLocaleString('ko-KR')}만` : `${eok}억`;
 }
+// D-83: how each photo license is named on the page
+export function licenseLabel(l: string): string {
+  return l === 'UNSPLASH' ? 'Unsplash 라이선스' : l === 'PEXELS' ? 'Pexels 라이선스' : l;
+}
+
 // D-90: an official consumer price shown without a VAT statement carries this label wherever it appears
 export const VAT_NOT_STATED_KO = 'VAT 표기 없음';
 

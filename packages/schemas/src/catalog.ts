@@ -40,7 +40,7 @@ export const DiscoverCard = z.object({
 export type DiscoverCard = z.infer<typeof DiscoverCard>;
 
 // D-83: photo rows the seed may load (human_checked is never set by a seed; a signed-in editor does that)
-export const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de', 'OEM_MEDIA'] as const; // 3.0 de: D-83 2026-10-04
+export const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de', 'UNSPLASH', 'PEXELS', 'OEM_MEDIA'] as const; // 3.0 de: D-83 2026-10-04
 export const VehicleImageCsv = z.object({
   generation_slug: slug,
   image_url: https.optional().or(z.literal('')),
@@ -55,7 +55,11 @@ export const VehicleImageCsv = z.object({
   retrieved_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 }).refine((r) => !!(r.image_url || r.storage_path), 'image_url or storage_path')
   .refine((r) => r.license !== 'OEM_MEDIA' || !r.source_page_url.includes('wikimedia.org'), 'OEM_MEDIA must come from a manufacturer media page')
-  .refine((r) => r.license === 'OEM_MEDIA' || r.source_page_url.startsWith('https://commons.wikimedia.org/'), 'CC/PD photos come from Wikimedia Commons (D-83)');
+  // D-83 (2026-10-04): CC/PD from Commons or Flickr; Unsplash / Pexels free photos under their own licenses
+  .refine((r) => r.license === 'OEM_MEDIA' || (r.license === 'UNSPLASH' ? r.source_page_url.startsWith('https://unsplash.com/photos/')
+    : r.license === 'PEXELS' ? r.source_page_url.startsWith('https://www.pexels.com/photo/')
+    : /^https:\/\/(commons\.wikimedia\.org|www\.flickr\.com)\//.test(r.source_page_url)), 'photo source does not match its license (D-83)')
+  .refine((r) => !/plus\.unsplash\.com|istockphoto|gettyimages/.test(r.image_url ?? ''), 'paid/stock images are not allowed (D-83)');
 export type VehicleImageCsv = z.infer<typeof VehicleImageCsv>;
 
 export const DiscoveryEdgeCsv = z.object({
