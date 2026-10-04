@@ -37,3 +37,42 @@ export function PhotoCheck({ id, checked }: { id: string; checked: boolean }) {
     </span>
   );
 }
+
+// Bulk listing (D-88): still one ADMIN click per run, recorded as that ADMIN on every generation (same API, one call each).
+// Only generations with a verified KR price are offered; photos are never bulk-checked (D-83: one look per photo).
+export function BulkListing({ slugs }: { slugs: string[] }) {
+  const router = useRouter();
+  const [stage, setStage] = useState<'idle' | 'confirm' | 'busy'>('idle');
+  const [done, setDone] = useState(0);
+  const [errs, setErrs] = useState<string[]>([]);
+  if (!slugs.length) return <p className="text-xs text-neutral-500">가격이 확인된 비공개 세대가 없습니다.</p>;
+  const run = async () => {
+    setStage('busy'); setDone(0); setErrs([]);
+    const fail: string[] = [];
+    for (const slug of slugs) {
+      const e = await post('/api/v1/admin/catalog/listing', { generation: slug, listed: true });
+      if (e) fail.push(`${slug} — ${e}`);
+      setDone((n) => n + 1);
+    }
+    setErrs(fail); setStage('idle'); router.refresh();
+  };
+  return (
+    <div className="flex flex-col gap-2 rounded border bg-white p-3 text-sm" data-bulk-listing>
+      <div className="flex flex-wrap items-center gap-2">
+        {stage === 'confirm' ? (
+          <>
+            <span>가격이 확인된 비공개 세대 {slugs.length}개를 내 이름으로 공개합니다.</span>
+            <button type="button" onClick={run} className="min-h-9 rounded border bg-neutral-900 px-3 text-xs text-white" data-bulk-confirm>공개 확정</button>
+            <button type="button" onClick={() => setStage('idle')} className="min-h-9 rounded border px-3 text-xs">취소</button>
+          </>
+        ) : (
+          <button type="button" disabled={stage === 'busy'} onClick={() => setStage('confirm')} className="min-h-9 rounded border px-3 text-xs disabled:opacity-40" data-bulk-start>
+            {stage === 'busy' ? `공개 중 ${done}/${slugs.length}` : `가격 확인된 세대 일괄 공개 (${slugs.length})`}
+          </button>
+        )}
+      </div>
+      <p className="text-xs text-neutral-500">사진은 일괄 확인하지 않습니다. 사진이 없는 세대는 "출처가 확인된 사진 준비 중"으로 보입니다.</p>
+      {errs.length ? <ul role="alert" className="text-xs text-red-700">{errs.map((e) => <li key={e}>{e}</li>)}</ul> : null}
+    </div>
+  );
+}
