@@ -36,9 +36,26 @@ export const CHECKLIST: { key: string; question: string; dimension: string | nul
   { key: 'efficiency', question: '연비·전비가 괜찮을까?', dimension: 'EFFICIENCY', ask: '시승 차의 평균 연비(전비) 표시를 제원 블록의 공식 값과 비교해 보세요.' },
   { key: 'kr_trim', question: '국내 옵션 구성이 해외 리뷰 차와 같을까?', dimension: null, ask: '국내 트림의 엔진·구동 방식·옵션이 리뷰 차량과 같은지 공식 가격표와 함께 확인하세요.' },
 ];
+// what to check on a test drive for every global dimension (checklist questions reuse these; the report covers all)
+export const TEST_DRIVE_ASK: Record<string, string> = {
+  ...Object.fromEntries(CHECKLIST.filter((c) => c.dimension).map((c) => [c.dimension!, c.ask])),
+  HANDLING: '코너와 차선 변경에서 핸들 반응과 차체 기울기를 느껴 보세요.',
+  POWERTRAIN: '출발·추월 가속과 저속에서의 변속 충격을 확인하세요.',
+  VALUE: '사려는 트림의 기본 옵션 구성을 공식 가격표에서 직접 확인하세요.',
+};
 export const GRADE_ADVICE: Record<string, string> = {
   AGREEMENT: '리뷰어 대부분이 같은 평가입니다.',
   SOME_DISAGREEMENT: '평가가 갈립니다. 시승 때 직접 확인해 보세요.',
   DISAGREEMENT: '리뷰어마다 크게 다릅니다. 이 항목은 꼭 시승으로 확인하세요.',
 };
 export const INSUFFICIENT_ADVICE = '아직 리뷰가 부족합니다.';
+
+// CONSENSUS_PROFILE (00 D-95): a fixed rule over the GLOBAL consensus, no model involved. Split = grade DISAGREEMENT.
+// No profile when more than half of the dimensions have too few reviews.
+export function consensusProfile(rows: { grade: string | null; insufficient: boolean }[]): { key: string; label: string; rule: string } | null {
+  if (!rows.length || rows.filter((r) => r.insufficient).length * 2 > rows.length) return null;
+  const split = rows.filter((r) => !r.insufficient && r.grade === 'DISAGREEMENT').length;
+  if (split === 0) return { key: 'ONE_VOICE', label: '평가가 한목소리', rule: '의견이 갈린 항목 0개' };
+  if (split <= 2) return { key: 'MOSTLY', label: '대체로 일치, 일부 갈림', rule: `의견이 갈린 항목 ${split}개(1~2개)` };
+  return { key: 'TASTE', label: '취향을 타는 차', rule: `의견이 갈린 항목 ${split}개(3개 이상)` };
+}

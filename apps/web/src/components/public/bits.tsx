@@ -1,5 +1,6 @@
 // Small public building blocks (no client state). V1 data product: bars, grade, KR badge, source count, verified_at.
-// No animation, no images, no score (CLAUDE.md rule 13).
+// No animation, no images, no score (CLAUDE.md rule 13). The bar has a fixed width: inside an auto-width flex row a
+// w-full bar collapsed to 0 px (found 2026-10-04 on the report page).
 import { GRADE_LABEL } from '@/lib/public/labels';
 import type { ConsensusRow } from '@/lib/public/data';
 
@@ -11,7 +12,7 @@ export function Bar({ row, label }: { row: Pick<ConsensusRow, 'review_count' | '
   const pct = (n: number) => `${(n / row.review_count) * 100}%`;
   return (
     <div className="flex items-center gap-2" data-bar="shown">
-      <div role="img" aria-label={`${label}: 긍정 ${row.pos}, 중립 ${row.neu}, 부정 ${row.neg} (리뷰 ${row.review_count}편)`} className="flex h-3 w-full max-w-56 overflow-hidden rounded-sm bg-neutral-100">
+      <div role="img" aria-label={`${label}: 긍정 ${row.pos}, 중립 ${row.neu}, 부정 ${row.neg} (리뷰 ${row.review_count}편)`} className="flex h-3 w-36 shrink-0 overflow-hidden rounded-sm bg-neutral-100 sm:w-56">
         <span style={{ width: pct(row.pos) }} className="bg-emerald-600" />
         <span style={{ width: pct(row.neu) }} className="bg-neutral-400" />
         <span style={{ width: pct(row.neg) }} className="bg-orange-600" />
