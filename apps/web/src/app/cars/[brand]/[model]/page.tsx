@@ -22,7 +22,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { brand, model } = await params;
   const db = anonClient();
   const [c, hub, browse] = await Promise.all([publishedContent(db, `/cars/${brand}/${model}`), hubByModel(db, PUBLIC_VIEWS, brand, model), browseHubByModel(db, brand, model)]);
-  if (c && hub) return pageMetadata(hubName(hub), `${hubName(hub)} 한국 트림·공식 가격과 해외·국내 시승 리뷰의 항목별 합의를 출처와 함께 정리했습니다.`, c.canonical_path, false);
+  if (c && hub) {
+    const m = pageMetadata(hubName(hub), `${hubName(hub)} 한국 트림·공식 가격과 해외·국내 시승 리뷰의 항목별 합의를 출처와 함께 정리했습니다.`, c.canonical_path, false);
+    // S14: the deterministic consensus card is the share image
+    return { ...m, openGraph: { ...m.openGraph, images: [{ url: `${c.canonical_path}/consensus-card.png`, width: 1200, alt: `${hubName(hub)} 리뷰 합의 카드` }] } };
+  }
   if (browse) {
     const name = `${browse.brand_name_ko ?? browse.brand_name} ${browse.model_name_ko ?? browse.model_name} (${browse.generation_code})`;
     return pageMetadata(name, `${name} 국내 트림별 공식 가격과 사진, 함께 볼 만한 차.`, `/cars/${brand}/${model}`, false);
@@ -45,7 +49,7 @@ export default async function HubPage({ params }: P) {
       <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-6">
         <HubView slug={browse.generation_slug} />
         <HubHeader hub={browse} images={images} srcs={images.map((i) => imageSrc(i))} next={next} />
-        {review ? <div className="rounded-2xl border border-[var(--cl-line)] bg-white p-4 sm:p-6">{review}</div> : null}
+        {review ? <div className="rounded-2xl border border-[var(--cl-line)] bg-white p-4 sm:p-6">{review}<p className="mt-4 text-xs text-[var(--cl-muted)]">공유용 <a className="underline" href={`/cars/${brand}/${model}/consensus-card.png`} data-consensus-card-link>리뷰 합의 카드 이미지</a> (승인된 데이터로 자동 생성)</p></div> : null}
       </main>
     </BrowseFrame>
   );

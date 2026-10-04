@@ -28,7 +28,7 @@ describe('chunking (MAX_INPUT_CHARS / CHUNK_CHARS, never truncate)', () => {
 
 describe('prompts (03 §5)', () => {
   it('reads frontmatter agent / version / model_env / temperature', () => {
-    expect(loadPrompt('extractor')).toMatchObject({ agent: 'extractor', version: '1.0.0', modelEnv: 'LLM_MODEL_EXTRACT', temperature: 0 });
+    expect(loadPrompt('extractor')).toMatchObject({ agent: 'extractor', version: '1.1.0', modelEnv: 'LLM_MODEL_EXTRACT', temperature: 0 });
     expect(loadPrompt('entity_parser').system).toMatch(/^Identify which vehicle generation/);
     expect(() => parsePrompt('no frontmatter')).toThrow('frontmatter');
   });

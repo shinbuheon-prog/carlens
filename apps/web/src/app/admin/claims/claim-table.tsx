@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 export type ClaimRow = {
   id: string; dimension: string; polarity: string | null; intensity: number | null; claim_type: string; paraphrase_ko: string;
   original_excerpt: string | null; trim_dependent: boolean; confidence: number | null; status: string; rejected_reason: string | null;
-  claim_evidence: { locator_type: string; locator_value: string }[];
+  claim_evidence: { locator_type: string; locator_value: string; evidence_url?: string | null; excerpt?: string | null }[];
 };
 const DIMS = ['RIDE', 'HANDLING', 'NVH', 'POWERTRAIN', 'EFFICIENCY', 'INTERIOR_QUALITY', 'INFOTAINMENT', 'SECOND_ROW', 'CARGO', 'VALUE'];
 
@@ -55,7 +55,8 @@ function Row({ c, paragraphs, selected, onSelect }: { c: ClaimRow; paragraphs: R
       <td className="max-w-72 p-2 text-xs">
         {c.claim_evidence.map((e) => (
           <div key={`${e.locator_type}${e.locator_value}`} data-evidence>
-            <span className="font-mono">{e.locator_type} {e.locator_value}</span>
+            {e.locator_type === 'TIMESTAMP' && e.evidence_url ? <a className="font-mono text-blue-700 underline" href={e.evidence_url} target="_blank" rel="noopener noreferrer" data-video-time>영상 {e.locator_value} ↗</a> : <span className="font-mono">{e.locator_type} {e.locator_value}</span>}
+            {e.locator_type === 'TIMESTAMP' && e.excerpt ? <p className="mt-1 text-neutral-600">시청 노트: {e.excerpt}</p> : null}
             {e.locator_type === 'PARAGRAPH' && paragraphs[e.locator_value] ? <p className="mt-1 line-clamp-4 text-neutral-600">{paragraphs[e.locator_value]}</p> : null}
           </div>
         ))}

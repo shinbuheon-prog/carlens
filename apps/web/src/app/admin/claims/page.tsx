@@ -49,7 +49,7 @@ export default async function ClaimsPage({ searchParams }: { searchParams: Promi
   const { data: rv } = await db.from('reviews').select('id,status,summary,test_conditions,generation_id,sources(id,title,canonical_url,publisher,country_code,raw_ref)').eq('id', reviewId).maybeSingle();
   const review = rv as unknown as ReviewRow | null;
   if (!review) return <main><p role="alert">리뷰를 찾을 수 없습니다.</p></main>;
-  const { data: cl } = await db.from('claims').select('id,dimension,polarity,intensity,claim_type,paraphrase_ko,original_excerpt,trim_dependent,confidence,status,rejected_reason,claim_evidence(locator_type,locator_value)').eq('review_id', review.id).order('created_at');
+  const { data: cl } = await db.from('claims').select('id,dimension,polarity,intensity,claim_type,paraphrase_ko,original_excerpt,trim_dependent,confidence,status,rejected_reason,claim_evidence(locator_type,locator_value,evidence_url,excerpt)').eq('review_id', review.id).order('created_at');
   // stored paragraphs for the evidence column (private bucket, read on the server only)
   let paras: Record<string, string> = {};
   if (review.sources?.raw_ref) {

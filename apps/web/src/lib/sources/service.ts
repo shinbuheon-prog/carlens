@@ -4,6 +4,8 @@
 import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { urlHash, normalizeUrl } from '@carlens/schemas/url';
+import { canonicalYouTube, parseTimestampNotes } from '@carlens/schemas/video';
+import { youtubeOEmbed, type Fetcher } from './oembed';
 import { URL_HASH, INGEST, type FetchErrorCode } from '../../../../../config/ingest';
 import { fetchArticle } from '../ingest/fetch-article';
 import { transition } from '../db/transition';
@@ -33,14 +35,25 @@ export function validateRegister(i: RegisterInput): ServiceError | null {
   if (i.country_code && !/^[A-Z]{2}$/.test(i.country_code)) return invalid('country_code must be two upper-case letters');
   // 05 §1: no YouTube download or transcript scraping -> videos are MANUAL_NOTE only
   if (i.source_type === 'VIDEO' && i.ingestion_method !== 'MANUAL_NOTE') return invalid('VIDEO sources use ingestion_method MANUAL_NOTE (viewing notes)');
+  if (i.source_type === 'VIDEO' && !canonicalYouTube(i.url)) return invalid('VIDEO sources are YouTube links (watch, youtu.be, shorts)');
   return null;
 }
 
-export async function registerSource(user: SupabaseClient, i: RegisterInput): Promise<Ok<{ id: string; url_hash: string }> | ServiceError> {
+export async function registerSource(user: SupabaseClient, i: RegisterInput, fetcher?: Fetcher): Promise<Ok<{ id: string; url_hash: string; oembed: 'USED' | 'FAILED' | 'SKIPPED' }> | ServiceError> {
   const bad = validateRegister(i);
   if (bad) return bad;
-  const canonical = normalizeUrl(i.url, TRACKING);
-  const hash = urlHash(i.url, TRACKING);
+  // S14: one canonical form per video (watch?v=ID) so youtu.be / shorts / tracking variants are duplicates
+  const video = i.source_type === 'VIDEO' ? canonicalYouTube(i.url) : null;
+  const canonical = video ?? normalizeUrl(i.url, TRACKING);
+  const hash = urlHash(canonical, TRACKING);
+  // title and channel from YouTube oEmbed when the editor left them empty; on failure the editor types them
+  let oembed: 'USED' | 'FAILED' | 'SKIPPED' = 'SKIPPED';
+  if (video && (!i.title || !i.publisher)) {
+    const o = await youtubeOEmbed(video, fetcher);
+    oembed = o ? 'USED' : 'FAILED';
+    if (o) i = { ...i, title: i.title || o.title, publisher: i.publisher || o.channel };
+    else if (!i.title || !i.publisher) return invalid('영상 제목·채널을 YouTube에서 읽지 못했습니다. 제목과 매체(채널)를 직접 입력해 다시 등록하세요', { oembed: 'FAILED', missing: [!i.title && 'title', !i.publisher && 'publisher'].filter(Boolean) });
+  }
   const { data, error } = await user.from('sources').insert({
     source_type: i.source_type,
     canonical_url: canonical,
@@ -62,7 +75,7 @@ export async function registerSource(user: SupabaseClient, i: RegisterInput): Pr
     if (error.code === '42501') return { ok: false, status: 403, code: 'FORBIDDEN', message: 'editor role required' };
     return { ok: false, status: 500, code: 'DB_ERROR', message: error.message };
   }
-  return { ok: true, id: data.id as string, url_hash: hash };
+  return { ok: true, id: data.id as string, url_hash: hash, oembed };
 }
 
 // D-31: a person confirms rights, then the source moves NEW -> RIGHTS_CHECK as HUMAN.
@@ -103,9 +116,16 @@ export async function ingestSource(svc: SupabaseClient, sourceId: string, reques
   });
 
   let paragraphs: string[];
+  let times: (number | null)[] | null = null; // S14: second of the video each note line refers to
   let method: string = src.ingestion_method as string;
   let title: string | null = (src.title as string | null) ?? null;
-  if (manualText != null && manualText.trim()) {
+  const isVideo = !!canonicalYouTube(src.canonical_url as string) && method === 'MANUAL_NOTE';
+  if (isVideo && manualText != null && manualText.trim()) {
+    const notes = parseTimestampNotes(manualText);
+    if (notes.errors.length) return invalid('시청 노트의 시간 형식을 고쳐 주세요', { lines: notes.errors });
+    paragraphs = notes.lines.map((l) => l.text);
+    times = notes.lines.map((l) => l.t);
+  } else if (manualText != null && manualText.trim()) {
     paragraphs = splitManual(manualText);
     if (method === 'ARTICLE') method = 'MANUAL_TEXT'; // the fallback path the editor chose
   } else if (method === 'ARTICLE') {
@@ -122,7 +142,7 @@ export async function ingestSource(svc: SupabaseClient, sourceId: string, reques
   }
   if (!paragraphs.length) return { ok: false, status: 422, code: 'VALIDATION_FAILED', message: 'text is empty' };
 
-  const doc = { source_id: sourceId, parser_version: INGEST.PARSER_VERSION, method, paragraphs: paragraphs.map((text, i) => ({ n: i + 1, text })) };
+  const doc = { source_id: sourceId, parser_version: INGEST.PARSER_VERSION, method, paragraphs: paragraphs.map((text, i) => (times ? { n: i + 1, text, t: times[i] ?? null } : { n: i + 1, text })) };
   const body = JSON.stringify(doc);
   const contentHash = createHash('sha256').update(body).digest('hex');
   const path = `${sourceId}/${contentHash}.json`;

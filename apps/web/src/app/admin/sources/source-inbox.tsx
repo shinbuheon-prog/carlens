@@ -2,6 +2,7 @@
 // Client parts of the Source Inbox. They call the admin API with the signed-in session cookie.
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { parseTimestampNotes } from '@carlens/schemas/video';
 import type { SourceRow } from './page';
 
 async function post(url: string, body: unknown) {
@@ -22,7 +23,11 @@ export function SourceForm({ generations }: { generations: { slug: string; code:
     const body = Object.fromEntries([...f.entries()].map(([k, v]) => [k, String(v).trim() || null]));
     const r = await post('/api/v1/admin/sources', body);
     setBusy(false);
-    if (r.status === 201) { setMsg({ ok: true, text: '등록했습니다. 권리를 확인한 뒤 수집하세요.' }); (e.target as HTMLFormElement).reset(); setType('ARTICLE'); router.refresh(); }
+    if (r.status === 201) {
+      // S14: oEmbed could not read the video -> the editor fills title and channel by hand
+      const hint = r.json.oembed === 'USED' ? ' 영상 제목·채널은 YouTube oEmbed에서 가져왔습니다.' : '';
+      setMsg({ ok: true, text: `등록했습니다. 권리를 확인한 뒤 수집하세요.${hint}` }); (e.target as HTMLFormElement).reset(); setType('ARTICLE'); router.refresh();
+    }
     else setMsg({ ok: false, text: r.status === 409 ? '이미 등록된 URL입니다.' : `${r.json.error?.code ?? r.status}: ${r.json.error?.message ?? ''}` });
   }
   const label = 'flex flex-col gap-1 text-sm';
@@ -53,7 +58,7 @@ export function SourceForm({ generations }: { generations: { slug: string; code:
           {msg ? <p role="status" className={`text-sm ${msg.ok ? 'text-emerald-700' : 'text-red-700'}`}>{msg.text}</p> : null}
         </div>
       </form>
-      <p className="mt-2 text-xs text-neutral-500">영상은 다운로드·자막 수집 없이 시청 노트(MANUAL_NOTE)로만 넣습니다. 권리는 등록 뒤 사람이 확인합니다.</p>
+      <p className="mt-2 text-xs text-neutral-500">영상은 다운로드·자막 수집 없이 시청 노트(MANUAL_NOTE)로만 넣습니다. 유튜브 링크(watch·youtu.be·shorts)는 하나의 주소로 정리하고, 제목·채널을 비워 두면 YouTube oEmbed로 채웁니다. 권리는 등록 뒤 사람이 확인합니다.</p>
     </section>
   );
 }
@@ -63,11 +68,15 @@ export function SourceActions({ row }: { row: SourceRow }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const needsText = row.status === 'RIGHTS_CHECK' && (row.ingestion_method !== 'ARTICLE' || !!row.fetch_error);
+  const isVideo = row.source_type === 'VIDEO';
+  const [notes, setNotes] = useState('');
+  const parsed = isVideo && notes.trim() ? parseTimestampNotes(notes) : null;
   async function act(url: string, body: unknown) {
     setBusy(true); setMsg(null);
     const r = await post(url, body);
     setBusy(false);
-    if (r.status >= 400) setMsg(`${r.json.error?.code ?? r.status}: ${r.json.error?.message ?? ''}`);
+    const lines = (r.json.error as { details?: { lines?: { line: number; message: string }[] } } | undefined)?.details?.lines;
+    if (r.status >= 400) setMsg(lines?.length ? lines.map((l) => `${l.line}행: ${l.message}`).join(' / ') : `${r.json.error?.code ?? r.status}: ${r.json.error?.message ?? ''}`);
     else if (r.json.status === 'NEEDS_HUMAN') setMsg(`사람 확인 필요: ${String(r.json.reason)}`);
     else if (r.json.status === 'FETCH_FAILED') setMsg(`수집 실패(${String(r.json.fetch_error)}). 아래에 본문을 붙여 넣어 MANUAL_TEXT로 넣을 수 있습니다.`);
     router.refresh();
@@ -88,8 +97,10 @@ export function SourceActions({ row }: { row: SourceRow }) {
       {needsText ? (
         <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); const t = new FormData(e.currentTarget).get('text'); void act(`/api/v1/admin/sources/${row.id}/ingest`, { text: t }); }}>
           <label htmlFor={`text-${row.id}`} className="text-xs text-neutral-600">{row.ingestion_method === 'MANUAL_NOTE' ? '시청 노트' : '본문 붙여 넣기 (MANUAL_TEXT)'}</label>
-          <textarea id={`text-${row.id}`} name="text" required rows={4} className="w-72 rounded border p-2 text-sm" />
-          <button disabled={busy} className={btn}>텍스트로 수집</button>
+          {isVideo ? <p className="max-w-72 text-xs text-neutral-500">한 줄에 하나씩, 영상 시간으로 시작해 적으세요. 예: <code>02:31 3열 무릎 공간이 넉넉하다고 말함</code> (mm:ss 또는 h:mm:ss). 시간이 없는 줄에서 나온 claim은 사람 확인으로 갑니다. 영상 대사를 옮겨 적지 말고 요지만 쓰세요.</p> : null}
+          <textarea id={`text-${row.id}`} name="text" required rows={isVideo ? 8 : 4} className="w-72 rounded border p-2 text-sm" value={isVideo ? notes : undefined} onChange={isVideo ? (e) => setNotes(e.target.value) : undefined} data-video-notes={isVideo ? row.id : undefined} />
+          {parsed ? <p className={`max-w-72 text-xs ${parsed.errors.length ? 'text-red-700' : 'text-neutral-600'}`} data-notes-check>{parsed.errors.length ? parsed.errors.map((x) => `${x.line}행: ${x.message}`).join(' / ') : `시간 있는 줄 ${parsed.lines.filter((l) => l.t !== null).length} · 시간 없는 줄 ${parsed.lines.filter((l) => l.t === null).length}`}</p> : null}
+          <button disabled={busy || !!parsed?.errors.length} className={btn}>텍스트로 수집</button>
         </form>
       ) : null}
       {row.status === 'INGESTED' ? <button disabled={busy} className={btn} onClick={() => void act(`/api/v1/admin/sources/${row.id}/extract`, {})}>Extract</button> : null}
