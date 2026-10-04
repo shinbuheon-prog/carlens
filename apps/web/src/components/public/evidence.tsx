@@ -6,8 +6,9 @@ import { useEffect, useRef, useState } from 'react';
 import { track } from '@/lib/events/track';
 import { DIM_LABEL, EQUIV_LABEL } from '@/lib/public/labels';
 import type { PublicClaim } from '@/lib/public/data';
+import { youtubeId } from '@carlens/schemas/video';
 
-type Evidence = { locator_type: string; locator_value: string; url: string; publisher: string | null; country: string | null; published_at: string | null };
+type Evidence = { locator_type: string; locator_value: string; url: string; source_type?: string; publisher: string | null; country: string | null; published_at: string | null };
 const POL: Record<string, string> = { POS: '긍정', NEU: '중립', NEG: '부정' };
 const LOC: Record<string, string> = { PARAGRAPH: '문단', TIMESTAMP: '시각', PAGE: '쪽', QUOTE_HASH: '인용 해시' };
 
@@ -17,8 +18,26 @@ export function TrackView({ contentId, pageType }: { contentId: string; pageType
   return null;
 }
 
-export function SourceLink({ href, contentId, children, kind = 'SOURCE_CLICK', className }: { href: string; contentId: string | null; children: React.ReactNode; kind?: 'SOURCE_CLICK' | 'OUTBOUND_CLICK'; className?: string }) {
-  return <a href={href} target="_blank" rel="noopener noreferrer" className={className ?? 'text-blue-700 underline'} data-source-link onClick={() => track(kind, { content_id: contentId, payload: { host: safeHost(href) } })}>{children}</a>;
+export function SourceLink({ href, contentId, children, kind = 'SOURCE_CLICK', className, payload }: { href: string; contentId: string | null; children: React.ReactNode; kind?: 'SOURCE_CLICK' | 'OUTBOUND_CLICK'; className?: string; payload?: Record<string, unknown> }) {
+  return <a href={href} target="_blank" rel="noopener noreferrer" className={className ?? 'text-blue-700 underline'} data-source-link onClick={() => track(kind, { content_id: contentId, payload: { host: safeHost(href), ...payload } })}>{children}</a>;
+}
+
+// S14: a video reviewer's point at a given second. The link opens YouTube at that time; the player is added only
+// after a click (youtube-nocookie, D-55), so the page itself makes no YouTube request.
+function VideoEvidence({ e, contentId }: { e: Evidence; contentId: string | null }) {
+  const [play, setPlay] = useState(false);
+  const id = youtubeId(e.url);
+  const start = Number(new URL(e.url).searchParams.get('t')?.replace(/s$/, '') ?? 0) || 0;
+  return (
+    <span className="flex flex-col gap-1" data-video-evidence>
+      <span>
+        <SourceLink href={e.url} contentId={contentId} payload={{ kind: 'VIDEO_TIMESTAMP', at: e.locator_value }}>{e.publisher ?? '영상'} · {e.locator_value} ↗</SourceLink>
+        {e.country ? ` (${e.country})` : ''}{e.published_at ? ` · ${e.published_at.slice(0, 10)}` : ''}
+        {id && !play ? <button type="button" className="ml-2 underline" onClick={() => setPlay(true)} data-video-play>여기서 재생</button> : null}
+      </span>
+      {id && play ? <iframe className="aspect-video w-full rounded" src={`https://www.youtube-nocookie.com/embed/${id}?start=${start}&autoplay=1`} title={`${e.publisher ?? '영상'} ${e.locator_value}`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" /> : null}
+    </span>
+  );
 }
 const safeHost = (u: string) => { try { return new URL(u).hostname; } catch { return null; } };
 
@@ -46,7 +65,7 @@ function ClaimItem({ c, contentId }: { c: PublicClaim; contentId: string | null 
       {open ? (
         <div className="ml-8 mt-1 flex flex-col gap-1 text-xs text-neutral-700" data-evidence-detail>
           <p>리뷰 트림: {c.reviewed_trim_name ?? '미상'}{c.mapping_equivalence ? ` · 한국 트림과 ${EQUIV_LABEL[c.mapping_equivalence]}` : ''}{c.review_market_code ? ` · ${c.review_market_code} 시장` : ''}</p>
-          {(ev ?? []).map((e) => (
+          {(ev ?? []).map((e) => e.locator_type === 'TIMESTAMP' && youtubeId(e.url) ? <VideoEvidence key={`${e.url}${e.locator_value}`} e={e} contentId={contentId} /> : (
             <p key={`${e.url}${e.locator_value}`}>
               {e.publisher ?? '출처'}{e.country ? ` (${e.country})` : ''}{e.published_at ? ` · ${e.published_at.slice(0, 10)}` : ''} · {LOC[e.locator_type] ?? e.locator_type} {e.locator_value} ·{' '}
               <SourceLink href={e.url} contentId={contentId}>원문 보기</SourceLink>

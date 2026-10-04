@@ -13,6 +13,7 @@ import { callAgent } from './client';
 import { chunkParagraphs, renderParas, type Para } from './chunks';
 import type { LlmCall } from './llm';
 import { transition } from '../db/transition';
+import { fmtTs, timestampUrl, youtubeId } from '@carlens/schemas/video';
 
 const MAX_EXTRACT_CHUNKS = AGENT_LIMITS.MAX_AGENT_CALLS_PER_SOURCE - 1 - 2; // parse 1 + extract ≤3 + match 2 (00 §3)
 
@@ -72,6 +73,23 @@ export async function extractSource(svc: SupabaseClient, llm: LlmCall, sourceId:
 
   // evidence must point at a stored paragraph; claims that do not are dropped and counted
   const known = new Set(paras.map((p) => String(p.n)));
+  // S14: a video's evidence is the second of the note line the claim came from (TIMESTAMP + watch?v=ID&t=Ns);
+  // the excerpt is the person's note line, never words from the video. Lines without a time keep PARAGRAPH and the
+  // review goes to a person.
+  const videoId = youtubeId(src.canonical_url as string);
+  const byN = new Map(paras.map((p) => [String(p.n), p]));
+  const asSeconds = (v: string) => { const m = v.match(/^(?:(\d+):)?(\d{1,2}):(\d{2})/); return m ? Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) : null; };
+  const locate = (c: ExtractorClaim) => {
+    // a model that answers TIMESTAMP directly: keep it only when it points at a noted time
+    if (videoId && c.evidence.locator_type === 'TIMESTAMP') {
+      const sec = asSeconds(c.evidence.locator_value);
+      const p = sec === null ? undefined : paras.find((x) => x.t === sec);
+      if (p && typeof p.t === 'number') return { locator_type: 'TIMESTAMP', locator_value: fmtTs(p.t), evidence_url: timestampUrl(videoId, p.t), excerpt: p.text.slice(0, 200) };
+    }
+    const p = videoId && c.evidence.locator_type === 'PARAGRAPH' ? byN.get(c.evidence.locator_value) : undefined;
+    if (p && typeof p.t === 'number') return { locator_type: 'TIMESTAMP', locator_value: fmtTs(p.t), evidence_url: timestampUrl(videoId!, p.t), excerpt: p.text.slice(0, 200) };
+    return { locator_type: c.evidence.locator_type, locator_value: c.evidence.locator_value, evidence_url: src.canonical_url as string, excerpt: videoId && p ? p.text.slice(0, 200) : c.original_excerpt };
+  };
   const usable = claims.filter(({ c }) => c.evidence.locator_type !== 'PARAGRAPH' || known.has(c.evidence.locator_value));
   const dropped = claims.length - usable.length;
   if (!usable.length) return needsHuman(svc, review.id as string, `no usable claims (${claims.length} returned, ${dropped} with unknown paragraphs)`);
@@ -86,11 +104,15 @@ export async function extractSource(svc: SupabaseClient, llm: LlmCall, sourceId:
     paraphrase_ko: c.paraphrase_ko, original_excerpt: c.original_excerpt, trim_dependent: c.trim_dependent, confidence: c.confidence, agent_run_id: runId || null,
   }))).select('id');
   if (error || !inserted) return { ok: false, status: 500, code: 'DB_ERROR', message: error?.message ?? 'claims insert failed' };
-  const ev = await svc.from('claim_evidence').insert(usable.map(({ c }, i) => ({
-    claim_id: inserted[i]!.id, source_id: sourceId, locator_type: c.evidence.locator_type, locator_value: c.evidence.locator_value,
-    evidence_url: src.canonical_url, source_revision_hash: src.raw_content_hash, excerpt: c.original_excerpt,
-    evidence_hash: createHash('sha256').update(`${src.raw_content_hash}|${c.evidence.locator_type}|${c.evidence.locator_value}|${c.original_excerpt ?? ''}`).digest('hex'),
-  })));
+  const located = usable.map(({ c }) => locate(c));
+  const ev = await svc.from('claim_evidence').insert(usable.map((_, i) => {
+    const l = located[i]!;
+    return {
+      claim_id: inserted[i]!.id, source_id: sourceId, locator_type: l.locator_type, locator_value: l.locator_value,
+      evidence_url: l.evidence_url, source_revision_hash: src.raw_content_hash, excerpt: l.excerpt,
+      evidence_hash: createHash('sha256').update(`${src.raw_content_hash}|${l.locator_type}|${l.locator_value}|${l.excerpt ?? ''}`).digest('hex'),
+    };
+  }));
   if (ev.error) {
     await svc.from('claims').delete().in('id', inserted.map((r) => r.id));
     return { ok: false, status: 500, code: 'DB_ERROR', message: `claim_evidence: ${ev.error.message}` };
@@ -101,8 +123,9 @@ export async function extractSource(svc: SupabaseClient, llm: LlmCall, sourceId:
   // entity confidence below the threshold: claims are kept for the editor, the review waits for a person
   let note: string | null = null;
   let human = false;
-  if (ent.confidence < AGENT_LIMITS.MATCH_CONFIDENCE_THRESHOLD || !generationId) {
-    note = !generationId ? 'generation unknown' : `entity confidence ${ent.confidence} < ${AGENT_LIMITS.MATCH_CONFIDENCE_THRESHOLD}`;
+  const untimed = videoId ? located.filter((l) => l.locator_type !== 'TIMESTAMP').length : 0;
+  if (ent.confidence < AGENT_LIMITS.MATCH_CONFIDENCE_THRESHOLD || !generationId || untimed) {
+    note = !generationId ? 'generation unknown' : untimed ? `${untimed} claims from note lines without a video time (S14)` : `entity confidence ${ent.confidence} < ${AGENT_LIMITS.MATCH_CONFIDENCE_THRESHOLD}`;
     await needsHuman(svc, review.id as string, note);
     human = true;
   }

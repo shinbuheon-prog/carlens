@@ -3,10 +3,11 @@
 // so PARAGRAPH locators point at the stored snapshot.
 import { AGENT_LIMITS } from '../../../../../config/agents';
 
-export type Para = { n: number; text: string };
+export type Para = { n: number; text: string; t?: number | null }; // t: second in the video (S14 viewing notes)
 
+const ts = (t: number) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 export function renderParas(ps: Para[]): string {
-  return ps.map((p) => `[${p.n}] ${p.text}`).join('\n\n');
+  return ps.map((p) => `[${p.n}]${typeof p.t === 'number' ? ` (${ts(p.t)})` : ''} ${p.text}`).join('\n\n');
 }
 
 export function chunkParagraphs(ps: Para[], limits: { max: number; chunk: number } = { max: AGENT_LIMITS.MAX_INPUT_CHARS, chunk: AGENT_LIMITS.CHUNK_CHARS }): Para[][] {

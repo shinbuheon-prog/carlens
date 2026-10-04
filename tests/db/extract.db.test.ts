@@ -53,7 +53,7 @@ describe('extract: 4 synthetic reviews (mock LLM)', () => {
       expect(rr.map((x) => x.job_type)).toEqual(['ENTITY_PARSE', 'EXTRACT']);
       for (const x of rr) {
         expect(x).toMatchObject({ status: 'SUCCEEDED', model_id: 'claude-sonnet-5-5' });
-        expect(x.prompt_version).toMatch(/^(entity_parser|extractor)@1\.0\.0$/);
+        expect(x.prompt_version).toMatch(/^(entity_parser|extractor)@1\.\d+\.\d+$/); // extractor 1.1.0: S14 video notes
         expect(x.input_tokens).toBeGreaterThan(0);
         expect(Number(x.cost_usd)).toBeGreaterThan(0);
         expect(x.latency_ms).not.toBeNull();

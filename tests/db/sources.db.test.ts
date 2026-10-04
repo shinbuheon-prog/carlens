@@ -123,7 +123,7 @@ describe('ingest (POST …/sources/{id}/ingest)', () => {
     expect(after).toEqual({ status: 'INGESTED', ingestion_method: 'MANUAL_TEXT', fetch_error: null });
   });
   it('MANUAL_NOTE (video viewing notes) -> INGESTED; empty notes are refused', async () => {
-    const r0 = await registerSource(editor.client, { url: `https://www.youtube.com/watch?v=FIXTURE${run}`, source_type: 'VIDEO', ingestion_method: 'MANUAL_NOTE', country_code: 'KR', generation_slug: 'w214' });
+    const r0 = await registerSource(editor.client, { url: `https://www.youtube.com/watch?v=${`FX${run}`.padEnd(11, '0').slice(0, 11)}`, source_type: 'VIDEO', ingestion_method: 'MANUAL_NOTE', country_code: 'KR', generation_slug: 'w214', title: 'SYNTHETIC video', publisher: 'SYNTHETIC channel' });
     if (!r0.ok) throw new Error(JSON.stringify(r0));
     await confirmRights(editor.client, svc, editor.uid, r0.id, 'LINK_ONLY');
     expect(await ingestSource(svc, r0.id, editor.uid)).toMatchObject({ ok: false, status: 422 });

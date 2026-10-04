@@ -516,6 +516,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | S14a TIER_A 소스 후보 | TIER_A_LIST 차종의 소스 후보 | sources.csv(차종당 기사 ≥8·영상 ≥2·국가 ≥2, URL 열람 확인), 사람 검수 흐름 | 소스 후보 PR, 사람 진행 체크리스트 |
 | ↳ S14a 결과 | done (2026-10-04, #40) | docs/research/sources_tier_a_2026-10.md → sources.csv 활성 129행(10개 차종, 예비 행 주석, rights UNKNOWN) | 사람: /admin/sources에서 권리 확인 → 수집·추출 |
 | S14 영상 → claim → 합의 카드 | 유튜브 리뷰를 타임스탬프 근거 claim으로, 합의가 바뀌면 카드도 갱신 | prompts/sessions/14_video_claims.md (2026-10-04 사용자 승인, 권장 범위: 사람 메모 + oEmbed + click-to-load 임베드 + 결정적 합의 카드). 영상 이해 자동화는 docs/strategy/video_understanding_options.md 결정 후 | 티켓의 완료 조건 |
+| ↳ S14 결과 | done (2026-10-04, 브랜치 v1/s14-video-claims) | 유튜브 URL 정규화(watch·youtu.be·shorts·m.·embed → watch?v=ID, packages/schemas/video.ts)와 oEmbed 제목·채널(실패 시 직접 입력해야 등록), 시청 노트 편집기(mm:ss/h:mm:ss 줄 파싱, 줄 번호 오류, 실시간 확인), 추출기 1.1.0(노트 줄 → TIMESTAMP 근거 + watch?v=ID&t=Ns, excerpt=사람 메모 줄, 시간 없는 줄 → NEEDS_HUMAN), Claim Review·공개 근거 서랍에 '채널 · 02:31 ↗'(클릭 후에만 youtube-nocookie 재생, SOURCE_CLICK kind=VIDEO_TIMESTAMP), 합의 카드 /cars/{b}/{m}/consensus-card.svg·.png(v_consensus_latest만, 게시 차량만, noindex, og:image). 마이그레이션 없음 | unit 152 · DB 51 · pgTAP PASS · E2E 25(s14 2 신규) · build · bundle 0. 고친 것: 금지어 검사가 카드의 '(총점·순위 없음)' 문구를 잡음 → 문구 제거 |
 | S15 KPI·배포 | Discovery 지표와 운영 | 지표 SQL(SAVE rate, NEXT_CAR rate, 세션당 차종 수, Garage 재방문), sitemap에 TIER_B 허브 포함(게시 상태 규칙 정의 후), 배포 | 운영 배포·점검, 지표 SQL 결과 |
 
 ### 위험
