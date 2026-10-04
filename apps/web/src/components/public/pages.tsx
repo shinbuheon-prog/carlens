@@ -6,8 +6,9 @@ import { Bar, Grade, KrBadge, Legend, Disclosure, Breadcrumbs } from './bits';
 import { CompareView } from './compare-view';
 import { ScopeTabs } from './scope-tabs';
 import { EvidenceButton, SourceLink, TrackView } from './evidence';
+import { TestDriveChecklist, type ChecklistItem } from './checklist';
 import { claimsFor, consensusFor, deltasFor, hubsByGeneration, type ConsensusRow, type Hub, type PublicClaim, type PublishedContent, type Views } from '@/lib/public/data';
-import { ALL_DIMS, DIM_LABEL, EQUIV_LABEL, GLOBAL_DIMS, GRADE_LABEL, STALE_FACT_DAYS_WARN, kstDate, krBadge, siteUrl, won } from '@/lib/public/labels';
+import { ALL_DIMS, CHECKLIST, DIM_LABEL, EQUIV_LABEL, GLOBAL_DIMS, GRADE_ADVICE, GRADE_LABEL, INSUFFICIENT_ADVICE, STALE_FACT_DAYS_WARN, kstDate, krBadge, siteUrl, won } from '@/lib/public/labels';
 
 export const hubName = (h: Hub) => `${h.brand_name_ko ?? h.brand_name} ${h.model_name_ko ?? h.model_name} ${h.generation_code}`;
 const lastVerified = (hubs: Hub[]) => hubs.flatMap((h) => h.kr_trims.map((t) => t.verified_at)).filter((x): x is string => !!x).sort().at(-1) ?? null;
@@ -116,7 +117,18 @@ function TrimTable({ hub, contentId }: { hub: Hub; contentId: string | null }) {
 export async function HubBody({ db, v, content, hub, preview = false, embedded = false }: { db: SupabaseClient; v: Views; content: PublishedContent; hub: Hub; preview?: boolean; embedded?: boolean }) {
   const slug = hub.generation_slug;
   const contentId = cid(content, preview);
-  const [rows, claims] = await Promise.all([consensusFor(db, v, [slug]), claimsFor(db, v, [slug])]);
+  const [rows, claims, deltas] = await Promise.all([consensusFor(db, v, [slug]), claimsFor(db, v, [slug]), deltasFor(db, v, [slug])]);
+  // D-94 checklist: per question, the KR-applicable consensus row, grade copy, up to two approved claims, KR trim deltas
+  const checklist: ChecklistItem[] = CHECKLIST.map((c) => {
+    const r = c.dimension ? pick(rows, slug, c.dimension, 'KR_APPLICABLE') : null;
+    return {
+      key: c.key, question: c.question, ask: c.ask, dimension: c.dimension, label: c.dimension ? DIM_LABEL[c.dimension] ?? c.dimension : null,
+      row: r ? { pos: r.pos, neu: r.neu, neg: r.neg, review_count: r.review_count, insufficient: r.insufficient } : null,
+      advice: !r || r.insufficient ? INSUFFICIENT_ADVICE : GRADE_ADVICE[r.grade ?? ''] ?? INSUFFICIENT_ADVICE,
+      claims: c.dimension && r && !r.insufficient ? claims.filter((x) => x.generation_slug === slug && x.dimension === c.dimension).slice(0, 2).map((x) => ({ claim_id: x.claim_id, paraphrase_ko: x.paraphrase_ko, polarity: x.polarity })) : [],
+      deltas: c.dimension ? null : deltas.filter((d) => d.generation_slug === slug).map((d) => ({ review: `${d.review_trim_name} (${d.review_market_code})`, kr: d.kr_trim_name, equivalence: EQUIV_LABEL[d.equivalence] ?? d.equivalence, notes: d.delta_notes })),
+    };
+  });
   const kr = GLOBAL_DIMS.map((d) => pick(rows, slug, d, 'KR_APPLICABLE')).filter((r): r is ConsensusRow => !!r && !r.insufficient);
   const ratio = (r: ConsensusRow, k: 'pos' | 'neg') => r[k] / r.review_count;
   const strengths = [...kr].filter((r) => r.pos > 0).sort((a, b) => ratio(b, 'pos') - ratio(a, 'pos')).slice(0, 3);
@@ -155,6 +167,7 @@ export async function HubBody({ db, v, content, hub, preview = false, embedded =
         </div>
         {agreed && splitMost && agreed !== splitMost ? <p className="text-sm">가장 의견이 모인 항목: <b>{DIM_LABEL[agreed.dimension]}</b> · 가장 갈린 항목: <b>{DIM_LABEL[splitMost.dimension]}</b></p> : null}
       </section>
+      <TestDriveChecklist items={checklist} claims={claims} contentId={contentId} />
       <div className="grid gap-6 md:grid-cols-2">
         <section aria-labelledby="str-h"><h2 id="str-h" className="text-lg font-semibold">긍정 평가가 많은 항목</h2>
           {strengths.map((r) => <div key={r.dimension} className="mt-2"><p className="text-sm font-medium">{DIM_LABEL[r.dimension]} ({r.pos}/{r.review_count})</p><ClaimLine c={repClaim(claims, slug, r.dimension, 'POS')} contentId={contentId} /></div>)}
