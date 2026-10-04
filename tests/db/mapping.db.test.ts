@@ -114,8 +114,9 @@ describe('matcher + mapping desk: 4 synthetic reviews end MAPPED', () => {
 
 describe('vehicle fact check', () => {
   it('a new price closes the open row the day before; verified_at is set by the person', async () => {
-    const trim = kr['E 200 AVANTGARDE']!;
-    await svc.from('trim_price_history').delete().eq('trim_id', trim);
+    // a SYNTHETIC KR trim: real trims carry seeded official prices that tests must not overwrite (seed refuses a changed price)
+    const { data: st } = await svc.from('trims').insert({ generation_id: gen.w214, market_code: 'KR', name: `SYNTHETIC FactCheck ${tag}`, active: true }).select('id').single();
+    const trim = st!.id as string;
     expect(await addPrice(editor.client, trim, { price: 10_000_000, valid_from: '2026-01-01' })).toMatchObject({ ok: true, closed: 0 });
     expect(await addPrice(editor.client, trim, { price: 11_000_000, valid_from: '2026-09-01' })).toMatchObject({ ok: true, closed: 1 });
     expect(await addPrice(editor.client, trim, { price: 12_000_000, valid_from: '2026-08-01' })).toMatchObject({ ok: false, status: 409 });

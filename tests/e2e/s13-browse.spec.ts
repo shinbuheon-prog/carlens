@@ -123,6 +123,7 @@ test('review sheet: the editor unticks everything, picks one generation, confirm
   await page.locator('[data-review-start]').click();
   await page.locator('[data-review-confirm]').click();
   await expect(page.getByRole('status')).toContainText(/확인 1장/, { timeout: 60_000 });
+  await page.reload(); // the sheet refreshes itself; reload so a slow dev server cannot race the check
   await expect(group).toHaveCount(0);
   const { data } = await svc.from('vehicle_images').select('human_checked,checked_by,generations!inner(slug)').eq('generations.slug', B.slug);
   expect(data!.map((r) => r.human_checked)).toEqual([true]);

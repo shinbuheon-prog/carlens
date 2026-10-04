@@ -49,6 +49,14 @@ export function imageSrc(i: { storage_path?: string | null; image_url?: string |
   return url;
 }
 
+// D-91 copies exist at 800 and 1600 px: let the browser pick (phones get 800, retina desktops 1600)
+export function imageSrcSet(i: { storage_path?: string | null; image_storage_path?: string | null }): string | undefined {
+  const path = i.storage_path ?? i.image_storage_path ?? null;
+  if (!path || !/-1600\.(jpg|png|webp)$/.test(path)) return undefined;
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
+  return `${base}${path.replace(/-1600\.(jpg|png|webp)$/, '-800.$1')} 800w, ${base}${path} 1600w`;
+}
+
 // 7,200만~1억 1,670만 원 (다나와식, 만원 단위)
 export function wonShort(n: number): string {
   const man = Math.round(n / 10_000);

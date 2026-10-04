@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { licenseLabel, type VehicleImage } from '@/lib/public/browse';
 import { CarPhoto } from './car-card';
 
-export function Gallery({ images, name, srcs }: { images: VehicleImage[]; name: string; srcs: (string | null)[] }) {
+export function Gallery({ images, name, srcs, body }: { images: VehicleImage[]; name: string; srcs: (string | null)[]; body?: string | null }) {
   const [i, setI] = useState(0);
-  if (!images.length) return <div className="cl-card"><CarPhoto src={null} alt={name} /><p className="p-3 text-xs text-[var(--cl-muted)]">출처·라이선스가 확인된 사진을 준비하고 있습니다.</p></div>;
+  if (!images.length) return <div className="cl-card"><CarPhoto src={null} alt={name} body={body} /><p className="p-3 text-xs text-[var(--cl-muted)]">출처·라이선스가 확인된 사진을 준비하고 있습니다.</p></div>;
   const img = images[i]!;
   return (
     <div className="cl-card" data-gallery>
