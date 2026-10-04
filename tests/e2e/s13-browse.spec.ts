@@ -61,6 +61,7 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
   const sitemap = await (await page.request.get('/sitemap.xml')).text();
   expect(sitemap).toContain(`/cars/${A.brand}/${A.model}`);
   expect(sitemap).toContain('/discover');
+  expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toContain('/discover/share-card.png');
   await page.getByRole('button', { name: /^SUV/ }).click();
   await expect(page.locator(`[data-card="${A.slug}"]`)).toHaveCount(0);
   await page.getByRole('button', { name: /^SUV/ }).click();
@@ -72,7 +73,16 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
   // D-92: the brand's own test-drive page, link only
   await expect(page.locator(`[data-test-drive="${A.brand}"]`)).toHaveAttribute('href', 'https://test-drive.example.invalid/syn');
   await expect(page.locator('[data-trim-table] tbody tr')).toHaveCount(2);
+  // share preview: a listed hub without published review intelligence gets its own 1200×630 card (PNG)
+  const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(og).toContain(`/cars/${A.brand}/${A.model}/share-card.png`);
+  const card = await page.request.get(`/cars/${A.brand}/${A.model}/share-card.png`);
+  expect(card.status()).toBe(200);
+  expect(card.headers()['content-type']).toContain('image/png');
+  // tap targets: the header menu is at least 44 px tall
+  expect((await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '구경하기' }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(page.locator(`[data-next-car="${B.slug}"]`)).toContainText('비슷한 가격대');
+  await expect(page.locator(`[data-next-car="${B.slug}"] [data-silhouette="SUV"]`)).toBeVisible(); // same illustration as /discover
   await page.getByRole('button', { name: /Garage에 저장/ }).first().click();
   await expect(page.locator('[data-garage-count]')).toHaveText('1');
 

@@ -9,7 +9,8 @@ import { pageMetadata } from '@/lib/public/route-meta';
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = pageMetadata('구경하기', '수입차를 브랜드·차체·가격대로 둘러보고, 공식 가격과 해외·국내 리뷰 분석을 한곳에서 확인하세요.', '/discover', false);
+const base = pageMetadata('구경하기', '수입차를 브랜드·차체·가격대로 둘러보고, 공식 가격과 해외·국내 리뷰 분석을 한곳에서 확인하세요.', '/discover', false);
+export const metadata: Metadata = { ...base, openGraph: { ...base.openGraph, images: [{ url: '/discover/share-card.png', width: 1200, height: 630, alt: 'carlens 구경하기' }] } };
 
 export default async function DiscoverPage() {
   const db = anonClient();

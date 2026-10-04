@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   }
   if (browse) {
     const name = `${browse.brand_name_ko ?? browse.brand_name} ${browse.model_name_ko ?? browse.model_name} (${browse.generation_code})`;
-    return pageMetadata(name, `${name} 국내 트림별 공식 가격과 사진, 함께 볼 만한 차.`, `/cars/${brand}/${model}`, false);
+    const m = pageMetadata(name, `${name} 국내 트림별 공식 가격과 사진, 함께 볼 만한 차.`, `/cars/${brand}/${model}`, false);
+    return { ...m, openGraph: { ...m.openGraph, images: [{ url: `/cars/${brand}/${model}/share-card.png`, width: 1200, height: 630, alt: `${name} 공식 가격 요약` }] } };
   }
   return { title: 'carlens', robots: { index: false } };
 }

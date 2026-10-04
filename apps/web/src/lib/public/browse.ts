@@ -11,7 +11,7 @@ export type BrowseHub = {
   brand_test_drive_url: string | null; // D-92
 };
 export type VehicleImage = { image_id: string; generation_slug: string; storage_path: string | null; image_url: string | null; source_page_url: string; license: string; license_url: string | null; author: string | null; changes: string | null; alt_ko: string | null; sort_order: number };
-export type NextCar = { from_generation_slug: string; edge_type: string; rank: number; to_generation_slug: string; generation_code: string; brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null; tier: string; start_price: number | null; image_storage_path: string | null; image_url: string | null; image_license: string | null; image_author: string | null; prices_vat_not_stated: boolean };
+export type NextCar = { from_generation_slug: string; edge_type: string; rank: number; to_generation_slug: string; generation_code: string; brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null; tier: string; start_price: number | null; image_storage_path: string | null; image_url: string | null; image_license: string | null; image_author: string | null; prices_vat_not_stated: boolean; body_type?: string | null };
 
 async function rows<T>(p: PromiseLike<{ data: unknown; error: { message: string } | null }>, what: string): Promise<T[]> {
   const { data, error } = await p;
@@ -34,8 +34,13 @@ export async function browseHubByModel(db: SupabaseClient, brand: string, model:
 export function imagesFor(db: SupabaseClient, slug: string): Promise<VehicleImage[]> {
   return rows<VehicleImage>(db.from('v_vehicle_images').select('*').eq('generation_slug', slug).order('sort_order'), 'images');
 }
-export function nextCars(db: SupabaseClient, slug: string): Promise<NextCar[]> {
-  return rows<NextCar>(db.from('v_discovery_next').select('*').eq('from_generation_slug', slug).order('rank').limit(8), 'next');
+// body type comes from the listed cards (same anon views) so the next-car tiles draw the same illustration as /discover
+export async function nextCars(db: SupabaseClient, slug: string): Promise<NextCar[]> {
+  const next = await rows<NextCar>(db.from('v_discovery_next').select('*').eq('from_generation_slug', slug).order('rank').limit(8), 'next');
+  const slugs = [...new Set(next.map((n) => n.to_generation_slug))];
+  const bodies = slugs.length ? await rows<{ generation_slug: string; body_type: string | null }>(db.from('v_discover_cards').select('generation_slug,body_type').in('generation_slug', slugs), 'next bodies') : [];
+  const body = new Map(bodies.map((b) => [b.generation_slug, b.body_type]));
+  return next.map((n) => ({ ...n, body_type: body.get(n.to_generation_slug) ?? null }));
 }
 
 // Public storage bucket for resized copies (S12); a Commons URL is used as is.

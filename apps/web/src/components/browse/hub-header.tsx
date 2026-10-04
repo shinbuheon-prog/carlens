@@ -19,16 +19,26 @@ export function PriceLadder({ hub }: { hub: BrowseHub }) {
   const fuels = [...new Set(t.map((r) => r.fuel ?? 'unknown'))];
   const color: Record<string, string> = { gasoline: '#111214', diesel: '#6b6e76', phev: '#0b5cff', hev: '#0b8f6a', ev: '#0b8f6a', unknown: '#a0a3a8' };
   const sources = [...new Set(t.map((r) => r.official_source_url).filter(Boolean) as string[])];
+  // dots closer than GAP % would overlap: lift them to the next lane above the line (static, no animation)
+  const GAP = 2.2;
+  const last: number[] = [];
+  const lanes = t.map((r) => {
+    const p = x(r.price);
+    let lane = last.findIndex((q) => p - q >= GAP);
+    if (lane < 0) lane = last.length;
+    last[lane] = p;
+    return { r, lane: Math.min(lane, 2) };
+  });
   return (
     <div className="flex flex-col gap-3" data-price-ladder>
-      <div className="relative h-16" role="img" aria-label={`국내 트림 ${t.length}개, ${wonShort(lo)}원부터 ${wonShort(hi)}원까지`}>
-        <div className="absolute inset-x-0 top-6 h-px bg-[var(--cl-line)]" />
-        {t.map((r) => (
-          <span key={r.trim_id} title={`${r.name} ${wonShort(r.price)}원`} className="absolute top-[18px] h-3.5 w-3.5 -translate-x-1/2 rounded-full ring-2 ring-white"
-            style={{ left: `${x(r.price)}%`, background: color[r.fuel ?? 'unknown'] ?? '#a0a3a8' }} />
+      <div className="relative h-20" role="img" aria-label={`국내 트림 ${t.length}개, ${wonShort(lo)}원부터 ${wonShort(hi)}원까지`}>
+        <div className="absolute inset-x-0 top-[50px] h-px bg-[var(--cl-line)]" />
+        {lanes.map(({ r, lane }) => (
+          <span key={r.trim_id} title={`${r.name} ${wonShort(r.price)}원`} data-ladder-lane={lane} className="absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full ring-2 ring-white"
+            style={{ left: `${x(r.price)}%`, top: `${43 - lane * 16}px`, background: color[r.fuel ?? 'unknown'] ?? '#a0a3a8' }} />
         ))}
-        <span className="cl-num absolute left-0 top-10 text-xs text-[var(--cl-muted)]">{wonShort(lo)}원</span>
-        <span className="cl-num absolute right-0 top-10 text-xs text-[var(--cl-muted)]">{wonShort(hi)}원</span>
+        <span className="cl-num absolute left-0 top-[60px] text-xs text-[var(--cl-muted)]">{wonShort(lo)}원</span>
+        <span className="cl-num absolute right-0 top-[60px] text-xs text-[var(--cl-muted)]">{wonShort(hi)}원</span>
       </div>
       <div className="flex flex-wrap gap-3 text-xs text-[var(--cl-ink-2)]">{fuels.map((f) => <span key={f} className="inline-flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full" style={{ background: color[f] ?? '#a0a3a8' }} />{FUEL_KO[f] ?? '연료 미표기'}</span>)}</div>
       <div className="overflow-x-auto rounded-xl border border-[var(--cl-line)] bg-white">
@@ -48,7 +58,7 @@ export function PriceLadder({ hub }: { hub: BrowseHub }) {
       <p className="text-xs text-[var(--cl-muted)]">
         가격 기준 {kst(t[0]!.valid_from)}~ · 확인 {kst(t.map((r) => r.verified_at).sort().at(-1)!)} · 옵션·등록비·프로모션 제외 ·{' '}
         {t.some((r) => r.vat_status === 'NOT_STATED') ? <>공식 페이지에 표시된 소비자 가격이며 VAT 포함 여부는 표기되어 있지 않습니다 ·{' '}</> : null}
-        {sources.map((u, k) => <a key={u} className="underline" href={u} target="_blank" rel="noopener noreferrer">공식 가격표{sources.length > 1 ? ` ${k + 1}` : ''}</a>)}
+        {sources.map((u, k) => <span key={u}>{k ? ' · ' : ''}<a className="underline" href={u} target="_blank" rel="noopener noreferrer">공식 가격표{sources.length > 1 ? ` ${k + 1}` : ''}</a></span>)}
       </p>
     </div>
   );
@@ -62,7 +72,7 @@ export function NextCars({ items, from }: { items: NextCar[]; from: string }) {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {items.slice(0, 4).map((n) => (
           <NextCarLink key={`${n.to_generation_slug}-${n.edge_type}`} from={from} to={n.to_generation_slug} edge={n.edge_type} href={`/cars/${n.brand_slug}/${n.model_slug}`}>
-            <CarPhoto src={imageSrc(n, 640)} alt={`${n.brand_name_ko ?? n.brand_name} ${n.model_name_ko ?? n.model_name}`} ratio="aspect-[4/3]" />
+            <CarPhoto src={imageSrc(n, 640)} alt={`${n.brand_name_ko ?? n.brand_name} ${n.model_name_ko ?? n.model_name}`} ratio="aspect-[4/3]" body={n.body_type} />
             <div className="p-3">
               <span className="rounded-full border border-[var(--cl-line)] px-2 py-0.5 text-[11px] text-[var(--cl-ink-2)]">{EDGE_KO[n.edge_type] ?? n.edge_type}</span>
               <p className="mt-1.5 text-sm font-semibold leading-snug">{n.brand_name_ko ?? n.brand_name} {n.model_name_ko ?? n.model_name}</p>
