@@ -15,7 +15,7 @@ Rules (00 D-35, D-66, D-80~D-88):
 Run: python scripts/catalog/build_catalog_csv.py  (rewrites supabase/seed/{brands,segments,vehicles,generations}.csv,
 appends Phase 2 rows to trims_kr.csv after the existing G60/W214 rows, writes vehicle_images.csv, discovery_edges.csv)
 """
-import csv, io, json, re, pathlib
+import csv, io, json, re, pathlib, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SEED = ROOT / 'supabase' / 'seed'
@@ -261,6 +261,17 @@ for k, im in enumerate(etrack):
     alt = '실내' if 'interior' in fname.lower() or 'Interior' in fname else ''
     rows.append((g, f'https://commons.wikimedia.org/wiki/Special:FilePath/{fname}?width=1600', '', im['source_page_url'], LIC[im['license']],
                  im.get('license_url', ''), im.get('author', ''), 'Commons 제공 1600px 축소본', alt, (k % 3 + 1) * 10, im.get('retrieved_at', '2026-10-02')))
+# Phase 2 photo research (docs/research/photos_commons_*.csv, checked by scripts/catalog/verify_commons.py): same unchecked rule
+LIC2 = {'CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0'}
+for d in sorted((ROOT / 'docs' / 'research').glob('photos_commons_*.csv')):
+    retrieved = re.search(r'(\d{4}-\d{2})', d.name).group(1) + '-04'
+    seen_gen = {}
+    for r in csv.DictReader(open(d, encoding='utf-8')):
+        if r['generation_slug'].startswith('#') or r['license'] not in LIC2: continue
+        n = seen_gen[r['generation_slug']] = seen_gen.get(r['generation_slug'], 0) + 1
+        q = urllib.parse.quote(r['file'], safe='()_-.')  # en-dash, commas etc. in file names
+        rows.append((r['generation_slug'], f"https://commons.wikimedia.org/wiki/Special:FilePath/{q}?width=1600", '', f"https://commons.wikimedia.org/wiki/File:{q}",
+                     r['license'], r['license_url'], r['author'], 'Commons 제공 1600px 축소본', r['alt_ko'], n * 10, retrieved))
 write('vehicle_images.csv', ['generation_slug', 'image_url', 'storage_path', 'source_page_url', 'license', 'license_url', 'author', 'changes', 'alt_ko', 'sort_order', 'retrieved_at'], rows,
       ['E-track(D-67) Commons 후보. human_checked는 시드가 켜지 않는다. /admin/catalog에서 편집자가 출처 페이지를 열어 확인한다(D-83).'])
 
