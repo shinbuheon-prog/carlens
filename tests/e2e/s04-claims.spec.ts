@@ -22,11 +22,16 @@ test('editor reviews claims: edit, approve, reject with reason, bulk approve', a
   await expect(page.getByRole('heading', { name: 'SYNTHETIC synthetic_ko_g60_kr_520i' })).toBeVisible();
   const rows = page.locator('tr[data-claim-id]');
   await expect(rows).toHaveCount(8);
-  await expect(rows.first().locator('[data-evidence]')).toContainText('PARAGRAPH 2');
-  await expect(rows.first().locator('[data-evidence]')).toContainText('승차감이 다소 단단하게');
+  // review assist: fixed-rule summary on top, rows in review order, so pick the claim by its evidence, not its position
+  await expect(page.locator('[data-assist-summary]')).toContainText('검토 순서');
+  const first = rows.filter({ has: page.locator('[data-evidence]', { hasText: 'PARAGRAPH 2' }) }).first();
+  await expect(first.locator('[data-evidence]')).toContainText('승차감이 다소 단단하게');
+  // the synthetic excerpts are in their paragraphs: every claim's excerpt is highlighted, nothing needs a source check
+  await expect(page.locator('[data-excerpt-hit]')).toHaveCount(8);
+  await expect(page.locator('[data-flag="EXCERPT_NOT_FOUND"], [data-flag="NO_EVIDENCE"]')).toHaveCount(0);
+  await expect(page.locator('[data-select-clean]')).toContainText('8개만 선택');
 
   // edit the first claim
-  const first = rows.first();
   const firstId = (await first.getAttribute('data-claim-id'))!;
   await first.getByRole('button', { name: '수정' }).click();
   await first.getByLabel('요약').fill('SYNTHETIC 편집: 리뷰어는 저속 승차감이 단단하다고 평가한다.');
