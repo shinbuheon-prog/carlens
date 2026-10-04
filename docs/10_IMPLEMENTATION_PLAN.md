@@ -547,3 +547,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - done: 사용자 결정(공개). 0020 vat_status, 구경 뷰 라벨, 리뷰 분석 허브는 VAT 명시 가격만. trims_kr NOT_STATED 123행(벤츠 S·GLA·GLB·GLC·GLE, 아우디, 포르쉐, 테슬라, 렉서스 NX·RX, 볼보 XC40·60·90·S90, 지프). 제외 12행(렉서스 ES 사전계약가, 볼보 EX30 세제혜택가, EX90·ES90 트림명 없음).
 - done: 원격 0020 push(머지 전, 2026-10-04). W214 E-Class 9행도 사용자 결정으로 NOT_STATED 추가(261002·0910 가격표 동일). 리뷰 분석 허브에는 W214 가격이 나오지 않는다(D-90).
 - next: #43 머지 → 원격 시드 재실행(가격 +132) → /admin/catalog 공개.
+
+### 2026-10-04 사진 (D-83 개정 · D-91)
+- done: 공개 세대 53개에 Commons 후보 106장(#46). "CC BY-SA 3.0 de" 허용(D-83 개정). 확인한 사진은 서버가 vehicle-images 버킷에 1600·800px로 복사(D-91, 0021). 확인 시 응답 뒤(after) 복사하고, /admin/catalog에서 남은 사진을 일괄 복사하는 버튼을 둔다.
+- next: 원격 0021 push(머지 전) → 머지 → 사람이 사진 확인 → 3.0 de 사진으로 부분변경 의심 세대(EQE, EQS SUV, GLE, X1, X6, i4, iX3) 후보 보강.

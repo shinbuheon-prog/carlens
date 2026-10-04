@@ -116,7 +116,7 @@ for (const s of csv('sources.csv')) {
 
 // 3b. Phase 2 (00 D-83·D-84): photo candidates and next-car edges. Photos always go in unchecked (human_checked is set
 //     by a signed-in editor in /admin/catalog); the same rules as packages/schemas catalog.ts are checked here.
-const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'OEM_MEDIA'];
+const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de', 'OEM_MEDIA'];
 let photos = 0;
 for (const i of csv('vehicle_images.csv')) {
   const gid = genId.get(i.generation_slug!);

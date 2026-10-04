@@ -76,3 +76,25 @@ export function BulkListing({ slugs }: { slugs: string[] }) {
     </div>
   );
 }
+
+// D-91: checked photos that are still served from Commons (checked before the copy existed, or a copy failed)
+export function MirrorPending({ pending }: { pending: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  if (!pending && !msg) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded border bg-white p-3 text-sm" data-mirror-pending>
+      <span>확인한 사진 가운데 아직 Commons에서 직접 불러오는 사진 {pending}장</span>
+      <button type="button" disabled={busy || !pending} className="min-h-9 rounded border px-3 text-xs disabled:opacity-40"
+        onClick={async () => {
+          setBusy(true);
+          const r = await fetch('/api/v1/admin/catalog/images/mirror', { method: 'POST' });
+          const j = (await r.json().catch(() => ({}))) as { copied?: number; failed?: { reason: string }[] };
+          setMsg(r.ok ? `복사 ${j.copied ?? 0}장${j.failed?.length ? ` · 실패 ${j.failed.length}장 (${j.failed[0]!.reason})` : ''}` : `오류 ${r.status}`);
+          setBusy(false); router.refresh();
+        }}>{busy ? '복사 중…' : '우리 저장소로 복사 (최대 10장)'}</button>
+      {msg ? <span className="text-xs text-neutral-600">{msg}</span> : null}
+    </div>
+  );
+}

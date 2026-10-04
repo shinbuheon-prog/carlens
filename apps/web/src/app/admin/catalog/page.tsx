@@ -2,7 +2,7 @@
 // public (an editor checks each one against its Commons / OEM page). Reads on the server; writes via /api/v1/admin/catalog.
 import { userClient, currentEditor } from '@/lib/db/user';
 import { serviceClient } from '@/lib/db/server';
-import { BulkListing, CatalogActions, PhotoCheck } from './actions';
+import { BulkListing, CatalogActions, MirrorPending, PhotoCheck } from './actions';
 
 type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; tier: string; brands: { name: string; name_ko: string | null } | null } | null };
 
@@ -58,6 +58,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           ) : <p className="text-sm text-neutral-500">사진 후보가 없습니다. supabase/seed/vehicle_images.csv로 넣습니다.</p>}
         </section>
       ) : null}
+      <MirrorPending pending={(imgs ?? []).filter((x) => x.human_checked && !x.storage_path).length} />
       {editor?.role === 'ADMIN' ? <BulkListing slugs={list.filter((g) => !g.listed_at && stat(g.id).priced > 0).map((g) => g.slug)} /> : null}
       <div className="overflow-x-auto rounded border bg-white">
         <table className="w-full min-w-[820px] text-sm" data-catalog>
