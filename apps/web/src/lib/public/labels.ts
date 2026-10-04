@@ -23,3 +23,22 @@ export function krBadge(globalCount: number, krCount: number): '전체 적용' |
 export const kstDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }) : null);
 export const won = (n: number | null) => (n == null ? null : `${Math.round(n).toLocaleString('ko-KR')}원`);
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+
+// TEST_DRIVE_CHECKLIST (00 D-94): consumer questions -> one consensus dimension (or the KR trim difference), the copy
+// per disagreement grade, and what to check on a test drive. Fixed copy; no recommendation, no ranking.
+export const CHECKLIST: { key: string; question: string; dimension: string | null; ask: string }[] = [
+  { key: 'ride', question: '승차감이 딱딱하지 않을까?', dimension: 'RIDE', ask: '요철·과속방지턱을 지날 때 충격이 얼마나 전해지는지 보세요. 가능하면 사려는 트림과 같은 휠 크기로 타 보세요.' },
+  { key: 'nvh', question: '고속에서 조용할까?', dimension: 'NVH', ask: '시속 80km 이상에서 바람 소리와 노면 소음을 들어 보세요.' },
+  { key: 'second_row', question: '2열에 어른이 편하게 탈까?', dimension: 'SECOND_ROW', ask: '운전석을 내 자세에 맞춘 뒤 바로 뒤에 앉아 무릎·머리 공간을 확인하세요.' },
+  { key: 'cargo', question: '짐이 충분히 들어갈까?', dimension: 'CARGO', ask: '평소 싣는 짐(유모차·골프백 등)을 기준으로 트렁크 깊이와 입구 높이를 보세요.' },
+  { key: 'interior', question: '실내 마감이 가격만큼 좋을까?', dimension: 'INTERIOR_QUALITY', ask: '자주 손이 닿는 곳(도어 손잡이·센터 콘솔)의 소재와 마감을 직접 만져 보세요.' },
+  { key: 'infotainment', question: '화면·내비가 쓰기 편할까?', dimension: 'INFOTAINMENT', ask: '내비 목적지 입력과 휴대폰 연결을 직접 해 보세요.' },
+  { key: 'efficiency', question: '연비·전비가 괜찮을까?', dimension: 'EFFICIENCY', ask: '시승 차의 평균 연비(전비) 표시를 제원 블록의 공식 값과 비교해 보세요.' },
+  { key: 'kr_trim', question: '국내 옵션 구성이 해외 리뷰 차와 같을까?', dimension: null, ask: '국내 트림의 엔진·구동 방식·옵션이 리뷰 차량과 같은지 공식 가격표와 함께 확인하세요.' },
+];
+export const GRADE_ADVICE: Record<string, string> = {
+  AGREEMENT: '리뷰어 대부분이 같은 평가입니다.',
+  SOME_DISAGREEMENT: '평가가 갈립니다. 시승 때 직접 확인해 보세요.',
+  DISAGREEMENT: '리뷰어마다 크게 다릅니다. 이 항목은 꼭 시승으로 확인하세요.',
+};
+export const INSUFFICIENT_ADVICE = '아직 리뷰가 부족합니다.';
