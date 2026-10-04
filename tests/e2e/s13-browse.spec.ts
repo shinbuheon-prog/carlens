@@ -107,3 +107,20 @@ test('bulk listing asks for confirmation in the page and can be cancelled (D-88)
   await expect(bulk.locator('[data-bulk-start]')).toBeVisible();
   expect(await adminPage.locator('[data-listing]', { hasText: '공개 중' }).count()).toBe(before);
 });
+
+test('review sheet: the editor unticks everything, picks one generation, confirms; only those photos become checked (D-83)', async ({ browser }) => {
+  const page = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
+  const editor = await ensureUser('e2e-sheet-editor', 'EDITOR');
+  await loginViaMagicLink(page, editor, '/admin/catalog/review');
+  const group = page.locator(`[data-review-group="${B.slug}"]`);
+  await expect(group).toBeVisible();
+  await page.getByRole('button', { name: '전체 해제' }).click();
+  await group.getByRole('button', { name: '이 차종 모두 선택' }).click();
+  await page.locator('[data-review-start]').click();
+  await page.locator('[data-review-confirm]').click();
+  await expect(page.getByRole('status')).toContainText(/확인 1장/, { timeout: 60_000 });
+  await expect(group).toHaveCount(0);
+  const { data } = await svc.from('vehicle_images').select('human_checked,checked_by,generations!inner(slug)').eq('generations.slug', B.slug);
+  expect(data!.map((r) => r.human_checked)).toEqual([true]);
+  expect(data![0]!.checked_by).toBeTruthy();
+});
