@@ -1,16 +1,20 @@
 'use client';
 // Discover card (benchmark spec: photo 16:9 · brand · model+code · KR price range · meta · data line). No score, no rank.
+import { useState } from 'react';
 import type { DiscoverCard } from '@carlens/schemas';
 import { BODY_KO, imageSrc, imageSrcSet, licenseLabel, priceRange, VAT_NOT_STATED_KO } from '@/lib/public/browse';
 import { track } from '@/lib/events/track';
 import { SaveButton } from './garage';
 import { BodySilhouette } from './body-silhouette';
 
-export function CarPhoto({ src, srcSet, sizes, alt, credit, ratio = 'aspect-[16/9]', eager = false, body }: { src: string | null; srcSet?: string; sizes?: string; alt: string; credit?: string | null; ratio?: string; eager?: boolean; body?: string | null }) {
+export function CarPhoto({ src: given, srcSet, sizes, alt, credit, ratio = 'aspect-[16/9]', eager = false, body }: { src: string | null; srcSet?: string; sizes?: string; alt: string; credit?: string | null; ratio?: string; eager?: boolean; body?: string | null }) {
+  // a photo that fails to load (Commons rate limit, moved file) falls back to the illustration, never to alt text
+  const [failed, setFailed] = useState(false);
+  const src = failed ? null : given;
   return (
     <div className={`relative ${ratio} w-full bg-[var(--cl-photo-bg)]`}>
       {src
-        ? <img src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        ? <img src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className="absolute inset-0 h-full w-full object-cover" onError={() => setFailed(true)} />
         : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-6 text-center" aria-hidden="true">
             {body ? <BodySilhouette body={body} className="w-[62%] max-w-[260px]" /> : null}

@@ -54,6 +54,13 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
   await expect(page.locator(`[data-card="${B.slug}"]`)).toBeVisible();
   await expect(page.locator(`[data-card="${A.slug}"]`)).toContainText('6,100만~7,500만 원');
   await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
+  // proof numbers below their floor are hidden (a handful of checked photos would read as "empty")
+  const { count: checkedPhotos } = await svc.from('v_vehicle_images').select('image_id', { count: 'exact', head: true });
+  if ((checkedPhotos ?? 0) < 20) await expect(page.locator('[data-discover-proof]')).not.toContainText('출처 확인 사진');
+  // D-96: listed hubs are in the sitemap
+  const sitemap = await (await page.request.get('/sitemap.xml')).text();
+  expect(sitemap).toContain(`/cars/${A.brand}/${A.model}`);
+  expect(sitemap).toContain('/discover');
   await page.getByRole('button', { name: /^SUV/ }).click();
   await expect(page.locator(`[data-card="${A.slug}"]`)).toHaveCount(0);
   await page.getByRole('button', { name: /^SUV/ }).click();

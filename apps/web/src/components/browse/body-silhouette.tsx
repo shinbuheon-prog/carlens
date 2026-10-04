@@ -1,15 +1,17 @@
 // Body-type silhouette for cards without a checked photo (00 D-83, 2026-10-04): a generic side profile per body type,
 // drawn here (no brand, no real model's shape, no logo). It stands in for "photo coming", never for a specific car.
-const BODY: Record<string, { path: string; window: string; wheels: [number, number] }> = {
+const BODY: Record<string, { path: string; window: string; wheels: [number, number]; r?: number }> = {
   SEDAN: {
     path: 'M18 74V61Q20 52 34 50L70 46Q86 30 104 28H146Q162 29 176 44L206 48Q222 51 224 62V74Z',
     window: 'M76 46Q90 33 106 32H124V46ZM130 32H144Q158 33 168 46H130Z',
     wheels: [62, 182],
   },
   SUV: {
-    path: 'M16 74V53Q18 46 30 44L58 42L76 24Q80 20 90 20H176Q186 20 192 28L206 44Q224 47 226 58V74Z',
-    window: 'M66 42L80 26H118V42ZM124 26H170Q178 26 182 32L190 42H124Z',
-    wheels: [60, 184],
+    // taller body, high beltline, short near-vertical tailgate and bigger wheels: reads as an SUV, not a wagon
+    path: 'M16 74V48Q18 41 30 39L62 37L80 16Q83 13 92 13H180Q188 13 190 20L194 38Q212 40 216 50V74Z',
+    window: 'M68 37L84 18H122V37ZM128 18H176Q182 18 184 24L188 37H128Z',
+    wheels: [58, 176],
+    r: 17,
   },
   COUPE: {
     path: 'M18 74V62Q20 54 36 52L78 46Q100 28 124 27Q150 28 172 44L208 50Q222 53 224 64V74Z',
@@ -47,8 +49,8 @@ export function BodySilhouette({ body, className = '' }: { body: string | null |
       {b.window ? <path d={b.window} fill="var(--cl-photo-bg)" stroke="var(--cl-ink-2)" strokeWidth="1.2" strokeLinejoin="round" opacity="0.9" /> : null}
       {b.wheels.map((x) => (
         <g key={x}>
-          <circle cx={x} cy="74" r="15" fill="var(--cl-photo-bg)" stroke="var(--cl-ink-2)" strokeWidth="1.6" />
-          <circle cx={x} cy="74" r="6" fill="none" stroke="var(--cl-muted)" strokeWidth="1.2" />
+          <circle cx={x} cy={89 - (b.r ?? 15)} r={b.r ?? 15} fill="var(--cl-photo-bg)" stroke="var(--cl-ink-2)" strokeWidth="1.6" />
+          <circle cx={x} cy={89 - (b.r ?? 15)} r="6" fill="none" stroke="var(--cl-muted)" strokeWidth="1.2" />
         </g>
       ))}
     </svg>
