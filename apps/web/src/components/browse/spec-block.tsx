@@ -27,7 +27,7 @@ export function SpecBlock({ hub }: { hub: BrowseHub }) {
     <section aria-labelledby="spec-h" className="flex flex-col gap-3" data-spec-block>
       <h2 id="spec-h" className="text-lg font-semibold">제원 · 국내 공식</h2>
       {size.length ? (
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--cl-line)] bg-[var(--cl-line)] sm:grid-cols-4 lg:grid-cols-7">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-px overflow-hidden rounded-xl border border-[var(--cl-line)] bg-[var(--cl-line)]">
           {size.map((s) => {
             const lo = Math.min(...s.v), hi = Math.max(...s.v);
             return (
