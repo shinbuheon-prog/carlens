@@ -4,6 +4,7 @@ import { BrowseFrame } from '@/components/browse/chrome';
 import { DiscoverGrid } from '@/components/browse/discover-grid';
 import { anonClient } from '@/lib/public/data';
 import { discoverCards } from '@/lib/public/browse';
+import { DiscoverProof } from '@/components/browse/discover-proof';
 import { pageMetadata } from '@/lib/public/route-meta';
 
 export const revalidate = 3600;
@@ -11,13 +12,16 @@ export const revalidate = 3600;
 export const metadata: Metadata = pageMetadata('구경하기', '수입차를 브랜드·차체·가격대로 둘러보고, 공식 가격과 해외·국내 리뷰 분석을 한곳에서 확인하세요.', '/discover', false);
 
 export default async function DiscoverPage() {
-  const cards = await discoverCards(anonClient());
+  const db = anonClient();
+  const [cards, photos] = await Promise.all([discoverCards(db), db.from('v_vehicle_images').select('image_id', { count: 'exact', head: true })]);
+  const proof = { cars: cards.length, pricedTrims: cards.reduce((a, c) => a + (c.priced_trim_count ?? 0), 0), photos: photos.count ?? 0, reviewCars: cards.filter((c) => c.has_review_intelligence).length };
   return (
     <BrowseFrame current="discover">
       <main>
         <div className="mx-auto max-w-6xl px-4 pt-8">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">오늘은 어떤 차를 구경할까요?</h1>
           <p className="mt-2 max-w-2xl text-sm text-[var(--cl-ink-2)]">제조사 공식 가격표를 대조한 국내 가격, 출처를 밝힌 사진, 그리고 리뷰 분석이 있는 차종은 해외·국내 리뷰가 어디서 합의하고 갈리는지까지 볼 수 있습니다.</p>
+          {cards.length ? <DiscoverProof p={proof} /> : null}
         </div>
         <DiscoverGrid cards={cards} />
       </main>
