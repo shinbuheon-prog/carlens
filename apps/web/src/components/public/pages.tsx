@@ -180,6 +180,7 @@ export async function HubBody({ db, v, content, hub, preview = false, embedded =
       </div>
       <nav aria-label="관련 페이지" className="flex flex-wrap gap-3 text-sm">
         <a className="underline" href={`${base}/global-reviews`}>해외·국내 리뷰 전체 보기</a>
+        <a className="underline" href={`${base}/report`} data-report-link>차량 리포트(한 장 요약)</a>
         {hub.competitor_slugs.map((c) => { const [x, y] = [slug, c].sort(); return <a key={c} className="underline" href={`/compare/${x}-vs-${y}`}>{c.toUpperCase()}와 비교하기</a>; })}
       </nav>
       <Disclosure sources={sourceCount(claims)} />
