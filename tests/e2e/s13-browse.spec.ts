@@ -109,6 +109,20 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
   }, { timeout: 15_000 }).toEqual(expect.arrayContaining(['DISCOVER_VIEW', 'GARAGE_COMPARE_START', 'GARAGE_VIEW', 'NEXT_CAR_CLICK', 'SAVE', 'VEHICLE_OPEN']));
 });
 
+test('brand page lists the listed cars of the brand with official prices and its test-drive link; hub links to it; sitemap has it', async ({ page }) => {
+  await page.goto(`http://127.0.0.1:3000/cars/${A.brand}/${A.model}`);
+  await page.locator('[data-brand-link]').click();
+  await expect(page).toHaveURL(new RegExp(`/cars/${A.brand}$`));
+  await expect(page.locator(`[data-brand-page="${A.brand}"]`)).toBeVisible();
+  await expect(page.locator('[data-brand-facts]')).toContainText('6,100만~7,500만 원');
+  await expect(page.locator(`[data-card="${A.slug}"]`)).toBeVisible();
+  await expect(page.locator(`[data-card="${B.slug}"]`)).toHaveCount(0); // other brand
+  await expect(page.locator(`[data-test-drive="${A.brand}"]`)).toHaveAttribute('href', 'https://test-drive.example.invalid/syn');
+  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
+  expect((await page.request.get('http://127.0.0.1:3000/cars/syn-no-such-brand')).status()).toBe(404);
+  expect(await (await page.request.get('http://127.0.0.1:3000/sitemap.xml')).text()).toContain(`/cars/${A.brand}<`);
+});
+
 test('anon cannot reach the catalog desk or the listing API; garage API works without login', async ({ request }) => {
   expect((await request.post('http://127.0.0.1:3000/api/v1/admin/catalog/listing', { data: { generation: A.slug, listed: false } })).status()).toBe(401);
   const r = await request.get('http://127.0.0.1:3000/api/v1/garage');

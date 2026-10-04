@@ -1,5 +1,5 @@
 // Sitemap (00 PREVIEW, 05 §6, D-96): PUBLISHED contents + the vehicle hubs of generations a person listed for the
-// browse surfaces (D-88) + /discover. Drafts, previews, admin and image routes never appear. Rebuilt at most hourly;
+// browse surfaces (D-88), their brand pages + /discover. Drafts, previews, admin and image routes never appear. Rebuilt at most hourly;
 // publishing and listing revalidate the pages themselves.
 import type { MetadataRoute } from 'next';
 import { allPublished, anonClient } from '@/lib/public/data';
@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   };
   for (const r of rows) add(r.canonical_path, r.updated_at ?? r.published_at);
   if (hubs.length) add('/discover');
+  for (const b of new Set(hubs.map((h) => h.brand_slug))) add(`/cars/${b}`); // brand pages (strategy P0-1)
   for (const h of hubs) add(`/cars/${h.brand_slug}/${h.model_slug}`);
   return out;
 }
