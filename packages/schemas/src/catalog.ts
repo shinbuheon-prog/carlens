@@ -70,3 +70,9 @@ export const DiscoveryEdgeCsv = z.object({
   rank: z.coerce.number().int().optional(),
 }).refine((r) => r.from_generation_slug !== r.to_generation_slug, 'no self edge');
 export type DiscoveryEdgeCsv = z.infer<typeof DiscoveryEdgeCsv>;
+
+// D-93: official KR specs per trim, as stated by the manufacturer / importer (no unit conversion, blank = not stated)
+export const TRIM_SPEC_KEYS = ['length_mm', 'width_mm', 'height_mm', 'wheelbase_mm', 'curb_weight_kg', 'seats', 'trunk_l', 'power_ps', 'torque_kgm', 'torque_nm',
+  'accel_0_100_s', 'top_speed_kmh', 'fuel_economy_kmpl', 'ev_efficiency_kmkwh', 'ev_range_km', 'battery_kwh'] as const;
+export type TrimSpecKey = (typeof TRIM_SPEC_KEYS)[number];
+export type TrimSpecs = Partial<Record<TrimSpecKey, number>> & { note?: string }; // note: basis as stated (e.g. system vs engine output)

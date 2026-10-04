@@ -6,6 +6,7 @@ import { CarPhoto } from './car-card';
 import { Gallery } from './gallery';
 import { SaveButton } from './garage';
 import { TestDriveLink } from './test-drive-link';
+import { SpecBlock } from './spec-block';
 import { NextCarLink } from './next-car-link';
 
 const kst = (s: string) => new Date(s).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -104,6 +105,7 @@ export function HubHeader({ hub, images, srcs, next }: { hub: BrowseHub; images:
         </div>
       </div>
       <section aria-labelledby="ladder-h" className="flex flex-col gap-3"><h2 id="ladder-h" className="text-lg font-semibold">국내 트림 · 공식 가격</h2><PriceLadder hub={hub} /></section>
+      <SpecBlock hub={hub} />
       <NextCars items={next} from={hub.generation_slug} />
     </div>
   );

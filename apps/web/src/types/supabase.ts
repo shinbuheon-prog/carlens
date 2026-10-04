@@ -849,13 +849,13 @@ isOneToOne: false
                   ]
                 },"trims": {
                   Row: {
-                    "active": boolean,"created_at": string,"drivetrain": string | null,"generation_id": string | null,"id": string,"market_code": string | null,"name": string,"official_source_id": string | null,"powertrain": Json | null,"specs": Json | null,"updated_at": string,"verified_at": string | null,"verified_by": string | null
+                    "active": boolean,"created_at": string,"drivetrain": string | null,"generation_id": string | null,"id": string,"market_code": string | null,"name": string,"official_source_id": string | null,"powertrain": Json | null,"specs": Json | null,"specs_checked_at": string | null,"specs_source_url": string | null,"updated_at": string,"verified_at": string | null,"verified_by": string | null
                   }
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"drivetrain"?: string | null,"generation_id"?: string | null,"id"?: string,"market_code"?: string | null,"name": string,"official_source_id"?: string | null,"powertrain"?: Json | null,"specs"?: Json | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "active"?: boolean,"created_at"?: string,"drivetrain"?: string | null,"generation_id"?: string | null,"id"?: string,"market_code"?: string | null,"name": string,"official_source_id"?: string | null,"powertrain"?: Json | null,"specs"?: Json | null,"specs_checked_at"?: string | null,"specs_source_url"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"drivetrain"?: string | null,"generation_id"?: string | null,"id"?: string,"market_code"?: string | null,"name"?: string,"official_source_id"?: string | null,"powertrain"?: Json | null,"specs"?: Json | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "active"?: boolean,"created_at"?: string,"drivetrain"?: string | null,"generation_id"?: string | null,"id"?: string,"market_code"?: string | null,"name"?: string,"official_source_id"?: string | null,"powertrain"?: Json | null,"specs"?: Json | null,"specs_checked_at"?: string | null,"specs_source_url"?: string | null,"updated_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -929,13 +929,13 @@ isOneToOne: false
                   ]
                 },"vehicle_images": {
                   Row: {
-                    "alt_ko": string | null,"author": string | null,"changes": string | null,"checked_at": string | null,"checked_by": string | null,"created_at": string,"generation_id": string,"human_checked": boolean,"id": string,"image_url": string | null,"license": string,"license_url": string | null,"retrieved_at": string,"sort_order": number,"source_page_url": string,"storage_path": string | null,"trim_id": string | null,"updated_at": string
+                    "alt_ko": string | null,"author": string | null,"blur_regions": NonNullable<Json>,"changes": string | null,"checked_at": string | null,"checked_by": string | null,"created_at": string,"generation_id": string,"human_checked": boolean,"id": string,"image_url": string | null,"license": string,"license_url": string | null,"retrieved_at": string,"sort_order": number,"source_page_url": string,"storage_path": string | null,"trim_id": string | null,"updated_at": string
                   }
                   Insert: {
-                    "alt_ko"?: string | null,"author"?: string | null,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id": string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license": string,"license_url"?: string | null,"retrieved_at": string,"sort_order"?: number,"source_page_url": string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string
+                    "alt_ko"?: string | null,"author"?: string | null,"blur_regions"?: NonNullable<Json>,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id": string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license": string,"license_url"?: string | null,"retrieved_at": string,"sort_order"?: number,"source_page_url": string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "alt_ko"?: string | null,"author"?: string | null,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id"?: string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license"?: string,"license_url"?: string | null,"retrieved_at"?: string,"sort_order"?: number,"source_page_url"?: string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string
+                    "alt_ko"?: string | null,"author"?: string | null,"blur_regions"?: NonNullable<Json>,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id"?: string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license"?: string,"license_url"?: string | null,"retrieved_at"?: string,"sort_order"?: number,"source_page_url"?: string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

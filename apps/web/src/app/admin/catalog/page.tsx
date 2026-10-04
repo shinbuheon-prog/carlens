@@ -3,6 +3,7 @@
 import { userClient, currentEditor } from '@/lib/db/user';
 import { serviceClient } from '@/lib/db/server';
 import { BulkListing, CatalogActions, MirrorPending, PhotoCheck } from './actions';
+import { BlurEditor } from './blur-editor';
 
 type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; tier: string; brands: { name: string; name_ko: string | null } | null } | null };
 
@@ -13,7 +14,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const [{ data: gens }, { data: trims }, { data: imgs }, { data: edges }] = await Promise.all([
     svc.from('generations').select('id,slug,code,listed_at,vehicles(model_name,model_name_ko,tier,brands(name,name_ko))').order('slug'),
     svc.from('trims').select('generation_id,verified_at,trim_price_history(valid_to)').eq('market_code', 'KR').eq('active', true),
-    svc.from('vehicle_images').select('id,generation_id,image_url,storage_path,source_page_url,license,author,human_checked,sort_order').order('sort_order'),
+    svc.from('vehicle_images').select('id,generation_id,image_url,storage_path,source_page_url,license,author,human_checked,sort_order,blur_regions').order('sort_order'),
     svc.from('discovery_edges').select('from_generation_id,to_generation_id,edge_type,active'),
   ]);
   const list = (gens ?? []) as unknown as Gen[];
@@ -51,6 +52,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
                     <span>{im.author ?? '작성자 미표기'} · {im.license}</span>
                     <a className="truncate text-blue-700 underline" href={im.source_page_url as string} target="_blank" rel="noopener noreferrer">{im.source_page_url as string}</a>
                     <PhotoCheck id={im.id as string} checked={!!im.human_checked} />
+                    <BlurEditor id={im.id as string} src={(im.image_url as string | null)?.replace(/([?&])width=\d+/, '$1width=960') ?? null} regions={(im.blur_regions as { x: number; y: number; w: number; h: number }[]) ?? []} />
                   </div>
                 </div>
               ))}

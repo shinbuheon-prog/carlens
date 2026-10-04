@@ -190,6 +190,31 @@ for (const t of trimsKr) {
   prices++;
 }
 
-console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length}`);
+// 5. D-93 official KR specs (supabase/seed/trim_specs_kr.csv): numbers as stated on the official KR page / PDF; the row's
+//    checked_at is when it was read against that source. Unknown trims or non-numbers stop the run.
+const SPEC_KEYS = ['length_mm', 'width_mm', 'height_mm', 'wheelbase_mm', 'curb_weight_kg', 'seats', 'trunk_l', 'power_ps', 'torque_kgm', 'torque_nm',
+  'accel_0_100_s', 'top_speed_kmh', 'fuel_economy_kmpl', 'ev_efficiency_kmkwh', 'ev_range_km', 'battery_kwh'];
+let specRows = 0;
+for (const r of csv('trim_specs_kr.csv')) {
+  const gid = genId.get(r.generation_slug!);
+  if (!gid) fail(`trim_specs_kr.csv: unknown generation ${r.generation_slug}`);
+  if (!/^https:\/\//.test(r.source_url ?? '') || !r.checked_at) fail(`trim_specs_kr.csv ${r.trim_name}: source_url (https) and checked_at are required (00 D-93)`);
+  const specs: Record<string, number> = {};
+  for (const k of SPEC_KEYS) {
+    const v = (r[k] ?? '').trim();
+    if (!v) continue;
+    if (!/^\d+(\.\d+)?$/.test(v)) fail(`trim_specs_kr.csv ${r.trim_name} ${k}: "${v}" is not a number`);
+    specs[k] = Number(v);
+  }
+  if (!Object.keys(specs).length) continue;
+  const note = (r.source_note ?? '').trim();
+  const withNote: Record<string, number | string> = note ? { ...specs, note: note.slice(0, 400) } : specs; // the basis travels with the numbers
+  const { data, error } = await db.from('trims').update({ specs: withNote, specs_source_url: r.source_url, specs_checked_at: r.checked_at }).eq('generation_id', gid!).eq('market_code', 'KR').eq('name', r.trim_name!).select('id');
+  if (error) fail(`trim_specs_kr.csv ${r.trim_name}: ${error.message}`);
+  if (!data?.length) fail(`trim_specs_kr.csv: unknown KR trim "${r.trim_name}" in ${r.generation_slug}`);
+  specRows++;
+}
+
+console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows}`);
 for (const w of warnings) console.warn(`  ! ${w}`);
 if (!trimsKr.length) console.warn('  ! trims_kr.csv has no rows yet (T3.1: a person fills it from the official price lists)');

@@ -1,5 +1,7 @@
 // S13: browse data and Dream Garage against the local DB (SYNTHETIC generations). Listing is done by an ADMIN on the
 // user client (D-88); photos are checked by an editor (D-83); the garage stores HMAC keys only (D-85).
+import { createRequire } from 'node:module';
+import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { localEnv, service, signedIn } from './local';
@@ -63,6 +65,21 @@ describe('catalog desk + browse views', () => {
     expect(await mirrorPhoto(svc, imageId, async () => { throw new Error('must not fetch'); })).toEqual({ ok: true, storage_path: row!.storage_path });
     const other = await svc.from('vehicle_images').insert({ generation_id: row!.generation_id, image_url: 'https://media.example-oem.invalid/a.jpg', source_page_url: 'https://media.example-oem.invalid/a', license: 'OEM_MEDIA', retrieved_at: '2026-10-04' }).select('id').single();
     expect(await mirrorPhoto(svc, other.data!.id as string, async () => { throw new Error('must not fetch'); })).toEqual({ ok: false, reason: 'not checked' });
+  });
+  it('D-91: a photo with plate regions is copied blurred, credited as changed, and only then public', async () => {
+    // sharp is a dependency of apps/web (D-91 blur), not of the repo root: load it from there
+    const sharp = createRequire(path.resolve(__dirname, '../../apps/web/package.json'))('sharp') as (o: { create: { width: number; height: number; channels: 3; background: { r: number; g: number; b: number } } }) => { jpeg(): { toBuffer(): Promise<Buffer> } };
+    const jpeg = await sharp({ create: { width: 64, height: 32, channels: 3, background: { r: 200, g: 200, b: 200 } } }).jpeg().toBuffer(); // SYNTHETIC
+    const { data: g } = await svc.from('generations').select('id').eq('slug', slug).single();
+    const im = await svc.from('vehicle_images').insert({ generation_id: g!.id, image_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC-plate.jpg', source_page_url: `https://commons.wikimedia.org/wiki/File:SYNTHETIC_plate_${tag}.jpg`, license: 'CC BY-SA 4.0', changes: 'Commons 제공 1600px 축소본', retrieved_at: '2026-10-04', blur_regions: [{ x: 0.4, y: 0.6, w: 0.2, h: 0.2 }] }).select('id').single();
+    const id = im.data!.id as string;
+    expect(await checkPhoto(editor.client, editor.uid, id, true)).toEqual({ ok: true });
+    expect((await svc.from('v_vehicle_images').select('image_id').eq('image_id', id)).data).toEqual([]); // not public before the blurred copy
+    const r = await mirrorPhoto(svc, id, async () => new Response(new Uint8Array(jpeg), { headers: { 'content-type': 'image/jpeg' } }));
+    expect(r.ok).toBe(true);
+    const { data: row } = await svc.from('vehicle_images').select('changes,storage_path').eq('id', id).single();
+    expect(row!.changes).toBe('Commons 제공 1600px 축소본 · 번호판 흐림 처리');
+    expect((await svc.from('v_vehicle_images').select('image_id').eq('image_id', id)).data).toEqual([{ image_id: id }]);
   });
   it('v_browse_hub returns the KR trim with its current price', async () => {
     const { data } = await svc.from('v_browse_hub').select('kr_trims,has_review_intelligence').eq('generation_slug', slug).single();
