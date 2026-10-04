@@ -8,14 +8,14 @@ Run: python scripts/catalog/verify_commons.py
 import csv, html, json, pathlib, re, sys, time, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-ALLOWED = {'CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0'}
+ALLOWED = {'CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de'}
 
 def norm(lic: str) -> str:
     l = lic.strip().replace('-', ' ').upper()
     if l.startswith('CC0') or 'CC ZERO' in l: return 'CC0'
     if l.startswith('PUBLIC DOMAIN') or l == 'PD' or l.startswith('PD '): return 'PD'
-    m = re.match(r'CC BY( SA)? (\d\.\d)', l)
-    return f"CC BY{'-SA' if m.group(1) else ''} {m.group(2)}" if m else lic.strip()
+    m = re.match(r'CC BY( SA)? (\d\.\d)( DE)?$', l)
+    return f"CC BY{'-SA' if m.group(1) else ''} {m.group(2)}{' de' if m.group(3) else ''}" if m else lic.strip()
 
 def api(titles):
     q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'prop': 'imageinfo', 'iiprop': 'extmetadata|size', 'titles': '|'.join(titles)})

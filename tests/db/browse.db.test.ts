@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { localEnv, service, signedIn } from './local';
 import { setListing, checkPhoto } from '../../apps/web/src/lib/catalog/service';
 import { addToGarage, listGarage, removeFromGarage, visitorKey } from '../../apps/web/src/lib/garage/service';
+import { mirrorPhoto, type Fetcher } from '../../apps/web/src/lib/catalog/mirror';
 
 let svc: SupabaseClient;
 let admin: { client: SupabaseClient; uid: string };
@@ -43,6 +44,25 @@ describe('catalog desk + browse views', () => {
     expect(data).toEqual([{ license: 'CC0' }]);
     const { data: row } = await svc.from('vehicle_images').select('checked_by').eq('id', imageId).single();
     expect(row!.checked_by).toBe(editor.uid);
+  });
+  it('D-91: a checked photo is copied into vehicle-images (1600 + 800) with a synthetic fetcher; others are refused', async () => {
+    const seen: string[] = [];
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]); // SYNTHETIC bytes
+    const fake: Fetcher = async (url, init) => { seen.push(`${url} ${((init.headers as Record<string, string>)['user-agent'] ?? '').slice(0, 7)}`); return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }); };
+    const r = await mirrorPhoto(svc, imageId, fake);
+    expect(r.ok).toBe(true);
+    expect(seen.map((s) => s.split(' ')[0])).toEqual(['https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC.jpg?width=1600', 'https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC.jpg?width=800']);
+    expect(seen[0]!.endsWith('carlens')).toBe(true);
+    const { data: row } = await svc.from('vehicle_images').select('storage_path,generation_id').eq('id', imageId).single();
+    expect(row!.storage_path).toBe(`vehicle-images/${row!.generation_id}/${imageId}-1600.jpg`);
+    const { data: files } = await svc.storage.from('vehicle-images').list(row!.generation_id as string);
+    expect((files ?? []).map((f) => f.name).sort()).toEqual([`${imageId}-1600.jpg`, `${imageId}-800.jpg`]);
+    const { data: card } = await svc.from('v_vehicle_images').select('storage_path').eq('image_id', imageId).single();
+    expect(card!.storage_path).toBe(row!.storage_path);
+    // second call is a no-op; an unchecked photo or a non-Commons host is never fetched
+    expect(await mirrorPhoto(svc, imageId, async () => { throw new Error('must not fetch'); })).toEqual({ ok: true, storage_path: row!.storage_path });
+    const other = await svc.from('vehicle_images').insert({ generation_id: row!.generation_id, image_url: 'https://media.example-oem.invalid/a.jpg', source_page_url: 'https://media.example-oem.invalid/a', license: 'OEM_MEDIA', retrieved_at: '2026-10-04' }).select('id').single();
+    expect(await mirrorPhoto(svc, other.data!.id as string, async () => { throw new Error('must not fetch'); })).toEqual({ ok: false, reason: 'not checked' });
   });
   it('v_browse_hub returns the KR trim with its current price', async () => {
     const { data } = await svc.from('v_browse_hub').select('kr_trims,has_review_intelligence').eq('generation_slug', slug).single();

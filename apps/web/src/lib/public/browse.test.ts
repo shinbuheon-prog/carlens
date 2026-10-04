@@ -35,4 +35,11 @@ describe('imageSrc', () => {
     expect(imageSrc({ image_url: 'https://media.example-oem.invalid/a.jpg' }, 800)).toBe('https://media.example-oem.invalid/a.jpg');
     expect(imageSrc({ image_url: null })).toBeNull();
   });
+  it('serves our D-91 copy when there is one: 800 px for small slots, 1600 px otherwise', () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://syn.supabase.invalid';
+    const i = { storage_path: 'vehicle-images/g/i-1600.jpg', image_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/X.jpg?width=1600' };
+    expect(imageSrc(i, 800)).toBe('https://syn.supabase.invalid/storage/v1/object/public/vehicle-images/g/i-800.jpg');
+    expect(imageSrc(i)).toBe('https://syn.supabase.invalid/storage/v1/object/public/vehicle-images/g/i-1600.jpg');
+    expect(imageSrc({ image_storage_path: 'vehicle-images/g/i-1600.png' }, 640)).toBe('https://syn.supabase.invalid/storage/v1/object/public/vehicle-images/g/i-800.png');
+  });
 });

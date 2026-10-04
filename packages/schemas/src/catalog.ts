@@ -40,7 +40,7 @@ export const DiscoverCard = z.object({
 export type DiscoverCard = z.infer<typeof DiscoverCard>;
 
 // D-83: photo rows the seed may load (human_checked is never set by a seed; a signed-in editor does that)
-export const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'OEM_MEDIA'] as const;
+export const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de', 'OEM_MEDIA'] as const; // 3.0 de: D-83 2026-10-04
 export const VehicleImageCsv = z.object({
   generation_slug: slug,
   image_url: https.optional().or(z.literal('')),

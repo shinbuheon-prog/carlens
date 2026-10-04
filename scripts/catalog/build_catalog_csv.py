@@ -262,7 +262,7 @@ for k, im in enumerate(etrack):
     rows.append((g, f'https://commons.wikimedia.org/wiki/Special:FilePath/{fname}?width=1600', '', im['source_page_url'], LIC[im['license']],
                  im.get('license_url', ''), im.get('author', ''), 'Commons 제공 1600px 축소본', alt, (k % 3 + 1) * 10, im.get('retrieved_at', '2026-10-02')))
 # Phase 2 photo research (docs/research/photos_commons_*.csv, checked by scripts/catalog/verify_commons.py): same unchecked rule
-LIC2 = {'CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0'}
+LIC2 = {'CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de'}
 for d in sorted((ROOT / 'docs' / 'research').glob('photos_commons_*.csv')):
     retrieved = re.search(r'(\d{4}-\d{2})', d.name).group(1) + '-04'
     seen_gen = {}

@@ -40,7 +40,8 @@ export function nextCars(db: SupabaseClient, slug: string): Promise<NextCar[]> {
 // Public storage bucket for resized copies (S12); a Commons URL is used as is.
 export function imageSrc(i: { storage_path?: string | null; image_url?: string | null; image_storage_path?: string | null }, width?: number): string | null {
   const path = i.storage_path ?? i.image_storage_path ?? null;
-  if (path) return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${path}`;
+  // D-91 copies are stored at 1600 and 800 px (…-1600.jpg / …-800.jpg); small slots take the 800 one
+  if (path) return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${width && width <= 800 ? path.replace(/-1600\.(jpg|png|webp)$/, '-800.$1') : path}`;
   const url = i.image_url ?? null;
   // Commons Special:FilePath serves a resized copy; cards ask for a smaller one than the hub gallery
   if (url && width && url.includes('/wiki/Special:FilePath/')) return url.replace(/([?&])width=\d+/, `$1width=${width}`).concat(url.includes('width=') ? '' : `${url.includes('?') ? '&' : '?'}width=${width}`);
