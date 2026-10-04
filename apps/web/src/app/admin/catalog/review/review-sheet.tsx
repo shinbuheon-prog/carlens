@@ -1,8 +1,9 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { BlurEditor } from '../blur-editor';
 
-export type ReviewPhoto = { id: string; thumb: string | null; source: string; license: string; author: string | null; alt: string | null; group: string; groupSlug: string };
+export type ReviewPhoto = { id: string; thumb: string | null; source: string; license: string; author: string | null; alt: string | null; group: string; groupSlug: string; regions: { x: number; y: number; w: number; h: number }[] };
 
 export function ReviewSheet({ photos }: { photos: ReviewPhoto[] }) {
   const router = useRouter();
@@ -89,6 +90,7 @@ export function ReviewSheet({ photos }: { photos: ReviewPhoto[] }) {
                         <a className="truncate text-blue-700 underline" href={p.source} target="_blank" rel="noopener noreferrer">Commons 원본 보기</a>
                       </span>
                     </div>
+                    <div className="px-2 pb-2"><BlurEditor id={p.id} src={p.thumb} regions={p.regions} /></div>
                   </div>
                 );
               })}

@@ -9,7 +9,32 @@ const ALLOWED_HOSTS = ['commons.wikimedia.org', 'upload.wikimedia.org', 'live.st
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
-type Row = { id: string; generation_id: string; image_url: string | null; storage_path: string | null; human_checked: boolean };
+type Row = { id: string; generation_id: string; image_url: string | null; storage_path: string | null; human_checked: boolean; blur_regions: Region[]; changes: string | null };
+export type Region = { x: number; y: number; w: number; h: number }; // fractions of width / height (0..1)
+export const BLUR_NOTE = '번호판 흐림 처리';
+
+export function validRegions(v: unknown): Region[] | null {
+  if (!Array.isArray(v) || v.length > 8) return null;
+  const ok = v.every((r) => r && typeof r === 'object' && ['x', 'y', 'w', 'h'].every((k) => typeof (r as Record<string, unknown>)[k] === 'number')
+    && (r as Region).x >= 0 && (r as Region).y >= 0 && (r as Region).w > 0.005 && (r as Region).h > 0.005 && (r as Region).x + (r as Region).w <= 1.0001 && (r as Region).y + (r as Region).h <= 1.0001);
+  return ok ? (v as Region[]).map((r) => ({ x: +r.x.toFixed(4), y: +r.y.toFixed(4), w: +r.w.toFixed(4), h: +r.h.toFixed(4) })) : null;
+}
+
+// Blur each region in place (plates): strong gaussian blur on the region only, rest of the photo untouched.
+export async function blurRegions(source: ArrayBuffer, regions: Region[]): Promise<ArrayBuffer> {
+  if (!regions.length) return source;
+  const sharp = (await import('sharp')).default;
+  const img = sharp(Buffer.from(source));
+  const { width = 0, height = 0, format } = await img.metadata();
+  const parts = await Promise.all(regions.map(async (r) => {
+    const left = Math.max(0, Math.floor(r.x * width)), top = Math.max(0, Math.floor(r.y * height));
+    const w = Math.max(1, Math.min(width - left, Math.ceil(r.w * width))), h = Math.max(1, Math.min(height - top, Math.ceil(r.h * height)));
+    const input = await sharp(Buffer.from(source)).extract({ left, top, width: w, height: h }).blur(Math.max(8, Math.round(Math.min(w, h) / 3))).toBuffer();
+    return { input, left, top };
+  }));
+  const out = await img.composite(parts).toFormat(format === 'png' ? 'png' : format === 'webp' ? 'webp' : 'jpeg', { quality: 88 }).toBuffer();
+  return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
+}
 export type MirrorResult = { ok: true; storage_path: string } | { ok: false; reason: string };
 
 export function sizedUrl(url: string, width: number): string {
@@ -21,7 +46,7 @@ export function pathFor(row: Pick<Row, 'id' | 'generation_id'>, width: number, e
 }
 
 export async function mirrorPhoto(svc: SupabaseClient, imageId: string, fetcher: Fetcher = fetch): Promise<MirrorResult> {
-  const { data, error } = await svc.from('vehicle_images').select('id,generation_id,image_url,storage_path,human_checked').eq('id', imageId).maybeSingle();
+  const { data, error } = await svc.from('vehicle_images').select('id,generation_id,image_url,storage_path,human_checked,blur_regions,changes').eq('id', imageId).maybeSingle();
   if (error || !data) return { ok: false, reason: error?.message ?? 'not found' };
   const row = data as Row;
   if (!row.human_checked) return { ok: false, reason: 'not checked' };
@@ -36,14 +61,19 @@ export async function mirrorPhoto(svc: SupabaseClient, imageId: string, fetcher:
     const res = await fetcher(row.image_url.includes('/wiki/Special:FilePath/') ? sizedUrl(row.image_url, w) : row.image_url, { headers: { 'user-agent': UA }, redirect: 'follow' });
     const type = res.headers.get('content-type')?.split(';')[0] ?? '';
     if (!res.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) return { ok: false, reason: `fetch ${w}px: ${res.status} ${type}` };
-    const body = await res.arrayBuffer();
+    const raw = await res.arrayBuffer();
+    const body = await blurRegions(raw, row.blur_regions ?? []);
     if (body.byteLength > MAX_BYTES) return { ok: false, reason: `fetch ${w}px: ${body.byteLength} bytes` };
     const path = pathFor(row, w, type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg');
     const up = await svc.storage.from(IMAGE_BUCKET).upload(path.slice(IMAGE_BUCKET.length + 1), new Blob([body], { type }), { upsert: true, contentType: type, cacheControl: '31536000' });
     if (up.error) return { ok: false, reason: `upload ${w}px: ${up.error.message}` };
     uploaded.push(path);
   }
-  const { error: e2 } = await svc.from('vehicle_images').update({ storage_path: uploaded[0] }).eq('id', row.id);
+  const blurred = (row.blur_regions ?? []).length > 0;
+  // the credit line says what was changed (CC BY-SA): add the note when blurred, drop it when the regions were cleared
+  const base = (row.changes ?? '').split(' · ').filter((x) => x && x !== BLUR_NOTE);
+  const changes = (blurred ? [...base, BLUR_NOTE] : base).join(' · ') || null;
+  const { error: e2 } = await svc.from('vehicle_images').update({ storage_path: uploaded[0], changes }).eq('id', row.id);
   if (e2) return { ok: false, reason: e2.message };
   return { ok: true, storage_path: uploaded[0]! };
 }

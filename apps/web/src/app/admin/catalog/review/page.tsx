@@ -5,7 +5,7 @@ import { currentEditor, userClient } from '@/lib/db/user';
 import { serviceClient } from '@/lib/db/server';
 import { ReviewSheet, type ReviewPhoto } from './review-sheet';
 
-type Img = { id: string; generation_id: string; image_url: string | null; source_page_url: string; license: string; author: string | null; alt_ko: string | null; sort_order: number };
+type Img = { id: string; generation_id: string; image_url: string | null; source_page_url: string; license: string; author: string | null; alt_ko: string | null; sort_order: number; blur_regions: { x: number; y: number; w: number; h: number }[] };
 type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; brands: { name: string; name_ko: string | null } | null } | null };
 
 // Commons serves standard thumbnail widths from cache; 500 px keeps 100+ thumbnails from being rate-limited
@@ -16,7 +16,7 @@ export default async function ReviewPage() {
   if (!editor) return <main><p className="text-sm">편집자 로그인이 필요합니다.</p></main>;
   const svc = serviceClient();
   const [{ data: imgs }, { data: gens }] = await Promise.all([
-    svc.from('vehicle_images').select('id,generation_id,image_url,source_page_url,license,author,alt_ko,sort_order').eq('human_checked', false).order('sort_order'),
+    svc.from('vehicle_images').select('id,generation_id,image_url,source_page_url,license,author,alt_ko,sort_order,blur_regions').eq('human_checked', false).order('sort_order'),
     svc.from('generations').select('id,slug,code,listed_at,vehicles(model_name,model_name_ko,brands(name,name_ko))').order('slug'),
   ]);
   const g = new Map(((gens ?? []) as unknown as Gen[]).map((x) => [x.id, x]));
@@ -27,7 +27,7 @@ export default async function ReviewPage() {
       const brand = x.vehicles?.brands?.name_ko ?? x.vehicles?.brands?.name ?? '';
       const model = x.vehicles?.model_name_ko ?? x.vehicles?.model_name ?? '';
       return {
-        id: i.id, thumb: thumb(i.image_url), source: i.source_page_url, license: i.license, author: i.author, alt: i.alt_ko,
+        id: i.id, thumb: thumb(i.image_url), source: i.source_page_url, license: i.license, author: i.author, alt: i.alt_ko, regions: i.blur_regions ?? [],
         group: `${brand} ${model}${x.code === '현행' ? '' : ` ${x.code}`}`.trim(), groupSlug: x.slug,
       };
     })

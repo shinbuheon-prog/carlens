@@ -1,8 +1,8 @@
 // Browse surfaces (Phase 2, 04 §1, 00 D-81·D-88): only the v_* browse views, anon key. Listed generations only.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { DiscoverCard } from '@carlens/schemas';
+import type { DiscoverCard, TrimSpecs } from '@carlens/schemas';
 
-export type BrowseTrim = { trim_id: string; name: string; drivetrain: string | null; fuel: string | null; price: number; currency: string; valid_from: string; verified_at: string; official_source_url: string | null; vat_status: 'INCLUDED_STATED' | 'NOT_STATED' };
+export type BrowseTrim = { trim_id: string; name: string; drivetrain: string | null; fuel: string | null; price: number; currency: string; valid_from: string; verified_at: string; official_source_url: string | null; vat_status: 'INCLUDED_STATED' | 'NOT_STATED'; specs?: TrimSpecs | null; specs_source_url?: string | null };
 export type BrowseHub = {
   generation_id: string; generation_slug: string; generation_code: string; start_year: number | null; kr_launch_date: string | null;
   brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null;
