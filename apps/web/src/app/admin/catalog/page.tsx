@@ -58,6 +58,9 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           ) : <p className="text-sm text-neutral-500">사진 후보가 없습니다. supabase/seed/vehicle_images.csv로 넣습니다.</p>}
         </section>
       ) : null}
+      <a href="/admin/catalog/review" className="self-start rounded bg-emerald-700 px-3 py-2 text-sm text-white" data-review-link>
+        사진 검수 시트 열기 · 공개 세대 대기 {(imgs ?? []).filter((x) => !x.human_checked && list.find((g) => g.id === x.generation_id)?.listed_at).length}장
+      </a>
       <MirrorPending pending={(imgs ?? []).filter((x) => x.human_checked && !x.storage_path).length} />
       {editor?.role === 'ADMIN' ? <BulkListing slugs={list.filter((g) => !g.listed_at && stat(g.id).priced > 0).map((g) => g.slug)} /> : null}
       <div className="overflow-x-auto rounded border bg-white">

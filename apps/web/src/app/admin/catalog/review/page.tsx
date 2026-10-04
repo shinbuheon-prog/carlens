@@ -1,0 +1,48 @@
+// Photo review sheet (00 D-83): every unchecked photo of a listed generation on one screen, grouped by generation.
+// The editor looks at each thumbnail with its author, license and source, unticks what is wrong, and marks the rest
+// checked in one action — still a person's look per photo, recorded as that person.
+import { currentEditor, userClient } from '@/lib/db/user';
+import { serviceClient } from '@/lib/db/server';
+import { ReviewSheet, type ReviewPhoto } from './review-sheet';
+
+type Img = { id: string; generation_id: string; image_url: string | null; source_page_url: string; license: string; author: string | null; alt_ko: string | null; sort_order: number };
+type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; brands: { name: string; name_ko: string | null } | null } | null };
+
+// Commons serves standard thumbnail widths from cache; 500 px keeps 100+ thumbnails from being rate-limited
+const thumb = (u: string | null) => (u && u.includes('/wiki/Special:FilePath/') ? u.replace(/([?&])width=\d+/, '$1width=500') : u);
+
+export default async function ReviewPage() {
+  const editor = await currentEditor(await userClient());
+  if (!editor) return <main><p className="text-sm">편집자 로그인이 필요합니다.</p></main>;
+  const svc = serviceClient();
+  const [{ data: imgs }, { data: gens }] = await Promise.all([
+    svc.from('vehicle_images').select('id,generation_id,image_url,source_page_url,license,author,alt_ko,sort_order').eq('human_checked', false).order('sort_order'),
+    svc.from('generations').select('id,slug,code,listed_at,vehicles(model_name,model_name_ko,brands(name,name_ko))').order('slug'),
+  ]);
+  const g = new Map(((gens ?? []) as unknown as Gen[]).map((x) => [x.id, x]));
+  const photos: ReviewPhoto[] = ((imgs ?? []) as Img[])
+    .filter((i) => g.get(i.generation_id)?.listed_at)
+    .map((i) => {
+      const x = g.get(i.generation_id)!;
+      const brand = x.vehicles?.brands?.name_ko ?? x.vehicles?.brands?.name ?? '';
+      const model = x.vehicles?.model_name_ko ?? x.vehicles?.model_name ?? '';
+      return {
+        id: i.id, thumb: thumb(i.image_url), source: i.source_page_url, license: i.license, author: i.author, alt: i.alt_ko,
+        group: `${brand} ${model}${x.code === '현행' ? '' : ` ${x.code}`}`.trim(), groupSlug: x.slug,
+      };
+    })
+    .sort((a, b) => a.group.localeCompare(b.group, 'ko'));
+  return (
+    <main className="flex flex-col gap-4">
+      <div>
+        <a className="text-xs underline" href="/admin/catalog">← Catalog</a>
+        <h1 className="mt-1 text-xl font-bold">사진 검수 시트</h1>
+        <p className="mt-1 max-w-3xl text-sm text-neutral-600">
+          공개 중인 세대의 확인 대기 사진 {photos.length}장입니다. 사진마다 차종·세대가 맞는지, 번호판·사람·워터마크가 크게 보이지 않는지 보고 아니면 체크를 해제하세요.
+          라이선스·작성자·원본 크기는 Commons API로 미리 대조했습니다. 의심 항목은 docs/research/photos_commons_2026-10.md에 있습니다. 확인하면 내 이름으로 기록되고 우리 저장소로 복사됩니다.
+        </p>
+      </div>
+      <ReviewSheet photos={photos} />
+    </main>
+  );
+}
