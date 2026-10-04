@@ -68,7 +68,12 @@ await parity('state_transitions', 'state_transitions.csv', ['entity_type', 'from
 
 // 2. master data
 const brands = csv('brands.csv');
-await must(db.from('brands').upsert(brands.map((b) => ({ slug: b.slug, name: b.name, name_ko: b.name_ko || null, country_code: b.country_code || null })), { onConflict: 'slug' }), 'brands');
+// D-92: test_drive_url is the brand's own KR test-drive page, opened by a person (test_drive_checked_at); https only
+for (const b of brands) {
+  if (b.test_drive_url && (!/^https:\/\//.test(b.test_drive_url) || !b.test_drive_checked_at)) fail(`brands.csv ${b.slug}: test_drive_url must be https and have test_drive_checked_at (00 D-92)`);
+}
+await must(db.from('brands').upsert(brands.map((b) => ({ slug: b.slug, name: b.name, name_ko: b.name_ko || null, country_code: b.country_code || null,
+  ...('test_drive_url' in b ? { test_drive_url: b.test_drive_url || null, test_drive_checked_at: b.test_drive_checked_at || null } : {}) })), { onConflict: 'slug' }), 'brands');
 const segments = csv('segments.csv');
 await must(db.from('segments').upsert(segments.map((s) => ({ code: s.code, name_ko: s.name_ko, body_type: s.body_type || null, default_weights: s.default_weights ? JSON.parse(s.default_weights) : null })), { onConflict: 'code' }), 'segments');
 const brandId = new Map(((await must(db.from('brands').select('id,slug'), 'brands')) as { id: string; slug: string }[]).map((b) => [b.slug, b.id]));
@@ -116,14 +121,17 @@ for (const s of csv('sources.csv')) {
 
 // 3b. Phase 2 (00 D-83·D-84): photo candidates and next-car edges. Photos always go in unchecked (human_checked is set
 //     by a signed-in editor in /admin/catalog); the same rules as packages/schemas catalog.ts are checked here.
-const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de', 'OEM_MEDIA'];
+const LICENSES = ['CC0', 'PD', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 2.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0 de', 'UNSPLASH', 'PEXELS', 'OEM_MEDIA'];
 let photos = 0;
 for (const i of csv('vehicle_images.csv')) {
   const gid = genId.get(i.generation_slug!);
   if (!gid) fail(`vehicle_images.csv: unknown generation_slug ${i.generation_slug}`);
   if (!LICENSES.includes(i.license!)) fail(`vehicle_images.csv ${i.source_page_url}: license must be one of ${LICENSES.join(', ')} (00 D-83)`);
   if (!i.source_page_url?.startsWith('https://')) fail(`vehicle_images.csv: source_page_url must be https`);
-  if (i.license !== 'OEM_MEDIA' && !i.source_page_url.startsWith('https://commons.wikimedia.org/')) fail(`vehicle_images.csv ${i.source_page_url}: CC/PD photos come from Wikimedia Commons (00 D-83)`);
+  // D-83 (2026-10-04): CC/PD from Commons or Flickr; Unsplash / Pexels under their own licenses (free photos only)
+  const site = i.license === 'UNSPLASH' ? /^https:\/\/unsplash\.com\/photos\// : i.license === 'PEXELS' ? /^https:\/\/www\.pexels\.com\/photo\// : /^https:\/\/(commons\.wikimedia\.org|www\.flickr\.com)\//;
+  if (i.license !== 'OEM_MEDIA' && !site.test(i.source_page_url)) fail(`vehicle_images.csv ${i.source_page_url}: ${i.license} photos come from ${site.source} (00 D-83)`);
+  if (i.image_url && /plus\.unsplash\.com|istockphoto|gettyimages/.test(i.image_url)) fail(`vehicle_images.csv ${i.source_page_url}: paid/stock images are not allowed (00 D-83)`);
   if (!i.image_url && !i.storage_path) fail(`vehicle_images.csv ${i.source_page_url}: image_url or storage_path`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(i.retrieved_at ?? '')) fail(`vehicle_images.csv ${i.source_page_url}: retrieved_at YYYY-MM-DD`);
   const found = await must(db.from('vehicle_images').select('id').eq('generation_id', gid!).eq('source_page_url', i.source_page_url).maybeSingle(), 'images');

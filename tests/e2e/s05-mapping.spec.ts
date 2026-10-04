@@ -60,8 +60,9 @@ test('mapping desk confirms a KR review and a US review; fact check adds a price
   expect([dims.POWERTRAIN, dims.EFFICIENCY, dims.RIDE]).toEqual(['NOT_APPLICABLE', 'NOT_APPLICABLE', 'APPLICABLE']);
 
   // Fact Check: add a SYNTHETIC price, stamp verified_at
-  const krId = krTrims!.find(() => true)!.id;
-  await svc.from('trim_price_history').delete().eq('trim_id', krId);
+  // a SYNTHETIC KR trim: real trims carry seeded official prices that tests must not overwrite (seed refuses a changed price)
+  const { data: st } = await svc.from('trims').insert({ generation_id: g60!.id, market_code: 'KR', name: `SYNTHETIC FactCheck ${tag}`, active: true }).select('id').single();
+  const krId = st!.id as string;
   await page.goto('/admin/vehicles/g60');
   const trimRow = page.locator(`tr[data-trim-id="${krId}"]`);
   await trimRow.getByLabel('가격(원)').fill('10000000');

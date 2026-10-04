@@ -1,19 +1,21 @@
 'use client';
 // Discover card (benchmark spec: photo 16:9 · brand · model+code · KR price range · meta · data line). No score, no rank.
 import type { DiscoverCard } from '@carlens/schemas';
-import { BODY_KO, imageSrc, priceRange, VAT_NOT_STATED_KO } from '@/lib/public/browse';
+import { BODY_KO, imageSrc, imageSrcSet, licenseLabel, priceRange, VAT_NOT_STATED_KO } from '@/lib/public/browse';
 import { track } from '@/lib/events/track';
 import { SaveButton } from './garage';
+import { BodySilhouette } from './body-silhouette';
 
-export function CarPhoto({ src, alt, credit, ratio = 'aspect-[16/9]', eager = false }: { src: string | null; alt: string; credit?: string | null; ratio?: string; eager?: boolean }) {
+export function CarPhoto({ src, srcSet, sizes, alt, credit, ratio = 'aspect-[16/9]', eager = false, body }: { src: string | null; srcSet?: string; sizes?: string; alt: string; credit?: string | null; ratio?: string; eager?: boolean; body?: string | null }) {
   return (
     <div className={`relative ${ratio} w-full bg-[var(--cl-photo-bg)]`}>
       {src
-        ? <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        ? <img src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
         : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-6 text-center" aria-hidden="true">
-            <span className="text-2xl font-bold tracking-tight text-[var(--cl-ink-2)]">{alt}</span>
-            <span className="text-[11px] text-[var(--cl-muted)]">출처가 확인된 사진 준비 중</span>
+            {body ? <BodySilhouette body={body} className="w-[62%] max-w-[260px]" /> : null}
+            <span className={`${body ? 'text-base' : 'text-2xl'} font-bold tracking-tight text-[var(--cl-ink-2)]`}>{alt}</span>
+            <span className="text-[11px] text-[var(--cl-muted)]">출처가 확인된 사진 준비 중{body ? ' · 차체 일러스트' : ''}</span>
           </div>
         )}
       {src && credit ? <span className="absolute bottom-1.5 left-2 max-w-[85%] truncate rounded bg-black/45 px-1.5 py-0.5 text-[10px] text-white">{credit}</span> : null}
@@ -21,19 +23,20 @@ export function CarPhoto({ src, alt, credit, ratio = 'aspect-[16/9]', eager = fa
   );
 }
 
-export function CarCard({ c, surface = 'DISCOVER', compact = false, eager = false }: { c: DiscoverCard; surface?: string; compact?: boolean; eager?: boolean }) {
+export function CarCard({ c, surface = 'DISCOVER', compact = false, eager = false, row }: { c: DiscoverCard; surface?: string; compact?: boolean; eager?: boolean; row?: string }) {
   const name = `${c.brand_name_ko ?? c.brand_name} ${c.model_name_ko ?? c.model_name}`;
   const href = `/cars/${c.brand_slug}/${c.model_slug}`;
-  const credit = c.image_author ? `${c.image_author} · ${c.image_license}` : c.image_license;
+  const lic = c.image_license ? licenseLabel(c.image_license) : null;
+  const credit = c.image_author ? `${c.image_author} · ${lic}` : lic;
   const range = priceRange(c.start_price, c.top_price);
   return (
-    <article className="cl-card cl-lift relative" data-card={c.generation_slug}>
-      <a href={href} className="block focus:outline-none" onClick={() => track('VEHICLE_OPEN', { payload: { generation: c.generation_slug, surface } })}>
-        <CarPhoto src={imageSrc(c, 800)} alt={name} credit={credit} eager={eager} />
+    <article className="cl-card cl-lift relative" data-card={row ? undefined : c.generation_slug} data-row-card={row ? `${row}:${c.generation_slug}` : undefined}>
+      <a href={href} className="block focus:outline-none" onClick={() => track('VEHICLE_OPEN', { payload: { generation: c.generation_slug, surface, ...(row ? { row } : {}) } })}>
+        <CarPhoto src={imageSrc(c, 800)} srcSet={imageSrcSet(c)} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" alt={name} credit={credit} eager={eager} body={c.body_type} />
         <div className={compact ? 'p-3' : 'p-4'}>
           <p className="text-xs font-medium uppercase tracking-wide text-[var(--cl-muted)]">{c.brand_name_ko ?? c.brand_name}</p>
           <h3 className={`${compact ? 'text-base' : 'text-[17px]'} mt-0.5 font-semibold leading-snug`}>{c.model_name_ko ?? c.model_name}{c.generation_code !== '현행' ? <span className="font-normal text-[var(--cl-muted)]"> ({c.generation_code})</span> : null}</h3>
-          <p className="cl-num mt-2 text-[15px] font-bold">{range ?? <span className="font-normal text-[var(--cl-muted)]">가격 확인 전</span>}{range && c.prices_vat_not_stated ? <span className="ml-1.5 text-xs font-normal text-[var(--cl-muted)]">{VAT_NOT_STATED_KO}</span> : null}</p>
+          <p className="cl-num mt-2 text-[15px] font-bold">{range ?? <span className="font-normal text-[var(--cl-muted)]">가격 확인 전</span>}{range && c.prices_vat_not_stated ? <span className="ml-1.5 inline-block whitespace-nowrap text-xs font-normal text-[var(--cl-muted)]">{VAT_NOT_STATED_KO}</span> : null}</p>
           {!compact ? (
             <>
               <p className="mt-1 text-[13px] text-[var(--cl-muted)]">{[c.body_type ? BODY_KO[c.body_type] ?? c.body_type : null, c.priced_trim_count ? `국내 트림 ${c.priced_trim_count}` : null].filter(Boolean).join(' · ')}</p>

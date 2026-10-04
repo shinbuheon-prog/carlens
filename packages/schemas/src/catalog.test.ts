@@ -10,6 +10,13 @@ describe('VehicleImageCsv (D-83)', () => {
   it('rejects a CC photo that is not from Commons (e.g. a review site)', () => {
     expect(VehicleImageCsv.safeParse({ ...base, source_page_url: 'https://www.carscoops.com/photo.jpg' }).success).toBe(false);
   });
+  it('accepts Flickr CC and free Unsplash / Pexels photos only from their own pages; rejects paid stock (D-83 2026-10-04)', () => {
+    expect(VehicleImageCsv.safeParse({ ...base, source_page_url: 'https://www.flickr.com/photos/syn/123', image_url: 'https://live.staticflickr.com/1/123_b.jpg' }).success).toBe(true);
+    expect(VehicleImageCsv.safeParse({ ...base, license: 'UNSPLASH', source_page_url: 'https://unsplash.com/photos/syn-abc', image_url: 'https://images.unsplash.com/photo-1' }).success).toBe(true);
+    expect(VehicleImageCsv.safeParse({ ...base, license: 'UNSPLASH', source_page_url: 'https://unsplash.com/photos/syn-abc', image_url: 'https://plus.unsplash.com/premium_photo-1' }).success).toBe(false);
+    expect(VehicleImageCsv.safeParse({ ...base, license: 'PEXELS', source_page_url: 'https://commons.wikimedia.org/wiki/File:X.jpg' }).success).toBe(false);
+    expect(VehicleImageCsv.safeParse({ ...base, license: 'PEXELS', source_page_url: 'https://www.pexels.com/photo/syn-1/', image_url: 'https://images.pexels.com/photos/1/a.jpeg' }).success).toBe(true);
+  });
   it('rejects an unknown license and a missing image', () => {
     expect(VehicleImageCsv.safeParse({ ...base, license: 'All rights reserved' }).success).toBe(false);
     expect(VehicleImageCsv.safeParse({ ...base, image_url: '' }).success).toBe(false);

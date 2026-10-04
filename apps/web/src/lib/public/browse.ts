@@ -8,6 +8,7 @@ export type BrowseHub = {
   brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null;
   segment_code: string | null; segment_name_ko: string | null; body_type: string | null; tier: 'TIER_A' | 'TIER_B';
   has_review_intelligence: boolean; kr_trims: BrowseTrim[];
+  brand_test_drive_url: string | null; // D-92
 };
 export type VehicleImage = { image_id: string; generation_slug: string; storage_path: string | null; image_url: string | null; source_page_url: string; license: string; license_url: string | null; author: string | null; changes: string | null; alt_ko: string | null; sort_order: number };
 export type NextCar = { from_generation_slug: string; edge_type: string; rank: number; to_generation_slug: string; generation_code: string; brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null; tier: string; start_price: number | null; image_storage_path: string | null; image_url: string | null; image_license: string | null; image_author: string | null; prices_vat_not_stated: boolean };
@@ -18,7 +19,7 @@ async function rows<T>(p: PromiseLike<{ data: unknown; error: { message: string 
   return (data ?? []) as T[];
 }
 
-const CARD_COLS = 'generation_id,generation_slug,generation_code,brand_slug,brand_name,brand_name_ko,model_slug,model_name,model_name_ko,segment_code,body_type,tier,start_price,top_price,priced_trim_count,prices_verified_at,image_storage_path,image_url,image_license,image_author,image_source_page_url,has_review_intelligence,listed_at,prices_vat_not_stated';
+const CARD_COLS = 'generation_id,generation_slug,generation_code,brand_slug,brand_name,brand_name_ko,model_slug,model_name,model_name_ko,segment_code,body_type,tier,start_price,top_price,priced_trim_count,prices_verified_at,image_storage_path,image_url,image_license,image_author,image_source_page_url,has_review_intelligence,listed_at,prices_vat_not_stated,fuels';
 
 export function discoverCards(db: SupabaseClient): Promise<DiscoverCard[]> {
   return rows<DiscoverCard>(db.from('v_discover_cards').select(CARD_COLS).order('brand_slug').order('model_slug'), 'cards');
@@ -48,6 +49,14 @@ export function imageSrc(i: { storage_path?: string | null; image_url?: string |
   return url;
 }
 
+// D-91 copies exist at 800 and 1600 px: let the browser pick (phones get 800, retina desktops 1600)
+export function imageSrcSet(i: { storage_path?: string | null; image_storage_path?: string | null }): string | undefined {
+  const path = i.storage_path ?? i.image_storage_path ?? null;
+  if (!path || !/-1600\.(jpg|png|webp)$/.test(path)) return undefined;
+  const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`;
+  return `${base}${path.replace(/-1600\.(jpg|png|webp)$/, '-800.$1')} 800w, ${base}${path} 1600w`;
+}
+
 // 7,200만~1억 1,670만 원 (다나와식, 만원 단위)
 export function wonShort(n: number): string {
   const man = Math.round(n / 10_000);
@@ -56,6 +65,11 @@ export function wonShort(n: number): string {
   if (!eok) return `${rest.toLocaleString('ko-KR')}만`;
   return rest ? `${eok}억 ${rest.toLocaleString('ko-KR')}만` : `${eok}억`;
 }
+// D-83: how each photo license is named on the page
+export function licenseLabel(l: string): string {
+  return l === 'UNSPLASH' ? 'Unsplash 라이선스' : l === 'PEXELS' ? 'Pexels 라이선스' : l;
+}
+
 // D-90: an official consumer price shown without a VAT statement carries this label wherever it appears
 export const VAT_NOT_STATED_KO = 'VAT 표기 없음';
 

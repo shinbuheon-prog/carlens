@@ -3,9 +3,22 @@ import { execFileSync } from 'node:child_process';
 import type { Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 
+// `supabase status` occasionally fails under memory pressure (Windows + Docker): read it once per worker, retry 3 times
+let cachedStatus: Record<string, string> | null = null;
 function status(): Record<string, string> {
-  const out = execFileSync('supabase', ['status', '-o', 'env'], { encoding: 'utf8', shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'ignore'] });
-  return Object.fromEntries([...out.matchAll(/^([A-Z_]+)="?([^"\n]*)"?$/gm)].map((m) => [m[1]!, m[2]!]));
+  if (cachedStatus) return cachedStatus;
+  let last: unknown;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const out = execFileSync('supabase', ['status', '-o', 'env'], { encoding: 'utf8', shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'ignore'] });
+      cachedStatus = Object.fromEntries([...out.matchAll(/^([A-Z_]+)="?([^"\n]*)"?$/gm)].map((m) => [m[1]!, m[2]!]));
+      return cachedStatus;
+    } catch (e) {
+      last = e;
+      execFileSync(process.execPath, ['-e', 'setTimeout(() => {}, 2000)']);
+    }
+  }
+  throw last;
 }
 
 // SYNTHETIC user (@carlens.test). role null = signed-in account without a users row (no app_role).

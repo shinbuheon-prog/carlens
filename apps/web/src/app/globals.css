@@ -12,6 +12,7 @@
   --cl-accent: #0b5cff;
   --cl-heart: #e0245e;
   --cl-photo-bg: #ecebe7;
+  --cl-sil: #f7f6f3; /* body silhouette fill (D-83 illustration) */
   --cl-radius: 14px;
 }
 .cl-browse { background: var(--cl-bg); color: var(--cl-ink); min-height: 100vh; }

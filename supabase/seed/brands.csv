@@ -1,11 +1,12 @@
-slug,name,name_ko,country_code
-bmw,BMW,BMW,DE
-mercedes-benz,Mercedes-Benz,메르세데스-벤츠,DE
-audi,Audi,아우디,DE
-lexus,Lexus,렉서스,JP
-genesis,Genesis,제네시스,KR
-porsche,Porsche,포르쉐,DE
-tesla,Tesla,테슬라,US
-volvo,Volvo,볼보,SE
-jeep,Jeep,지프,US
-land-rover,Land Rover,랜드로버,GB
+slug,name,name_ko,country_code,test_drive_url,test_drive_checked_at
+# D-92 시승 링크: 공식 홈페이지 메뉴에서 브라우저로 열어 "시승" 페이지임을 확인(2026-10-04, Claude Code). 아우디는 시승 페이지가 audikoreaevent.co.kr(운영 주체 미확인)에 있어 사람 확인 전까지 비움. 상세: docs/research/test_drive_urls_2026-10.md
+bmw,BMW,BMW,DE,https://www.bmw.co.kr/ko/fastlane/tda-experience.html,2026-10-04T12:00+09:00
+mercedes-benz,Mercedes-Benz,메르세데스-벤츠,DE,https://www.mercedes-benz.co.kr/passengercars/test-drive.html,2026-10-04T12:00+09:00
+audi,Audi,아우디,DE,,
+lexus,Lexus,렉서스,JP,https://www.lexus.co.kr/test-drive/,2026-10-04T12:00+09:00
+genesis,Genesis,제네시스,KR,https://www.genesis.com/kr/ko/experience/genesis-drive.html,2026-10-04T12:00+09:00
+porsche,Porsche,포르쉐,DE,https://www.porsche.com/korea/ko/models-contact/?context=TEST_DRIVE,2026-10-04T12:00+09:00
+tesla,Tesla,테슬라,US,https://www.tesla.com/ko_kr/drive,2026-10-04T12:00+09:00
+volvo,Volvo,볼보,SE,https://www.volvocar.co.kr/buy/purchase/test-drive/,2026-10-04T12:00+09:00
+jeep,Jeep,지프,US,https://www.jeep.co.kr/shopping_tools/satd.html,2026-10-04T12:00+09:00
+land-rover,Land Rover,랜드로버,GB,https://www.landroverkorea.co.kr/book-a-test-drive/index.html,2026-10-04T12:00+09:00

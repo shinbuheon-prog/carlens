@@ -17,7 +17,8 @@ test.beforeAll(async () => {
   svc = service();
   const { data: seg } = await svc.from('segments').select('id').limit(1).single();
   for (const [x, body, price] of [[A, 'SEDAN', 61_000_000], [B, 'SUV', 98_000_000]] as const) {
-    const b = await svc.from('brands').insert({ name: `SYNTHETIC ${x.brand}`, name_ko: `SYNTHETIC 브랜드 ${x === A ? 'A' : 'B'}`, slug: x.brand }).select('id').single();
+    const b = await svc.from('brands').insert({ name: `SYNTHETIC ${x.brand}`, name_ko: `SYNTHETIC 브랜드 ${x === A ? 'A' : 'B'}`, slug: x.brand,
+      ...(x === A ? { test_drive_url: 'https://test-drive.example.invalid/syn', test_drive_checked_at: new Date().toISOString() } : {}) }).select('id').single();
     const s = await svc.from('segments').insert({ code: `SYN_${x.slug.toUpperCase().replace(/-/g, '_')}`, name_ko: 'SYNTHETIC 차급', body_type: body }).select('id').single();
     const v = await svc.from('vehicles').insert({ brand_id: b.data!.id, segment_id: s.data?.id ?? seg?.id, model_name: `SYNTHETIC ${body}`, model_name_ko: `SYNTHETIC ${body === 'SUV' ? 'SUV' : '세단'}`, slug: x.model }).select('id').single();
     const g = await svc.from('generations').insert({ vehicle_id: v.data!.id, code: x === A ? 'SXA1' : 'SXB1', slug: x.slug, start_year: 2024 }).select('id').single();
@@ -61,6 +62,8 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
   await expect(page.locator(`[data-browse-hub="${A.slug}"]`)).toBeVisible();
   await expect(page.locator('[data-photo-credit]')).toContainText('SYNTHETIC Author');
   await expect(page.locator('[data-photo-credit]')).toContainText('CC BY-SA 4.0');
+  // D-92: the brand's own test-drive page, link only
+  await expect(page.locator(`[data-test-drive="${A.brand}"]`)).toHaveAttribute('href', 'https://test-drive.example.invalid/syn');
   await expect(page.locator('[data-trim-table] tbody tr')).toHaveCount(2);
   await expect(page.locator(`[data-next-car="${B.slug}"]`)).toContainText('비슷한 가격대');
   await page.getByRole('button', { name: /Garage에 저장/ }).first().click();
@@ -68,6 +71,7 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
 
   await page.locator(`[data-next-car="${B.slug}"]`).click();
   await expect(page.locator(`[data-browse-hub="${B.slug}"]`)).toBeVisible();
+  await expect(page.locator('[data-test-drive]')).toHaveCount(0); // brand B has no checked link
   await page.getByRole('button', { name: /Garage에 저장/ }).first().click();
   await expect(page.locator('[data-garage-count]')).toHaveText('2');
 
@@ -119,6 +123,7 @@ test('review sheet: the editor unticks everything, picks one generation, confirm
   await page.locator('[data-review-start]').click();
   await page.locator('[data-review-confirm]').click();
   await expect(page.getByRole('status')).toContainText(/확인 1장/, { timeout: 60_000 });
+  await page.reload(); // the sheet refreshes itself; reload so a slow dev server cannot race the check
   await expect(group).toHaveCount(0);
   const { data } = await svc.from('vehicle_images').select('human_checked,checked_by,generations!inner(slug)').eq('generations.slug', B.slug);
   expect(data!.map((r) => r.human_checked)).toEqual([true]);

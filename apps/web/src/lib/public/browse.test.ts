@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { imageSrc, priceRange, wonShort } from './browse';
+import { imageSrc, imageSrcSet, priceRange, wonShort } from './browse';
 import { visitorKey } from '../garage/service';
 
 describe('KR price formatting (다나와식, 만원 단위)', () => {
@@ -41,5 +41,11 @@ describe('imageSrc', () => {
     expect(imageSrc(i, 800)).toBe('https://syn.supabase.invalid/storage/v1/object/public/vehicle-images/g/i-800.jpg');
     expect(imageSrc(i)).toBe('https://syn.supabase.invalid/storage/v1/object/public/vehicle-images/g/i-1600.jpg');
     expect(imageSrc({ image_storage_path: 'vehicle-images/g/i-1600.png' }, 640)).toBe('https://syn.supabase.invalid/storage/v1/object/public/vehicle-images/g/i-800.png');
+  });
+  it('offers 800w/1600w only for our D-91 copies', () => {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://syn.supabase.invalid';
+    expect(imageSrcSet({ storage_path: 'vehicle-images/g/i-1600.jpg' })).toBe('https://syn.supabase.invalid/storage/v1/object/public/vehicle-images/g/i-800.jpg 800w, https://syn.supabase.invalid/storage/v1/object/public/vehicle-images/g/i-1600.jpg 1600w');
+    expect(imageSrcSet({ storage_path: null })).toBeUndefined();
+    expect(imageSrcSet({ image_storage_path: 'other/path.jpg' })).toBeUndefined();
   });
 });
