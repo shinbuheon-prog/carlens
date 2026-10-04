@@ -207,7 +207,9 @@ for (const r of csv('trim_specs_kr.csv')) {
     specs[k] = Number(v);
   }
   if (!Object.keys(specs).length) continue;
-  const { data, error } = await db.from('trims').update({ specs, specs_source_url: r.source_url, specs_checked_at: r.checked_at }).eq('generation_id', gid!).eq('market_code', 'KR').eq('name', r.trim_name!).select('id');
+  const note = (r.source_note ?? '').trim();
+  const withNote: Record<string, number | string> = note ? { ...specs, note: note.slice(0, 400) } : specs; // the basis travels with the numbers
+  const { data, error } = await db.from('trims').update({ specs: withNote, specs_source_url: r.source_url, specs_checked_at: r.checked_at }).eq('generation_id', gid!).eq('market_code', 'KR').eq('name', r.trim_name!).select('id');
   if (error) fail(`trim_specs_kr.csv ${r.trim_name}: ${error.message}`);
   if (!data?.length) fail(`trim_specs_kr.csv: unknown KR trim "${r.trim_name}" in ${r.generation_slug}`);
   specRows++;

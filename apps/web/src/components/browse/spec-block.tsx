@@ -46,7 +46,7 @@ export function SpecBlock({ hub }: { hub: BrowseHub }) {
             <tbody>
               {trims.map((t) => (
                 <tr key={t.trim_id} className="border-t border-[var(--cl-line)]">
-                  <td className="p-3 font-medium">{t.name}</td>
+                  <td className="p-3 font-medium">{t.name}{t.specs?.note ? <details className="mt-1 text-xs font-normal text-[var(--cl-muted)]"><summary className="cursor-pointer select-none">기준</summary><p className="mt-1 max-w-[46ch] leading-relaxed">{t.specs.note}</p></details> : null}</td>
                   {cols.map((c) => <td key={c.key} className="cl-num p-3 text-right">{typeof t.specs?.[c.key] === 'number' ? n(t.specs[c.key]!) : <span className="text-[var(--cl-muted)]">—</span>}</td>)}
                 </tr>
               ))}
@@ -55,7 +55,7 @@ export function SpecBlock({ hub }: { hub: BrowseHub }) {
         </div>
       ) : null}
       <p className="text-xs text-[var(--cl-muted)]">
-        제조사·공식 수입사가 국내에 표시한 값입니다. 옵션·휠 크기에 따라 다를 수 있으며, 표시되지 않은 항목은 비워 둡니다(—) ·{' '}
+        제조사·공식 수입사가 국내에 표시한 값입니다. 브랜드마다 표기 기준(시스템 합산·엔진 단독 출력 등)이 달라 트림별 '기준'을 함께 보세요. 옵션·휠 크기에 따라 다를 수 있으며, 표시되지 않은 항목은 비워 둡니다(—) ·{' '}
         {sources.map((u, k) => <a key={u} className="underline" href={u} target="_blank" rel="noopener noreferrer">공식 제원{sources.length > 1 ? ` ${k + 1}` : ''}</a>)}
       </p>
     </section>
