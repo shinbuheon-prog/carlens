@@ -22,7 +22,9 @@ for d in sorted((ROOT / 'docs' / 'research').glob('specs_kr_*')):
                 if v and not re.fullmatch(r'\d+(\.\d+)?', v): bad.append(f'{f.name} {k} {x}: {v!r}')
             if not any(vals.values()): continue
             if not (r.get('source_url') or '').startswith('https://'): bad.append(f'{f.name} {k}: source_url'); continue
-            out.append({'generation_slug': k[0], 'trim_name': k[1], **vals, 'source_url': r['source_url'].strip(), 'source_note': (r.get('source_note') or '').strip(), 'checked_at': checked})
+            urls = [u.strip() for u in r['source_url'].split('|') if u.strip()]  # one link; further sources go to the note
+            note = '; '.join(x for x in [(r.get('source_note') or '').strip(), *(f'추가 출처 {u}' for u in urls[1:])] if x)
+            out.append({'generation_slug': k[0], 'trim_name': k[1], **vals, 'source_url': urls[0], 'source_note': note, 'checked_at': checked})
 if bad:
     sys.exit('\n'.join(bad[:30]))
 with open(ROOT / 'supabase/seed/trim_specs_kr.csv', 'w', encoding='utf-8', newline='') as fh:
