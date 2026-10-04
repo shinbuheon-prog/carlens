@@ -19,7 +19,7 @@ async function rows<T>(p: PromiseLike<{ data: unknown; error: { message: string 
   return (data ?? []) as T[];
 }
 
-const CARD_COLS = 'generation_id,generation_slug,generation_code,brand_slug,brand_name,brand_name_ko,model_slug,model_name,model_name_ko,segment_code,body_type,tier,start_price,top_price,priced_trim_count,prices_verified_at,image_storage_path,image_url,image_license,image_author,image_source_page_url,has_review_intelligence,listed_at,prices_vat_not_stated';
+const CARD_COLS = 'generation_id,generation_slug,generation_code,brand_slug,brand_name,brand_name_ko,model_slug,model_name,model_name_ko,segment_code,body_type,tier,start_price,top_price,priced_trim_count,prices_verified_at,image_storage_path,image_url,image_license,image_author,image_source_page_url,has_review_intelligence,listed_at,prices_vat_not_stated,fuels';
 
 export function discoverCards(db: SupabaseClient): Promise<DiscoverCard[]> {
   return rows<DiscoverCard>(db.from('v_discover_cards').select(CARD_COLS).order('brand_slug').order('model_slug'), 'cards');

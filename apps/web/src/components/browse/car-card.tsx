@@ -23,20 +23,20 @@ export function CarPhoto({ src, srcSet, sizes, alt, credit, ratio = 'aspect-[16/
   );
 }
 
-export function CarCard({ c, surface = 'DISCOVER', compact = false, eager = false }: { c: DiscoverCard; surface?: string; compact?: boolean; eager?: boolean }) {
+export function CarCard({ c, surface = 'DISCOVER', compact = false, eager = false, row }: { c: DiscoverCard; surface?: string; compact?: boolean; eager?: boolean; row?: string }) {
   const name = `${c.brand_name_ko ?? c.brand_name} ${c.model_name_ko ?? c.model_name}`;
   const href = `/cars/${c.brand_slug}/${c.model_slug}`;
   const lic = c.image_license ? licenseLabel(c.image_license) : null;
   const credit = c.image_author ? `${c.image_author} · ${lic}` : lic;
   const range = priceRange(c.start_price, c.top_price);
   return (
-    <article className="cl-card cl-lift relative" data-card={c.generation_slug}>
-      <a href={href} className="block focus:outline-none" onClick={() => track('VEHICLE_OPEN', { payload: { generation: c.generation_slug, surface } })}>
+    <article className="cl-card cl-lift relative" data-card={row ? undefined : c.generation_slug} data-row-card={row ? `${row}:${c.generation_slug}` : undefined}>
+      <a href={href} className="block focus:outline-none" onClick={() => track('VEHICLE_OPEN', { payload: { generation: c.generation_slug, surface, ...(row ? { row } : {}) } })}>
         <CarPhoto src={imageSrc(c, 800)} srcSet={imageSrcSet(c)} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" alt={name} credit={credit} eager={eager} body={c.body_type} />
         <div className={compact ? 'p-3' : 'p-4'}>
           <p className="text-xs font-medium uppercase tracking-wide text-[var(--cl-muted)]">{c.brand_name_ko ?? c.brand_name}</p>
           <h3 className={`${compact ? 'text-base' : 'text-[17px]'} mt-0.5 font-semibold leading-snug`}>{c.model_name_ko ?? c.model_name}{c.generation_code !== '현행' ? <span className="font-normal text-[var(--cl-muted)]"> ({c.generation_code})</span> : null}</h3>
-          <p className="cl-num mt-2 text-[15px] font-bold">{range ?? <span className="font-normal text-[var(--cl-muted)]">가격 확인 전</span>}{range && c.prices_vat_not_stated ? <span className="ml-1.5 text-xs font-normal text-[var(--cl-muted)]">{VAT_NOT_STATED_KO}</span> : null}</p>
+          <p className="cl-num mt-2 text-[15px] font-bold">{range ?? <span className="font-normal text-[var(--cl-muted)]">가격 확인 전</span>}{range && c.prices_vat_not_stated ? <span className="ml-1.5 inline-block whitespace-nowrap text-xs font-normal text-[var(--cl-muted)]">{VAT_NOT_STATED_KO}</span> : null}</p>
           {!compact ? (
             <>
               <p className="mt-1 text-[13px] text-[var(--cl-muted)]">{[c.body_type ? BODY_KO[c.body_type] ?? c.body_type : null, c.priced_trim_count ? `국내 트림 ${c.priced_trim_count}` : null].filter(Boolean).join(' · ')}</p>

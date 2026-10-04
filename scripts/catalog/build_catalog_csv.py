@@ -257,11 +257,14 @@ car2gen = {'bmw-5-g60': 'g60', 'benz-e-w214': 'w214', 'bmw-x5': 'bmw-x5-g05', 'b
            'defender': 'land-rover-defender-current', 'range-rover-sport': 'land-rover-range-rover-sport-current',
            'taycan': 'porsche-taycan-current', 'xc90': 'volvo-xc90-current', 'rx-500h': 'lexus-rx-current'}
 LIC = {'CC BY-SA 4.0': 'CC BY-SA 4.0', 'CC BY 4.0': 'CC BY 4.0', 'CC0': 'CC0'}
+# dropped after review (photos_commons_2026-10.md): Taycan Hanoi set is pre-facelift (2022) and carries a camera watermark
+DROP_ETRACK = ('Porsche_Taycan_Hanoi',)
 rows = []
 for k, im in enumerate(etrack):
     g = car2gen.get(im['car_slug'])
     if not g or im['license'] not in LIC: continue
     fname = im['source_page_url'].split('File:', 1)[1]
+    if any(x in fname for x in DROP_ETRACK): continue
     alt = '실내' if 'interior' in fname.lower() or 'Interior' in fname else ''
     rows.append((g, f'https://commons.wikimedia.org/wiki/Special:FilePath/{fname}?width=1600', '', im['source_page_url'], LIC[im['license']],
                  im.get('license_url', ''), im.get('author', ''), 'Commons 제공 1600px 축소본', alt, (k % 3 + 1) * 10, im.get('retrieved_at', '2026-10-02')))

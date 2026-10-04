@@ -18,7 +18,20 @@ const SORTS = [
   { key: 'price-desc', label: '가격 높은 순' },
 ] as const;
 
-type Filters = { brand: string | null; body: string | null; band: string | null; sort: (typeof SORTS)[number]['key'] };
+// Attribute rows (Netflix-style browsing): each row is a plain attribute filter, never a ranking; cards keep brand order.
+const FUELS = [
+  { key: 'ev', label: '전기차', test: (c: DiscoverCard) => !!c.fuels?.includes('ev') },
+  { key: 'hybrid', label: '하이브리드·PHEV', test: (c: DiscoverCard) => !!c.fuels?.some((x) => x === 'hev' || x === 'phev') },
+] as const;
+const ROWS: { key: string; title: string; note: string; test: (c: DiscoverCard) => boolean; min: number; apply?: Partial<Filters> }[] = [
+  { key: 'ev', title: '전기차', note: '국내 판매 트림에 전기 모델이 있는 차', test: FUELS[0].test, min: 3, apply: { fuel: 'ev' } },
+  { key: 'hybrid', title: '하이브리드·PHEV', note: '국내 판매 트림에 하이브리드·플러그인 하이브리드가 있는 차', test: FUELS[1].test, min: 3, apply: { fuel: 'hybrid' } },
+  { key: 'suv-u10', title: '1억 원 이하 SUV', note: '공식 시작 가격 기준', test: (c) => c.body_type === 'SUV' && c.start_price != null && c.start_price < 100_000_000, min: 3, apply: { body: 'SUV' } },
+  { key: 'o15', title: '1억 5천만 원 이상', note: '공식 시작 가격 기준', test: (c) => c.start_price != null && c.start_price >= 150_000_000, min: 3, apply: { band: 'o15' } },
+  { key: 'review', title: '해외·국내 리뷰 분석이 있는 차', note: '항목별 리뷰 합의를 볼 수 있음', test: (c) => c.has_review_intelligence, min: 1 },
+];
+
+type Filters = { brand: string | null; body: string | null; band: string | null; fuel: string | null; sort: (typeof SORTS)[number]['key'] };
 
 function inBand(c: DiscoverCard, band: string | null) {
   if (!band) return true;
@@ -27,15 +40,18 @@ function inBand(c: DiscoverCard, band: string | null) {
 }
 
 export function DiscoverGrid({ cards }: { cards: DiscoverCard[] }) {
-  const [f, setF] = useState<Filters>({ brand: null, body: null, band: null, sort: 'brand' });
+  const [f, setF] = useState<Filters>({ brand: null, body: null, band: null, fuel: null, sort: 'brand' });
   const sent = useRef(false);
   useEffect(() => { if (!sent.current) { sent.current = true; track('DISCOVER_VIEW', { payload: { cards: cards.length } }); } }, [cards.length]);
 
   const brands = useMemo(() => [...new Map(cards.map((c) => [c.brand_slug, c.brand_name_ko ?? c.brand_name])).entries()], [cards]);
   const bodies = useMemo(() => [...new Set(cards.map((c) => c.body_type).filter(Boolean) as string[])], [cards]);
+  const inFuel = (c: DiscoverCard, fuel: string | null) => !fuel || !!FUELS.find((x) => x.key === fuel)?.test(c);
   const match = (c: DiscoverCard, skip?: keyof Filters) =>
-    (skip === 'brand' || !f.brand || c.brand_slug === f.brand) && (skip === 'body' || !f.body || c.body_type === f.body) && (skip === 'band' || inBand(c, f.band));
-  const count = (k: 'brand' | 'body' | 'band', v: string) => cards.filter((c) => match(c, k) && (k === 'brand' ? c.brand_slug === v : k === 'body' ? c.body_type === v : inBand(c, v))).length;
+    (skip === 'brand' || !f.brand || c.brand_slug === f.brand) && (skip === 'body' || !f.body || c.body_type === f.body) && (skip === 'band' || inBand(c, f.band)) && (skip === 'fuel' || inFuel(c, f.fuel));
+  const count = (k: 'brand' | 'body' | 'band' | 'fuel', v: string) => cards.filter((c) => match(c, k) && (k === 'brand' ? c.brand_slug === v : k === 'body' ? c.body_type === v : k === 'fuel' ? inFuel(c, v) : inBand(c, v))).length;
+  const anyFilter = !!(f.brand || f.body || f.band || f.fuel);
+  const rows = useMemo(() => ROWS.map((r) => ({ ...r, items: cards.filter(r.test) })).filter((r) => r.items.length >= r.min), [cards]);
 
   const shown = useMemo(() => {
     const list = cards.filter((c) => match(c));
@@ -46,20 +62,41 @@ export function DiscoverGrid({ cards }: { cards: DiscoverCard[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cards, f]);
 
-  const toggle = (k: 'brand' | 'body' | 'band', v: string) => setF((p) => ({ ...p, [k]: p[k] === v ? null : v }));
-  const Chip = ({ k, v, label }: { k: 'brand' | 'body' | 'band'; v: string; label: string }) => {
+  const toggle = (k: 'brand' | 'body' | 'band' | 'fuel', v: string) => setF((p) => ({ ...p, [k]: p[k] === v ? null : v }));
+  const Chip = ({ k, v, label }: { k: 'brand' | 'body' | 'band' | 'fuel'; v: string; label: string }) => {
     const n = count(k, v);
     return <button type="button" className="cl-chip" aria-pressed={f[k] === v} disabled={!n && f[k] !== v} onClick={() => toggle(k, v)}>{label} <span className="cl-num text-xs opacity-70">{n}</span></button>;
   };
 
   return (
     <section aria-labelledby="discover-h" className="mx-auto max-w-6xl px-4 pb-6">
+      {!anyFilter && rows.length ? (
+        <div className="flex flex-col gap-6 pt-4" data-theme-rows>
+          {rows.map((r) => (
+            <section key={r.key} aria-labelledby={`row-${r.key}`} className="flex flex-col gap-2" data-theme-row={r.key}>
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 id={`row-${r.key}`} className="text-lg font-semibold tracking-tight">{r.title} <span className="cl-num text-sm font-normal text-[var(--cl-muted)]">{r.items.length}</span></h2>
+                  <p className="text-xs text-[var(--cl-muted)]">{r.note}</p>
+                </div>
+                {r.apply ? <button type="button" className="shrink-0 text-sm underline" onClick={() => setF((p) => ({ ...p, ...r.apply }))}>모두 보기</button> : null}
+              </div>
+              <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="list">
+                {r.items.map((c) => <div key={c.generation_id} role="listitem" className="w-[260px] shrink-0 snap-start"><CarCard c={c} compact row={r.key} /></div>)}
+              </div>
+            </section>
+          ))}
+          <h2 className="text-lg font-semibold tracking-tight">전체 차종</h2>
+        </div>
+      ) : null}
       <div className="flex flex-col gap-3 py-4">
         <div role="group" aria-label="브랜드" className="flex flex-wrap gap-2">{brands.map(([slug, name]) => <Chip key={slug} k="brand" v={slug} label={name} />)}</div>
         <div className="flex flex-wrap gap-2">
           <div role="group" aria-label="차체" className="flex flex-wrap gap-2">{bodies.map((b) => <Chip key={b} k="body" v={b} label={BODY_KO[b] ?? b} />)}</div>
           <span aria-hidden="true" className="mx-1 hidden w-px bg-[var(--cl-line)] sm:block" />
           <div role="group" aria-label="시작 가격" className="flex flex-wrap gap-2">{PRICE_BANDS.map((b) => <Chip key={b.key} k="band" v={b.key} label={b.label} />)}</div>
+          <span aria-hidden="true" className="mx-1 hidden w-px bg-[var(--cl-line)] sm:block" />
+          <div role="group" aria-label="연료" className="flex flex-wrap gap-2">{FUELS.map((x) => <Chip key={x.key} k="fuel" v={x.key} label={x.label} />)}</div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <p id="discover-h" className="cl-num text-[var(--cl-ink-2)]" aria-live="polite">{shown.length}개 차종</p>

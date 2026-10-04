@@ -1329,7 +1329,7 @@ isOneToOne: false
                   ]
                 },"v_discover_cards": {
                   Row: {
-                    "body_type": string | null,"brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"has_review_intelligence": boolean | null,"image_author": string | null,"image_license": string | null,"image_source_page_url": string | null,"image_storage_path": string | null,"image_url": string | null,"listed_at": string | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"priced_trim_count": number | null,"prices_vat_not_stated": boolean | null,"prices_verified_at": string | null,"segment_code": string | null,"start_price": number | null,"tier": string | null,"top_price": number | null
+                    "body_type": string | null,"brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"fuels": (string)[] | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"has_review_intelligence": boolean | null,"image_author": string | null,"image_license": string | null,"image_source_page_url": string | null,"image_storage_path": string | null,"image_url": string | null,"listed_at": string | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"priced_trim_count": number | null,"prices_vat_not_stated": boolean | null,"prices_verified_at": string | null,"segment_code": string | null,"start_price": number | null,"tier": string | null,"top_price": number | null
                   }
                   Relationships: [
                     
