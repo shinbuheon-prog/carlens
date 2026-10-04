@@ -1,27 +1,14 @@
 // GET /cars/{brand}/{model}/consensus-card.png — the consensus card as PNG for sharing (social previews take no SVG).
 // Same data and layout rules as the SVG (lib/public/consensus-card): numbers from public views only, no total/rank.
-// Korean text needs a font: Noto Sans KR (SIL OFL) is fetched once from Google Fonts and cached in memory; if that
-// fails the request falls back to the SVG.
+// Korean text needs a font (lib/public/og-fonts); if it cannot be loaded the request falls back to the SVG.
 import { ImageResponse } from 'next/og';
 import { anonClient } from '@/lib/public/data';
 import { consensusCardData } from '@/lib/public/consensus-card';
 import { GRADE_LABEL } from '@/lib/public/labels';
+import { loadFonts } from '@/lib/public/og-fonts';
 
 export const runtime = 'nodejs';
 export const revalidate = 3600;
-
-let fonts: { name: string; data: ArrayBuffer; weight: 400 | 700 }[] | null = null;
-async function loadFonts() {
-  if (fonts) return fonts;
-  try {
-    // an old user agent makes Google Fonts answer with TTF, which the renderer reads (it does not read WOFF2)
-    const css = await (await fetch('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700', { headers: { 'user-agent': 'Mozilla/4.0' }, signal: AbortSignal.timeout(4000) })).text();
-    const urls = [...css.matchAll(/font-weight:\s*(\d+);[\s\S]*?url\((https:[^)]+)\)/g)].map((m) => ({ w: Number(m[1]) as 400 | 700, u: m[2]! }));
-    if (!urls.length) return null;
-    fonts = await Promise.all(urls.slice(0, 2).map(async ({ w, u }) => ({ name: 'Noto Sans KR', weight: w, data: await (await fetch(u, { signal: AbortSignal.timeout(8000) })).arrayBuffer() })));
-    return fonts;
-  } catch { return null; }
-}
 
 export async function GET(req: Request, ctx: { params: Promise<{ brand: string; model: string }> }) {
   const { brand, model } = await ctx.params;

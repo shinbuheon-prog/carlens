@@ -8,7 +8,8 @@ export function pageMetadata(title: string, description: string, path: string, p
     description,
     alternates: { canonical: `${siteUrl()}${path}` },
     robots: preview ? { index: false, follow: false } : { index: true, follow: true },
-    openGraph: { title, description, url: `${siteUrl()}${path}`, type: 'website', locale: 'ko_KR' },
+    openGraph: { title, description, url: `${siteUrl()}${path}`, type: 'website', locale: 'ko_KR', siteName: 'carlens' },
+    twitter: { card: 'summary_large_image' },
   };
 }
 

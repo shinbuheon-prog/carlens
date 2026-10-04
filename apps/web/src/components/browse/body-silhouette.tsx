@@ -40,17 +40,22 @@ const BODY: Record<string, { path: string; window: string; wheels: [number, numb
   },
 };
 
-export function BodySilhouette({ body, className = '' }: { body: string | null | undefined; className?: string }) {
+// colors default to the page tokens; the share-image renderer (next/og) takes no CSS variables, so it passes literals
+type Palette = { line: string; sil: string; ink: string; bg: string; muted: string };
+const TOKENS: Palette = { line: 'var(--cl-line)', sil: 'var(--cl-sil, #e7e8ea)', ink: 'var(--cl-ink-2)', bg: 'var(--cl-photo-bg)', muted: 'var(--cl-muted)' };
+
+export function BodySilhouette({ body, className = '', palette = TOKENS, width }: { body: string | null | undefined; className?: string; palette?: Palette; width?: number }) {
   const b = BODY[body ?? ''] ?? BODY.SEDAN!;
+  const c = palette;
   return (
-    <svg viewBox="0 0 240 96" className={className} aria-hidden="true" focusable="false" data-silhouette={body ?? 'GENERIC'}>
-      <line x1="6" y1="89" x2="234" y2="89" stroke="var(--cl-line)" strokeWidth="1.5" strokeLinecap="round" />
-      <path d={b.path} fill="var(--cl-sil, #e7e8ea)" stroke="var(--cl-ink-2)" strokeWidth="1.6" strokeLinejoin="round" />
-      {b.window ? <path d={b.window} fill="var(--cl-photo-bg)" stroke="var(--cl-ink-2)" strokeWidth="1.2" strokeLinejoin="round" opacity="0.9" /> : null}
+    <svg viewBox="0 0 240 96" className={className} width={width} height={width ? (width * 96) / 240 : undefined} aria-hidden="true" focusable="false" data-silhouette={body ?? 'GENERIC'}>
+      <line x1="6" y1="89" x2="234" y2="89" stroke={c.line} strokeWidth="1.5" strokeLinecap="round" />
+      <path d={b.path} fill={c.sil} stroke={c.ink} strokeWidth="1.6" strokeLinejoin="round" />
+      {b.window ? <path d={b.window} fill={c.bg} stroke={c.ink} strokeWidth="1.2" strokeLinejoin="round" opacity="0.9" /> : null}
       {b.wheels.map((x) => (
         <g key={x}>
-          <circle cx={x} cy={89 - (b.r ?? 15)} r={b.r ?? 15} fill="var(--cl-photo-bg)" stroke="var(--cl-ink-2)" strokeWidth="1.6" />
-          <circle cx={x} cy={89 - (b.r ?? 15)} r="6" fill="none" stroke="var(--cl-muted)" strokeWidth="1.2" />
+          <circle cx={x} cy={89 - (b.r ?? 15)} r={b.r ?? 15} fill={c.bg} stroke={c.ink} strokeWidth="1.6" />
+          <circle cx={x} cy={89 - (b.r ?? 15)} r="6" fill="none" stroke={c.muted} strokeWidth="1.2" />
         </g>
       ))}
     </svg>

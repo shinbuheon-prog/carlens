@@ -79,7 +79,7 @@ export function DiscoverGrid({ cards }: { cards: DiscoverCard[] }) {
                   <h2 id={`row-${r.key}`} className="text-lg font-semibold tracking-tight">{r.title} <span className="cl-num text-sm font-normal text-[var(--cl-muted)]">{r.items.length}</span></h2>
                   <p className="text-xs text-[var(--cl-muted)]">{r.note}</p>
                 </div>
-                {r.apply ? <button type="button" className="shrink-0 text-sm underline" onClick={() => setF((p) => ({ ...p, ...r.apply }))}>모두 보기</button> : null}
+                {r.apply ? <button type="button" className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm underline" onClick={() => setF((p) => ({ ...p, ...r.apply }))}>모두 보기</button> : null}
               </div>
               <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="list">
                 {r.items.map((c) => <div key={c.generation_id} role="listitem" className="w-[260px] shrink-0 snap-start"><CarCard c={c} compact row={r.key} /></div>)}
