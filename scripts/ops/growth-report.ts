@@ -108,6 +108,35 @@ const demand = {
   review_clicks: count('CLAIM_CLICK') + count('SOURCE_CLICK'),
 };
 
+// 3b) Growth funnel (docs/strategy/growth_funnel.md): sessions per stage, test-drive hand-offs, video-evidence clicks,
+//     and the early KPI — compare pairs whose distinct sessions reach the sample floor (recommended 30, not yet decided)
+const PAIR_FLOOR = num('COMPARE_PAIR_MIN_SESSIONS', 30);
+const kind = (e: { payload: Record<string, unknown> | null }) => String(e.payload?.kind ?? '');
+const sessionsWhere = (f: (e: (typeof eventsReal)[number]) => boolean) => new Set(eventsReal.filter(f).map((e) => e.session_id)).size;
+const stages = [
+  { stage: '① 구경', sessions: sessions('DISCOVER_VIEW') },
+  { stage: '① 차량 열람', sessions: sessions('VEHICLE_OPEN') },
+  { stage: '② 저장', sessions: sessions('SAVE') },
+  { stage: '② 두 대 비교', sessions: sessions('GARAGE_COMPARE_START') },
+  { stage: '③ 공식 시승 링크', sessions: sessionsWhere((e) => e.event_name === 'OUTBOUND_CLICK' && kind(e) === 'TEST_DRIVE') },
+];
+const pairSessions = new Map<string, Set<string>>();
+for (const e of eventsReal) if (e.event_name === 'GARAGE_COMPARE_START' && e.payload) {
+  const k = [String(e.payload.a), String(e.payload.b)].sort().join(' vs ');
+  if (!pairSessions.has(k)) pairSessions.set(k, new Set());
+  pairSessions.get(k)!.add(e.session_id);
+}
+const testDrive = new Map<string, number>();
+for (const e of eventsReal) if (e.event_name === 'OUTBOUND_CLICK' && kind(e) === 'TEST_DRIVE') testDrive.set(String(e.payload?.brand), (testDrive.get(String(e.payload?.brand)) ?? 0) + 1);
+const funnel = {
+  stages: stages.map((s, i) => ({ ...s, from_prev: i && stages[i - 1]!.sessions ? +(s.sessions / stages[i - 1]!.sessions).toFixed(2) : null })),
+  test_drive_by_brand: [...testDrive.entries()].sort((a, b) => b[1] - a[1]),
+  video_timestamp_clicks: eventsReal.filter((e) => e.event_name === 'SOURCE_CLICK' && kind(e) === 'VIDEO_TIMESTAMP').length,
+  pair_floor: PAIR_FLOOR,
+  pairs_over_floor: [...pairSessions.values()].filter((s) => s.size >= PAIR_FLOOR).length,
+  pairs_total: pairSessions.size,
+};
+
 // 4) Next best actions: deterministic ranking (impact × how close to unblock). The coach explains, a person decides.
 type Action = { score: number; who: 'HUMAN' | 'CLAUDE'; what: string; why: string };
 const actions: Action[] = [];
@@ -127,7 +156,7 @@ for (const b of browse) {
 for (const [pair, n] of demand.compare_pairs) actions.push({ score: 50 + 5 * n, who: 'CLAUDE', what: `비교 수요 ${pair} (${n}회): 두 차종의 리뷰 분석 공백을 우선 채우고 compare 초안 준비`, why: 'Garage에서 실제로 나란히 본 조합' });
 actions.sort((a, b) => b.score - a.score);
 
-const report = { generated_at: new Date().toISOString(), window_days: days, tier_a: tierA, browse_summary: { generations: browse.length, listed: browse.filter((b) => b.listed).length, priced: browse.filter((b) => b.priced).length, with_checked_photos: browse.filter((b) => b.checked).length }, demand, next_actions: actions.slice(0, 15) };
+const report = { generated_at: new Date().toISOString(), window_days: days, funnel, tier_a: tierA, browse_summary: { generations: browse.length, listed: browse.filter((b) => b.listed).length, priced: browse.filter((b) => b.priced).length, with_checked_photos: browse.filter((b) => b.checked).length }, demand, next_actions: actions.slice(0, 15) };
 if (asJson) { console.log(JSON.stringify(report, null, 2)); }
 else {
   console.log(`# carlens 성장 리포트 (${report.generated_at.slice(0, 10)}, 최근 ${days}일)\n`);
@@ -138,6 +167,10 @@ else {
   console.log(`\n## 수요 신호\n- 세션 ${demand.sessions} · 구경 세션 ${demand.discover_sessions} · 열람률 ${demand.open_rate ?? '—'} · 저장률 ${demand.save_rate ?? '—'} · 다음 차 클릭률 ${demand.next_car_rate ?? '—'} · 리뷰 근거 클릭 ${demand.review_clicks}`);
   if (demand.top_saved.length) console.log(`- 많이 저장: ${demand.top_saved.map(([k, n]) => `${k}(${n})`).join(', ')}`);
   if (demand.compare_pairs.length) console.log(`- 나란히 본 조합: ${demand.compare_pairs.map(([k, n]) => `${k}(${n})`).join(', ')}`);
+  console.log('\n## 성장 퍼널 (세션 기준, 익명)');
+  for (const s of funnel.stages) console.log(`- ${s.stage}: ${s.sessions}${s.from_prev !== null ? ` (이전 단계의 ${Math.round(s.from_prev * 100)}%)` : ''}`);
+  console.log(`- 시승 링크 브랜드별: ${funnel.test_drive_by_brand.map(([b, n]) => `${b}(${n})`).join(', ') || '—'} · 영상 근거 클릭 ${funnel.video_timestamp_clicks}`);
+  console.log(`- 초기 KPI: 표본 하한(${funnel.pair_floor}세션) 넘긴 비교 조합 ${funnel.pairs_over_floor} / 전체 ${funnel.pairs_total}`);
   console.log('\n## 다음 할 일 (점수순, 사람이 결정)');
   report.next_actions.forEach((a, i) => console.log(`${i + 1}. [${a.who}] ${a.what} — ${a.why}`));
 }
