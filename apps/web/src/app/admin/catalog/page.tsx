@@ -2,7 +2,7 @@
 // public (an editor checks each one against its Commons / OEM page). Reads on the server; writes via /api/v1/admin/catalog.
 import { userClient, currentEditor } from '@/lib/db/user';
 import { serviceClient } from '@/lib/db/server';
-import { CatalogActions, PhotoCheck } from './actions';
+import { BulkListing, CatalogActions, PhotoCheck } from './actions';
 
 type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; tier: string; brands: { name: string; name_ko: string | null } | null } | null };
 
@@ -38,6 +38,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         <h1 className="text-xl font-bold">Catalog</h1>
         <p className="mt-1 text-sm text-neutral-600">구경 화면(/discover·허브 상단·Garage)에는 ADMIN이 공개한 세대만 나옵니다. 가격은 확인(verified)된 국내 트림만, 사진은 편집자가 출처·라이선스를 확인한 것만 공개됩니다.</p>
       </div>
+      {editor?.role === 'ADMIN' ? <BulkListing slugs={list.filter((g) => !g.listed_at && stat(g.id).priced > 0).map((g) => g.slug)} /> : null}
       <div className="overflow-x-auto rounded border bg-white">
         <table className="w-full min-w-[820px] text-sm" data-catalog>
           <thead className="bg-neutral-100 text-left text-xs text-neutral-600"><tr><th className="p-2">차종 · 세대</th><th className="p-2">티어</th><th className="p-2">국내 트림 (확인/전체 · 가격)</th><th className="p-2">사진 (확인/전체)</th><th className="p-2">다음 차</th><th className="p-2">공개</th></tr></thead>

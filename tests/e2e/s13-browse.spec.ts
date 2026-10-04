@@ -94,3 +94,16 @@ test('anon cannot reach the catalog desk or the listing API; garage API works wi
   expect(r.status()).toBe(200);
   expect(await r.json()).toEqual({ generations: [] });
 });
+
+test('bulk listing asks for confirmation in the page and can be cancelled (D-88)', async ({ browser }) => {
+  const adminPage = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
+  await loginViaMagicLink(adminPage, await ensureUser('e2e-admin', 'ADMIN'), '/admin/catalog');
+  const bulk = adminPage.locator('[data-bulk-listing]');
+  await expect(bulk).toBeVisible();
+  const before = await adminPage.locator('[data-listing]', { hasText: '공개 중' }).count();
+  await bulk.locator('[data-bulk-start]').click();
+  await expect(bulk).toContainText('내 이름으로 공개합니다');
+  await bulk.getByRole('button', { name: '취소' }).click();
+  await expect(bulk.locator('[data-bulk-start]')).toBeVisible();
+  expect(await adminPage.locator('[data-listing]', { hasText: '공개 중' }).count()).toBe(before);
+});
