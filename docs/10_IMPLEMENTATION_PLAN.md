@@ -596,3 +596,25 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - DECISION_NEEDED: LEGAL_REVIEW_DEALER_TERMS, VIDEO_LIBRARY, (기존) OUTREACH_TRAFFIC_FLOOR, PHASE3_GATE_VALUES.
 - 랜드로버: 트림 31개 가격은 있으나 official_source_url·verified_at이 비어 공개 조건 미충족. 사람이 landrover.co.kr 공식 가격 페이지 URL을 확인해 주면 채운다(이 환경은 DNS 차단).
 
+## S. Phase 3 백로그 대응표 (Claude outputs/carlens_phase3_task_backlog_2026-10-05.md의 ID 그대로)
+| ID | 상태 | 근거 |
+|---|---|---|
+| A3 | 완료 | scripts/import-offline-claims.ts + apps/web/src/lib/agents/offline.ts, DB 테스트 2(#74). 통과분은 EXTRACTED(검수 대기) — 백로그의 NEEDS_REVIEW에 해당, 이 저장소의 claim 상태 이름은 EXTRACTED |
+| B1 | 완료 | PRODUCT.md, CLAUDE.md "판단이 흔들리면 PRODUCT.md"(#73) |
+| B2 | 완료(이름 차이) | D-98~D-106은 #73·#79에서 다른 이름으로 이미 추가: D-103 PHASE3_GATE_STRUCTURE(백로그 PHASE3_ENTRY), D-104 DEALER_CHANNEL_OPS(DEALER_AD_LIVE), D-105 VIDEO_PIPELINE_STEP1(VIDEO_TOOLCHAIN_V1), D-106 VIDEO_LIBRARY(VIDEO_PAID_REVIEW). 기존 행 수정 금지에 따라 이름은 그대로 두고 DOC_CONFLICT로 보고. 결정값은 D-107·D-108로 추가 |
+| B3 | 완료 | docs/proposals/04_SCREENS_change_2026-10.md(#73). 영상 탭은 트랙 E(Lovable) 결정 후 추가 제안 |
+| B4 | 완료 | monetization_reverse.md 3건 결정, 트래픽 기준 미결(#73) |
+| B5 | 완료 | CLAUDE.md 영상 라이브러리·ffmpeg 줄(#79) |
+| B6 | 완료 | 이 표 |
+| C1 | 완료 | 0024 + pgTAP 170(#74), 원격 반영 완료 |
+| C2 | 완료 | tests/e2e/ads-firewall.spec.ts, 일부러 넣은 광고 2건 검출 확인(#75) |
+| C3 | 완료 | supabase/seed/dealer_channels.csv(헤더만) + 시드 검증(https·UTM 금지)(#79) |
+| C4 | 완료 | /admin/partners + E2E admin-partners(#79) |
+| C5 | 완료 | 추천 딜러·베스트 딜러(#79) + 인기 딜러(이번) |
+| C7 | 완료 | /partners 딜러·튜닝샵 광고 안내(#79) + 법률 확인 요청 상태 문장(이번, D-107) |
+| D1~D7 | 완료 | ffmpeg 9.0.2, scripts/video/, 6개 영상 검증, Remotion 조사(#79) |
+| F1 | 완료 | PR #38·#39 닫음 |
+| F2 | 미충족 | 계정 분리(#76). 2026-10-05 전체 E2E 3회: 1회차 1 실패(실패 테스트 기록 덮어써짐), 2회차 40 통과, 3회차 2 실패(로컬 dev 서버가 실행 중 꺼져 연결 거부 + s14 시간 초과, 12분 소요). 실패 2건 단독 재실행은 통과. 다음: 로컬 dev 서버 메모리·재시작 안정화 후 재측정 |
+| F3 | 완료 | seed --prune + seed_runs + DB 테스트(#76), 원격에서 타이칸 Hanoi 2장 철회 확인 |
+| 나머지 | 사람·Lovable | A1·A2·A4~A7, C6·C8(D-107로 결정), D8·D9, E1~E9, F4·F5 |
+
