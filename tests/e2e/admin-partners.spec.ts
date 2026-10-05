@@ -51,11 +51,11 @@ test('admin lists a dealer and assigns a slot; public follows the listing and th
   const link = pub.locator('[data-dealer-link]').first();
   await expect(link).toHaveAttribute('rel', /noopener/);
   expect(await link.getAttribute('href')).not.toMatch(/utm_/);
-  await expect(pub.locator('body')).not.toContainText(/총점|1위|추천 차량|승자|추천 딜러|베스트 딜러|인기 딜러/);
+  await expect(pub.locator('body')).not.toContainText(/총점|1위|추천 차량|승자|추천 딜러|베스트 딜러|인기 딜러|법률 확인 요청|법률 검토 완료|문제없음/);
   await expect(pub.locator('main form, main input, main textarea')).toHaveCount(0);
   await pub.goto('/partners');
   await expect(pub.locator('[data-dealer-ads-guide]')).toContainText('고정 요금');
-  await expect(pub.locator('body')).not.toContainText(/추천 딜러|베스트 딜러|인기 딜러/);
+  await expect(pub.locator('body')).not.toContainText(/추천 딜러|베스트 딜러|인기 딜러|법률 확인 요청|법률 검토 완료|문제없음/);
 
   const editor = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
   await loginViaMagicLink(editor, await ensureUser('e2e-partners-editor', 'EDITOR'), '/admin/partners');
