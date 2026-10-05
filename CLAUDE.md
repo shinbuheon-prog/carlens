@@ -6,6 +6,7 @@ claim graph (source → review → atomic claim → evidence → KR trim mapping
 deterministic consensus). Pages are renderings of that data, never the product.
 
 ## Source of truth
+- `PRODUCT.md` — what carlens is and is not. 판단이 흔들리면 PRODUCT.md.
 - `docs/00_DECISIONS.md` — every configurable value. Never invent a value that
   belongs here; if missing, stop and report `DECISION_NEEDED: <key>`.
 - `docs/01_PRD.md`, `02_DATA_MODEL.md`, `03_API_AND_AGENTS.md`, `04_SCREENS.md`,
@@ -28,12 +29,20 @@ trim mapping desk, consensus, vehicle hub / global-reviews / compare pages,
 approval state machine, analytics events, preview+publish.
 Out of scope (do not build, do not scaffold, no placeholders): n8n, Make,
 Zapier, Remotion, Instagram, Tistory, Naver auto-posting, YouTube upload API,
-B2B, payments, Data API, newsletter/PII collection, insurance/lease leads,
+payments, Data API, B2B beyond Phase 3 ads (see below), newsletter/PII collection, insurance/lease leads,
 overall "winner" score or recommended car, vehicle images other than
 docs/00 D-83 sources (Commons with explicit license, OEM media images whose
 terms a human checked), accounts/login or shared garages, personalized or
 LLM recommendations, YouTube download or transcript scraping, autonomous
 publishing, general-purpose crawler.
+
+Phase 3 (2026-10-05, owner: 수익화 범위 확장, docs/00 D-98~D-103, PRODUCT.md): IN scope —
+ad slots labelled "광고" only in hub_footer / brand_footer / partners (D-98 ads firewall),
+official-dealer channel links labelled "광고" on /partners/dealers (D-101), offline claim
+extraction imported for human review (D-100), video scene assets generated from public
+data only, no rendering or upload (D-102). Still OUT: payments or contract handling in
+the app, leads/PII/contact forms, selling rank or recommendation, ads inside consensus,
+evidence, compare or report surfaces.
 
 ## Hard rules
 1. Agents never create APPROVED. For contents, only `transition()` with actor
