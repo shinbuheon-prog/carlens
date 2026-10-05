@@ -73,3 +73,15 @@ export async function detectPlatesForImage(svc: SupabaseClient, llm: LlmCall, im
   }
   return d;
 }
+
+// Fail-safe (2026-10-05): a photo may be marked checked (and so become public) only when its plates are handled —
+// boxes saved, or one successful detection run. Without the model config the detector cannot run, so checking stops.
+export function plateDetectionMissing(): string[] {
+  return ['ANTHROPIC_API_KEY', 'LLM_MODEL_EXTRACT'].filter((k) => !process.env[k]?.trim());
+}
+export async function platesCleared(svc: SupabaseClient, imageId: string): Promise<boolean> {
+  const { data } = await svc.from('vehicle_images').select('blur_regions').eq('id', imageId).maybeSingle();
+  if (((data?.blur_regions as Region[] | null) ?? []).length) return true;
+  return (await plateState(svc, imageId)) === 'DONE';
+}
+

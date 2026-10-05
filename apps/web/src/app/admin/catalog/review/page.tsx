@@ -5,6 +5,8 @@ import { currentEditor, userClient } from '@/lib/db/user';
 import { serviceClient } from '@/lib/db/server';
 import { ReviewSheet, type ReviewPhoto } from './review-sheet';
 import { PHOTO_PICKS } from '@/lib/catalog/photo-picks';
+import { plateDetectionMissing } from '@/lib/catalog/plates';
+import { PlateSweep } from './plate-sweep';
 
 type Img = { id: string; generation_id: string; image_url: string | null; source_page_url: string; license: string; author: string | null; alt_ko: string | null; sort_order: number; blur_regions: { x: number; y: number; w: number; h: number }[] };
 type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; brands: { name: string; name_ko: string | null } | null } | null };
@@ -21,6 +23,14 @@ export default async function ReviewPage() {
     svc.from('generations').select('id,slug,code,listed_at,vehicles(model_name,model_name_ko,brands(name,name_ko))').order('slug'),
   ]);
   const g = new Map(((gens ?? []) as unknown as Gen[]).map((x) => [x.id, x]));
+  // D-97 fail-safe: checked photos whose plates were never handled (no boxes, no successful detection)
+  const [{ data: checkedImgs }, { data: done }] = await Promise.all([
+    svc.from('vehicle_images').select('id,blur_regions').eq('human_checked', true),
+    svc.from('workflow_runs').select('entity_id').eq('job_type', 'PLATE_DETECT').eq('status', 'SUCCEEDED'),
+  ]);
+  const doneIds = new Set(((done ?? []) as { entity_id: string }[]).map((d) => d.entity_id));
+  const exposed = ((checkedImgs ?? []) as { id: string; blur_regions: unknown[] | null }[]).filter((i) => !(i.blur_regions ?? []).length && !doneIds.has(i.id)).map((i) => i.id);
+  const missing = plateDetectionMissing();
   const photos: ReviewPhoto[] = ((imgs ?? []) as Img[])
     .filter((i) => g.get(i.generation_id)?.listed_at)
     .map((i) => {
@@ -44,6 +54,12 @@ export default async function ReviewPage() {
           라이선스·작성자·원본 크기는 Commons API로 미리 대조했습니다. 의심 항목은 docs/research/photos_commons_2026-10.md에 있습니다. 확인하면 내 이름으로 기록되고 우리 저장소로 복사됩니다.
         </p>
       </div>
+      {missing.length ? (
+        <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-plate-config-missing>
+          번호판 자동 감지가 꺼져 있습니다: Vercel 환경변수 <b>{missing.join(', ')}</b>가 없습니다. 설정하기 전에는 블러 상자가 없는 사진을 확인(공개)할 수 없습니다.
+        </p>
+      ) : null}
+      <PlateSweep ids={exposed} missing={missing} />
       <ReviewSheet photos={photos} />
     </main>
   );
