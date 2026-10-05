@@ -43,6 +43,7 @@ extraction imported for human review (D-100), video scene assets generated from 
 data only, no rendering or upload (D-102). Still OUT: payments or contract handling in
 the app, leads/PII/contact forms, selling rank or recommendation, ads inside consensus,
 evidence, compare or report surfaces.
+Video libraries (Remotion etc.) stay OUT until D-106 is decided; ffmpeg is allowed as a build tool (scripts/video/assemble.sh).
 
 ## Hard rules
 1. Agents never create APPROVED. For contents, only `transition()` with actor
