@@ -5,7 +5,9 @@
 // Fixture B (syn2): TIER_B, every price NOT_STATED, 8 trims, 4 photos → the three browse formats (consensus must exit 2).
 // Screenshots of three hold frames land in <out>/screens/ for the session report.
 // Usage: pnpm video:selftest [--out dist/video/_selftest] [--keep]   (exit 1 on any failure)
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,6 +56,33 @@ async function main() {
   ok('fixture B (TIER_B, nothing published): consensus exits 2', code(() => composeScenes({ hub: fxB.hub, photos: syntheticPhotos(fxB.images, path.join(outRoot, '_guard')), format: 'consensus', site, made_at: 'x', consensus: fxB.consensus })) === 2);
 
   const runs: [Fixture, readonly Format[]][] = [[fx, FORMATS], [fxB, ['price_ladder', 'photo_tour', 'spec_glance']]];
+  // real data path: make-video-scenes.ts (CLI) against a mock PostgREST that lists a TIER_A car with 0 published
+  // reports (has_review_intelligence=false) → the process must stop after v_browse_hub with exit code 2 and a reason
+  {
+    const seen: string[] = [];
+    const srv = createServer((req, res) => {
+      seen.push(req.url ?? '');
+      res.setHeader('content-type', 'application/json');
+      res.end((req.url ?? '').startsWith('/rest/v1/v_browse_hub') ? JSON.stringify([{ ...fx.hub, has_review_intelligence: false }]) : '[]');
+    });
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+    const port = (srv.address() as AddressInfo).port;
+    // async spawn: a sync spawn would block this event loop and the mock server could never answer
+    const run = await new Promise<{ status: number | null; stderr: string }>((resolve) => {
+      const child = spawn(path.join(ROOT, 'node_modules', '.bin', 'tsx'), [path.join(HERE, 'make-video-scenes.ts'), '--car', `${fx.hub.brand_slug}/${fx.hub.model_slug}`, '--format', 'consensus', '--out', path.join(outRoot, '_realpath')],
+        { shell: process.platform === 'win32', env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${port}`, NEXT_PUBLIC_SUPABASE_ANON_KEY: 'synthetic-anon-key' } });
+      let stderr = '';
+      child.stderr.on('data', (d: Buffer) => { stderr += d.toString(); });
+      const timer = setTimeout(() => child.kill(), 60_000);
+      child.on('close', (status) => { clearTimeout(timer); resolve({ status, stderr }); });
+    });
+    srv.close();
+    ok('real data path: consensus with 0 published TIER_A reports → process exit code 2', run.status === 2, `status ${run.status}; ${run.stderr.trim()}`);
+    ok('real data path: the reason names the missing PUBLISHED TIER_A report', /PUBLISHED TIER_A/.test(run.stderr), run.stderr.trim());
+    ok('real data path: stops after v_browse_hub (no photo, image or consensus query)', seen.length === 1 && seen[0]!.startsWith('/rest/v1/v_browse_hub'), seen.join(' '));
+    ok('real data path: no scenes.json written', !existsSync(path.join(outRoot, '_realpath', fx.hub.generation_slug, 'consensus', 'scenes.json')));
+  }
+
   for (const [f0, formats] of runs) for (const format of formats) {
     const dir = path.join(outRoot, f0.hub.generation_slug, format);
     rmSync(dir, { recursive: true, force: true });
