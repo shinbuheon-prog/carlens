@@ -5,7 +5,11 @@ import { BlurEditor } from '../blur-editor';
 
 export type ReviewPhoto = { id: string; thumb: string | null; source: string; license: string; author: string | null; alt: string | null; group: string; groupSlug: string; regions: { x: number; y: number; w: number; h: number }[] };
 
-export function ReviewSheet({ photos }: { photos: ReviewPhoto[] }) {
+// heroOnly: the first photo of each generation (sort_order 10 = front 3/4) — the one cards and hub headers show —
+// so one pass over ~60 photos puts a real photo on every card; the rest can be checked later
+export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
+  const [heroOnly, setHeroOnly] = useState(false);
+  const photos = useMemo(() => (heroOnly ? all.filter((p, i) => all.findIndex((q) => q.groupSlug === p.groupSlug) === i) : all), [all, heroOnly]);
   const router = useRouter();
   const [off, setOff] = useState<Set<string>>(new Set());
   const [stage, setStage] = useState<'idle' | 'confirm' | 'checking' | 'copying'>('idle');
@@ -51,6 +55,9 @@ export function ReviewSheet({ photos }: { photos: ReviewPhoto[] }) {
     <div className="flex flex-col gap-5" data-review-sheet>
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded border bg-white p-3 text-sm shadow-sm">
         <span className="tabular-nums">선택 {selected.length} / {photos.length}장</span>
+        <button type="button" disabled={busy} aria-pressed={heroOnly} className={`min-h-9 rounded border px-3 text-xs ${heroOnly ? 'border-neutral-900 bg-neutral-900 text-white' : ''}`} onClick={() => { setHeroOnly((v) => !v); setOff(new Set()); }} data-hero-only>
+          {heroOnly ? `대표 사진만 보는 중 (차종 ${photos.length}개)` : '차종별 대표 사진 1장만 (빠른 확인)'}
+        </button>
         <button type="button" disabled={busy} className="min-h-9 rounded border px-3 text-xs" onClick={() => setOff(new Set())}>전체 선택</button>
         <button type="button" disabled={busy} className="min-h-9 rounded border px-3 text-xs" onClick={() => setOff(new Set(photos.map((p) => p.id)))}>전체 해제</button>
         {stage === 'confirm' ? (

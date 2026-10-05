@@ -172,6 +172,12 @@ test('review sheet: the editor unticks everything, picks one generation, confirm
   await loginViaMagicLink(page, editor, '/admin/catalog/review');
   const group = page.locator(`[data-review-group="${B.slug}"]`);
   await expect(group).toBeVisible();
+  // quick mode: one photo per generation (the card photo); toggling resets the selection
+  await page.locator('[data-hero-only]').click();
+  await expect(page.locator('[data-hero-only]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(group.locator('[data-review-photo]')).toHaveCount(1);
+  for (const g of await page.locator('[data-review-group]').all()) await expect(g.locator('[data-review-photo]')).toHaveCount(1);
+  await page.locator('[data-hero-only]').click();
   await page.getByRole('button', { name: '전체 해제' }).click();
   await group.getByRole('button', { name: '이 차종 모두 선택' }).click();
   await page.locator('[data-review-start]').click();
