@@ -79,6 +79,10 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
   const card = await page.request.get(`/cars/${A.brand}/${A.model}/share-card.png`);
   expect(card.status()).toBe(200);
   expect(card.headers()['content-type']).toContain('image/png');
+  // structured data: breadcrumbs only (no rating, review or offer markup)
+  const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
+  expect(ld).toContain('BreadcrumbList');
+  expect(ld).not.toMatch(/AggregateRating|"Review"|"Offer"/);
   // tap targets: the header menu is at least 44 px tall
   expect((await page.getByRole('navigation', { name: '주 메뉴' }).getByRole('link', { name: '구경하기' }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(page.locator(`[data-next-car="${B.slug}"]`)).toContainText('비슷한 가격대');
@@ -107,6 +111,32 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
     const { data } = await svc.from('analytics_events').select('event_name').eq('session_id', sid!);
     return [...new Set((data ?? []).map((e) => e.event_name))].sort();
   }, { timeout: 15_000 }).toEqual(expect.arrayContaining(['DISCOVER_VIEW', 'GARAGE_COMPARE_START', 'GARAGE_VIEW', 'NEXT_CAR_CLICK', 'SAVE', 'VEHICLE_OPEN']));
+});
+
+test('phone width: the full grid is a list (thumbnail left), filter chips swipe on one line, the page never scrolls sideways', async ({ browser }) => {
+  const page = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000', viewport: { width: 390, height: 844 } })).newPage();
+  await page.goto('/discover');
+  const card = page.locator(`[data-grid] [data-card="${A.slug}"]`);
+  await expect(card).toBeVisible();
+  const box = (await card.boundingBox())!;
+  const thumb = (await card.locator('a > div').first().boundingBox())!;
+  expect(thumb.width).toBeLessThan(box.width * 0.5);
+  expect(box.height).toBeLessThan(220);
+  const brands = page.getByRole('group', { name: '브랜드' });
+  expect(await brands.evaluate((e) => getComputedStyle(e).flexWrap)).toBe('nowrap');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+  await page.getByRole('group', { name: '차체' }).getByRole('button', { name: /^SUV/ }).click();
+  await page.locator('[data-filter-reset]').click();
+  await expect(page.locator('[data-filter-reset]')).toHaveCount(0);
+});
+
+test('unknown pages answer 404 in Korean with a way back; the site has an icon', async ({ page }) => {
+  const r = await page.goto('http://127.0.0.1:3000/cars/syn-nope/syn-nope');
+  expect(r!.status()).toBe(404);
+  await expect(page.locator('[data-not-found]')).toContainText('찾는 페이지가 없습니다');
+  await expect(page.getByRole('link', { name: '구경하기로 가기' })).toHaveAttribute('href', '/discover');
+  await page.goto('http://127.0.0.1:3000/discover');
+  await expect(page.locator('link[rel="icon"]')).toHaveCount(1);
 });
 
 test('anon cannot reach the catalog desk or the listing API; garage API works without login', async ({ request }) => {

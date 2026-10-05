@@ -31,6 +31,9 @@ const ROWS: { key: string; title: string; note: string; test: (c: DiscoverCard) 
   { key: 'review', title: '해외·국내 리뷰 분석이 있는 차', note: '항목별 리뷰 합의를 볼 수 있음', test: (c) => c.has_review_intelligence, min: 1 },
 ];
 
+// below 640px each chip group is one swipeable line (four wrapped groups would take a whole screen); wrapped from sm up
+const CHIP_ROW = '-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0';
+
 type Filters = { brand: string | null; body: string | null; band: string | null; fuel: string | null; sort: (typeof SORTS)[number]['key'] };
 
 function inBand(c: DiscoverCard, band: string | null) {
@@ -90,16 +93,16 @@ export function DiscoverGrid({ cards }: { cards: DiscoverCard[] }) {
         </div>
       ) : null}
       <div className="flex flex-col gap-3 py-4">
-        <div role="group" aria-label="브랜드" className="flex flex-wrap gap-2">{brands.map(([slug, name]) => <Chip key={slug} k="brand" v={slug} label={name} />)}</div>
-        <div className="flex flex-wrap gap-2">
-          <div role="group" aria-label="차체" className="flex flex-wrap gap-2">{bodies.map((b) => <Chip key={b} k="body" v={b} label={BODY_KO[b] ?? b} />)}</div>
+        <div role="group" aria-label="브랜드" className={CHIP_ROW}>{brands.map(([slug, name]) => <Chip key={slug} k="brand" v={slug} label={name} />)}</div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-2">
+          <div role="group" aria-label="차체" className={CHIP_ROW}>{bodies.map((b) => <Chip key={b} k="body" v={b} label={BODY_KO[b] ?? b} />)}</div>
           <span aria-hidden="true" className="mx-1 hidden w-px bg-[var(--cl-line)] sm:block" />
-          <div role="group" aria-label="시작 가격" className="flex flex-wrap gap-2">{PRICE_BANDS.map((b) => <Chip key={b.key} k="band" v={b.key} label={b.label} />)}</div>
+          <div role="group" aria-label="시작 가격" className={CHIP_ROW}>{PRICE_BANDS.map((b) => <Chip key={b.key} k="band" v={b.key} label={b.label} />)}</div>
           <span aria-hidden="true" className="mx-1 hidden w-px bg-[var(--cl-line)] sm:block" />
-          <div role="group" aria-label="연료" className="flex flex-wrap gap-2">{FUELS.map((x) => <Chip key={x.key} k="fuel" v={x.key} label={x.label} />)}</div>
+          <div role="group" aria-label="연료" className={CHIP_ROW}>{FUELS.map((x) => <Chip key={x.key} k="fuel" v={x.key} label={x.label} />)}</div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <p id="discover-h" className="cl-num text-[var(--cl-ink-2)]" aria-live="polite">{shown.length}개 차종</p>
+          <p id="discover-h" className="cl-num text-[var(--cl-ink-2)]" aria-live="polite">{shown.length}개 차종{anyFilter ? <button type="button" className="ml-2 inline-flex min-h-11 items-center px-1 underline" onClick={() => setF((p) => ({ ...p, brand: null, body: null, band: null, fuel: null }))} data-filter-reset>필터 모두 풀기</button> : null}</p>
           <label className="flex items-center gap-2">정렬
             <select value={f.sort} onChange={(e) => setF((p) => ({ ...p, sort: e.target.value as Filters['sort'] }))} className="min-h-10 rounded-lg border border-[var(--cl-line)] bg-white px-2">
               {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
@@ -108,7 +111,7 @@ export function DiscoverGrid({ cards }: { cards: DiscoverCard[] }) {
         </div>
       </div>
       {shown.length
-        ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" data-grid>{shown.map((c, i) => <CarCard key={c.generation_id} c={c} eager={i < 6} />)}</div>
+        ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3" data-grid>{shown.map((c, i) => <CarCard key={c.generation_id} c={c} eager={i < 6} list />)}</div>
         : <p className="rounded-xl border border-dashed border-[var(--cl-line)] p-8 text-center text-[var(--cl-muted)]">{cards.length ? '조건에 맞는 차종이 없습니다. 필터를 하나 풀어 보세요.' : '공개된 차종을 준비하고 있습니다. 공식 가격표 대조와 사진 확인을 마친 차종부터 보여 드립니다.'}</p>}
     </section>
   );
