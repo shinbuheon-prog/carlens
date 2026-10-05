@@ -68,4 +68,7 @@ export const PHOTO_PICKS: Record<string, PhotoPick> = {
   "https://commons.wikimedia.org/wiki/File:2026_Volvo_XC60_(SPA)_DSC_2675.jpg": { generation: "volvo-xc60-current", note: null },
   "https://commons.wikimedia.org/wiki/File:2025_Volvo_XC90_(facelift)%2C_front_4.11.25.jpg": { generation: "volvo-xc90-current", note: "기존 후보(실내 조명으로 보라색) 대신 부분변경 앞 3/4 새 후보" },
   "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W214_1X7A1841.jpg": { generation: "w214", note: null },
+  "https://commons.wikimedia.org/wiki/File:Range_Rover_L460_HSE_Belgravia_Green_Metallic_-_front.jpg": { generation: "land-rover-range-rover-current", note: null },
+  "https://commons.wikimedia.org/wiki/File:2024_Land_Rover_Discovery_P300_S%2C_front_left%2C_09-12-2026.jpg": { generation: "land-rover-discovery-current", note: "2024년형 P300 S, 부분변경 후 외관" },
+  "https://commons.wikimedia.org/wiki/File:Range_Rover_Evoque_(L551)_1X7A1765.jpg": { generation: "land-rover-range-rover-evoque-current", note: "앞 번호판 블러 처리 대상" },
 };
