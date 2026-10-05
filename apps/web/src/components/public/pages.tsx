@@ -9,6 +9,7 @@ import { EvidenceButton, SourceLink, TrackView } from './evidence';
 import { TestDriveChecklist, type ChecklistItem } from './checklist';
 import { claimsFor, consensusFor, deltasFor, hubsByGeneration, type ConsensusRow, type Hub, type PublicClaim, type PublishedContent, type Views } from '@/lib/public/data';
 import { ALL_DIMS, CHECKLIST, DIM_LABEL, EQUIV_LABEL, GLOBAL_DIMS, GRADE_ADVICE, GRADE_LABEL, INSUFFICIENT_ADVICE, STALE_FACT_DAYS_WARN, kstDate, krBadge, siteUrl, won } from '@/lib/public/labels';
+import { officialLink } from '@/lib/public/browse';
 
 export const hubName = (h: Hub) => `${h.brand_name_ko ?? h.brand_name} ${h.model_name_ko ?? h.model_name} ${h.generation_code}`;
 const lastVerified = (hubs: Hub[]) => hubs.flatMap((h) => h.kr_trims.map((t) => t.verified_at)).filter((x): x is string => !!x).sort().at(-1) ?? null;
@@ -101,7 +102,7 @@ function TrimTable({ hub, contentId }: { hub: Hub; contentId: string | null }) {
                 <td className="p-2 text-right tabular-nums">{won(t.price) ?? '-'}{t.valid_from ? <div className="text-xs text-neutral-500">{t.valid_from}부터</div> : null}</td>
                 <td className="p-2 text-xs">
                   {days === null || days > STALE_FACT_DAYS_WARN ? <span className="rounded bg-amber-100 px-1.5 text-amber-900">확인 필요</span> : <span>{kstDate(t.verified_at)} 확인</span>}
-                  {t.official_source_url ? <> · <SourceLink kind="OUTBOUND_CLICK" href={t.official_source_url} contentId={contentId}>공식 가격표</SourceLink></> : null}
+                  {t.official_source_url ? <> · <SourceLink kind="OUTBOUND_CLICK" href={officialLink(t.official_source_url)} contentId={contentId}>공식 가격표</SourceLink></> : null}
                 </td>
               </tr>
             );

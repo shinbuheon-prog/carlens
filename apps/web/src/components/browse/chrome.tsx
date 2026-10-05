@@ -20,7 +20,7 @@ export function BrowseFrame({ children, current }: { children: ReactNode; curren
       {children}
       <footer className="mx-auto max-w-6xl px-4 py-10 text-xs leading-relaxed text-[var(--cl-muted)]">
         <p>가격은 제조사 공식 가격표를 사람이 대조해 옮긴 값이며, 실제 구매가는 옵션·프로모션에 따라 다릅니다. 사진은 출처·라이선스를 표기한 공개 라이선스 또는 제조사 보도자료만 씁니다.</p>
-        <p className="mt-1">carlens는 차량 사이의 우열을 매기지 않습니다. <a className="inline-flex min-h-6 items-center underline" href="/privacy">개인정보·쿠키 안내</a></p>
+        <p className="mt-1">carlens는 차량 사이의 우열을 매기지 않습니다. <a className="inline-flex min-h-6 items-center underline" href="/privacy">개인정보·쿠키 안내</a> · <a className="inline-flex min-h-6 items-center underline" href="/partners" data-partners-link>제휴·광고 문의</a></p>
       </footer>
     </div>
   );

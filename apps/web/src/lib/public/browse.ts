@@ -95,3 +95,15 @@ export const FUEL_KO: Record<string, string> = { gasoline: '가솔린', diesel: 
 export const EDGE_KO: Record<string, string> = { SAME_SEGMENT: '같은 차급', PRICE_NEIGHBOR: '비슷한 가격대', ASPIRATIONAL: '한 단계 위', ALTERNATIVE: '다른 선택지' };
 export const modelName = (c: { brand_name: string; brand_name_ko: string | null; model_name: string; model_name_ko: string | null }) => `${c.model_name_ko ?? c.model_name}`;
 export const brandName = (c: { brand_name: string; brand_name_ko: string | null }) => c.brand_name_ko ?? c.brand_name;
+
+// Outbound official links. Sources are stored by their normalized URL (dedup key: trailing slash dropped), but some
+// official sites answer 404 without it (checked 2026-10-05: every www.audi.co.kr model page). Restore it for those
+// hosts only; everything else is linked as stored.
+const KEEP_TRAILING_SLASH = ['www.audi.co.kr'];
+export function officialLink(url: string): string {
+  try {
+    const u = new URL(url);
+    if (KEEP_TRAILING_SLASH.includes(u.hostname) && !u.pathname.endsWith('/') && !/\.[a-z0-9]{2,5}$/i.test(u.pathname) && !u.pathname.endsWith('/index')) u.pathname += '/';
+    return u.toString();
+  } catch { return url; }
+}
