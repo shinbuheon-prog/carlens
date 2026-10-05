@@ -7,8 +7,9 @@ import { BODY_KO, priceRange, VAT_NOT_STATED_KO } from '@/lib/public/browse';
 import { track } from '@/lib/events/track';
 import { CarCard } from './car-card';
 import { useGarage } from './garage';
+import { SUMMARY_SPECS, type SpecSummary } from '@/lib/public/spec-summary';
 
-type Detail = { cards: DiscoverCard[]; compare_paths: { path: string; generations: string[] }[] };
+type Detail = { cards: DiscoverCard[]; facts?: Record<string, SpecSummary>; compare_paths: { path: string; generations: string[] }[] };
 
 export function GarageView() {
   const g = useGarage();
@@ -48,7 +49,7 @@ export function GarageView() {
           </div>
         ))}
       </div>
-      {chosen.length === 2 ? <SideBySide a={chosen[0]!} b={chosen[1]!} comparePath={pair?.path ?? null} /> : null}
+      {chosen.length === 2 ? <SideBySide a={chosen[0]!} b={chosen[1]!} facts={d.facts ?? {}} comparePath={pair?.path ?? null} /> : null}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--cl-line)] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 text-sm">
           <span className="cl-num">{chosen.length ? `${chosen.length}대 선택됨` : '비교할 두 대를 고르세요'}</span>
@@ -60,13 +61,20 @@ export function GarageView() {
   );
 }
 
-function SideBySide({ a, b, comparePath }: { a: DiscoverCard; b: DiscoverCard; comparePath: string | null }) {
+function SideBySide({ a, b, facts, comparePath }: { a: DiscoverCard; b: DiscoverCard; facts: Record<string, SpecSummary>; comparePath: string | null }) {
+  const f = (c: DiscoverCard) => facts[c.generation_slug];
+  const list = (xs: string[] | undefined) => (xs?.length ? xs.join(' · ') : '—');
   const rows: [string, (c: DiscoverCard) => string][] = [
     ['국내 가격', (c) => { const r = priceRange(c.start_price, c.top_price); return r ? (c.prices_vat_not_stated ? `${r} (${VAT_NOT_STATED_KO})` : r) : '가격 확인 전'; }],
     ['차체', (c) => (c.body_type ? BODY_KO[c.body_type] ?? c.body_type : '—')],
     ['국내 트림 수', (c) => (c.priced_trim_count ? `${c.priced_trim_count}개` : '—')],
+    ['연료', (c) => list(f(c)?.fuels)],
+    ['구동', (c) => list(f(c)?.drivetrains)],
+    // official KR specs (D-93): a row appears only when at least one of the two states it
+    ...SUMMARY_SPECS.filter((s) => f(a)?.specs[s.key] || f(b)?.specs[s.key]).map((s) => [s.label, (c: DiscoverCard) => f(c)?.specs[s.key] ?? '—'] as [string, (c: DiscoverCard) => string]),
     ['리뷰 분석', (c) => (c.has_review_intelligence ? '있음' : '준비 중')],
   ];
+  const hasSpecs = SUMMARY_SPECS.some((s) => f(a)?.specs[s.key] || f(b)?.specs[s.key]);
   const name = (c: DiscoverCard) => `${c.brand_name_ko ?? c.brand_name} ${c.model_name_ko ?? c.model_name}`;
   return (
     <section id="side-by-side" aria-labelledby="sbs-h" className="mt-10 rounded-2xl border border-[var(--cl-line)] bg-white p-4 sm:p-6">
@@ -81,6 +89,7 @@ function SideBySide({ a, b, comparePath }: { a: DiscoverCard; b: DiscoverCard; c
           })}
         </tbody>
       </table>
+      {hasSpecs ? <p className="mt-2 text-xs text-[var(--cl-muted)]" data-sbs-spec-note>제원은 제조사·공식 수입사가 국내에 표시한 값의 트림 범위입니다. 브랜드마다 표기 기준이 달라 차종 페이지의 트림별 &apos;기준&apos;을 함께 보세요.</p> : null}
       {comparePath
         ? <a href={comparePath} className="mt-4 inline-flex h-11 items-center rounded-full bg-[var(--cl-ink)] px-5 text-sm text-white">리뷰 항목별 합의까지 비교하기</a>
         : <p className="mt-4 text-xs text-[var(--cl-muted)]">두 차종 모두 리뷰 분석이 공개되면 승차감·정숙성 같은 항목별 리뷰 합의도 나란히 볼 수 있습니다.</p>}
