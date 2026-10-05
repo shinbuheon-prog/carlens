@@ -21,12 +21,18 @@ const warnings: string[] = [];
 
 // fail() throws instead of process.exit(): exiting with open fetch handles crashes Node on Windows (0xC0000409)
 class SeedError extends Error {}
-process.on('uncaughtException', (e) => { console.error(e instanceof SeedError ? `seed: ${e.message}` : e); process.exitCode = 1; });
+let runId: string | null = null; // seed_runs row (0024): the run is recorded so a failed or partial seed is visible
+process.on('uncaughtException', (e) => {
+  console.error(e instanceof SeedError ? `seed: ${e.message}` : e);
+  process.exitCode = 1;
+  if (runId) void db.from('seed_runs').update({ status: 'FAILED', finished_at: new Date().toISOString(), error: String((e as Error).message ?? e).slice(0, 1000) }).eq('id', runId);
+});
 function fail(msg: string): never { throw new SeedError(msg); }
 function csv(name: string): Record<string, string>[] {
   const f = path.join(DIR, name);
   return existsSync(f) ? parseCsv(readFileSync(f, 'utf8')) : [];
 }
+let targetHost = '';
 function connect(): SupabaseClient {
   let url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   let key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
@@ -42,6 +48,7 @@ function connect(): SupabaseClient {
   const host = new URL(url).hostname;
   if (!['127.0.0.1', 'localhost'].includes(host) && !args.includes('--allow-remote')) fail(`refusing to seed ${host} without --allow-remote`);
   console.log(`seed target: ${host}`);
+  targetHost = host;
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | null }>, what: string): Promise<T> {
@@ -51,6 +58,11 @@ async function must<T>(p: PromiseLike<{ data: T; error: { message: string } | nu
 }
 
 const db = connect();
+const PRUNE = args.includes('--prune');
+{
+  const { data: run } = await db.from('seed_runs').insert({ target_host: targetHost }).select('id').single();
+  runId = (run?.id as string | undefined) ?? null; // before 0024 the table does not exist: seeding still works
+}
 
 // 1. parity with 0007 (canonical)
 const key = (r: Record<string, string>, cols: string[]) => cols.map((c) => String(r[c] ?? '').trim()).join('|');
@@ -146,20 +158,40 @@ for (const i of csv('vehicle_images.csv')) {
 //     so the fail-safe treats it as handled; cost 0, model 'claude-code-session'.
 let plateMarked = 0, plateRecopy = 0;
 const plateRows = csv('photo_plate_regions.csv');
+// one read of photos and finished detections (274 rows -> two queries, not 548)
+const imgByPage = new Map(((await must(db.from('vehicle_images').select('id,source_page_url,blur_regions,storage_path'), 'plate images')) as { id: string; source_page_url: string; blur_regions: unknown[] | null; storage_path: string | null }[]).map((i) => [i.source_page_url, i]));
+const plateDone = new Set(((await must(db.from('workflow_runs').select('entity_id').eq('job_type', 'PLATE_DETECT').eq('status', 'SUCCEEDED'), 'plate runs')) as { entity_id: string }[]).map((x) => x.entity_id));
 for (const r of plateRows) {
   let regions: { x: number; y: number; w: number; h: number }[];
   try { regions = JSON.parse(r.regions || '[]'); } catch { fail(`photo_plate_regions.csv ${r.source_page_url}: regions must be JSON`); }
   if (!Array.isArray(regions!) || regions!.length > 8 || !regions!.every((b) => [b.x, b.y, b.w, b.h].every((v) => typeof v === 'number' && v >= 0 && v <= 1) && b.w > 0.005 && b.h > 0.005 && b.x + b.w <= 1.0001 && b.y + b.h <= 1.0001)) fail(`photo_plate_regions.csv ${r.source_page_url}: up to 8 boxes {x,y,w,h} inside 0..1`);
-  const img = await must(db.from('vehicle_images').select('id,blur_regions,storage_path').eq('source_page_url', r.source_page_url!).maybeSingle(), 'plate image');
+  const img = imgByPage.get(r.source_page_url!);
   if (!img) { warnings.push(`photo_plate_regions.csv: no photo row for ${r.source_page_url}`); continue; }
-  const runs = await must(db.from('workflow_runs').select('id').eq('job_type', 'PLATE_DETECT').eq('entity_id', img.id).eq('status', 'SUCCEEDED').limit(1), 'plate runs');
-  if (((img.blur_regions as unknown[]) ?? []).length || runs?.length) continue;
+  if ((img.blur_regions ?? []).length || plateDone.has(img.id)) continue;
   if (regions!.length) {
     await must(db.from('vehicle_images').update({ blur_regions: regions!, ...(img.storage_path ? { storage_path: null } : {}) }).eq('id', img.id), 'plate regions');
     if (img.storage_path) plateRecopy++;
   }
   await must(db.from('workflow_runs').insert({ job_type: 'PLATE_DETECT', entity_type: 'vehicle_image', entity_id: img.id, actor_type: 'SERVICE_AGENT', model_provider: 'anthropic', model_id: 'claude-code-session', prompt_version: `plate_detector@offline-${r.checked_at ?? ''}`, cost_usd: 0, status: 'SUCCEEDED', ended_at: new Date().toISOString(), metrics: { offline: true, regions: regions!.length, method: r.method ?? null } }), 'plate run');
   plateMarked++;
+}
+
+// 3d. --prune (P3-1): photo candidates no longer in vehicle_images.csv are withdrawn (withdrawn_at, hidden from every
+//     public view), never deleted; a row that comes back into the CSV is restored. SYNTHETIC test rows are left alone.
+const pruned: string[] = [];
+let restored = 0;
+{
+  const keep = new Set(csv('vehicle_images.csv').map((i) => i.source_page_url));
+  const rows = (await must(db.from('vehicle_images').select('id,source_page_url,withdrawn_at'), 'images for prune')) as { id: string; source_page_url: string; withdrawn_at: string | null }[];
+  for (const r of rows) {
+    if (r.source_page_url.includes('SYNTHETIC') || new URL(r.source_page_url).hostname.endsWith('.invalid')) continue; // test rows (rule 7)
+    if (keep.has(r.source_page_url) && r.withdrawn_at) { await must(db.from('vehicle_images').update({ withdrawn_at: null }).eq('id', r.id), 'restore'); restored++; }
+    else if (!keep.has(r.source_page_url) && !r.withdrawn_at) {
+      if (PRUNE) await must(db.from('vehicle_images').update({ withdrawn_at: new Date().toISOString() }).eq('id', r.id), 'withdraw');
+      pruned.push(r.source_page_url);
+    }
+  }
+  if (pruned.length && !PRUNE) warnings.push(`vehicle_images: ${pruned.length} rows are not in the CSV (run with --prune to withdraw them): ${pruned.slice(0, 3).join(', ')}${pruned.length > 3 ? ' …' : ''}`);
 }
 
 const EDGE_TYPES = ['SAME_SEGMENT', 'PRICE_NEIGHBOR', 'ASPIRATIONAL', 'ALTERNATIVE'];
@@ -238,6 +270,10 @@ for (const r of csv('trim_specs_kr.csv')) {
   specRows++;
 }
 
-console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows} · plates marked ${plateMarked} (re-copy ${plateRecopy})`);
+console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows} · plates marked ${plateMarked} (re-copy ${plateRecopy}) · photos withdrawn ${PRUNE ? pruned.length : 0} (restored ${restored})`);
+if (runId) await db.from('seed_runs').update({
+  status: 'SUCCEEDED', finished_at: new Date().toISOString(), pruned: PRUNE ? pruned : [],
+  counts: { brands: brands.length, generations: generations.length, kr_trims: trimsKr.length, prices, photos, edges: edgeRows.length, specs: specRows, plates_marked: plateMarked, withdrawn: PRUNE ? pruned.length : 0, restored, warnings: warnings.length },
+}).eq('id', runId);
 for (const w of warnings) console.warn(`  ! ${w}`);
 if (!trimsKr.length) console.warn('  ! trims_kr.csv has no rows yet (T3.1: a person fills it from the official price lists)');

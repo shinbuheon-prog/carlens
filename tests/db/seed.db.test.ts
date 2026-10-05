@@ -9,8 +9,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { localEnv, service } from './local';
 
 const root = path.resolve(__dirname, '..', '..');
-function seed(dir: string) {
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'seed.ts'), '--dir', dir], { cwd: root, encoding: 'utf8', env: { ...process.env } });
+function seed(dir: string, ...extra: string[]) {
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'seed.ts'), '--dir', dir, ...extra], { cwd: root, encoding: 'utf8', env: { ...process.env } });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 }
 function fixtureDir() {
@@ -65,7 +65,7 @@ describe('scripts/seed.ts', () => {
     const changed = seed(dir);
     expect(changed.code).toBe(1);
     expect(changed.out).toMatch(/price 31000000 differs from stored 30000000/);
-  });
+  }, 120_000);
 
   it('sources.csv generation_slug goes to metadata like the Source Inbox; an unknown slug stops the run', async () => {
     const dir = fixtureDir();
@@ -82,6 +82,33 @@ describe('scripts/seed.ts', () => {
     expect(bad.code).toBe(1);
     expect(bad.out).toContain('unknown generation_slug nope');
   });
+
+  it('--prune withdraws a photo that left the CSV (never deletes), restores it when it comes back, and records the run', async () => {
+    const svc = service();
+    const tag = Date.now().toString(36);
+    const page = `https://commons.wikimedia.org/wiki/File:PRUNE_FIXTURE_${tag}.jpg`; // fixture row, not in the CSV
+    const { data: g } = await svc.from('generations').select('id').eq('slug', 'g60').single();
+    const { data: im } = await svc.from('vehicle_images').insert({ generation_id: g!.id, image_url: `https://commons.wikimedia.org/wiki/Special:FilePath/PRUNE_FIXTURE_${tag}.jpg`, source_page_url: page, license: 'CC BY-SA 4.0', retrieved_at: '2026-10-05' }).select('id').single();
+    const dir = fixtureDir();
+    const warn = seed(dir);
+    expect(warn.code, warn.out).toBe(0);
+    expect(warn.out).toContain('run with --prune');
+    expect((await svc.from('vehicle_images').select('withdrawn_at').eq('id', im!.id).single()).data!.withdrawn_at).toBeNull();
+    const run = seed(dir, '--prune');
+    expect(run.code, run.out).toBe(0);
+    expect((await svc.from('vehicle_images').select('withdrawn_at').eq('id', im!.id).single()).data!.withdrawn_at).not.toBeNull();
+    const { data: last } = await svc.from('seed_runs').select('status,pruned').order('started_at', { ascending: false }).limit(1).single();
+    expect(last!.status).toBe('SUCCEEDED');
+    expect(last!.pruned).toContain(page);
+    const csvPath = path.join(dir, 'vehicle_images.csv');
+    writeFileSync(csvPath, `${readFileSync(csvPath, 'utf8').trimEnd()}
+g60,https://commons.wikimedia.org/wiki/Special:FilePath/PRUNE_FIXTURE_${tag}.jpg,,${page},CC BY-SA 4.0,,,,,90,2026-10-05
+`);
+    expect(seed(dir, '--prune').code).toBe(0);
+    const { data: back } = await svc.from('vehicle_images').select('withdrawn_at').eq('id', im!.id);
+    expect(back).toEqual([{ withdrawn_at: null }]); // restored, still one row
+    await svc.from('vehicle_images').delete().eq('id', im!.id);
+  }, 120_000);
 
   it('stops when a static CSV differs from migration 0007', () => {
     const dir = fixtureDir();

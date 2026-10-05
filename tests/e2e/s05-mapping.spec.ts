@@ -22,7 +22,7 @@ test('mapping desk confirms a KR review and a US review; fact check adds a price
   const koId = (ko as { review_id: string }).review_id;
   const enId = (en as { review_id: string }).review_id;
 
-  await loginViaMagicLink(page, await ensureUser('e2e-editor', 'EDITOR'), '/admin/mappings');
+  await loginViaMagicLink(page, await ensureUser('e2e-s05-editor', 'EDITOR'), '/admin/mappings');
   await expect(page.getByRole('heading', { name: 'Trim Mapping' })).toBeVisible();
   // run the matcher from the list
   for (const id of [koId, enId]) {

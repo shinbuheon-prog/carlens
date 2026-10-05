@@ -38,7 +38,7 @@ test.beforeAll(async () => {
 test('admin lists both, editor checks a photo; the browse flow saves to the garage and compares side by side', async ({ browser }) => {
   test.setTimeout(240_000);
   const adminPage = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
-  await loginViaMagicLink(adminPage, await ensureUser('e2e-admin', 'ADMIN'), '/admin/catalog');
+  await loginViaMagicLink(adminPage, await ensureUser('e2e-s13-admin', 'ADMIN'), '/admin/catalog');
   for (const s of [A.slug, B.slug]) {
     await adminPage.locator(`[data-listing="${s}"]`).click();
     await expect(adminPage.locator(`[data-listing="${s}"]`)).toHaveText(/공개 중/);
@@ -157,7 +157,7 @@ test('anon cannot reach the catalog desk or the listing API; garage API works wi
 
 test('bulk listing asks for confirmation in the page and can be cancelled (D-88)', async ({ browser }) => {
   const adminPage = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
-  await loginViaMagicLink(adminPage, await ensureUser('e2e-admin', 'ADMIN'), '/admin/catalog');
+  await loginViaMagicLink(adminPage, await ensureUser('e2e-s13-admin', 'ADMIN'), '/admin/catalog');
   const bulk = adminPage.locator('[data-bulk-listing]');
   await expect(bulk).toBeVisible();
   const before = await adminPage.locator('[data-listing]', { hasText: '공개 중' }).count();
@@ -234,7 +234,7 @@ test('partners page: reachable from the footer, states the fixed rules, no form,
 
 test('D-97 fail-safe: a photo whose plates were never handled cannot be checked (stays private)', async ({ browser }) => {
   const page = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
-  await loginViaMagicLink(page, await ensureUser('e2e-admin', 'ADMIN'), '/admin/catalog');
+  await loginViaMagicLink(page, await ensureUser('e2e-s13-admin', 'ADMIN'), '/admin/catalog');
   const { data: g } = await svc.from('generations').select('id').eq('slug', A.slug).single();
   const im = await svc.from('vehicle_images').insert({ generation_id: g!.id, image_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC-unhandled.jpg', source_page_url: `https://commons.wikimedia.org/wiki/File:SYNTHETIC_unhandled_${tag}.jpg`, license: 'CC BY-SA 4.0', retrieved_at: '2026-10-05' }).select('id').single();
   const id = im.data!.id as string;

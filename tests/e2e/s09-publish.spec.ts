@@ -78,7 +78,7 @@ test('admin moves the draft through review, approves it and publishes; the publi
   test.setTimeout(180_000);
   const ctx = await browser.newContext({ baseURL: 'http://127.0.0.1:3000' });
   const page = await ctx.newPage();
-  await loginViaMagicLink(page, await ensureUser('e2e-admin', 'ADMIN'), `/admin/publish?id=${contentId}`);
+  await loginViaMagicLink(page, await ensureUser('e2e-s09-admin', 'ADMIN'), `/admin/publish?id=${contentId}`);
   const detail = page.locator(`[data-detail="${contentId}"]`);
   await expect(detail.locator('[data-status]')).toHaveText('DRAFT');
   await expect(page.locator(`[data-state="DRAFT"] [data-content="${contentId}"]`)).toBeVisible();
@@ -117,7 +117,7 @@ test('admin moves the draft through review, approves it and publishes; the publi
 
 test('an EDITOR sees the queue but cannot approve or publish', async ({ browser }) => {
   const page = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
-  await loginViaMagicLink(page, await ensureUser('e2e-editor', 'EDITOR'), `/admin/publish?id=${contentId}`);
+  await loginViaMagicLink(page, await ensureUser('e2e-s09-editor', 'EDITOR'), `/admin/publish?id=${contentId}`);
   await expect(page.getByRole('heading', { name: 'Publish Queue' })).toBeVisible();
   expect((await page.request.post('/api/v1/admin/approvals', { data: { content_id: contentId, decision: 'APPROVE' } })).status()).toBe(403);
   expect((await page.request.post('/api/v1/admin/publications', { data: { content_id: contentId }, headers: { 'Idempotency-Key': `e2e-editor-${tag}` } })).status()).toBe(403);

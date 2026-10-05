@@ -52,7 +52,7 @@ test('release test 10: unpublished -> 404 without a preview token; a valid token
   expect((await request.get(PATHS.compare)).status()).toBe(404);
   expect((await request.get(`${PATHS.compare}?preview=SYNTHETIC.bogus`)).status()).toBe(404);
   expect((await request.get(`/preview${PATHS.compare}`)).status()).toBe(404);
-  await loginViaMagicLink(page, await ensureUser('e2e-editor', 'EDITOR'), '/admin');
+  await loginViaMagicLink(page, await ensureUser('e2e-s07-editor', 'EDITOR'), '/admin');
   const issued = await page.request.post(`/api/v1/admin/contents/${content.compare}/preview-token`);
   expect(issued.status()).toBe(201);
   const { url } = (await issued.json()) as { url: string };
