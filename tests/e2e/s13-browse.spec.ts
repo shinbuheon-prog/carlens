@@ -23,7 +23,7 @@ test.beforeAll(async () => {
     const v = await svc.from('vehicles').insert({ brand_id: b.data!.id, segment_id: s.data?.id ?? seg?.id, model_name: `SYNTHETIC ${body}`, model_name_ko: `SYNTHETIC ${body === 'SUV' ? 'SUV' : '세단'}`, slug: x.model }).select('id').single();
     const g = await svc.from('generations').insert({ vehicle_id: v.data!.id, code: x === A ? 'SXA1' : 'SXB1', slug: x.slug, start_year: 2024 }).select('id').single();
     for (const [n, p, d] of [['SYNTHETIC Base', price, 'RWD'], ['SYNTHETIC Top', price + 14_000_000, 'AWD']] as const) {
-      const t = await svc.from('trims').insert({ generation_id: g.data!.id, market_code: 'KR', name: n, active: true, drivetrain: d, powertrain: { fuel: 'gasoline' }, verified_at: new Date().toISOString() }).select('id').single();
+      const t = await svc.from('trims').insert({ generation_id: g.data!.id, market_code: 'KR', name: n, active: true, drivetrain: d, powertrain: { fuel: 'gasoline' }, verified_at: new Date().toISOString(), ...(x === A ? { specs: { length_mm: 4_900, power_ps: d === 'RWD' ? 190 : 258 }, specs_source_url: 'https://specs.example.invalid/syn', specs_checked_at: new Date().toISOString() } : {}) }).select('id').single();
       await svc.from('trim_price_history').insert({ trim_id: t.data!.id, price: p, currency: 'KRW', valid_from: '2026-09-01' });
     }
     await svc.from('vehicle_images').insert({ generation_id: g.data!.id, image_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC-not-a-real-file.jpg', source_page_url: `https://commons.wikimedia.org/wiki/File:SYNTHETIC_${x.slug}.jpg`, license: 'CC BY-SA 4.0', author: 'SYNTHETIC Author', retrieved_at: '2026-10-04' });
@@ -105,6 +105,13 @@ test('admin lists both, editor checks a photo; the browse flow saves to the gara
   await expect(page.locator('[data-side-by-side]')).toContainText('6,100만~7,500만 원');
   await expect(page.locator('[data-side-by-side]')).toContainText('9,800만~1억 1,200만 원');
   await expect(page.locator('#side-by-side')).toContainText('어느 차가 낫다고 표시하지 않습니다');
+  // official facts side by side (D-93): ranges as stated, '—' where a car states nothing; no "better" marks
+  const sbs = page.locator('[data-side-by-side]');
+  await expect(sbs.locator('tr', { hasText: '구동' })).toContainText('AWD · RWD');
+  await expect(sbs.locator('tr', { hasText: '전장' })).toContainText('4,900 mm');
+  await expect(sbs.locator('tr', { hasText: '최고 출력' })).toContainText('190~258 마력');
+  await expect(sbs.locator('tr', { hasText: '최고 출력' })).toContainText('—');
+  await expect(sbs).not.toContainText(/더 (크|빠르|좋)|우세|추천/);
 
   const sid = (await ctx.cookies()).find((c) => c.name === 'cl_sid')?.value;
   await expect.poll(async () => {

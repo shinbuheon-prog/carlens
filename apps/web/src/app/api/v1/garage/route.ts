@@ -6,7 +6,8 @@ import { serviceClient } from '@/lib/db/server';
 import { isBot, SESSION_COOKIE, SESSION_MAX_AGE, sessionFrom } from '@/lib/events/collect';
 import { addToGarage, listGarage, removeFromGarage, visitorKey } from '@/lib/garage/service';
 import { anonClient } from '@/lib/public/data';
-import { cardsBySlug } from '@/lib/public/browse';
+import { cardsBySlug, type BrowseTrim } from '@/lib/public/browse';
+import { specSummary } from '@/lib/public/spec-summary';
 
 function ctx(req: NextRequest) {
   const session = sessionFrom(req.cookies.get(SESSION_COOKIE)?.value);
@@ -26,11 +27,17 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get('detail') !== '1') return done(NextResponse.json({ generations: slugs }));
     // cards and published compare pages come from the public views (anon), same data as /discover
     const db = anonClient();
-    const [cards, { data: compares }] = await Promise.all([cardsBySlug(db, slugs), db.from('v_published_contents').select('canonical_path,generation_slugs').eq('page_type', 'COMPARE')]);
+    const [cards, { data: compares }, { data: hubs }] = await Promise.all([
+      cardsBySlug(db, slugs),
+      db.from('v_published_contents').select('canonical_path,generation_slugs').eq('page_type', 'COMPARE'),
+      // official KR facts for the side-by-side table (same view as the hub's spec block)
+      slugs.length ? db.from('v_browse_hub').select('generation_slug,kr_trims').in('generation_slug', slugs) : Promise.resolve({ data: [] }),
+    ]);
     const order = new Map(slugs.map((s, i) => [s, i]));
     return done(NextResponse.json({
       generations: slugs,
       cards: cards.sort((a, b) => order.get(a.generation_slug)! - order.get(b.generation_slug)!),
+      facts: Object.fromEntries(((hubs ?? []) as { generation_slug: string; kr_trims: BrowseTrim[] }[]).map((h) => [h.generation_slug, specSummary(h.kr_trims ?? [])])),
       compare_paths: ((compares ?? []) as { canonical_path: string; generation_slugs: string[] }[]).filter((c) => c.generation_slugs.every((g) => slugs.includes(g))).map((c) => ({ path: c.canonical_path, generations: c.generation_slugs })),
     }));
   } catch (e) { return apiError(500, 'DB_ERROR', (e as Error).message); }
