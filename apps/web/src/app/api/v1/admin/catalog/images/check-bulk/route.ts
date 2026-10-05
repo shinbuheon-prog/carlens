@@ -8,6 +8,7 @@ import { apiError } from '@/lib/http';
 import { checkPhoto } from '@/lib/catalog/service';
 import { serviceClient } from '@/lib/db/server';
 import { mirrorPending } from '@/lib/catalog/mirror';
+import { anthropicCall } from '@/lib/agents/llm';
 
 export const maxDuration = 60;
 const MAX_IDS = 200;
@@ -26,6 +27,6 @@ export async function POST(req: Request) {
     if (r.ok) checked++; else failed.push({ id, message: r.message });
   }
   revalidatePath('/discover');
-  if (checked) after(async () => { const res = await mirrorPending(serviceClient(), 8); if (res.some((x) => x.result.ok)) revalidatePath('/discover'); });
+  if (checked) after(async () => { const res = await mirrorPending(serviceClient(), 3, fetch, 800, anthropicCall); if (res.some((x) => x.result.ok)) revalidatePath('/discover'); });
   return NextResponse.json({ checked, failed });
 }

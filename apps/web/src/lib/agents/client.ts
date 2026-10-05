@@ -7,11 +7,11 @@ import type { z } from 'zod';
 import { AGENT_LIMITS } from '../../../../../config/agents';
 import { costUsd } from '../../../../../config/model-pricing';
 import { loadPrompt } from './prompts';
-import { parseJsonOutput, type LlmCall } from './llm';
+import { parseJsonOutput, type LlmCall, type LlmRequest } from './llm';
 
 // per-source agent jobs (counted against MAX_AGENT_CALLS_PER_SOURCE); WRITE runs per content (retries only)
 export const AGENT_JOB_TYPES = ['ENTITY_PARSE', 'EXTRACT'] as const;
-export type AgentJob = (typeof AGENT_JOB_TYPES)[number] | 'WRITE';
+export type AgentJob = (typeof AGENT_JOB_TYPES)[number] | 'WRITE' | 'PLATE_DETECT';
 
 export type AgentUsage = { calls: number; costUsd: number; unpriced: number };
 
@@ -27,8 +27,9 @@ export type AgentResult<T> =
   | { ok: false; reason: 'CALL_CAP' | 'RETRIES_EXHAUSTED' | 'LLM_ERROR'; detail: string; attempts: number };
 
 export async function callAgent<S extends z.ZodType>(opts: {
-  svc: SupabaseClient; llm: LlmCall; agent: 'entity_parser' | 'extractor' | 'writer'; job: AgentJob; sourceId: string;
-  entityType?: 'source' | 'content'; // 'content': the Writer (no per-source cap; retries still bounded)
+  svc: SupabaseClient; llm: LlmCall; agent: 'entity_parser' | 'extractor' | 'writer' | 'plate_detector'; job: AgentJob; sourceId: string;
+  entityType?: 'source' | 'content' | 'vehicle_image'; // 'content': the Writer, 'vehicle_image': the plate detector (no per-source cap; retries still bounded)
+  images?: LlmRequest['images'];
   input: string; schema: S; maxTokens: number; requestedBy: string | null; chunk?: { index: number; of: number };
 }): Promise<AgentResult<z.infer<S>>> {
   const prompt = loadPrompt(opts.agent);
@@ -45,7 +46,7 @@ export async function callAgent<S extends z.ZodType>(opts: {
     const started = Date.now();
     let inTok = 0, outTok = 0, status = 'FAILED', error: string | null = null, value: unknown = null;
     try {
-      const res = await opts.llm({ model, system: prompt.system, user: opts.input, temperature: prompt.temperature, maxTokens: opts.maxTokens });
+      const res = await opts.llm({ model, system: prompt.system, user: opts.input, temperature: prompt.temperature, maxTokens: opts.maxTokens, ...(opts.images ? { images: opts.images } : {}) });
       inTok = res.inputTokens; outTok = res.outputTokens;
       const parsed = opts.schema.safeParse(parseJsonOutput(res.text));
       if (parsed.success) { status = 'SUCCEEDED'; value = parsed.data; }

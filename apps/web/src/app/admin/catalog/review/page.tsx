@@ -38,7 +38,7 @@ export default async function ReviewPage() {
         <a className="text-xs underline" href="/admin/catalog">← Catalog</a>
         <h1 className="mt-1 text-xl font-bold">사진 검수 시트</h1>
         <p className="mt-1 max-w-3xl text-sm text-neutral-600">
-          공개 중인 세대의 확인 대기 사진 {photos.length}장입니다. 사진마다 차종·세대가 맞는지, 번호판·사람·워터마크가 크게 보이지 않는지 보고 아니면 체크를 해제하세요.
+          공개 중인 세대의 확인 대기 사진 {photos.length}장입니다. 사진마다 차종·세대가 맞는지, 사람·워터마크가 크게 보이지 않는지 보고 아니면 체크를 해제하세요. 번호판은 확인할 때 자동으로 찾아 흐리게 처리합니다(미리 보려면 '번호판 자동 찾기', 상자가 틀리면 블러 편집에서 고치세요).
           라이선스·작성자·원본 크기는 Commons API로 미리 대조했습니다. 의심 항목은 docs/research/photos_commons_2026-10.md에 있습니다. 확인하면 내 이름으로 기록되고 우리 저장소로 복사됩니다.
         </p>
       </div>
