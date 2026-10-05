@@ -1,3 +1,7 @@
 packages:
   - apps/*
   - packages/*
+
+# tsx (scripts: import:offline, video:scenes) depends on esbuild, whose install script fetches its binary
+allowBuilds:
+  esbuild: true
