@@ -65,10 +65,9 @@
 | 7 | 미디어 킷 요약(월 방문 세션, 브랜드별 관심 상위, 비교 쌍): 내부 화면, 외부 공개 없음 | 6 다음 |
 
 ### P2: 결정이 필요한 것 (구현하지 않음)
-- `DECISION_NEEDED: MONETIZATION_MODEL_P1`: 첫 수익 모델을 A(제조사·수입사 광고)로 할지.
-- `DECISION_NEEDED: AD_PLACEMENT_POLICY`: 광고 위치(browse 화면만, 리뷰 합의·비교·근거 화면 제외), "광고" 표기, 차종 데이터와의 분리.
-  D-40의 실험 규칙("광고 칸에는 '광고' 표기, consensus와 분리")을 운영 규칙으로 올릴지 정해야 한다.
-- `DECISION_NEEDED: SPONSOR_DISCLOSURE`: 05에 따라 disclosure_text 필수, 문구는 사용자가 확정.
+- ~~MONETIZATION_MODEL_P1~~ → **결정(2026-10-05)**: 첫 수익은 A(수입사·브랜드 광고·캠페인) + 공식 딜러 채널 광고(D-101). 중개·리드·금융은 하지 않음.
+- ~~AD_PLACEMENT_POLICY~~ → **결정**: D-98 ADS_FIREWALL(슬롯 hub_footer·brand_footer·partners만, 합의·근거·비교·리포트 제외, "광고" 표기).
+- ~~SPONSOR_DISCLOSURE~~ → **결정**: D-99 LEGAL_PHRASING("광고" 명시, 우열 단정 금지, 최종 문구는 사용자 확정).
 - `DECISION_NEEDED: OUTREACH_TRAFFIC_FLOOR`: 제조사 제안을 시작할 트래픽 기준(예: 월 방문 세션, 브랜드별 시승 이동 수).
 - `DOC_CHANGE_PROPOSAL`: B(딜러 리드)·C(중개)·D(금융)·F(데이터 판매)는 CLAUDE.md 범위 밖이다. 하려면 PRD와 가드레일을 개정해야 한다.
   권장은 **당분간 하지 않음**이다. 중립성이 carlens의 상품이다.
