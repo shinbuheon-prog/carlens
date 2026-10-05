@@ -26,7 +26,9 @@ test.beforeAll(async () => {
       const t = await svc.from('trims').insert({ generation_id: g.data!.id, market_code: 'KR', name: n, active: true, drivetrain: d, powertrain: { fuel: 'gasoline' }, verified_at: new Date().toISOString(), ...(x === A ? { specs: { length_mm: 4_900, power_ps: d === 'RWD' ? 190 : 258 }, specs_source_url: 'https://specs.example.invalid/syn', specs_checked_at: new Date().toISOString() } : {}) }).select('id').single();
       await svc.from('trim_price_history').insert({ trim_id: t.data!.id, price: p, currency: 'KRW', valid_from: '2026-09-01' });
     }
-    await svc.from('vehicle_images').insert({ generation_id: g.data!.id, image_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC-not-a-real-file.jpg', source_page_url: `https://commons.wikimedia.org/wiki/File:SYNTHETIC_${x.slug}.jpg`, license: 'CC BY-SA 4.0', author: 'SYNTHETIC Author', retrieved_at: '2026-10-04' });
+    const im = await svc.from('vehicle_images').insert({ generation_id: g.data!.id, image_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC-not-a-real-file.jpg', source_page_url: `https://commons.wikimedia.org/wiki/File:SYNTHETIC_${x.slug}.jpg`, license: 'CC BY-SA 4.0', author: 'SYNTHETIC Author', retrieved_at: '2026-10-04' }).select('id').single();
+    // D-97: these synthetic photos count as plate-checked (a recorded successful detection, no model call in E2E)
+    await svc.from('workflow_runs').insert({ job_type: 'PLATE_DETECT', entity_type: 'vehicle_image', entity_id: im.data!.id, actor_type: 'SERVICE_AGENT', status: 'SUCCEEDED', prompt_version: 'plate_detector@1.0.0', metrics: { synthetic: true } });
   }
   const ids = await svc.from('generations').select('id,slug').in('slug', [A.slug, B.slug]);
   const id = (s: string) => ids.data!.find((g) => g.slug === s)!.id;
@@ -228,4 +230,19 @@ test('partners page: reachable from the footer, states the fixed rules, no form,
   await expect(page.locator('[data-partner-email], [data-partner-email-pending]')).toHaveCount(1);
   await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
   expect(await (await page.request.get('http://127.0.0.1:3000/sitemap.xml')).text()).toContain('/partners<');
+});
+
+test('D-97 fail-safe: a photo whose plates were never handled cannot be checked (stays private)', async ({ browser }) => {
+  const page = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
+  await loginViaMagicLink(page, await ensureUser('e2e-admin', 'ADMIN'), '/admin/catalog');
+  const { data: g } = await svc.from('generations').select('id').eq('slug', A.slug).single();
+  const im = await svc.from('vehicle_images').insert({ generation_id: g!.id, image_url: 'https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC-unhandled.jpg', source_page_url: `https://commons.wikimedia.org/wiki/File:SYNTHETIC_unhandled_${tag}.jpg`, license: 'CC BY-SA 4.0', retrieved_at: '2026-10-05' }).select('id').single();
+  const id = im.data!.id as string;
+  const r = await page.request.post(`/api/v1/admin/catalog/images/${id}/check`, { data: { checked: true } });
+  expect([409, 503]).toContain(r.status()); // detector not configured, or it could not read the photo
+  const bulk = await (await page.request.post('/api/v1/admin/catalog/images/check-bulk', { data: { ids: [id] } })).json();
+  expect(bulk.checked).toBe(0);
+  const { data: row } = await svc.from('vehicle_images').select('human_checked').eq('id', id).single();
+  expect(row!.human_checked).toBe(false);
+  expect((await svc.from('v_vehicle_images').select('image_id').eq('image_id', id)).data).toEqual([]);
 });

@@ -27,15 +27,16 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
   // plate detector (lib/catalog/plates): proposes blur boxes for photos that have none, 4 per call; runs once per photo
   const detect = async (ps: ReviewPhoto[]) => {
     const todo = ps.filter((p) => !p.regions.length);
-    let found = 0, failed = 0;
+    let found = 0, failed = 0, notConfigured: string | null = null;
     for (let i = 0; i < todo.length; i += 4) {
       setMsg(`번호판 찾는 중 ${Math.min(i + 4, todo.length)}/${todo.length}…`);
       const r = await fetch('/api/v1/admin/catalog/images/detect-plates', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids: todo.slice(i, i + 4).map((p) => p.id) }) });
       const j = (await r.json().catch(() => ({}))) as { results?: { regions?: unknown[]; error?: string }[] };
+      if (r.status === 503) { notConfigured = ((j as { error?: { message?: string } }).error?.message) ?? '번호판 자동 감지 설정이 없습니다'; failed = todo.length; break; }
       if (!r.ok) { failed += Math.min(4, todo.length - i); continue; }
       for (const x of j.results ?? []) { if (x.error) failed += 1; else if (x.regions?.length) found += 1; }
     }
-    return { scanned: todo.length, found, failed };
+    return { scanned: todo.length, found, failed, notConfigured };
   };
   const previewPlates = async () => {
     setStage('detecting'); setMsg(null);
@@ -47,6 +48,8 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
   const run = async () => {
     setStage('detecting'); setMsg(null);
     const plates = await detect(selected);
+    // fail-safe: without the detector nothing unblurred is published (the server refuses those photos too)
+    if (plates.notConfigured) { setMsg(`확인을 멈췄습니다. ${plates.notConfigured}. 설정 후 다시 누르거나 블러 편집으로 직접 가리세요.`); setStage('idle'); return; }
     setStage('checking');
     let checked = 0;
     const failed: string[] = [];
