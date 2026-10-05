@@ -10,6 +10,8 @@ import { anonClient } from '@/lib/public/data';
 import { brandCards, brandTestDriveUrl, priceRange, VAT_NOT_STATED_KO, wonShort } from '@/lib/public/browse';
 import { pageMetadata } from '@/lib/public/route-meta';
 import { breadcrumbLd, ldJson } from '@/lib/public/json-ld';
+import { AdSlot } from '@/components/browse/ad-slot';
+import { adSlots } from '@/lib/public/ads';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -20,9 +22,9 @@ type P = { params: Promise<{ brand: string }> };
 async function load(brand: string) {
   if (!/^[a-z0-9-]{1,64}$/.test(brand)) return null;
   const db = anonClient();
-  const [cards, testDrive] = await Promise.all([brandCards(db, brand), brandTestDriveUrl(db, brand)]);
+  const [cards, testDrive, ads] = await Promise.all([brandCards(db, brand), brandTestDriveUrl(db, brand), adSlots(db, 'brand_footer', brand)]);
   if (!cards.length) return null;
-  return { cards, testDrive, name: cards[0]!.brand_name_ko ?? cards[0]!.brand_name };
+  return { cards, testDrive, ads, name: cards[0]!.brand_name_ko ?? cards[0]!.brand_name };
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -37,7 +39,7 @@ export default async function BrandPage({ params }: P) {
   const { brand } = await params;
   const d = await load(brand);
   if (!d) notFound();
-  const { cards, testDrive, name } = d;
+  const { cards, testDrive, ads, name } = d;
   const priced = cards.filter((c) => c.start_price != null).sort((a, b) => a.start_price! - b.start_price! || a.model_slug.localeCompare(b.model_slug));
   const lo = Math.min(...priced.map((c) => c.start_price!)), hi = Math.max(...priced.map((c) => c.top_price ?? c.start_price!));
   const x = (p: number) => (hi === lo ? 0 : ((p - lo) / (hi - lo)) * 100);
@@ -88,6 +90,7 @@ export default async function BrandPage({ params }: P) {
           <h2 id="models-h" className="text-lg font-semibold">차종 <span className="cl-num text-sm font-normal text-[var(--cl-muted)]">{cards.length}</span></h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{cards.map((c, i) => <CarCard key={c.generation_id} c={c} surface="BRAND" eager={i < 3} />)}</div>
         </section>
+        <AdSlot slots={ads} scope="brand_footer" />
       </main>
     </BrowseFrame>
   );

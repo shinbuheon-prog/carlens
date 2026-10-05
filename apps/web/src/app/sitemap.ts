@@ -6,6 +6,7 @@ import { allPublished, anonClient } from '@/lib/public/data';
 import { siteUrl } from '@/lib/public/labels';
 import { discoverCards } from '@/lib/public/browse';
 import { THEMES } from '@/lib/public/themes';
+import { dealerChannels } from '@/lib/public/ads';
 
 export const revalidate = 3600;
 
@@ -27,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const r of rows) add(r.canonical_path, r.updated_at ?? r.published_at);
   if (hubs.length) add('/discover');
   add('/partners');
+  if ((await dealerChannels(db)).length) add('/partners/dealers');
   for (const t of THEMES) if (cards.filter(t.test).length >= t.min) add(`/discover/${t.slug}`); // theme pages at their minimum
   for (const b of new Set(hubs.map((h) => h.brand_slug))) add(`/cars/${b}`); // brand pages (strategy P0-1)
   for (const h of hubs) add(`/cars/${h.brand_slug}/${h.model_slug}`);

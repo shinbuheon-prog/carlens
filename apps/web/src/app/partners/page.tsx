@@ -8,6 +8,8 @@ import { anonClient } from '@/lib/public/data';
 import { discoverCards } from '@/lib/public/browse';
 import { pageMetadata } from '@/lib/public/route-meta';
 import { PartnerEmail } from './copy-email';
+import { AdSlot } from '@/components/browse/ad-slot';
+import { adSlots } from '@/lib/public/ads';
 
 export const revalidate = 3600;
 export const metadata: Metadata = pageMetadata('제휴·광고 문의', '수입사·브랜드, 자동차 미디어와 함께할 수 있는 일과 carlens가 지키는 원칙, 문의 방법을 안내합니다.', '/partners', false);
@@ -27,7 +29,8 @@ const RULES = [
 
 export default async function PartnersPage() {
   const email = process.env.PARTNER_CONTACT_EMAIL?.trim() || null;
-  const cards = await discoverCards(anonClient()).catch(() => []);
+  const db = anonClient();
+  const [cards, ads] = await Promise.all([discoverCards(db).catch(() => []), adSlots(db, 'partners')]);
   const brands = new Set(cards.map((c) => c.brand_slug)).size;
   const trims = cards.reduce((n, c) => n + (c.priced_trim_count ?? 0), 0);
   return (
@@ -57,6 +60,9 @@ export default async function PartnersPage() {
           <p className="text-sm text-[var(--cl-ink-2)]">회사·브랜드 이름, 협업하고 싶은 내용, 일정을 적어 메일로 보내 주세요. 이 페이지는 입력 양식을 두지 않으며 개인정보를 따로 모으지 않습니다.</p>
           {email ? <PartnerEmail email={email} /> : <p className="text-sm text-[var(--cl-muted)]" data-partner-email-pending>문의 메일 주소를 준비하고 있습니다.</p>}
         </section>
+
+        <p className="text-sm"><a href="/partners/dealers" className="underline" data-dealers-link>공식 딜러 채널 보기 (광고)</a></p>
+        <AdSlot slots={ads} scope="partners" />
       </main>
     </BrowseFrame>
   );

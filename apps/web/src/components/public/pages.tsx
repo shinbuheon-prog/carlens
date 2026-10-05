@@ -139,7 +139,7 @@ export async function HubBody({ db, v, content, hub, preview = false, embedded =
   const url = siteUrl();
   const base = `/cars/${hub.brand_slug}/${hub.model_slug}`;
   return (
-    <article className="flex flex-col gap-6" id={embedded ? 'review-intelligence' : undefined}>
+    <article className="flex flex-col gap-6" id={embedded ? 'review-intelligence' : undefined} data-review-intelligence>
       {!embedded ? <Breadcrumbs items={[{ name: 'carlens', url: `${url}/` }, { name: hubName(hub), url: `${url}${base}` }]} /> : null}
       {!embedded ? (
         <header>
