@@ -12,6 +12,8 @@ import { anonClient, hubByModel, publishedContent, PUBLIC_VIEWS } from '@/lib/pu
 import { browseHubByModel, imageSrc, imagesFor, nextCars } from '@/lib/public/browse';
 import { pageMetadata } from '@/lib/public/route-meta';
 import { breadcrumbLd, ldJson } from '@/lib/public/json-ld';
+import { AdSlot } from '@/components/browse/ad-slot';
+import { adSlots } from '@/lib/public/ads';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -41,11 +43,13 @@ export default async function HubPage({ params }: P) {
   const db = anonClient();
   const [content, hub, browse] = await Promise.all([publishedContent(db, `/cars/${brand}/${model}`), hubByModel(db, PUBLIC_VIEWS, brand, model), browseHubByModel(db, brand, model)]);
   const review = content && content.page_type === 'VEHICLE_HUB' && hub ? <HubBody db={db} v={PUBLIC_VIEWS} content={content} hub={hub} embedded={!!browse} /> : null;
+  // D-98: the hub_footer slot sits after everything else, outside the review-intelligence section
   if (!browse) {
     if (!review) notFound();
-    return <main className="mx-auto max-w-5xl p-4 sm:p-6">{review}</main>;
+    const ads = await adSlots(db, 'hub_footer', brand);
+    return <main className="mx-auto flex max-w-5xl flex-col gap-10 p-4 sm:p-6">{review}<AdSlot slots={ads} scope="hub_footer" /></main>;
   }
-  const [images, next] = await Promise.all([imagesFor(db, browse.generation_slug), nextCars(db, browse.generation_slug)]);
+  const [images, next, ads] = await Promise.all([imagesFor(db, browse.generation_slug), nextCars(db, browse.generation_slug), adSlots(db, 'hub_footer', brand)]);
   return (
     <BrowseFrame current="hub">
       <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-6">
@@ -53,6 +57,7 @@ export default async function HubPage({ params }: P) {
         <HubView slug={browse.generation_slug} />
         <HubHeader hub={browse} images={images} srcs={images.map((i) => imageSrc(i))} next={next} />
         {review ? <div className="rounded-2xl border border-[var(--cl-line)] bg-white p-4 sm:p-6">{review}<p className="mt-4 text-xs text-[var(--cl-muted)]">공유용 <a className="underline" href={`/cars/${brand}/${model}/consensus-card.png`} data-consensus-card-link>리뷰 합의 카드 이미지</a> (승인된 데이터로 자동 생성)</p></div> : null}
+        <AdSlot slots={ads} scope="hub_footer" />
       </main>
     </BrowseFrame>
   );
