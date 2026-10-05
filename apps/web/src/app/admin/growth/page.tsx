@@ -2,6 +2,8 @@
 // demand, review-intelligence gaps, catalog readiness, next actions. Read-only; editors see it, nobody acts from here.
 import { serviceClient } from '@/lib/db/server';
 import { computeGrowth } from '@/lib/ops/growth';
+import { mediaKitLines } from '@/lib/ops/media-kit';
+import { CopyLines } from './copy-lines';
 
 const WINDOWS = [7, 14, 30, 90];
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
@@ -12,6 +14,7 @@ export default async function GrowthPage({ searchParams }: { searchParams: Promi
   const r = await computeGrowth(serviceClient(), days);
   const top = Math.max(1, ...r.funnel.stages.map((s) => s.sessions));
   const card = 'rounded border bg-white p-4';
+  const kit = mediaKitLines(r).join('\n');
   return (
     <main className="flex flex-col gap-5" data-growth>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -23,6 +26,15 @@ export default async function GrowthPage({ searchParams }: { searchParams: Promi
           {WINDOWS.map((w) => <a key={w} href={`/admin/growth?days=${w}`} className={`rounded border px-3 py-1 ${w === days ? 'bg-neutral-900 text-white' : 'bg-white'}`} aria-current={w === days ? 'page' : undefined}>{w}일</a>)}
         </nav>
       </div>
+
+      <section className={card} aria-labelledby="kit-h" data-media-kit>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="kit-h" className="font-semibold">미디어 킷 요약 (내부)</h2>
+          <CopyLines text={kit} />
+        </div>
+        <p className="mt-1 text-xs text-neutral-600">수입사 제안서에 붙여 넣을 숫자입니다. 익명 집계이며 이 화면에서 아무것도 보내지 않습니다. 제안 시작 기준은 아직 정하지 않았습니다(OUTREACH_TRAFFIC_FLOOR).</p>
+        <pre className="mt-2 whitespace-pre-wrap rounded bg-neutral-50 p-3 text-sm leading-relaxed" data-media-kit-text>{kit}</pre>
+      </section>
 
       <section className={card} aria-labelledby="funnel-h" data-funnel>
         <h2 id="funnel-h" className="font-semibold">성장 퍼널</h2>
