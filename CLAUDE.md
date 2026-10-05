@@ -91,6 +91,7 @@ Video libraries (Remotion etc.) stay OUT until D-106 is decided; ffmpeg is allow
     Priority: correctness > provenance > testability > maintainability > polish.
 
 ## Stack (fixed)
+Node 24 이상 필수(테스트·DB 테스트는 Node 20에서 실패함).
 pnpm monorepo · Next.js App Router (apps/web: public + /admin + /api/v1)
 · TypeScript strict · Tailwind · Supabase (Postgres, Auth, private Storage)
 · Zod schemas in packages/schemas · Anthropic API via `src/lib/agents/*` with
