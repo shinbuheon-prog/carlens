@@ -194,6 +194,35 @@ let restored = 0;
   if (pruned.length && !PRUNE) warnings.push(`vehicle_images: ${pruned.length} rows are not in the CSV (run with --prune to withdraw them): ${pruned.slice(0, 3).join(', ')}${pruned.length > 3 ? ' …' : ''}`);
 }
 
+// 3e. D-104: dealer channels and ad slots (ads). Rows go in unlisted; a person lists them in /admin/partners.
+//     Key: (brand, dealer_name, contract_start) / slot_key. Existing rows keep their listing; fields are refreshed.
+let dealers = 0, slots = 0;
+{
+  const brandId = new Map(((await must(db.from('brands').select('id,slug'), 'brands')) as { id: string; slug: string }[]).map((b) => [b.slug, b.id]));
+  const day = (v: string | undefined, what: string) => { if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) fail(`${what}: date must be YYYY-MM-DD`); return v || null; };
+  for (const d of csv('dealer_channels.csv')) {
+    const b = brandId.get(d.brand ?? '');
+    if (!b) fail(`dealer_channels.csv: unknown brand ${d.brand}`);
+    if (!/^https:\/\//.test(d.channel_url ?? '') || /[?&]utm_/i.test(d.channel_url ?? '')) fail(`dealer_channels.csv ${d.dealer_name}: channel_url must be https without utm_ parameters`);
+    const start = day(d.contract_start, 'dealer contract_start'), end = day(d.contract_end, 'dealer contract_end');
+    if (!start || !end) fail(`dealer_channels.csv ${d.dealer_name}: contract_start and contract_end are required`);
+    const found = await must(db.from('dealer_channels').select('id').eq('brand_id', b!).eq('dealer_name', d.dealer_name!).eq('contract_start', start!).maybeSingle(), 'dealer');
+    const row = { brand_id: b!, dealer_name: d.dealer_name!, channel_url: d.channel_url!, contract_start: start!, contract_end: end! };
+    if (found) await must(db.from('dealer_channels').update({ channel_url: row.channel_url, contract_end: row.contract_end, updated_at: new Date().toISOString() }).eq('id', found.id), 'dealer update');
+    else await must(db.from('dealer_channels').insert(row), 'dealer insert');
+    dealers++;
+  }
+  for (const a of csv('ad_slots.csv')) {
+    if (!['hub_footer', 'brand_footer', 'partners'].includes(a.page_scope ?? '')) fail(`ad_slots.csv ${a.slot_key}: page_scope must be hub_footer, brand_footer or partners (D-98)`);
+    const b = a.brand ? brandId.get(a.brand) : null;
+    if (a.brand && !b) fail(`ad_slots.csv ${a.slot_key}: unknown brand ${a.brand}`);
+    if ([a.creative_url, a.target_url].some((u) => !/^https:\/\//.test(u ?? '') || /[?&]utm_/i.test(u ?? ''))) fail(`ad_slots.csv ${a.slot_key}: creative_url and target_url must be https without utm_ parameters`);
+    const row = { slot_key: a.slot_key!, page_scope: a.page_scope!, partner_name: a.partner_name!, creative_url: a.creative_url!, target_url: a.target_url!, alt_ko: a.alt_ko!, brand_id: b ?? null, starts_on: day(a.starts_on, 'slot starts_on'), ends_on: day(a.ends_on, 'slot ends_on') };
+    await must(db.from('ad_slots').upsert(row, { onConflict: 'slot_key' }), 'slot upsert'); // listed_at / listed_by untouched
+    slots++;
+  }
+}
+
 const EDGE_TYPES = ['SAME_SEGMENT', 'PRICE_NEIGHBOR', 'ASPIRATIONAL', 'ALTERNATIVE'];
 const edgeRows = csv('discovery_edges.csv').map((e) => {
   const from = genId.get(e.from_generation_slug!), to = genId.get(e.to_generation_slug!);
@@ -270,7 +299,7 @@ for (const r of csv('trim_specs_kr.csv')) {
   specRows++;
 }
 
-console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows} · plates marked ${plateMarked} (re-copy ${plateRecopy}) · photos withdrawn ${PRUNE ? pruned.length : 0} (restored ${restored})`);
+console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows} · plates marked ${plateMarked} (re-copy ${plateRecopy}) · photos withdrawn ${PRUNE ? pruned.length : 0} (restored ${restored}) · dealers ${dealers} · ad slots ${slots}`);
 if (runId) await db.from('seed_runs').update({
   status: 'SUCCEEDED', finished_at: new Date().toISOString(), pruned: PRUNE ? pruned : [],
   counts: { brands: brands.length, generations: generations.length, kr_trims: trimsKr.length, prices, photos, edges: edgeRows.length, specs: specRows, plates_marked: plateMarked, withdrawn: PRUNE ? pruned.length : 0, restored, warnings: warnings.length },

@@ -1,0 +1,2 @@
+slot_key,page_scope,partner_name,creative_url,target_url,alt_ko,brand,starts_on,ends_on,note
+# D-98·D-104: 배너 광고. page_scope는 hub_footer·brand_footer·partners만. brand는 비우면 전 브랜드. 시드는 공개하지 않는다(/admin/partners에서 ADMIN이 켠다).

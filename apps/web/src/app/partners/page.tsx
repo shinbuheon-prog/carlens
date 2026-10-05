@@ -20,6 +20,13 @@ const WORK: [string, string][] = [
   ['보도자료·사진 제공', '보도용 사진의 사용 조건을 알려 주시면 출처를 표기해 차종 페이지에 씁니다. 공식 가격표·제원 변경 소식도 받습니다.'],
   ['자동차 미디어·리뷰어', '리뷰를 출처와 함께 인용하고 원문 링크로 연결합니다. 인용 방식에 대한 의견이나 협업 제안을 받습니다.'],
 ];
+// D-104 / D-99: fixed terms in words, no amounts; legal review of the final wording is DECISION_NEEDED (LEGAL_REVIEW)
+const DEALER_AD_TERMS = [
+  '요금은 기간별 고정 요금입니다. 클릭 수·문의 수에 따라 달라지지 않으며, 금액은 메일로 안내합니다.',
+  '순서·노출 위치·"추천"·"베스트" 같은 표시는 팔지 않습니다. 딜러 채널은 브랜드 이름순, 같은 브랜드 안에서는 계약 시작일순입니다.',
+  '모든 광고에는 같은 자리에 "광고"를 표시하며, 리뷰 합의·근거·비교 표·차량 리포트에는 광고가 들어가지 않습니다.',
+  '광고는 계약 기간이 끝나면 자동으로 내려갑니다. 사실과 다른 내용, 다른 차량을 깎아내리는 표현, 연락처·개인정보를 모으는 링크가 확인되면 즉시 게재를 중단합니다.',
+];
 const RULES = [
   '차량 사이에 점수·순위를 매기지 않으며, 광고로도 순위나 "이 차를 사세요" 같은 표시를 팔지 않습니다.',
   '리뷰 합의, 근거, 비교 표는 광고·협찬과 관계없이 같은 규칙으로 만듭니다.',
@@ -50,6 +57,14 @@ export default async function PartnersPage() {
           </dl>
         </section>
 
+        <section aria-labelledby="dealer-ads-h" className="flex flex-col gap-3 rounded-2xl border border-[var(--cl-line)] bg-white p-5" data-dealer-ads-guide>
+          <h2 id="dealer-ads-h" className="text-lg font-semibold">딜러·튜닝샵 광고 안내</h2>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-[var(--cl-ink-2)]">
+            {DEALER_AD_TERMS.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+          <p className="text-sm"><a href="/partners/dealers" className="underline" data-dealers-link>지금 게재 중인 공식 딜러 채널 보기 (광고)</a></p>
+        </section>
+
         <section aria-labelledby="rules-h" className="flex flex-col gap-3">
           <h2 id="rules-h" className="text-lg font-semibold">협업해도 바뀌지 않는 것</h2>
           <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-[var(--cl-ink-2)]" data-partner-rules>{RULES.map((r) => <li key={r}>{r}</li>)}</ul>
@@ -61,7 +76,6 @@ export default async function PartnersPage() {
           {email ? <PartnerEmail email={email} /> : <p className="text-sm text-[var(--cl-muted)]" data-partner-email-pending>문의 메일 주소를 준비하고 있습니다.</p>}
         </section>
 
-        <p className="text-sm"><a href="/partners/dealers" className="underline" data-dealers-link>공식 딜러 채널 보기 (광고)</a></p>
         <AdSlot slots={ads} scope="partners" />
       </main>
     </BrowseFrame>
