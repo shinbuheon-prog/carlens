@@ -137,10 +137,17 @@ bmw('bmw-ix1-u11', '순수 전기', [('iX1 eDrive 20 xLine', 64800000), ('iX1 eD
 bmw('bmw-ix2-u10', '순수 전기', [('iX2 eDrive 20 M 스포츠 프로', 67700000)])
 bmw('bmw-ix3-na5', '순수 전기', [('iX3 50 xDrive SE', 79900000), ('iX3 50 xDrive M 스포츠', 87600000), ('iX3 50 xDrive M 스포츠 W', 87800000), ('iX3 50 xDrive M 스포츠 프로', 92800000)])
 
-# Land Rover official price chart 260408 (user-provided file, "단위: 원, 부가세 포함", dashcam·hi-pass·ONE CARE 포함). No URL reachable -> unverified.
+# Land Rover official price chart 260408 ("단위: 원, 부가세 포함", dashcam·hi-pass·ONE CARE 포함). 2026-10-05: the same PDF is
+# published on the official sites (URL from the owner; Claude Code opened the brand pages, downloaded the PDFs and compared
+# all 31 trims line by line — all equal). Defender/Discovery link to landroverkorea.co.kr, Range Rover family to rangerover.com.
+LR_URL = {'rr': 'https://www.rangerover.com/content/dam/lrdx/pdfs/kr/260408_RR_PRICE%20CHART_DX.pdf',
+          'def': 'https://www.landroverkorea.co.kr/content/dam/lrdx/pdfs/kr/260408_DEF_PRICE%20CHART_DX.pdf',
+          'dis': 'https://www.landroverkorea.co.kr/content/dam/lrdx/pdfs/kr/260408_DIS_PRICE%20CHART_DX.pdf'}
+LR_CHECKED = '2026-10-05T23:10:00+09:00'
 def lr(gen, rows):
+    url = LR_URL['def'] if 'defender' in gen else LR_URL['dis'] if 'discovery' in gen else LR_URL['rr']
     for name, price in rows:
-        T.append((gen, name, fuel_of(name), drive_of(name), price, '2026-04-01', '', '', '', '', '사용자 제공 공식 가격표 260408 (블랙박스·하이패스·ONE CARE 포함)', 'INCLUDED_STATED'))
+        T.append((gen, name, fuel_of(name), drive_of(name), price, '2026-04-01', url, LR_CHECKED, '', '', '공식 가격표 260408 (블랙박스·하이패스·ONE CARE 포함)', 'INCLUDED_STATED'))
 lr('land-rover-range-rover-current', [('P550e Autobiography SWB', 248270000), ('P530 Autobiography SWB', 251670000), ('P530 Autobiography LWB', 263770000), ('P530 Autobiography LWB (7 seat)', 258770000), ('P615 LWB SV', 346070000), ('P615 LWB SV Black', 362670000)])
 lr('land-rover-range-rover-sport-current', [('P360 Dynamic SE', 136570000), ('P360 Dynamic HSE', 145270000), ('P400 Autobiography', 161970000), ('P550e Dynamic HSE', 181670000), ('P635 SV', 225670000), ('P635 SV Black', 235270000), ('P635 SV Carbon', 246870000)])
 lr('land-rover-range-rover-evoque-current', [('P250 S', 75900000), ('P250 Dynamic SE', 82370000)])
