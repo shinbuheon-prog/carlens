@@ -26,8 +26,10 @@
     "import:offline": "tsx scripts/import-offline-claims.ts",
     "video:scenes": "tsx scripts/video/make-video-scenes.ts",
     "video:frames": "tsx scripts/video/render-frames.ts",
-    "video:describe": "tsx scripts/video/describe.ts",
+    "video:assemble": "bash scripts/video/assemble.sh",
+    "video:describe": "tsx scripts/video/make-description.ts",
     "video:verify": "tsx scripts/video/verify.ts",
+    "video:selftest": "tsx scripts/video/selftest.ts",
     "validate:citations": "node scripts/validate-citations.ts",
     "check:bundle": "node scripts/check-bundle.ts"
   },
