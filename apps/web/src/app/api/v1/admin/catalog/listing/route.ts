@@ -16,5 +16,6 @@ export async function POST(req: Request) {
   if (!r.ok) return apiError(r.status, r.code, r.message);
   revalidatePath('/discover');
   revalidatePath('/cars/[brand]', 'page'); // brand pages list the listed generations
+  revalidatePath('/discover/[theme]', 'page');
   return NextResponse.json({ generation: body.generation, listed: body.listed });
 }
