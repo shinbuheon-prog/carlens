@@ -25,12 +25,13 @@ export default async function ReviewPage() {
   const g = new Map(((gens ?? []) as unknown as Gen[]).map((x) => [x.id, x]));
   // D-97 fail-safe: checked photos whose plates were never handled (no boxes, no successful detection)
   const [{ data: checkedImgs }, { data: done }] = await Promise.all([
-    svc.from('vehicle_images').select('id,blur_regions').eq('human_checked', true),
+    svc.from('vehicle_images').select('id,blur_regions,storage_path').eq('human_checked', true),
     svc.from('workflow_runs').select('entity_id').eq('job_type', 'PLATE_DETECT').eq('status', 'SUCCEEDED'),
   ]);
   const doneIds = new Set(((done ?? []) as { entity_id: string }[]).map((d) => d.entity_id));
   const exposed = ((checkedImgs ?? []) as { id: string; blur_regions: unknown[] | null }[]).filter((i) => !(i.blur_regions ?? []).length && !doneIds.has(i.id)).map((i) => i.id);
   const missing = plateDetectionMissing();
+  const recopy = ((checkedImgs ?? []) as { storage_path: string | null }[]).filter((i) => !i.storage_path).length;
   const photos: ReviewPhoto[] = ((imgs ?? []) as Img[])
     .filter((i) => g.get(i.generation_id)?.listed_at)
     .map((i) => {
@@ -54,12 +55,12 @@ export default async function ReviewPage() {
           라이선스·작성자·원본 크기는 Commons API로 미리 대조했습니다. 의심 항목은 docs/research/photos_commons_2026-10.md에 있습니다. 확인하면 내 이름으로 기록되고 우리 저장소로 복사됩니다.
         </p>
       </div>
-      {missing.length ? (
+      {missing.length && (exposed.length || photos.some((p) => !p.regions.length && !doneIds.has(p.id))) ? (
         <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800" data-plate-config-missing>
           번호판 자동 감지가 꺼져 있습니다: Vercel 환경변수 <b>{missing.join(', ')}</b>가 없습니다. 설정하기 전에는 블러 상자가 없는 사진을 확인(공개)할 수 없습니다.
         </p>
       ) : null}
-      <PlateSweep ids={exposed} missing={missing} />
+      <PlateSweep ids={exposed} missing={missing} recopy={recopy} />
       <ReviewSheet photos={photos} />
     </main>
   );
