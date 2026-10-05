@@ -53,8 +53,23 @@ export async function fetchImage(url: string, width: number, fetcher: Fetcher = 
   return { ok: true, body: await res.arrayBuffer(), type };
 }
 
-export function pathFor(row: Pick<Row, 'id' | 'generation_id'>, width: number, ext: string): string {
-  return `${IMAGE_BUCKET}/${row.generation_id}/${row.id}-${width}.${ext}`;
+// The file name carries a version of the blur boxes (copies are cached for a year): a blurred copy gets a new URL, so
+// a browser or CDN that cached the unblurred copy never shows it again. No boxes -> the plain name (unchanged URLs).
+export function blurVersion(regions: Region[] | null | undefined): string {
+  if (!regions?.length) return '';
+  let h = 2166136261;
+  for (const c of JSON.stringify(regions)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return `b${h.toString(36)}`;
+}
+export function pathFor(row: Pick<Row, 'id' | 'generation_id'> & { blur_regions?: Region[] | null }, width: number, ext: string): string {
+  const v = blurVersion(row.blur_regions);
+  return `${IMAGE_BUCKET}/${row.generation_id}/${row.id}${v ? `-${v}` : ''}-${width}.${ext}`;
+}
+// a stored copy is stale when its name does not carry the current blur version (blurred before versioned names)
+export function copyIsStale(row: { storage_path: string | null; blur_regions: Region[] | null }): boolean {
+  if (!row.storage_path) return false;
+  const v = blurVersion(row.blur_regions);
+  return v ? !row.storage_path.includes(`-${v}-`) : false;
 }
 
 // llm: when given, a photo without blur regions first goes through the plate detector (lib/catalog/plates, once per photo)
@@ -63,7 +78,7 @@ export async function mirrorPhoto(svc: SupabaseClient, imageId: string, fetcher:
   if (error || !data) return { ok: false, reason: error?.message ?? 'not found' };
   const row = data as Row;
   if (!row.human_checked) return { ok: false, reason: 'not checked' };
-  if (row.storage_path) return { ok: true, storage_path: row.storage_path };
+  if (row.storage_path && !copyIsStale(row)) return { ok: true, storage_path: row.storage_path };
   if (!row.image_url) return { ok: false, reason: 'no image_url' };
   let host: string;
   try { host = new URL(row.image_url).hostname; } catch { return { ok: false, reason: 'bad url' }; }
@@ -99,11 +114,16 @@ export async function mirrorPhoto(svc: SupabaseClient, imageId: string, fetcher:
   return { ok: true, storage_path: uploaded[0]! };
 }
 
-// Checked photos still served from Commons (checked before D-91, or a copy that failed): copy up to `limit`, one by one.
+// Checked photos still served from Commons (checked before D-91, or a copy that failed) or with a stale blurred copy:
+// copy up to `limit`, one by one.
+export async function pendingCopies(svc: SupabaseClient): Promise<string[]> {
+  const { data } = await svc.from('vehicle_images').select('id,storage_path,blur_regions').eq('human_checked', true).is('withdrawn_at', null);
+  return ((data ?? []) as { id: string; storage_path: string | null; blur_regions: Region[] | null }[]).filter((r) => !r.storage_path || copyIsStale(r)).map((r) => r.id);
+}
 export async function mirrorPending(svc: SupabaseClient, limit = 20, fetcher: Fetcher = fetch, pauseMs = 800, llm: LlmCall | null = null) {
-  const { data } = await svc.from('vehicle_images').select('id').eq('human_checked', true).is('storage_path', null).limit(limit);
+  const ids = (await pendingCopies(svc)).slice(0, limit);
   const results: { id: string; result: MirrorResult }[] = [];
-  for (const { id } of (data ?? []) as { id: string }[]) {
+  for (const id of ids) {
     results.push({ id, result: await mirrorPhoto(svc, id, fetcher, llm) });
     if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
   }

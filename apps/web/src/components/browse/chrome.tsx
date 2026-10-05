@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { GarageCount } from './garage';
 
-export function BrowseFrame({ children, current }: { children: ReactNode; current?: 'discover' | 'garage' | 'hub' }) {
+export function BrowseFrame({ children, current }: { children: ReactNode; current?: 'discover' | 'garage' | 'hub' | 'brands' | 'partners' }) {
   return (
     <div className="cl-browse">
       <header className="sticky top-0 z-20 border-b border-[var(--cl-line)] bg-[var(--cl-bg)]/95 backdrop-blur">
@@ -10,11 +10,13 @@ export function BrowseFrame({ children, current }: { children: ReactNode; curren
           <a href="/discover" className="inline-flex h-11 items-center text-lg font-bold tracking-tight">carlens</a>
           <nav aria-label="주 메뉴" className="flex items-center gap-3 text-sm">
             <a href="/discover" aria-current={current === 'discover' ? 'page' : undefined} className={`inline-flex h-11 items-center px-1 ${current === 'discover' ? 'font-semibold' : 'text-[var(--cl-ink-2)]'}`}>구경하기</a>
+            <a href="/cars" aria-current={current === 'brands' ? 'page' : undefined} className={`inline-flex h-11 items-center px-1 ${current === 'brands' ? 'font-semibold' : 'text-[var(--cl-ink-2)]'}`} data-nav-brands>브랜드</a>
             <a href="/garage" aria-current={current === 'garage' ? 'page' : undefined} className={`inline-flex h-11 items-center gap-1.5 px-1 ${current === 'garage' ? 'font-semibold' : 'text-[var(--cl-ink-2)]'}`}>
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.9 0 6 3.9 4.5 7.3C19.5 16.4 12 21 12 21z" /></svg>
               Garage <GarageCount />
             </a>
           </nav>
+          <a href="/partners" aria-current={current === 'partners' ? 'page' : undefined} className="ml-auto hidden h-11 items-center px-1 text-sm text-[var(--cl-ink-2)] sm:inline-flex" data-nav-partners>제휴·광고</a>
         </div>
       </header>
       {children}

@@ -246,3 +246,16 @@ test('D-97 fail-safe: a photo whose plates were never handled cannot be checked 
   expect(row!.human_checked).toBe(false);
   expect((await svc.from('v_vehicle_images').select('image_id').eq('image_id', id)).data).toEqual([]);
 });
+
+test('entry points: header links to brands and partnerships; /cars lists brands in 가나다 order and links to brand pages; /discover shortcuts', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3000/discover');
+  await expect(page.locator('[data-discover-shortcuts] a[href="/cars"]')).toBeVisible();
+  await expect(page.locator('[data-nav-partners]')).toHaveAttribute('href', '/partners');
+  await page.locator('[data-nav-brands]').click();
+  await expect(page).toHaveURL(/\/cars$/);
+  const names = await page.locator('[data-brand-card] .text-lg').allTextContents();
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'ko')));
+  await page.locator(`[data-brand-card="${A.brand}"]`).click();
+  await expect(page.locator(`[data-brand-page="${A.brand}"]`)).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
+});

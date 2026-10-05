@@ -34,7 +34,7 @@ export default async function PartnersPage() {
   const brands = new Set(cards.map((c) => c.brand_slug)).size;
   const trims = cards.reduce((n, c) => n + (c.priced_trim_count ?? 0), 0);
   return (
-    <BrowseFrame>
+    <BrowseFrame current="partners">
       <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10" data-partners>
         <header className="flex flex-col gap-3">
           <p className="text-sm text-[var(--cl-muted)]">제휴·광고 문의</p>

@@ -7,6 +7,7 @@ import { ReviewSheet, type ReviewPhoto } from './review-sheet';
 import { PHOTO_PICKS } from '@/lib/catalog/photo-picks';
 import { plateDetectionMissing } from '@/lib/catalog/plates';
 import { PlateSweep } from './plate-sweep';
+import { pendingCopies } from '@/lib/catalog/mirror';
 
 type Img = { id: string; generation_id: string; image_url: string | null; source_page_url: string; license: string; author: string | null; alt_ko: string | null; sort_order: number; blur_regions: { x: number; y: number; w: number; h: number }[] };
 type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; brands: { name: string; name_ko: string | null } | null } | null };
@@ -31,7 +32,7 @@ export default async function ReviewPage() {
   const doneIds = new Set(((done ?? []) as { entity_id: string }[]).map((d) => d.entity_id));
   const exposed = ((checkedImgs ?? []) as { id: string; blur_regions: unknown[] | null }[]).filter((i) => !(i.blur_regions ?? []).length && !doneIds.has(i.id)).map((i) => i.id);
   const missing = plateDetectionMissing();
-  const recopy = ((checkedImgs ?? []) as { storage_path: string | null }[]).filter((i) => !i.storage_path).length;
+  const recopy = (await pendingCopies(svc)).length;
   const photos: ReviewPhoto[] = ((imgs ?? []) as Img[])
     .filter((i) => g.get(i.generation_id)?.listed_at)
     .map((i) => {
