@@ -69,10 +69,13 @@ test('firewall checks fail on a planted ad FIXTURE', async ({ page }) => {
     document.querySelector(s!)!.appendChild(el);
   }, [selector, attr]);
   await page.goto(PATHS.hub);
+  await page.waitForLoadState('networkidle'); // plant after hydration, or React re-renders the section and drops it
   await noAdsInside(page, '[data-review-intelligence]');
   await plant('[data-review-intelligence]', 'data-ad');
+  await expect(page.locator('[data-review-intelligence] [data-ad="syn-planted"]')).toHaveCount(1);
   await expect(noAdsInside(page, '[data-review-intelligence]')).rejects.toThrow();
   await page.goto(PATHS.compare);
+  await page.waitForLoadState('networkidle');
   await expect(page.locator(AD)).toHaveCount(0);
   await plant('main', 'data-dealer-card');
   await expect(page.locator(AD)).toHaveCount(1);

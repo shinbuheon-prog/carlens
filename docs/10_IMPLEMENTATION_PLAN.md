@@ -601,7 +601,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 |---|---|---|
 | A3 | 완료 | scripts/import-offline-claims.ts + apps/web/src/lib/agents/offline.ts, DB 테스트 2(#74). 통과분은 EXTRACTED(검수 대기) — 백로그의 NEEDS_REVIEW에 해당, 이 저장소의 claim 상태 이름은 EXTRACTED |
 | B1 | 완료 | PRODUCT.md, CLAUDE.md "판단이 흔들리면 PRODUCT.md"(#73) |
-| B2 | 완료(이름 차이) | D-98~D-106은 #73·#79에서 다른 이름으로 이미 추가: D-103 PHASE3_GATE_STRUCTURE(백로그 PHASE3_ENTRY), D-104 DEALER_CHANNEL_OPS(DEALER_AD_LIVE), D-105 VIDEO_PIPELINE_STEP1(VIDEO_TOOLCHAIN_V1), D-106 VIDEO_LIBRARY(VIDEO_PAID_REVIEW). 기존 행 수정 금지에 따라 이름은 그대로 두고 DOC_CONFLICT로 보고. 결정값은 D-107·D-108로 추가 |
+| B2 | 완료 | D-98~D-106은 #73·#79의 master 행이 정본이고, 백로그 B2의 명칭(D-103 PHASE3_ENTRY, D-104 DEALER_AD_LIVE, D-105 VIDEO_TOOLCHAIN_V1, D-106 VIDEO_PAID_REVIEW)은 제안으로 본다. DOC_CONFLICT는 master 행 정본, 2026-10-05 해소 |
 | B3 | 완료 | docs/proposals/04_SCREENS_change_2026-10.md(#73). 영상 탭은 트랙 E(Lovable) 결정 후 추가 제안 |
 | B4 | 완료 | monetization_reverse.md 3건 결정, 트래픽 기준 미결(#73) |
 | B5 | 완료 | CLAUDE.md 영상 라이브러리·ffmpeg 줄(#79) |
@@ -614,7 +614,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | C7 | 완료 | /partners 딜러·튜닝샵 광고 안내(#79) + 법률 확인 요청 상태 문장(이번, D-107) |
 | D1~D7 | 완료 | ffmpeg 9.0.2, scripts/video/, 6개 영상 검증, Remotion 조사(#79) |
 | F1 | 완료 | PR #38·#39 닫음 |
-| F2 | 미충족 | 계정 분리(#76). 2026-10-05 전체 E2E 3회: 1회차 1 실패(실패 테스트 기록 덮어써짐), 2회차 40 통과, 3회차 2 실패(로컬 dev 서버가 실행 중 꺼져 연결 거부 + s14 시간 초과, 12분 소요). 실패 2건 단독 재실행은 통과. 다음: 로컬 dev 서버 메모리·재시작 안정화 후 재측정 |
+| F2 | 미충족 | 계정 분리(#76). 2026-10-05 전체 E2E 3회: 1회차 1 실패(기록 덮어써짐), 2회차 40/40 통과, 3회차 2 실패(로컬 dev 서버가 실행 중 꺼져 연결 거부 + s14 시간 초과, 12분 소요). 이후 ads-firewall FIXTURE 테스트가 하이드레이션 전에 광고를 심어 거짓 실패하던 문제를 고침. 다음: dev 서버 안정화(메모리·재시작) 후 3회 재측정 |
 | F3 | 완료 | seed --prune + seed_runs + DB 테스트(#76), 원격에서 타이칸 Hanoi 2장 철회 확인 |
 | 나머지 | 사람·Lovable | A1·A2·A4~A7, C6·C8(D-107로 결정), D8·D9, E1~E9, F4·F5 |
 
