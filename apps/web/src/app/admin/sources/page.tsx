@@ -22,7 +22,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
 
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-xl font-bold">Source Inbox</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-xl font-bold">Source Inbox</h1><a href="/admin/sources/rights" className="rounded border bg-white px-3 py-2 text-sm" data-rights-sheet-link>권리 확인 시트 (차종별 일괄)</a></div>
       <SourceForm generations={(gens ?? []) as { slug: string; code: string }[]} />
       <section aria-labelledby="list-h" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
