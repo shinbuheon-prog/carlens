@@ -50,6 +50,16 @@ export default async function GrowthPage({ searchParams }: { searchParams: Promi
           <h3 className="mt-2 text-xs font-semibold text-neutral-500">나란히 본 조합</h3>
           <p className="text-sm">{r.demand.compare_pairs.map(([k, n]) => `${k}(${n})`).join(', ') || '—'}</p>
         </section>
+        <section className={card} aria-labelledby="brand-h" data-audience-by-brand>
+          <h2 id="brand-h" className="font-semibold">브랜드별 관심 (세션 수 · 최근 {r.window_days}일)</h2>
+          <p className="mt-1 text-xs text-neutral-600">익명 집계입니다. 수입사 제안 근거로 쌓아 두는 숫자이며 외부에 공개하지 않습니다(docs/strategy/monetization_reverse.md).</p>
+          {r.audience_by_brand.length ? (
+            <table className="mt-2 w-full text-sm">
+              <thead className="text-left text-xs text-neutral-600"><tr><th className="py-1">브랜드</th><th className="py-1 text-right">열람</th><th className="py-1 text-right">저장</th><th className="py-1 text-right">비교</th><th className="py-1 text-right">시승 링크</th></tr></thead>
+              <tbody>{r.audience_by_brand.map((b) => <tr key={b.brand} className="border-t" data-brand-row={b.brand}><td className="py-1">{b.name}</td><td className="py-1 text-right tabular-nums">{b.open}</td><td className="py-1 text-right tabular-nums">{b.save}</td><td className="py-1 text-right tabular-nums">{b.compare}</td><td className="py-1 text-right tabular-nums">{b.test_drive}</td></tr>)}</tbody>
+            </table>
+          ) : <p className="mt-2 text-sm text-neutral-500">아직 집계할 이용 기록이 없습니다.</p>}
+        </section>
         <section className={card} aria-labelledby="catalog-h">
           <h2 id="catalog-h" className="font-semibold">구경 카탈로그</h2>
           <p className="mt-2 text-sm">세대 {r.browse_summary.generations} · 공개 {r.browse_summary.listed} · 확인된 가격 {r.browse_summary.priced} · 확인된 사진 {r.browse_summary.with_checked_photos}</p>

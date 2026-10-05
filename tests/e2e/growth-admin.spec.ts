@@ -8,6 +8,8 @@ test('editor sees the funnel, KPI and next actions; window switch works; anon is
   await expect(page.getByRole('heading', { name: 'Growth' })).toBeVisible();
   await expect(page.locator('[data-funnel] li')).toHaveCount(5);
   await expect(page.locator('[data-kpi-pairs]')).toHaveText(/^\d+$/);
+  // brand interest (monetization groundwork): anonymous session counts, internal only
+  await expect(page.locator('[data-audience-by-brand]')).toContainText('브랜드별 관심');
   await page.getByRole('link', { name: '30일' }).click();
   await expect(page.getByRole('link', { name: '30일' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);

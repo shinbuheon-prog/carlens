@@ -525,6 +525,12 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - TIER_B 허브가 "리뷰 사이트"처럼 보이는 오해 → 화면에 "리뷰 분석 준비 중"과 링크만, 요약·평가 금지.
 - 범위 팽창: 계정·공유 Garage·개인화 추천·AI 카피는 Phase 2에도 넣지 않는다(리서치 보고서 P2).
 
+### 2026-10-05 수익화 기반 (v1/p2-monetization-groundwork)
+- 전략: docs/strategy/monetization_reverse.md (수익 모델 조사·역산·격차·태스크). 첫 수익 후보는 수입사 광고·시승 연결이나 결정 전(DECISION_NEEDED: MONETIZATION_MODEL_P1, AD_PLACEMENT_POLICY, SPONSOR_DISCLOSURE, OUTREACH_TRAFFIC_FLOOR). 리드·중개·금융·데이터 판매는 범위 밖(DOC_CHANGE_PROPOSAL, 권장: 하지 않음).
+- done: 브랜드 페이지 /cars/{brand}(공개 차종·공식 가격 지도·시승 링크, sitemap 포함, 허브 경로에서 링크), /admin/growth 브랜드별 관심(세션 수, 내부 전용). 마이그레이션 없음.
+- DOC_CHANGE_PROPOSAL: 04_SCREENS에 브랜드 페이지 추가. garage_items.source_surface에 'BRAND' 없음 → 브랜드 페이지에서 저장하면 surface가 null로 남음(필요하면 다음 마이그레이션에서 추가).
+- next: 조건 랜딩 페이지(04 화면 추가 제안), 가격 변동 이력(새 공개 view → 원격 push 확인 필요), 미디어 킷 요약.
+
 ## P. AI 네이티브 운영 체계 (2026-10-04, 오너 요청)
 
 근거: goal/intent.md(오너 의도), docs/strategy/ai_native_operating_system.md(비교 분석·권장안).

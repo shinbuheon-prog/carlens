@@ -183,3 +183,17 @@ test('review sheet: the editor unticks everything, picks one generation, confirm
   expect(data!.map((r) => r.human_checked)).toEqual([true]);
   expect(data![0]!.checked_by).toBeTruthy();
 });
+
+test('brand page lists the listed cars of the brand with official prices and its test-drive link; hub links to it; sitemap has it', async ({ page }) => {
+  await page.goto(`http://127.0.0.1:3000/cars/${A.brand}/${A.model}`);
+  await page.locator('[data-brand-link]').click();
+  await expect(page).toHaveURL(new RegExp(`/cars/${A.brand}$`));
+  await expect(page.locator(`[data-brand-page="${A.brand}"]`)).toBeVisible();
+  await expect(page.locator('[data-brand-facts]')).toContainText('6,100만~7,500만 원');
+  await expect(page.locator(`[data-card="${A.slug}"]`)).toBeVisible();
+  await expect(page.locator(`[data-card="${B.slug}"]`)).toHaveCount(0); // other brand
+  await expect(page.locator(`[data-test-drive="${A.brand}"]`)).toHaveAttribute('href', 'https://test-drive.example.invalid/syn');
+  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
+  expect((await page.request.get('http://127.0.0.1:3000/cars/syn-no-such-brand')).status()).toBe(404);
+  expect(await (await page.request.get('http://127.0.0.1:3000/sitemap.xml')).text()).toContain(`/cars/${A.brand}<`);
+});

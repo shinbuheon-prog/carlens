@@ -92,7 +92,7 @@ export function HubHeader({ hub, images, srcs, next }: { hub: BrowseHub; images:
   const drives = [...new Set(hub.kr_trims.map((t) => t.drivetrain).filter(Boolean) as string[])];
   return (
     <div className="flex flex-col gap-8" data-browse-hub={hub.generation_slug}>
-      <nav aria-label="경로" className="text-xs text-[var(--cl-muted)]"><a href="/discover" className="underline">구경하기</a> › {hub.brand_name_ko ?? hub.brand_name} › {hub.model_name_ko ?? hub.model_name}</nav>
+      <nav aria-label="경로" className="text-xs text-[var(--cl-muted)]"><a href="/discover" className="underline">구경하기</a> › <a href={`/cars/${hub.brand_slug}`} className="underline" data-brand-link>{hub.brand_name_ko ?? hub.brand_name}</a> › {hub.model_name_ko ?? hub.model_name}</nav>
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7"><Gallery images={images} name={name} srcs={srcs} body={hub.body_type} /></div>
         <div className="flex flex-col gap-4 lg:col-span-5">
