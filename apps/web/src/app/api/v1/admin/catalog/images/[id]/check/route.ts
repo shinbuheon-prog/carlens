@@ -6,6 +6,7 @@ import { checkPhoto } from '@/lib/catalog/service';
 import { revalidatePath } from 'next/cache';
 import { serviceClient } from '@/lib/db/server';
 import { mirrorPhoto } from '@/lib/catalog/mirror';
+import { anthropicCall } from '@/lib/agents/llm';
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const g = await requireEditor();
@@ -18,6 +19,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   if (!r.ok) return apiError(r.status, r.code, r.message);
   revalidatePath('/discover'); // card photos come from checked images only
   // D-91: copy the checked photo into our bucket after the response (the check itself never waits on Commons)
-  if (body.checked) after(async () => { const m = await mirrorPhoto(serviceClient(), id); if (m.ok) revalidatePath('/discover'); else console.warn(`mirror ${id}: ${m.reason}`); });
+  if (body.checked) after(async () => { const m = await mirrorPhoto(serviceClient(), id, fetch, anthropicCall); if (m.ok) revalidatePath('/discover'); else console.warn(`mirror ${id}: ${m.reason}`); });
   return NextResponse.json({ id, checked: body.checked });
 }

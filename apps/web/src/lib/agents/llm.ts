@@ -1,5 +1,6 @@
 // The one place that talks to the model API. Tests pass a fixed-response LlmCall instead (no network).
-export type LlmRequest = { model: string; system: string; user: string; temperature: number; maxTokens: number };
+// images: optional base64 pictures sent before the text (vision agents such as the plate detector)
+export type LlmRequest = { model: string; system: string; user: string; temperature: number; maxTokens: number; images?: { mediaType: 'image/jpeg' | 'image/png' | 'image/webp'; data: string }[] };
 export type LlmResponse = { text: string; inputTokens: number; outputTokens: number };
 export type LlmCall = (req: LlmRequest) => Promise<LlmResponse>;
 
@@ -17,7 +18,7 @@ export const anthropicCall: LlmCall = async (req) => {
       max_tokens: req.maxTokens,
       temperature: req.temperature,
       system: req.system,
-      messages: [{ role: 'user', content: req.user }],
+      messages: [{ role: 'user', content: req.images?.length ? [...req.images.map((i) => ({ type: 'image', source: { type: 'base64', media_type: i.mediaType, data: i.data } })), { type: 'text', text: req.user }] : req.user }],
     }),
     signal: AbortSignal.timeout(120_000),
   });

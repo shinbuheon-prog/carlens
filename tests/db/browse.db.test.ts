@@ -81,6 +81,38 @@ describe('catalog desk + browse views', () => {
     expect(row!.changes).toBe('Commons 제공 1600px 축소본 · 번호판 흐림 처리');
     expect((await svc.from('v_vehicle_images').select('image_id').eq('image_id', id)).data).toEqual([{ image_id: id }]);
   });
+  it('plate detector (2026-10-05): a checked photo without boxes gets padded boxes from the vision agent, is copied blurred, and is never sent twice', async () => {
+    process.env.LLM_MODEL_EXTRACT = 'claude-sonnet-5-5';
+    const sharp = createRequire(path.resolve(__dirname, '../../apps/web/package.json'))('sharp') as (o: { create: { width: number; height: number; channels: 3; background: { r: number; g: number; b: number } } }) => { jpeg(): { toBuffer(): Promise<Buffer> } };
+    const jpeg = await sharp({ create: { width: 64, height: 32, channels: 3, background: { r: 90, g: 120, b: 160 } } }).jpeg().toBuffer(); // SYNTHETIC
+    const fetcher = async () => new Response(new Uint8Array(jpeg), { headers: { 'content-type': 'image/jpeg' } });
+    const { data: g } = await svc.from('generations').select('id').eq('slug', slug).single();
+    const add = async (n: string) => (await svc.from('vehicle_images').insert({ generation_id: g!.id, image_url: `https://commons.wikimedia.org/wiki/Special:FilePath/SYNTHETIC-auto-${n}.jpg`, source_page_url: `https://commons.wikimedia.org/wiki/File:SYNTHETIC_auto_${n}_${tag}.jpg`, license: 'CC BY-SA 4.0', retrieved_at: '2026-10-05' }).select('id').single()).data!.id as string;
+    const withPlate = await add('plate'), noPlate = await add('clean');
+    for (const id of [withPlate, noPlate]) expect(await checkPhoto(editor.client, editor.uid, id, true)).toEqual({ ok: true });
+    const seen: { images: number; system: string }[] = [];
+    const vision = (plates: unknown[]) => (async (req: { system: string; images?: unknown[] }) => { seen.push({ images: req.images?.length ?? 0, system: req.system }); return { text: JSON.stringify({ plates }), inputTokens: 1200, outputTokens: 30 }; }) as never;
+
+    expect((await mirrorPhoto(svc, withPlate, fetcher, vision([{ x: 0.4, y: 0.7, w: 0.2, h: 0.08 }]))).ok).toBe(true);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.images).toBe(1);
+    expect(seen[0]!.system).toContain('license plates');
+    const { data: a } = await svc.from('vehicle_images').select('blur_regions,changes').eq('id', withPlate).single();
+    expect(a!.blur_regions).toEqual([{ x: 0.35, y: 0.68, w: 0.3, h: 0.12 }]); // padded 25% per side
+    expect(a!.changes).toContain('번호판 흐림 처리');
+    const { data: runs } = await svc.from('workflow_runs').select('job_type,entity_type,actor_type,status,prompt_version').eq('entity_id', withPlate).eq('job_type', 'PLATE_DETECT');
+    expect(runs).toEqual([{ job_type: 'PLATE_DETECT', entity_type: 'vehicle_image', actor_type: 'SERVICE_AGENT', status: 'SUCCEEDED', prompt_version: 'plate_detector@1.0.0' }]);
+
+    expect((await mirrorPhoto(svc, noPlate, fetcher, vision([]))).ok).toBe(true);
+    const { data: b } = await svc.from('vehicle_images').select('blur_regions,changes').eq('id', noPlate).single();
+    expect(b!.blur_regions).toEqual([]);
+    expect(b!.changes ?? '').not.toContain('번호판');
+    // once recorded (found or not), the photo is never sent again
+    const { detectPlates } = await import('../../apps/web/src/lib/catalog/plates');
+    const never = (async () => { throw new Error('must not call the model again'); }) as never;
+    expect(await detectPlates(svc, never, noPlate, jpeg.buffer as ArrayBuffer)).toEqual({ ok: true, regions: [], skipped: 'ALREADY_DETECTED' });
+    expect(await detectPlates(svc, never, withPlate, jpeg.buffer as ArrayBuffer)).toMatchObject({ ok: true, skipped: 'HAS_REGIONS' });
+  });
   it('v_browse_hub returns the KR trim with its current price', async () => {
     const { data } = await svc.from('v_browse_hub').select('kr_trims,has_review_intelligence').eq('generation_slug', slug).single();
     expect(data!.has_review_intelligence).toBe(false);

@@ -1,6 +1,7 @@
 // Copy a checked Commons photo into the public vehicle-images bucket (00 D-91) so pages do not hotlink Commons.
 // Server only (service role). Only Commons hosts are fetched (no open proxy), one photo at a time, with an identifying UA.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { LlmCall } from '../agents/llm';
 
 export const IMAGE_BUCKET = 'vehicle-images';
 export const MIRROR_WIDTHS = [1600, 800] as const;
@@ -41,11 +42,23 @@ export function sizedUrl(url: string, width: number): string {
   return url.includes('width=') ? url.replace(/([?&])width=\d+/, `$1width=${width}`) : `${url}${url.includes('?') ? '&' : '?'}width=${width}`;
 }
 
+// one photo from an allowed D-83 host at about `width` px (Commons serves sized copies); image types only
+export async function fetchImage(url: string, width: number, fetcher: Fetcher = fetch): Promise<{ ok: true; body: ArrayBuffer; type: string } | { ok: false; reason: string }> {
+  let host: string;
+  try { host = new URL(url).hostname; } catch { return { ok: false, reason: 'bad url' }; }
+  if (!ALLOWED_HOSTS.includes(host)) return { ok: false, reason: `host ${host} not allowed` };
+  const res = await fetcher(url.includes('/wiki/Special:FilePath/') ? sizedUrl(url, width) : url, { headers: { 'user-agent': UA }, redirect: 'follow' });
+  const type = res.headers.get('content-type')?.split(';')[0] ?? '';
+  if (!res.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) return { ok: false, reason: `fetch ${width}px: ${res.status} ${type}` };
+  return { ok: true, body: await res.arrayBuffer(), type };
+}
+
 export function pathFor(row: Pick<Row, 'id' | 'generation_id'>, width: number, ext: string): string {
   return `${IMAGE_BUCKET}/${row.generation_id}/${row.id}-${width}.${ext}`;
 }
 
-export async function mirrorPhoto(svc: SupabaseClient, imageId: string, fetcher: Fetcher = fetch): Promise<MirrorResult> {
+// llm: when given, a photo without blur regions first goes through the plate detector (lib/catalog/plates, once per photo)
+export async function mirrorPhoto(svc: SupabaseClient, imageId: string, fetcher: Fetcher = fetch, llm: LlmCall | null = null): Promise<MirrorResult> {
   const { data, error } = await svc.from('vehicle_images').select('id,generation_id,image_url,storage_path,human_checked,blur_regions,changes').eq('id', imageId).maybeSingle();
   if (error || !data) return { ok: false, reason: error?.message ?? 'not found' };
   const row = data as Row;
@@ -55,6 +68,14 @@ export async function mirrorPhoto(svc: SupabaseClient, imageId: string, fetcher:
   let host: string;
   try { host = new URL(row.image_url).hostname; } catch { return { ok: false, reason: 'bad url' }; }
   if (!ALLOWED_HOSTS.includes(host)) return { ok: false, reason: `host ${host} not allowed` };
+
+  if (llm && !(row.blur_regions ?? []).length) {
+    const { detectPlates } = await import('./plates');
+    const img = await fetchImage(row.image_url, 1024, fetcher);
+    const d = img.ok ? await detectPlates(svc, llm, row.id, img.body) : { ok: false as const, reason: img.reason };
+    if (d.ok) row.blur_regions = d.regions;
+    else console.warn(`plate detect ${row.id}: ${d.reason}`); // the copy goes ahead; the editor saw the photo when checking it
+  }
 
   const uploaded: string[] = [];
   for (const w of MIRROR_WIDTHS) {
@@ -79,11 +100,11 @@ export async function mirrorPhoto(svc: SupabaseClient, imageId: string, fetcher:
 }
 
 // Checked photos still served from Commons (checked before D-91, or a copy that failed): copy up to `limit`, one by one.
-export async function mirrorPending(svc: SupabaseClient, limit = 20, fetcher: Fetcher = fetch, pauseMs = 800) {
+export async function mirrorPending(svc: SupabaseClient, limit = 20, fetcher: Fetcher = fetch, pauseMs = 800, llm: LlmCall | null = null) {
   const { data } = await svc.from('vehicle_images').select('id').eq('human_checked', true).is('storage_path', null).limit(limit);
   const results: { id: string; result: MirrorResult }[] = [];
   for (const { id } of (data ?? []) as { id: string }[]) {
-    results.push({ id, result: await mirrorPhoto(svc, id, fetcher) });
+    results.push({ id, result: await mirrorPhoto(svc, id, fetcher, llm) });
     if (pauseMs) await new Promise((r) => setTimeout(r, pauseMs));
   }
   return results;

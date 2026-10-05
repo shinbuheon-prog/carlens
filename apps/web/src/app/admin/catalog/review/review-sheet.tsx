@@ -12,7 +12,7 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
   const photos = useMemo(() => (heroOnly ? all.filter((p, i) => all.findIndex((q) => q.groupSlug === p.groupSlug) === i) : all), [all, heroOnly]);
   const router = useRouter();
   const [off, setOff] = useState<Set<string>>(new Set());
-  const [stage, setStage] = useState<'idle' | 'confirm' | 'checking' | 'copying'>('idle');
+  const [stage, setStage] = useState<'idle' | 'confirm' | 'detecting' | 'checking' | 'copying'>('idle');
   const [msg, setMsg] = useState<string | null>(null);
   const groups = useMemo(() => {
     const m = new Map<string, ReviewPhoto[]>();
@@ -23,8 +23,30 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
   const toggle = (id: string) => setOff((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const setGroup = (ps: ReviewPhoto[], on: boolean) => setOff((s) => { const n = new Set(s); for (const p of ps) { if (on) n.delete(p.id); else n.add(p.id); } return n; });
 
+  // plate detector (lib/catalog/plates): proposes blur boxes for photos that have none, 4 per call; runs once per photo
+  const detect = async (ps: ReviewPhoto[]) => {
+    const todo = ps.filter((p) => !p.regions.length);
+    let found = 0, failed = 0;
+    for (let i = 0; i < todo.length; i += 4) {
+      setMsg(`번호판 찾는 중 ${Math.min(i + 4, todo.length)}/${todo.length}…`);
+      const r = await fetch('/api/v1/admin/catalog/images/detect-plates', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ids: todo.slice(i, i + 4).map((p) => p.id) }) });
+      const j = (await r.json().catch(() => ({}))) as { results?: { regions?: unknown[]; error?: string }[] };
+      if (!r.ok) { failed += Math.min(4, todo.length - i); continue; }
+      for (const x of j.results ?? []) { if (x.error) failed += 1; else if (x.regions?.length) found += 1; }
+    }
+    return { scanned: todo.length, found, failed };
+  };
+  const previewPlates = async () => {
+    setStage('detecting'); setMsg(null);
+    const d = await detect(selected);
+    setMsg(`번호판 자동 찾기: ${d.scanned}장 중 ${d.found}장에서 찾음${d.failed ? ` · 실패 ${d.failed}장` : ''}. 사진 아래 블러 상자를 확인하세요.`);
+    setStage('idle'); router.refresh();
+  };
+
   const run = async () => {
-    setStage('checking'); setMsg(null);
+    setStage('detecting'); setMsg(null);
+    const plates = await detect(selected);
+    setStage('checking');
     let checked = 0;
     const failed: string[] = [];
     const ids = selected.map((p) => p.id);
@@ -38,19 +60,19 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
     // D-91: copy into our bucket, 10 per call, until a call copies nothing
     setStage('copying');
     let copied = 0;
-    for (let k = 0; k < 30; k++) {
+    for (let k = 0; k < 80; k++) {
       setMsg(`확인 ${checked}장 · 저장소 복사 ${copied}장…`);
       const r = await fetch('/api/v1/admin/catalog/images/mirror', { method: 'POST' });
       const j = (await r.json().catch(() => ({}))) as { copied?: number };
       if (!r.ok || !j.copied) break;
       copied += j.copied;
     }
-    setMsg(`확인 ${checked}장 · 저장소 복사 ${copied}장${failed.length ? ` · 실패 ${failed.length}건 (${failed[0]})` : ''}`);
+    setMsg(`번호판 자동 블러 ${plates.found}장 · 확인 ${checked}장 · 저장소 복사 ${copied}장${plates.failed ? ` · 번호판 찾기 실패 ${plates.failed}장` : ''}${failed.length ? ` · 실패 ${failed.length}건 (${failed[0]})` : ''}`);
     setStage('idle'); setOff(new Set()); router.refresh();
   };
 
   if (!photos.length) return <p className="text-sm text-neutral-600" role="status">확인 대기 사진이 없습니다.{msg ? ` ${msg}` : ''}</p>;
-  const busy = stage === 'checking' || stage === 'copying';
+  const busy = stage === 'detecting' || stage === 'checking' || stage === 'copying';
   return (
     <div className="flex flex-col gap-5" data-review-sheet>
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded border bg-white p-3 text-sm shadow-sm">
@@ -58,17 +80,18 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
         <button type="button" disabled={busy} aria-pressed={heroOnly} className={`min-h-9 rounded border px-3 text-xs ${heroOnly ? 'border-neutral-900 bg-neutral-900 text-white' : ''}`} onClick={() => { setHeroOnly((v) => !v); setOff(new Set()); }} data-hero-only>
           {heroOnly ? `대표 사진만 보는 중 (차종 ${photos.length}개)` : '차종별 대표 사진 1장만 (빠른 확인)'}
         </button>
+        <button type="button" disabled={busy || !selected.length} className="min-h-9 rounded border px-3 text-xs" onClick={() => void previewPlates()} data-detect-plates>번호판 자동 찾기 (미리 보기)</button>
         <button type="button" disabled={busy} className="min-h-9 rounded border px-3 text-xs" onClick={() => setOff(new Set())}>전체 선택</button>
         <button type="button" disabled={busy} className="min-h-9 rounded border px-3 text-xs" onClick={() => setOff(new Set(photos.map((p) => p.id)))}>전체 해제</button>
         {stage === 'confirm' ? (
           <>
-            <span>선택한 {selected.length}장을 내 이름으로 확인합니다.</span>
+            <span>선택한 {selected.length}장을 내 이름으로 확인합니다. 블러 상자가 없는 사진은 번호판을 자동으로 찾아 흐리게 처리합니다.</span>
             <button type="button" className="min-h-9 rounded bg-emerald-700 px-3 text-xs text-white" onClick={run} data-review-confirm>확인 확정</button>
             <button type="button" className="min-h-9 rounded border px-3 text-xs" onClick={() => setStage('idle')}>취소</button>
           </>
         ) : (
           <button type="button" disabled={!selected.length || busy} className="min-h-9 rounded bg-neutral-900 px-3 text-xs text-white disabled:opacity-40" onClick={() => setStage('confirm')} data-review-start>
-            {stage === 'checking' ? '확인 중…' : stage === 'copying' ? '복사 중…' : `선택한 ${selected.length}장 확인`}
+            {stage === 'detecting' ? '번호판 찾는 중…' : stage === 'checking' ? '확인 중…' : stage === 'copying' ? '복사 중…' : `선택한 ${selected.length}장 확인`}
           </button>
         )}
         {msg ? <span className="text-xs text-neutral-600" role="status">{msg}</span> : null}
