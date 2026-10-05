@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BlurEditor } from '../blur-editor';
 
-export type ReviewPhoto = { id: string; thumb: string | null; source: string; license: string; author: string | null; alt: string | null; group: string; groupSlug: string; regions: { x: number; y: number; w: number; h: number }[] };
+export type ReviewPhoto = { id: string; thumb: string | null; source: string; license: string; author: string | null; alt: string | null; group: string; groupSlug: string; regions: { x: number; y: number; w: number; h: number }[]; pick?: boolean; pickNote?: string | null };
 
 // heroOnly: the first photo of each generation (sort_order 10 = front 3/4) — the one cards and hub headers show —
 // so one pass over ~60 photos puts a real photo on every card; the rest can be checked later
 export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
   const [heroOnly, setHeroOnly] = useState(false);
   const photos = useMemo(() => (heroOnly ? all.filter((p, i) => all.findIndex((q) => q.groupSlug === p.groupSlug) === i) : all), [all, heroOnly]);
+  const picks = useMemo(() => all.filter((p) => p.pick), [all]);
   const router = useRouter();
   const [off, setOff] = useState<Set<string>>(new Set());
   const [stage, setStage] = useState<'idle' | 'confirm' | 'detecting' | 'checking' | 'copying'>('idle');
@@ -77,6 +78,12 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
     <div className="flex flex-col gap-5" data-review-sheet>
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded border bg-white p-3 text-sm shadow-sm">
         <span className="tabular-nums">선택 {selected.length} / {photos.length}장</span>
+        {picks.length ? (
+          <button type="button" disabled={busy} className="min-h-9 rounded bg-emerald-700 px-3 text-xs text-white" data-ai-picks
+            onClick={() => { setHeroOnly(false); setOff(new Set(all.filter((p) => !p.pick).map((p) => p.id))); setMsg(null); setStage('confirm'); }}>
+            AI 추천 대표 사진 {picks.length}장 모두 공개
+          </button>
+        ) : null}
         <button type="button" disabled={busy} aria-pressed={heroOnly} className={`min-h-9 rounded border px-3 text-xs ${heroOnly ? 'border-neutral-900 bg-neutral-900 text-white' : ''}`} onClick={() => { setHeroOnly((v) => !v); setOff(new Set()); }} data-hero-only>
           {heroOnly ? `대표 사진만 보는 중 (차종 ${photos.length}개)` : '차종별 대표 사진 1장만 (빠른 확인)'}
         </button>
@@ -85,7 +92,7 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
         <button type="button" disabled={busy} className="min-h-9 rounded border px-3 text-xs" onClick={() => setOff(new Set(photos.map((p) => p.id)))}>전체 해제</button>
         {stage === 'confirm' ? (
           <>
-            <span>선택한 {selected.length}장을 내 이름으로 확인합니다. 블러 상자가 없는 사진은 번호판을 자동으로 찾아 흐리게 처리합니다.</span>
+            <span>선택한 {selected.length}장{selected.length && selected.every((p) => p.pick) ? '(AI 추천 대표 사진)' : ''}을 내 이름으로 확인합니다. 블러 상자가 없는 사진은 번호판을 자동으로 찾아 흐리게 처리합니다.</span>
             <button type="button" className="min-h-9 rounded bg-emerald-700 px-3 text-xs text-white" onClick={run} data-review-confirm>확인 확정</button>
             <button type="button" className="min-h-9 rounded border px-3 text-xs" onClick={() => setStage('idle')}>취소</button>
           </>
@@ -116,6 +123,8 @@ export function ReviewSheet({ photos: all }: { photos: ReviewPhoto[] }) {
                     <div className="flex items-start gap-2 p-2 text-xs">
                       <input type="checkbox" className="mt-0.5 h-4 w-4" checked={on} onChange={() => toggle(p.id)} aria-label="이 사진 확인" />
                       <span className="flex min-w-0 flex-col gap-0.5">
+                        {p.pick ? <span className="w-fit rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] text-white" data-ai-pick>AI 추천 대표</span> : null}
+                        {p.pickNote ? <span className="text-amber-800" data-ai-pick-note>AI 점검: {p.pickNote}</span> : null}
                         <span>{p.author ?? '작성자 미표기'} · {p.license}</span>
                         <a className="truncate text-blue-700 underline" href={p.source} target="_blank" rel="noopener noreferrer">Commons 원본 보기</a>
                       </span>
