@@ -1,7 +1,7 @@
 // Vehicle hub header for browse surfaces (04 §1 Phase 2, benchmark hub-header spec): gallery 7/12 · facts 5/12,
 // price ladder (static dots, prices ascending, no "best trim" mark), next car row from curated edges (D-84).
 import type { BrowseHub, NextCar, VehicleImage } from '@/lib/public/browse';
-import { BODY_KO, EDGE_KO, FUEL_KO, imageSrc, priceRange, VAT_NOT_STATED_KO, wonShort } from '@/lib/public/browse';
+import { BODY_KO, EDGE_KO, FUEL_KO, imageSrc, officialLink, priceRange, VAT_NOT_STATED_KO, wonShort } from '@/lib/public/browse';
 import { CarPhoto } from './car-card';
 import { Gallery } from './gallery';
 import { SaveButton } from './garage';
@@ -58,7 +58,7 @@ export function PriceLadder({ hub }: { hub: BrowseHub }) {
       <p className="text-xs text-[var(--cl-muted)]">
         가격 기준 {kst(t[0]!.valid_from)}~ · 확인 {kst(t.map((r) => r.verified_at).sort().at(-1)!)} · 옵션·등록비·프로모션 제외 ·{' '}
         {t.some((r) => r.vat_status === 'NOT_STATED') ? <>공식 페이지에 표시된 소비자 가격이며 VAT 포함 여부는 표기되어 있지 않습니다 ·{' '}</> : null}
-        {sources.map((u, k) => <span key={u}>{k ? ' · ' : ''}<a className="underline" href={u} target="_blank" rel="noopener noreferrer">공식 가격표{sources.length > 1 ? ` ${k + 1}` : ''}</a></span>)}
+        {sources.map((u, k) => <span key={u}>{k ? ' · ' : ''}<a className="underline" href={officialLink(u)} target="_blank" rel="noopener noreferrer">공식 가격표{sources.length > 1 ? ` ${k + 1}` : ''}</a></span>)}
       </p>
     </div>
   );

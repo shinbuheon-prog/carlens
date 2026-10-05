@@ -217,3 +217,15 @@ test('theme pages: fixed URL per rule, starting-price order stated, other themes
   expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain('BreadcrumbList');
   expect((await page.request.get('http://127.0.0.1:3000/discover/no-such-theme')).status()).toBe(404);
 });
+
+test('partners page: reachable from the footer, states the fixed rules, no form, contact address or a pending note; in the sitemap', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3000/discover');
+  await page.locator('[data-partners-link]').click();
+  await expect(page).toHaveURL(/\/partners$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('carlens와 함께하기');
+  await expect(page.locator('[data-partner-rules]')).toContainText('점수·순위를 매기지 않으며');
+  await expect(page.locator('main form, main input, main textarea')).toHaveCount(0); // no personal data collected here
+  await expect(page.locator('[data-partner-email], [data-partner-email-pending]')).toHaveCount(1);
+  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
+  expect(await (await page.request.get('http://127.0.0.1:3000/sitemap.xml')).text()).toContain('/partners<');
+});

@@ -49,3 +49,14 @@ describe('imageSrc', () => {
     expect(imageSrcSet({ image_storage_path: 'other/path.jpg' })).toBeUndefined();
   });
 });
+
+describe('officialLink', async () => {
+  const { officialLink } = await import('./browse');
+  it('restores the trailing slash only for hosts that need it', () => {
+    expect(officialLink('https://www.audi.co.kr/ko/models/q5/q5-suv-2025')).toBe('https://www.audi.co.kr/ko/models/q5/q5-suv-2025/');
+    expect(officialLink('https://www.audi.co.kr/ko/models/q6-e-tron/q6-suv-e-tron-2025/index')).toBe('https://www.audi.co.kr/ko/models/q6-e-tron/q6-suv-e-tron-2025/index');
+    expect(officialLink('https://www.audi.co.kr/files/price.pdf')).toBe('https://www.audi.co.kr/files/price.pdf');
+    expect(officialLink('https://www.bmw.co.kr/ko/all-models.html')).toBe('https://www.bmw.co.kr/ko/all-models.html');
+    expect(officialLink('not a url')).toBe('not a url');
+  });
+});
