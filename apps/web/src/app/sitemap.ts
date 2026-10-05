@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   };
   for (const r of rows) add(r.canonical_path, r.updated_at ?? r.published_at);
   if (hubs.length) add('/discover');
+  if (hubs.length) add('/cars');
   add('/partners');
   if ((await dealerChannels(db)).length) add('/partners/dealers');
   for (const t of THEMES) if (cards.filter(t.test).length >= t.min) add(`/discover/${t.slug}`); // theme pages at their minimum

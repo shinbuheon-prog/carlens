@@ -43,3 +43,21 @@ describe('blurRegions', () => {
     expect(await blurRegions(src, [])).toBe(src);
   });
 });
+
+describe('versioned copy names (browser cache of unblurred copies)', async () => {
+  const { blurVersion, copyIsStale, pathFor } = await import('./mirror');
+  const box = [{ x: 0.1, y: 0.6, w: 0.2, h: 0.1 }];
+  it('no boxes keep the plain name; boxes add a version that changes with the boxes', () => {
+    expect(pathFor({ id: 'i', generation_id: 'g' }, 1600, 'jpg')).toBe('vehicle-images/g/i-1600.jpg');
+    const v = blurVersion(box);
+    expect(v).toMatch(/^b[0-9a-z]+$/);
+    expect(pathFor({ id: 'i', generation_id: 'g', blur_regions: box }, 800, 'jpg')).toBe(`vehicle-images/g/i-${v}-800.jpg`);
+    expect(blurVersion([{ ...box[0]!, w: 0.3 }])).not.toBe(v);
+  });
+  it('a blurred photo whose copy has the old name is stale; an unblurred or current copy is not', () => {
+    expect(copyIsStale({ storage_path: 'vehicle-images/g/i-1600.jpg', blur_regions: box })).toBe(true);
+    expect(copyIsStale({ storage_path: `vehicle-images/g/i-${blurVersion(box)}-1600.jpg`, blur_regions: box })).toBe(false);
+    expect(copyIsStale({ storage_path: 'vehicle-images/g/i-1600.jpg', blur_regions: [] })).toBe(false);
+    expect(copyIsStale({ storage_path: null, blur_regions: box })).toBe(false);
+  });
+});

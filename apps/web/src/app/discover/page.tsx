@@ -6,6 +6,7 @@ import { anonClient } from '@/lib/public/data';
 import { discoverCards } from '@/lib/public/browse';
 import { DiscoverProof } from '@/components/browse/discover-proof';
 import { pageMetadata } from '@/lib/public/route-meta';
+import { THEMES } from '@/lib/public/themes';
 
 export const revalidate = 3600;
 
@@ -23,6 +24,12 @@ export default async function DiscoverPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">오늘은 어떤 차를 구경할까요?</h1>
           <p className="mt-2 max-w-2xl text-sm text-[var(--cl-ink-2)]">제조사 공식 가격표를 대조한 국내 가격, 출처를 밝힌 사진, 그리고 리뷰 분석이 있는 차종은 해외·국내 리뷰가 어디서 합의하고 갈리는지까지 볼 수 있습니다.</p>
           {cards.length ? <DiscoverProof p={proof} /> : null}
+          {cards.length ? (
+            <nav aria-label="바로 가기" className="mt-4 flex flex-wrap items-center gap-2 text-sm" data-discover-shortcuts>
+              <a href="/cars" className="cl-chip">브랜드별로 보기</a>
+              {THEMES.filter((t) => cards.filter(t.test).length >= t.min).slice(0, 6).map((t) => <a key={t.slug} href={`/discover/${t.slug}`} className="cl-chip">{t.title}</a>)}
+            </nav>
+          ) : null}
         </div>
         <DiscoverGrid cards={cards} />
       </main>

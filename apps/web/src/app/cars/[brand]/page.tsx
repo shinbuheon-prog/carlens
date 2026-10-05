@@ -48,10 +48,10 @@ export default async function BrandPage({ params }: P) {
   const vatNote = cards.some((c) => c.prices_vat_not_stated);
   const facts: [string, string][] = [['공개 차종', `${cards.length}개`], ['국내 트림', trims ? `${trims}개` : '—'], ['공식 가격 범위', priced.length ? priceRange(lo, hi)! : '확인 전'], ['리뷰 분석', withReview ? `${withReview}개 차종` : '준비 중']];
   return (
-    <BrowseFrame>
+    <BrowseFrame current="brands">
       <main className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-6" data-brand-page={brand}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd([{ name: '구경하기', path: '/discover' }, { name, path: `/cars/${brand}` }])) }} />
-        <nav aria-label="경로" className="text-xs text-[var(--cl-muted)]"><a href="/discover" className="underline">구경하기</a> › {name}</nav>
+        <nav aria-label="경로" className="text-xs text-[var(--cl-muted)]"><a href="/discover" className="underline">구경하기</a> › <a href="/cars" className="underline">브랜드</a> › {name}</nav>
         <header className="flex flex-col gap-3">
           <h1 className="text-3xl font-bold tracking-tight">{name}</h1>
           <p className="text-[var(--cl-ink-2)]">국내에서 판매 중인 {name} 차종을 공식 가격표 기준으로 모았습니다. 차종을 열면 트림별 가격·제원·사진을 볼 수 있습니다.</p>

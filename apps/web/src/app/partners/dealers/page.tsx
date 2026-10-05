@@ -19,7 +19,7 @@ export default async function DealersPage() {
   const [channels, ads] = await Promise.all([dealerChannels(db), adSlots(db, 'partners')]);
   const brands = [...new Map(channels.map((c) => [c.brand_slug, c.brand_name_ko ?? c.brand_name])).entries()];
   return (
-    <BrowseFrame>
+    <BrowseFrame current="partners">
       <main className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-10" data-dealers>
         <header className="flex flex-col gap-2">
           <a href="/partners" className="text-xs underline">← 제휴·광고 문의</a>
