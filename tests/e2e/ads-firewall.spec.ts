@@ -74,5 +74,5 @@ test('dealer channels: every card is an ad with its period, brand then contract-
     await expect(c.locator('[data-dealer-link]')).toHaveAttribute('target', '_blank');
   }
   await expect(page.locator('main form, main input, main textarea')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
+  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자|추천 딜러|베스트 딜러/);
 });

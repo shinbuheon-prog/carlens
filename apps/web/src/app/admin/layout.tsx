@@ -15,6 +15,7 @@ const NAV = [
   { href: '/admin/publish', label: 'Publish Queue' },
   { href: '/admin/catalog', label: 'Catalog' },
   { href: '/admin/growth', label: 'Growth' },
+  { href: '/admin/partners', label: 'Partners' },
 ];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {

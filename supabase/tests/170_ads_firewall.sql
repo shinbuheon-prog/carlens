@@ -24,7 +24,7 @@ insert into dealer_channels (brand_id, dealer_name, channel_url, contract_start,
   values ((select v from fx where k = 'brand'), 'SYNTHETIC Dealer Now', 'https://dealer.example.invalid/now', current_date - 1, current_date + 30, now(), (select v from fx where k = 'admin')),
          ((select v from fx where k = 'brand'), 'SYNTHETIC Dealer Old', 'https://dealer.example.invalid/old', current_date - 60, current_date - 1, now(), (select v from fx where k = 'admin')),
          ((select v from fx where k = 'brand'), 'SYNTHETIC Dealer Hidden', 'https://dealer.example.invalid/hid', current_date - 1, current_date + 30, null, null);
-select is((select count(*)::int from v_dealer_channels where dealer_name like 'SYNTHETIC Dealer%'), 1, 'only listed channels inside their contract period are public');
+select is((select count(*)::int from v_dealer_channels d join brands b on b.slug = d.brand_slug where b.id = (select v from fx where k = 'brand') and d.dealer_name like 'SYNTHETIC Dealer%'), 1, 'only listed channels inside their contract period are public');
 select throws_ok($$insert into dealer_channels (brand_id, dealer_name, channel_url, contract_start, contract_end, disclosure_label) values ((select brand_id from dealer_channels limit 1), 'x', 'https://d.example.invalid', current_date, current_date, '제휴')$$, '23514', null, 'dealer label is always 광고');
 select throws_ok($$insert into dealer_channels (brand_id, dealer_name, channel_url, contract_start, contract_end) values ((select brand_id from dealer_channels limit 1), 'x', 'http://d.example.invalid', current_date, current_date)$$, '23514', null, 'channel links are https');
 select isnt(tests.run_as('anon', null, 'select 1 from dealer_channels limit 1'), 'OK', 'anon cannot read the table');

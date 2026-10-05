@@ -586,3 +586,13 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | ④ 정리 | E2E 계정 spec별 분리 + 매직링크 1회 사용, s06 하이드레이션 대기, PR #38·#39 닫음(2026-10-05), 시드 --prune(withdrawn_at, 복원) + seed_runs 기록, 번호판 시드 조회 일괄화 | 완료(전체 E2E 38 통과) |
 - DECISION_NEEDED: OUTREACH_TRAFFIC_FLOOR, PHASE3_GATE_VALUES. DOC_CHANGE_PROPOSAL: docs/proposals/04_SCREENS_change_2026-10.md.
 - 원격 시드 이후: `pnpm seed -- --allow-remote --prune` 로 후보에서 빠진 사진(타이칸 Hanoi 2장 등)을 철회 표시.
+
+## R. Phase 3-2 — 딜러 탭 가동 + 영상 파이프라인 1단계 (2026-10-05)
+| 영역 | 내용 | 상태 |
+|---|---|---|
+| A 딜러 탭 | dealer_channels.csv·ad_slots.csv(헤더만) + 시드 로더, /admin/partners(공개·위치·브랜드 배정, 기간 만료 표시), /partners/dealers 상단 고정 문구, /partners 딜러·튜닝샵 광고 안내, 헤더 "제휴·광고 문의" 버튼(모든 폭), 금지어 추천 딜러·베스트 딜러 | 완료 |
+| B 영상 | scripts/video/(scenes 4형식 · render-frames · assemble.sh · describe · verify), 5시리즈·E클래스 × 3형식 = 6개 검증 통과(로컬, 미커밋 dist/), 스크린샷 docs/screens/P3-2/ | 완료 |
+| C 문서 | D-104~D-106(D-103은 P3-1에서 이미 PHASE3_GATE_STRUCTURE로 사용 → 번호 하나씩 뒤로, DOC_CONFLICT 보고), CLAUDE.md 영상 라이브러리 줄, Remotion 조사 | 완료 |
+- DECISION_NEEDED: LEGAL_REVIEW_DEALER_TERMS, VIDEO_LIBRARY, (기존) OUTREACH_TRAFFIC_FLOOR, PHASE3_GATE_VALUES.
+- 랜드로버: 트림 31개 가격은 있으나 official_source_url·verified_at이 비어 공개 조건 미충족. 사람이 landrover.co.kr 공식 가격 페이지 URL을 확인해 주면 채운다(이 환경은 DNS 차단).
+

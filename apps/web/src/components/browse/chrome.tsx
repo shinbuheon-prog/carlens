@@ -6,7 +6,7 @@ export function BrowseFrame({ children, current }: { children: ReactNode; curren
   return (
     <div className="cl-browse">
       <header className="sticky top-0 z-20 border-b border-[var(--cl-line)] bg-[var(--cl-bg)]/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:gap-6">
           <a href="/discover" className="inline-flex h-11 items-center text-lg font-bold tracking-tight">carlens</a>
           <nav aria-label="주 메뉴" className="flex items-center gap-3 text-sm">
             <a href="/discover" aria-current={current === 'discover' ? 'page' : undefined} className={`inline-flex h-11 items-center px-1 ${current === 'discover' ? 'font-semibold' : 'text-[var(--cl-ink-2)]'}`}>구경하기</a>
@@ -16,7 +16,7 @@ export function BrowseFrame({ children, current }: { children: ReactNode; curren
               Garage <GarageCount />
             </a>
           </nav>
-          <a href="/partners" aria-current={current === 'partners' ? 'page' : undefined} className="ml-auto hidden h-11 items-center px-1 text-sm text-[var(--cl-ink-2)] sm:inline-flex" data-nav-partners>제휴·광고</a>
+          <a href="/partners" aria-current={current === 'partners' ? 'page' : undefined} className={`ml-auto inline-flex h-9 shrink-0 items-center rounded-full border border-[var(--cl-line)] px-3 text-xs sm:text-sm ${current === 'partners' ? 'bg-[var(--cl-ink)] text-white' : 'bg-white'}`} data-nav-partners>제휴·광고 문의</a>
         </div>
       </header>
       {children}
