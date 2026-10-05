@@ -15,5 +15,6 @@ export async function POST(req: Request) {
   const r = await setListing(g.client, g.editor.id, body.generation, body.listed);
   if (!r.ok) return apiError(r.status, r.code, r.message);
   revalidatePath('/discover');
+  revalidatePath('/cars/[brand]', 'page'); // brand pages list the listed generations
   return NextResponse.json({ generation: body.generation, listed: body.listed });
 }

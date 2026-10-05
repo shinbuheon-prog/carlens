@@ -12,9 +12,9 @@ async function all<T>(q: () => PromiseLike<{ data: unknown; error: { message: st
 
 export async function computeGrowth(db: SupabaseClient, days = 14) {
   const since = new Date(Date.now() - days * 86400_000).toISOString();
-  type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; tier: string; brands: { name: string; name_ko: string | null } | null } | null };
+  type Gen = { id: string; slug: string; code: string; listed_at: string | null; vehicles: { model_name: string; model_name_ko: string | null; tier: string; brands: { slug: string; name: string; name_ko: string | null } | null } | null };
   const [gens, cfg, reviews, claims, sources, trims, photos, published, events] = await Promise.all([
-    all<Gen>(() => db.from('generations').select('id,slug,code,listed_at,vehicles(model_name,model_name_ko,tier,brands(name,name_ko))')),
+    all<Gen>(() => db.from('generations').select('id,slug,code,listed_at,vehicles(model_name,model_name_ko,tier,brands(slug,name,name_ko))')),
     all<{ key: string; value: string }>(() => db.from('app_config').select('key,value')),
     all<{ id: string; generation_id: string | null; status: string; source_id: string }>(() => db.from('reviews').select('id,generation_id,status,source_id')),
     all<{ review_id: string; status: string; claim_type: string }>(() => db.from('claims').select('review_id,status,claim_type')),
@@ -118,6 +118,24 @@ export async function computeGrowth(db: SupabaseClient, days = 14) {
     pairs_total: pairSessions.size,
   };
 
+  // 3c) Interest by brand (docs/strategy/monetization_reverse.md P1): distinct sessions that opened, saved, compared or
+  //     went to the official test-drive page for each brand. Anonymous aggregates only — the evidence a later
+  //     importer proposal would rest on (outreach waits for traffic, 2026-10-04). Internal screen, never public.
+  const brandOf = new Map(gensReal.map((g) => [g.slug, g.vehicles?.brands?.slug ?? '']));
+  const brandName = new Map(gensReal.map((g) => [g.vehicles?.brands?.slug ?? '', g.vehicles?.brands?.name_ko ?? g.vehicles?.brands?.name ?? '']));
+  const per = new Map<string, { open: Set<string>; save: Set<string>; compare: Set<string>; test_drive: Set<string> }>();
+  const slot = (b: string) => { if (!per.has(b)) per.set(b, { open: new Set(), save: new Set(), compare: new Set(), test_drive: new Set() }); return per.get(b)!; };
+  for (const e of eventsReal) {
+    const gen = (k: string) => brandOf.get(String(e.payload?.[k] ?? '')) || null;
+    if (e.event_name === 'VEHICLE_OPEN' && gen('generation')) slot(gen('generation')!).open.add(e.session_id);
+    else if (e.event_name === 'SAVE' && gen('generation')) slot(gen('generation')!).save.add(e.session_id);
+    else if (e.event_name === 'GARAGE_COMPARE_START') for (const b of new Set([gen('a'), gen('b')])) { if (b) slot(b).compare.add(e.session_id); }
+    else if (e.event_name === 'OUTBOUND_CLICK' && kind(e) === 'TEST_DRIVE' && brandName.has(String(e.payload?.brand))) slot(String(e.payload?.brand)).test_drive.add(e.session_id);
+  }
+  const audience_by_brand = [...per.entries()]
+    .map(([slug, v]) => ({ brand: slug, name: brandName.get(slug) || slug, open: v.open.size, save: v.save.size, compare: v.compare.size, test_drive: v.test_drive.size }))
+    .sort((a, b) => b.open - a.open || a.brand.localeCompare(b.brand));
+
   // 4) Next best actions: deterministic ranking (impact × how close to unblock). The coach explains, a person decides.
   type Action = { score: number; who: 'HUMAN' | 'CLAUDE'; what: string; why: string };
   const actions: Action[] = [];
@@ -137,7 +155,7 @@ export async function computeGrowth(db: SupabaseClient, days = 14) {
   for (const [pair, n] of demand.compare_pairs) actions.push({ score: 50 + 5 * n, who: 'CLAUDE', what: `비교 수요 ${pair} (${n}회): 두 차종의 리뷰 분석 공백을 우선 채우고 compare 초안 준비`, why: 'Garage에서 실제로 나란히 본 조합' });
   actions.sort((a, b) => b.score - a.score);
 
-  return { generated_at: new Date().toISOString(), window_days: days, gate: { min_sources: MIN_SOURCES, min_countries: MIN_COUNTRIES }, funnel, tier_a: tierA, browse_summary: { generations: browse.length, listed: browse.filter((b) => b.listed).length, priced: browse.filter((b) => b.priced).length, with_checked_photos: browse.filter((b) => b.checked).length }, demand, next_actions: actions.slice(0, 15) };
+  return { generated_at: new Date().toISOString(), window_days: days, gate: { min_sources: MIN_SOURCES, min_countries: MIN_COUNTRIES }, funnel, tier_a: tierA, browse_summary: { generations: browse.length, listed: browse.filter((b) => b.listed).length, priced: browse.filter((b) => b.priced).length, with_checked_photos: browse.filter((b) => b.checked).length }, demand, audience_by_brand, next_actions: actions.slice(0, 15) };
 }
 
 export type GrowthReport = Awaited<ReturnType<typeof computeGrowth>>;

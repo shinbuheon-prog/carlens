@@ -24,6 +24,13 @@ const CARD_COLS = 'generation_id,generation_slug,generation_code,brand_slug,bran
 export function discoverCards(db: SupabaseClient): Promise<DiscoverCard[]> {
   return rows<DiscoverCard>(db.from('v_discover_cards').select(CARD_COLS).order('brand_slug').order('model_slug'), 'cards');
 }
+export function brandCards(db: SupabaseClient, brand: string): Promise<DiscoverCard[]> {
+  return rows<DiscoverCard>(db.from('v_discover_cards').select(CARD_COLS).eq('brand_slug', brand).order('model_slug'), 'brand cards');
+}
+export async function brandTestDriveUrl(db: SupabaseClient, brand: string): Promise<string | null> {
+  const r = await rows<{ brand_test_drive_url: string | null }>(db.from('v_browse_hub').select('brand_test_drive_url').eq('brand_slug', brand).not('brand_test_drive_url', 'is', null).limit(1), 'brand test drive');
+  return r[0]?.brand_test_drive_url ?? null;
+}
 export function cardsBySlug(db: SupabaseClient, slugs: string[]): Promise<DiscoverCard[]> {
   return slugs.length ? rows<DiscoverCard>(db.from('v_discover_cards').select(CARD_COLS).in('generation_slug', slugs), 'cards') : Promise.resolve([]);
 }
