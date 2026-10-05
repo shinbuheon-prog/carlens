@@ -530,6 +530,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - done: 브랜드 페이지 /cars/{brand}(공개 차종·공식 가격 지도·시승 링크, sitemap 포함, 허브 경로에서 링크), /admin/growth 브랜드별 관심(세션 수, 내부 전용). 마이그레이션 없음.
 - DOC_CHANGE_PROPOSAL: 04_SCREENS에 브랜드 페이지 추가. garage_items.source_surface에 'BRAND' 없음 → 브랜드 페이지에서 저장하면 surface가 null로 남음(필요하면 다음 마이그레이션에서 추가).
 - next: 조건 랜딩 페이지(04 화면 추가 제안), 가격 변동 이력(새 공개 view → 원격 push 확인 필요), 미디어 킷 요약.
+- done (v1/p2-theme-pages): 조건 페이지 /discover/{theme} 9개(전기차·하이브리드·1억 이하 SUV·1억 5천 이상·세단·SUV·7천 이하·7천~1억·전기 SUV). 규칙은 lib/public/themes.ts 하나(구경하기 줄과 공유), 시작 가격 순(순위 아님 명시), 최소 3대 미만이면 noindex·sitemap 제외. DOC_CHANGE_PROPOSAL: 04_SCREENS에 조건 페이지 추가.
 
 ## P. AI 네이티브 운영 체계 (2026-10-04, 오너 요청)
 

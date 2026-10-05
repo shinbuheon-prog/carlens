@@ -197,3 +197,17 @@ test('brand page lists the listed cars of the brand with official prices and its
   expect((await page.request.get('http://127.0.0.1:3000/cars/syn-no-such-brand')).status()).toBe(404);
   expect(await (await page.request.get('http://127.0.0.1:3000/sitemap.xml')).text()).toContain(`/cars/${A.brand}<`);
 });
+
+test('theme pages: fixed URL per rule, starting-price order stated, other themes linked; /discover rows link to them; unknown theme 404', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3000/discover');
+  const more = page.locator('[data-theme-link="suv-u10"]');
+  if (await more.count()) await expect(more).toHaveAttribute('href', '/discover/suv-under-100m');
+  await page.goto('http://127.0.0.1:3000/discover/suv-under-100m');
+  await expect(page.locator('[data-theme-page="suv-under-100m"]')).toBeVisible();
+  await expect(page.locator('[data-theme-rule]')).toContainText('순위가 아닙니다');
+  await expect(page.locator(`[data-row-card="suv-u10:${B.slug}"]`)).toBeVisible(); // SUV, 9,800만 원
+  await expect(page.locator(`[data-row-card="suv-u10:${A.slug}"]`)).toHaveCount(0); // a sedan
+  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자/);
+  expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain('BreadcrumbList');
+  expect((await page.request.get('http://127.0.0.1:3000/discover/no-such-theme')).status()).toBe(404);
+});

@@ -5,6 +5,7 @@ import type { DiscoverCard } from '@carlens/schemas';
 import { BODY_KO } from '@/lib/public/browse';
 import { track } from '@/lib/events/track';
 import { CarCard } from './car-card';
+import { THEMES } from '@/lib/public/themes';
 
 const PRICE_BANDS = [
   { key: 'u7', label: '7천만 원 이하', lo: 0, hi: 70_000_000 },
@@ -23,11 +24,9 @@ const FUELS = [
   { key: 'ev', label: '전기차', test: (c: DiscoverCard) => !!c.fuels?.includes('ev') },
   { key: 'hybrid', label: '하이브리드·PHEV', test: (c: DiscoverCard) => !!c.fuels?.some((x) => x === 'hev' || x === 'phev') },
 ] as const;
-const ROWS: { key: string; title: string; note: string; test: (c: DiscoverCard) => boolean; min: number; apply?: Partial<Filters> }[] = [
-  { key: 'ev', title: '전기차', note: '국내 판매 트림에 전기 모델이 있는 차', test: FUELS[0].test, min: 3, apply: { fuel: 'ev' } },
-  { key: 'hybrid', title: '하이브리드·PHEV', note: '국내 판매 트림에 하이브리드·플러그인 하이브리드가 있는 차', test: FUELS[1].test, min: 3, apply: { fuel: 'hybrid' } },
-  { key: 'suv-u10', title: '1억 원 이하 SUV', note: '공식 시작 가격 기준', test: (c) => c.body_type === 'SUV' && c.start_price != null && c.start_price < 100_000_000, min: 3, apply: { body: 'SUV' } },
-  { key: 'o15', title: '1억 5천만 원 이상', note: '공식 시작 가격 기준', test: (c) => c.start_price != null && c.start_price >= 150_000_000, min: 3, apply: { band: 'o15' } },
+// rows and their "모두 보기" pages share lib/public/themes (fixed URLs /discover/{slug}); the review row has no page yet
+const ROWS: { key: string; title: string; note: string; test: (c: DiscoverCard) => boolean; min: number; href?: string }[] = [
+  ...THEMES.filter((t) => t.row).map((t) => ({ key: t.key, title: t.title, note: t.rule, test: t.test, min: t.min, href: `/discover/${t.slug}` })),
   { key: 'review', title: '해외·국내 리뷰 분석이 있는 차', note: '항목별 리뷰 합의를 볼 수 있음', test: (c) => c.has_review_intelligence, min: 1 },
 ];
 
@@ -82,7 +81,7 @@ export function DiscoverGrid({ cards }: { cards: DiscoverCard[] }) {
                   <h2 id={`row-${r.key}`} className="text-lg font-semibold tracking-tight">{r.title} <span className="cl-num text-sm font-normal text-[var(--cl-muted)]">{r.items.length}</span></h2>
                   <p className="text-xs text-[var(--cl-muted)]">{r.note}</p>
                 </div>
-                {r.apply ? <button type="button" className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm underline" onClick={() => setF((p) => ({ ...p, ...r.apply }))}>모두 보기</button> : null}
+                {r.href ? <a href={r.href} className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm underline" data-theme-link={r.key}>모두 보기</a> : null}
               </div>
               <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="list">
                 {r.items.map((c) => <div key={c.generation_id} role="listitem" className="w-[260px] shrink-0 snap-start"><CarCard c={c} compact row={r.key} /></div>)}
