@@ -4,11 +4,30 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function PlateSweep({ ids, missing }: { ids: string[]; missing: string[] }) {
+export function PlateSweep({ ids, missing, recopy = 0 }: { ids: string[]; missing: string[]; recopy?: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  if (!ids.length) return null;
+  const copy = async () => {
+    setBusy(true);
+    let copied = 0;
+    for (let k = 0; k < 80; k++) {
+      setMsg(`흐린 사본 만드는 중… ${copied}장`);
+      const r = await fetch('/api/v1/admin/catalog/images/mirror', { method: 'POST' });
+      const j = (await r.json().catch(() => ({}))) as { copied?: number };
+      if (!r.ok || !j.copied) break;
+      copied += j.copied;
+    }
+    setMsg(`흐린 사본 ${copied}장을 만들어 다시 공개했습니다`); setBusy(false); router.refresh();
+  };
+  if (!ids.length && !recopy) return null;
+  if (!ids.length) return (
+    <div className="flex flex-wrap items-center gap-3 rounded border border-amber-300 bg-amber-50 p-3 text-sm" data-plate-recopy>
+      <span>번호판을 가린 뒤 다시 복사해야 하는 공개 사진 <b className="tabular-nums">{recopy}</b>장이 있습니다(그동안 공개 화면에서 빠져 있습니다).</span>
+      <button type="button" disabled={busy} className="min-h-9 rounded bg-neutral-900 px-3 text-xs text-white disabled:opacity-40" onClick={() => void copy()} data-plate-recopy-start>{busy ? '복사 중…' : '흐린 사본 만들고 다시 공개'}</button>
+      {msg ? <span role="status" className="text-xs text-neutral-700">{msg}</span> : null}
+    </div>
+  );
   const run = async () => {
     setBusy(true);
     let found = 0, failed = 0;

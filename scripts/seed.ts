@@ -139,6 +139,29 @@ for (const i of csv('vehicle_images.csv')) {
   await must(db.from('vehicle_images').insert({ generation_id: gid, image_url: i.image_url || null, storage_path: i.storage_path || null, source_page_url: i.source_page_url, license: i.license, license_url: i.license_url || null, author: i.author || null, changes: i.changes || null, alt_ko: i.alt_ko || null, sort_order: i.sort_order ? Number(i.sort_order) : 100, retrieved_at: i.retrieved_at }), 'image insert');
   photos++;
 }
+// 3c. D-97 offline plate marking (2026-10-05, owner: no API spend): Claude Code looked at each photo in a session and
+//     wrote the plate boxes (padded) to photo_plate_regions.csv; an empty list means "looked, no readable plate".
+//     Applied only to photos without boxes (an editor's boxes win); a photo already copied is re-copied blurred
+//     (storage_path cleared -> /admin/catalog "남은 사진 복사"). One SUCCEEDED PLATE_DETECT run is recorded per photo
+//     so the fail-safe treats it as handled; cost 0, model 'claude-code-session'.
+let plateMarked = 0, plateRecopy = 0;
+const plateRows = csv('photo_plate_regions.csv');
+for (const r of plateRows) {
+  let regions: { x: number; y: number; w: number; h: number }[];
+  try { regions = JSON.parse(r.regions || '[]'); } catch { fail(`photo_plate_regions.csv ${r.source_page_url}: regions must be JSON`); }
+  if (!Array.isArray(regions!) || regions!.length > 8 || !regions!.every((b) => [b.x, b.y, b.w, b.h].every((v) => typeof v === 'number' && v >= 0 && v <= 1) && b.w > 0.005 && b.h > 0.005 && b.x + b.w <= 1.0001 && b.y + b.h <= 1.0001)) fail(`photo_plate_regions.csv ${r.source_page_url}: up to 8 boxes {x,y,w,h} inside 0..1`);
+  const img = await must(db.from('vehicle_images').select('id,blur_regions,storage_path').eq('source_page_url', r.source_page_url!).maybeSingle(), 'plate image');
+  if (!img) { warnings.push(`photo_plate_regions.csv: no photo row for ${r.source_page_url}`); continue; }
+  const runs = await must(db.from('workflow_runs').select('id').eq('job_type', 'PLATE_DETECT').eq('entity_id', img.id).eq('status', 'SUCCEEDED').limit(1), 'plate runs');
+  if (((img.blur_regions as unknown[]) ?? []).length || runs?.length) continue;
+  if (regions!.length) {
+    await must(db.from('vehicle_images').update({ blur_regions: regions!, ...(img.storage_path ? { storage_path: null } : {}) }).eq('id', img.id), 'plate regions');
+    if (img.storage_path) plateRecopy++;
+  }
+  await must(db.from('workflow_runs').insert({ job_type: 'PLATE_DETECT', entity_type: 'vehicle_image', entity_id: img.id, actor_type: 'SERVICE_AGENT', model_provider: 'anthropic', model_id: 'claude-code-session', prompt_version: `plate_detector@offline-${r.checked_at ?? ''}`, cost_usd: 0, status: 'SUCCEEDED', ended_at: new Date().toISOString(), metrics: { offline: true, regions: regions!.length, method: r.method ?? null } }), 'plate run');
+  plateMarked++;
+}
+
 const EDGE_TYPES = ['SAME_SEGMENT', 'PRICE_NEIGHBOR', 'ASPIRATIONAL', 'ALTERNATIVE'];
 const edgeRows = csv('discovery_edges.csv').map((e) => {
   const from = genId.get(e.from_generation_slug!), to = genId.get(e.to_generation_slug!);
@@ -215,6 +238,6 @@ for (const r of csv('trim_specs_kr.csv')) {
   specRows++;
 }
 
-console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows}`);
+console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows} · plates marked ${plateMarked} (re-copy ${plateRecopy})`);
 for (const w of warnings) console.warn(`  ! ${w}`);
 if (!trimsKr.length) console.warn('  ! trims_kr.csv has no rows yet (T3.1: a person fills it from the official price lists)');
