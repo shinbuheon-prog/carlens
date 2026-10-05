@@ -1,6 +1,9 @@
 // Offline self-test of the whole pipeline with the SYNTHETIC fixture (no database, no network): compose the four
 // formats, render frames, assemble with ffmpeg, write the description, verify. Also checks the exit-2 paths
 // (consensus without a published report, photo_tour without photos) and the wording guard.
+// Fixture A (syn1): TIER_A with a published report, one NOT_STATED price → all four formats.
+// Fixture B (syn2): TIER_B, every price NOT_STATED, 8 trims, 4 photos → the three browse formats (consensus must exit 2).
+// Screenshots of three hold frames land in <out>/screens/ for the session report.
 // Usage: pnpm video:selftest [--out dist/video/_selftest] [--keep]   (exit 1 on any failure)
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,7 +13,7 @@ import type { BrowseHub, VehicleImage } from '../../apps/web/src/lib/public/brow
 import { argValue, ROOT } from './make-video-scenes';
 import { describe } from './make-description';
 import { renderFrames } from './render-frames';
-import { composeScenes, FORMATS, licenseLabel, photoCredit, SceneError, totalSeconds, type ConsensusRow, type Photo } from './scenes';
+import { composeScenes, FORMATS, licenseLabel, photoCredit, SceneError, totalSeconds, type ConsensusRow, type Format, type Photo } from './scenes';
 import { verify } from './verify';
 
 type Fixture = { hub: BrowseHub; images: VehicleImage[]; consensus: ConsensusRow[]; specCheckedAt: string[] };
@@ -29,8 +32,11 @@ function syntheticPhotos(images: VehicleImage[], dir: string): Photo[] {
 async function main() {
   const args = process.argv.slice(2);
   const outRoot = path.resolve(ROOT, argValue(args, '--out') ?? 'dist/video/_selftest');
-  const fx = JSON.parse(readFileSync(path.join(HERE, 'fixtures', 'synthetic-hub.json'), 'utf8')) as Fixture;
+  const load = (f: string) => JSON.parse(readFileSync(path.join(HERE, 'fixtures', f), 'utf8')) as Fixture;
+  const fx = load('synthetic-hub.json');
+  const fxB = load('synthetic-hub-b.json');
   const site = 'https://carlens.example.invalid';
+  const made: string[] = [];
   const fails: string[] = [];
   const ok = (name: string, cond: boolean, why = '') => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${cond || !why ? '' : `: ${why}`}`); if (!cond) fails.push(name); };
 
@@ -42,39 +48,58 @@ async function main() {
   ok('no checked photo exits 2', code(() => composeScenes({ hub: fx.hub, photos: [], format: 'price_ladder', site, made_at: 'x' })) === 2);
   ok('photo_tour with 2 photos exits 2', code(() => composeScenes({ hub: fx.hub, photos: photos0.slice(0, 2), format: 'photo_tour', site, made_at: 'x' })) === 2);
   ok('no official price exits 2', code(() => composeScenes({ hub: { ...fx.hub, kr_trims: [] }, photos: photos0, format: 'price_ladder', site, made_at: 'x' })) === 2);
-  ok('banned trim wording is refused', code(() => composeScenes({ hub: { ...fx.hub, kr_trims: fx.hub.kr_trims.map((t) => ({ ...t, name: t.name + ' 추천' })) }, photos: photos0, format: 'price_ladder', site, made_at: 'x' })) === 1);
+  ok('banned trim wording 추천 is refused (exit 1)', code(() => composeScenes({ hub: { ...fx.hub, kr_trims: fx.hub.kr_trims.map((t) => ({ ...t, name: t.name + ' 추천' })) }, photos: photos0, format: 'price_ladder', site, made_at: 'x' })) === 1);
+  ok('FIXTURE with "1위" in a trim name is refused (exit 1)', code(() => composeScenes({ hub: { ...fx.hub, kr_trims: fx.hub.kr_trims.map((t, k) => (k ? t : { ...t, name: '국내 판매 1위 ' + t.name })) }, photos: photos0, format: 'price_ladder', site, made_at: 'x' })) === 1);
+  ok('FIXTURE with "1위" in a photo credit is refused (exit 1)', code(() => composeScenes({ hub: fx.hub, photos: photos0.map((p, k) => (k ? p : { ...p, credit: p.credit + ' · 1위' })), format: 'photo_tour', site, made_at: 'x' })) === 1);
+  ok('fixture B (TIER_B, nothing published): consensus exits 2', code(() => composeScenes({ hub: fxB.hub, photos: syntheticPhotos(fxB.images, path.join(outRoot, '_guard')), format: 'consensus', site, made_at: 'x', consensus: fxB.consensus })) === 2);
 
-  for (const format of FORMATS) {
-    const dir = path.join(outRoot, fx.hub.generation_slug, format);
+  const runs: [Fixture, readonly Format[]][] = [[fx, FORMATS], [fxB, ['price_ladder', 'photo_tour', 'spec_glance']]];
+  for (const [f0, formats] of runs) for (const format of formats) {
+    const dir = path.join(outRoot, f0.hub.generation_slug, format);
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
-    const photos = syntheticPhotos(fx.images, dir);
-    const file = composeScenes({ hub: fx.hub, photos, format, site, made_at: new Date().toISOString(), consensus: fx.consensus, specCheckedAt: fx.specCheckedAt });
+    const photos = syntheticPhotos(f0.images, dir);
+    const file = composeScenes({ hub: f0.hub, photos, format, site, made_at: new Date().toISOString(), consensus: f0.consensus, specCheckedAt: f0.specCheckedAt });
     writeFileSync(path.join(dir, 'scenes.json'), JSON.stringify(file, null, 2) + '\n');
     const kinds = file.scenes.map((s) => s.kind).join(' > ');
-    console.log(`${format}: ${file.scenes.length} scenes · ${totalSeconds(file).toFixed(1)} s · ${kinds}`);
+    console.log(`${f0.hub.generation_slug}/${format}: ${file.scenes.length} scenes · ${totalSeconds(file).toFixed(1)} s · ${kinds}`);
     const want: Record<string, RegExp> = {
       price_ladder: /^title > ladder( > ladder)? > vat > sources > outro$/, photo_tour: /^title( > photo){3,5} > outro$/,
       spec_glance: /^title > specs > sources > outro$/, consensus: /^title > consensus_common > consensus_mixed > link > outro$/,
     };
-    ok(`${format}: scene order`, want[format]!.test(kinds), kinds);
+    const tag = `${f0.hub.generation_slug}/${format}`;
+    ok(`${tag}: scene order`, want[format]!.test(kinds), kinds);
     if (format === 'price_ladder') {
-      ok('price_ladder: bars ascending in 백만 원', file.scenes[1]!.bars!.every((b, k, a) => /백만 원$/.test(b.value) && (k === 0 || a[k - 1]!.frac <= b.frac)));
-      ok('price_ladder: VAT 표기 없음 caption when a price is NOT_STATED', file.scenes.some((s) => s.kind === 'vat' && s.lines.some((l) => l.includes('VAT 표기 없음'))));
+      const bars = file.scenes.filter((s) => s.kind === 'ladder').flatMap((s) => s.bars!);
+      ok(`${tag}: bars ascending in 백만 원 (${bars.length} trims)`, bars.every((b, k, a) => /백만 원$/.test(b.value) && (k === 0 || a[k - 1]!.frac <= b.frac)));
+      ok(`${tag}: VAT 표기 없음 caption when a price is NOT_STATED`, file.scenes.some((s) => s.kind === 'vat' && s.lines.some((l) => l.includes('VAT 표기 없음'))));
+      if (f0 === fxB) ok(`${tag}: no "VAT 포함 명시" line when every price is NOT_STATED`, !file.scenes.some((s) => s.kind === 'vat' && s.lines.some((l) => l.includes('VAT 포함이 명시'))));
     }
-    if (format === 'spec_glance') ok('spec_glance: 4~6 specs', (file.scenes[1]!.items?.length ?? 0) >= 4 && (file.scenes[1]!.items?.length ?? 0) <= 6);
+    if (format === 'spec_glance') ok(`${tag}: 4~6 specs`, (file.scenes[1]!.items?.length ?? 0) >= 4 && (file.scenes[1]!.items?.length ?? 0) <= 6);
     if (format === 'consensus') { const txt = JSON.stringify(file.scenes); ok('consensus: GLOBAL rows only, insufficient and VALUE(가성비) skipped', !txt.includes('적재 공간') && !txt.includes('가성비') && file.consensus?.scope === 'GLOBAL'); }
     const outro = file.scenes.at(-1)!;
-    ok(`${format}: outro has credits, 출처: carlens, AI 제작`, outro.lines.includes('AI 제작') && outro.lines.some((l) => l.startsWith('출처: carlens')) && file.photos.every((p) => outro.lines.includes(p.credit)));
+    ok(`${tag}: outro has credits, 출처: carlens, AI 제작`, outro.lines.includes('AI 제작') && outro.lines.some((l) => l.startsWith('출처: carlens')) && file.photos.every((p) => outro.lines.includes(p.credit)));
 
     const r = await renderFrames(dir);
-    ok(`${format}: frames rendered`, r.frames === file.scenes.length * 9 && existsSync(path.join(dir, 'frames', '01_08.png')), `${r.frames}`);
+    ok(`${tag}: frames rendered`, r.frames === file.scenes.length * 9 && existsSync(path.join(dir, 'frames', '01_08.png')), `${r.frames}`);
     const mp4 = path.join(dir, 'video.mp4');
     execFileSync('bash', [path.join(HERE, 'assemble.sh'), dir, mp4, '--burn-subs'], { stdio: 'inherit' });
     writeFileSync(path.join(dir, 'description.txt'), describe(file));
     const v = verify(dir, mp4);
     for (const w of v.warn) console.log(`     warn: ${w}`);
-    ok(`${format}: verify`, v.fail.length === 0, v.fail.join('; '));
+    ok(`${tag}: verify`, v.fail.length === 0, v.fail.join('; '));
+    made.push(mp4);
+  }
+  // three hold frames for the report: ladder (B, 8 trims), spec table (A), consensus mixed (A)
+  const shots = path.join(outRoot, 'screens');
+  mkdirSync(shots, { recursive: true });
+  for (const [src, name] of [[path.join(outRoot, 'syn2', 'price_ladder', 'frames', '02_08.png'), 'syn2-price_ladder.png'], [path.join(outRoot, 'syn1', 'spec_glance', 'frames', '02_08.png'), 'syn1-spec_glance.png'], [path.join(outRoot, 'syn1', 'consensus', 'frames', '03_08.png'), 'syn1-consensus.png']] as const) {
+    if (existsSync(src)) writeFileSync(path.join(shots, name), readFileSync(src));
+  }
+  console.log(`screens -> ${shots}`);
+  for (const m of made) {
+    const probe = execFileSync(process.env.FFPROBE || 'ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:format=duration', '-of', 'csv=p=0', m], { encoding: 'utf8' }).trim().split(/\s+/);
+    console.log(`made ${path.relative(ROOT, m)} · ${probe[0]} · ${Number(probe[1]).toFixed(1)} s`);
   }
   // narration input: a silent synthetic track must mux without changing the length
   const dir = path.join(outRoot, fx.hub.generation_slug, 'price_ladder');

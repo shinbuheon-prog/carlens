@@ -10,8 +10,7 @@
 - 가격: 공식 가격표 값만(D-90). `vat_status = NOT_STATED`가 하나라도 있으면 "VAT 표기 없음" 장면이 들어갑니다.
   영상 리뷰 속 가격은 쓰지 않습니다.
 - 제원: 공식 제원(D-93)과 출처·확인일. 확인일은 `supabase/seed/trim_specs_kr.csv`의 `checked_at`에서 읽습니다(공개 뷰에 날짜가 없음).
-- 합의(consensus): 게시된 TIER_A 리포트의 GLOBAL 합의만. 없으면 종료 코드 2.
-  `VALUE` 항목은 화면 라벨이 "가성비"(금지어)라서 영상에서는 뺍니다.
+- 합의(consensus): 게시된 TIER_A 리포트의 GLOBAL 합의만. 없으면 종료 코드 2. `VALUE` 항목 제외는 아래 "알려진 제약" 참조.
 - 금지: 점수·순위·추천·베스트·인기·가성비·최저가·우열 표현, 광고·딜러·연락처·구독 권유, 감탄·권유문
   (`scenes.ts`의 `BANNED` · `BANNED_AD` · `APPEAL`). 장면 작성 단계와 `verify`에서 두 번 검사합니다.
 - 영상 라이브러리(Remotion 등) 없음, TTS·생성형 영상 API 없음(D-106). 나레이션은 사람이 만든 오디오 파일만 입력합니다.
@@ -54,11 +53,23 @@ pnpm video:verify dist/video/g60/price_ladder --video dist/video/g60-price_ladde
 끝 장면 = 사진 작성자·라이선스 + "출처: carlens · <도메인>" + "AI 제작".
 `photo_tour`는 사진 3~5장 × 3초라 21~27초가 되어 30초 목표에 못 미칩니다(`verify`가 경고만 냅니다).
 
+## 알려진 제약 (임시 조치, 정식 결정 행은 별도 추가 예정)
+- **VALUE 항목 제외**: 합의 항목 `VALUE`의 화면 라벨이 "가성비"(docs/00 §4 `DIM_LABEL`)인데 영상 금지어 "가성비"와 겹칩니다.
+  임시로 `consensus` 형식에서 VALUE를 뺍니다(`scenes.ts`의 `VIDEO_SKIPPED_DIMS`). 라벨을 바꿀지, 영상에서만 뺄지는
+  docs/00에 결정 행이 들어오면 그에 맞춥니다. 웹 리포트는 그대로입니다.
+- **길이 경고**: 목표 30~45초 밖이면 `verify`가 실패가 아닌 경고만 냅니다(15~60초 밖은 실패). `photo_tour`는 사진
+  3~5장 × 3초 고정이라 21~27초가 됩니다. 장면 길이 기준도 결정 행이 들어오면 맞춥니다.
+- **제원 확인일**: 공개 뷰에 `specs_checked_at`이 없어 `supabase/seed/trim_specs_kr.csv`에서 읽습니다.
+  DB와 CSV가 다르면 확인일이 틀릴 수 있습니다(뷰에 날짜 노출 제안).
+- **브라우저**: Playwright 고정 버전이 요구하는 Chromium 빌드가 없으면 `VIDEO_BROWSER_EXECUTABLE`로 경로를 줘야 합니다.
+
 ## 자체 점검 (DB·네트워크 없음)
 ```bash
-pnpm video:selftest        # fixtures/synthetic-hub.json(합성 데이터)으로 4형식 전부 → 렌더 → 합성 → 설명문 → verify
+pnpm video:selftest        # 합성 차종 A(4형식) + B(3형식) = 7편 → 렌더 → 합성 → 설명문 → verify, 스크린샷 3장 → dist/video/_selftest/screens/
 ```
-`fixtures/synthetic-hub.json`은 실제 브랜드·차종·가격·사진·리뷰가 아닙니다. 사진 자리는 ffmpeg가 만든 단색 카드입니다.
+`fixtures/synthetic-hub*.json`은 실제 브랜드·차종·가격·사진·리뷰가 아닙니다. 사진 자리는 ffmpeg가 만든 단색 카드입니다.
+A(syn1)는 TIER_A·게시 리포트 있음·가격 하나 VAT 미표기, B(syn2)는 TIER_B·전 가격 VAT 미표기·트림 8개(막대 2장면)입니다.
+금지어 검사는 "추천"·"1위"를 트림명·사진 표기에 넣은 픽스처가 종료 코드 1로 거부되는지도 확인합니다.
 
 ## 파일
 - `scenes.ts` — 순수 장면 구성(`composeScenes`), 금지어·문장 규칙, 타입
