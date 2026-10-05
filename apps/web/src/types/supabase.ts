@@ -23,7 +23,32 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "analytics_events": {
+            "ad_slots": {
+                  Row: {
+                    "alt_ko": string,"brand_id": string | null,"created_at": string,"creative_url": string,"disclosure_label": string,"ends_on": string | null,"id": string,"listed_at": string | null,"listed_by": string | null,"page_scope": string,"partner_id": string | null,"partner_name": string,"slot_key": string,"starts_on": string | null,"target_url": string
+                  }
+                  Insert: {
+                    "alt_ko": string,"brand_id"?: string | null,"created_at"?: string,"creative_url": string,"disclosure_label"?: string,"ends_on"?: string | null,"id"?: string,"listed_at"?: string | null,"listed_by"?: string | null,"page_scope": string,"partner_id"?: string | null,"partner_name": string,"slot_key": string,"starts_on"?: string | null,"target_url": string
+                  }
+                  Update: {
+                    "alt_ko"?: string,"brand_id"?: string | null,"created_at"?: string,"creative_url"?: string,"disclosure_label"?: string,"ends_on"?: string | null,"id"?: string,"listed_at"?: string | null,"listed_by"?: string | null,"page_scope"?: string,"partner_id"?: string | null,"partner_name"?: string,"slot_key"?: string,"starts_on"?: string | null,"target_url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ad_slots_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ad_slots_listed_by_fkey"
+      columns: ["listed_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"analytics_events": {
                   Row: {
                     "channel_ref": string | null,"content_id": string | null,"dimension": Database["public"]['Enums']["claim_dimension"] | null,"event_name": Database["public"]['Enums']["event_name"],"id": number,"occurred_at": string,"payload": Json | null,"session_id": string
                   }
@@ -347,6 +372,31 @@ isOneToOne: false
     },{
       foreignKeyName: "contents_reviewed_by_fkey"
       columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dealer_channels": {
+                  Row: {
+                    "brand_id": string,"channel_url": string,"contract_end": string,"contract_start": string,"created_at": string,"dealer_name": string,"disclosure_label": string,"id": string,"listed_at": string | null,"listed_by": string | null,"updated_at": string
+                  }
+                  Insert: {
+                    "brand_id": string,"channel_url": string,"contract_end": string,"contract_start": string,"created_at"?: string,"dealer_name": string,"disclosure_label"?: string,"id"?: string,"listed_at"?: string | null,"listed_by"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "brand_id"?: string,"channel_url"?: string,"contract_end"?: string,"contract_start"?: string,"created_at"?: string,"dealer_name"?: string,"disclosure_label"?: string,"id"?: string,"listed_at"?: string | null,"listed_by"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dealer_channels_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dealer_channels_listed_by_fkey"
+      columns: ["listed_by"]
 isOneToOne: false
       referencedRelation: "users"
       referencedColumns: ["id"]
@@ -690,6 +740,19 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"seed_runs": {
+                  Row: {
+                    "counts": NonNullable<Json>,"error": string | null,"finished_at": string | null,"id": string,"pruned": NonNullable<Json>,"started_at": string,"status": string,"target_host": string
+                  }
+                  Insert: {
+                    "counts"?: NonNullable<Json>,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"pruned"?: NonNullable<Json>,"started_at"?: string,"status"?: string,"target_host": string
+                  }
+                  Update: {
+                    "counts"?: NonNullable<Json>,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"pruned"?: NonNullable<Json>,"started_at"?: string,"status"?: string,"target_host"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"segments": {
                   Row: {
                     "body_type": string | null,"code": string,"default_weights": Json | null,"id": string,"name_ko": string
@@ -929,13 +992,13 @@ isOneToOne: false
                   ]
                 },"vehicle_images": {
                   Row: {
-                    "alt_ko": string | null,"author": string | null,"blur_regions": NonNullable<Json>,"changes": string | null,"checked_at": string | null,"checked_by": string | null,"created_at": string,"generation_id": string,"human_checked": boolean,"id": string,"image_url": string | null,"license": string,"license_url": string | null,"retrieved_at": string,"sort_order": number,"source_page_url": string,"storage_path": string | null,"trim_id": string | null,"updated_at": string
+                    "alt_ko": string | null,"author": string | null,"blur_regions": NonNullable<Json>,"changes": string | null,"checked_at": string | null,"checked_by": string | null,"created_at": string,"generation_id": string,"human_checked": boolean,"id": string,"image_url": string | null,"license": string,"license_url": string | null,"retrieved_at": string,"sort_order": number,"source_page_url": string,"storage_path": string | null,"trim_id": string | null,"updated_at": string,"withdrawn_at": string | null
                   }
                   Insert: {
-                    "alt_ko"?: string | null,"author"?: string | null,"blur_regions"?: NonNullable<Json>,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id": string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license": string,"license_url"?: string | null,"retrieved_at": string,"sort_order"?: number,"source_page_url": string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string
+                    "alt_ko"?: string | null,"author"?: string | null,"blur_regions"?: NonNullable<Json>,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id": string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license": string,"license_url"?: string | null,"retrieved_at": string,"sort_order"?: number,"source_page_url": string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string,"withdrawn_at"?: string | null
                   }
                   Update: {
-                    "alt_ko"?: string | null,"author"?: string | null,"blur_regions"?: NonNullable<Json>,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id"?: string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license"?: string,"license_url"?: string | null,"retrieved_at"?: string,"sort_order"?: number,"source_page_url"?: string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string
+                    "alt_ko"?: string | null,"author"?: string | null,"blur_regions"?: NonNullable<Json>,"changes"?: string | null,"checked_at"?: string | null,"checked_by"?: string | null,"created_at"?: string,"generation_id"?: string,"human_checked"?: boolean,"id"?: string,"image_url"?: string | null,"license"?: string,"license_url"?: string | null,"retrieved_at"?: string,"sort_order"?: number,"source_page_url"?: string,"storage_path"?: string | null,"trim_id"?: string | null,"updated_at"?: string,"withdrawn_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1134,6 +1197,13 @@ isOneToOne: false
       referencedColumns: ["generation_id"]
     }
                   ]
+                },"v_ad_slots": {
+                  Row: {
+                    "alt_ko": string | null,"brand_slug": string | null,"creative_url": string | null,"disclosure_label": string | null,"page_scope": string | null,"partner_name": string | null,"slot_key": string | null,"target_url": string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"v_browse_hub": {
                   Row: {
                     "body_type": string | null,"brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"brand_test_drive_url": string | null,"generation_code": string | null,"generation_id": string | null,"generation_slug": string | null,"has_review_intelligence": boolean | null,"kr_launch_date": string | null,"kr_trims": Json | null,"model_name": string | null,"model_name_ko": string | null,"model_slug": string | null,"segment_code": string | null,"segment_name_ko": string | null,"start_year": number | null,"tier": string | null
@@ -1326,6 +1396,13 @@ isOneToOne: false
       referencedRelation: "v_vehicle_hub_preview"
       referencedColumns: ["generation_id"]
     }
+                  ]
+                },"v_dealer_channels": {
+                  Row: {
+                    "brand_name": string | null,"brand_name_ko": string | null,"brand_slug": string | null,"channel_id": string | null,"channel_url": string | null,"contract_end": string | null,"contract_start": string | null,"dealer_name": string | null,"disclosure_label": string | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"v_discover_cards": {
                   Row: {

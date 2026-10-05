@@ -9,6 +9,7 @@ export const MODEL_PRICING_USD: Record<string, { input: number; output: number }
   'claude-sonnet-5-5': { input: 2, output: 10 },
   'claude-haiku-4-5': { input: 1, output: 5 },
   'claude-haiku-4-5-20251001': { input: 1, output: 5 },
+  'offline-session': { input: 0, output: 0 }, // D-100: Claude Code session under the Max subscription, no API spend
 };
 
 export function costUsd(modelId: string, inputTokens: number, outputTokens: number): number | null {

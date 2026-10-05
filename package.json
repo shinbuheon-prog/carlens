@@ -23,6 +23,8 @@
     "seed": "node scripts/seed.ts",
     "dev:env": "node scripts/dev/local-env.mjs",
     "recompute": "node scripts/recompute.ts",
+    "import:offline": "tsx scripts/import-offline-claims.ts",
+    "video:scenes": "tsx scripts/make-video-scenes.ts",
     "validate:citations": "node scripts/validate-citations.ts",
     "check:bundle": "node scripts/check-bundle.ts"
   },
@@ -32,6 +34,7 @@
     "@playwright/test": "1.63.0",
     "@supabase/supabase-js": "^2.117.2",
     "@types/node": "^24.19.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.0.3"
   }
