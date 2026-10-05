@@ -11,7 +11,7 @@ test('editor reviews claims: edit, approve, reject with reason, bulk approve', a
   ensureSeeded();
   process.env.LLM_MODEL_EXTRACT = 'claude-sonnet-5-5';
   const svc = service();
-  const email = await ensureUser('e2e-editor', 'EDITOR');
+  const email = await ensureUser('e2e-s04-editor', 'EDITOR');
   const editor = await signedIn('e2e-editor-data', 'EDITOR');
   const sourceId = await ingestFixture(editor, svc, fixtures()[2]!, `e2e-${Date.now().toString(36)}`);
   const ex = await extractSource(svc, mockLlm(), sourceId, editor.uid);

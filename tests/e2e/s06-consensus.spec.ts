@@ -18,14 +18,18 @@ test('admin recomputes g60 from the preview; editor cannot', async ({ browser })
   for (const c of claims!) await decideClaim(data.client, svc, data.uid, c.id, 'APPROVED', null);
 
   const editorPage = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
-  await loginViaMagicLink(editorPage, await ensureUser('e2e-editor', 'EDITOR'), '/admin/consensus/g60');
+  await loginViaMagicLink(editorPage, await ensureUser('e2e-s06-editor', 'EDITOR'), '/admin/consensus/g60');
   await expect(editorPage.getByRole('heading', { name: 'Consensus · G60' })).toBeVisible();
   await expect(editorPage.getByRole('button', { name: '재계산' })).toHaveCount(0);
   expect((await editorPage.request.post('/api/v1/admin/consensus/recompute?generation=g60')).status()).toBe(403);
 
   const adminPage = await (await browser.newContext({ baseURL: 'http://127.0.0.1:3000' })).newPage();
-  await loginViaMagicLink(adminPage, await ensureUser('e2e-admin', 'ADMIN'), '/admin/consensus/g60');
+  await loginViaMagicLink(adminPage, await ensureUser('e2e-s06-admin', 'ADMIN'), '/admin/consensus/g60');
+  await adminPage.waitForLoadState('networkidle'); // the button works only after hydration
+  const recompute = adminPage.waitForResponse((r) => r.url().includes('/api/v1/admin/consensus/recompute'), { timeout: 90_000 });
   await adminPage.getByRole('button', { name: '재계산' }).click();
+  const res = await recompute;
+  expect(res.status(), await res.text()).toBe(200);
   await expect(adminPage.getByRole('status').filter({ hasText: '재계산했습니다' })).toBeVisible();
   await expect(adminPage.locator('table[data-snapshots] tr[data-dim]').first()).toBeVisible();
   await expect(adminPage.locator('table[data-votes] tbody tr').first()).toBeVisible();

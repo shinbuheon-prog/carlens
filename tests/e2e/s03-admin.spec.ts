@@ -39,7 +39,7 @@ test('signed in without an editor role: /admin is 403 and the API is 403', async
 });
 
 test('editor: register -> rights -> ingest -> INGESTED; robots-blocked URL -> fetch_error + MANUAL_TEXT', async ({ page }) => {
-  const email = await ensureUser('e2e-editor', 'EDITOR');
+  const email = await ensureUser('e2e-s03-editor', 'EDITOR');
   await loginViaMagicLink(page, email, '/admin/sources');
   await expect(page.getByRole('heading', { name: 'Source Inbox' })).toBeVisible();
 

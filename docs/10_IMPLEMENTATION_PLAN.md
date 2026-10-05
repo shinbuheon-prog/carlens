@@ -580,8 +580,9 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 ## Q. Phase 3-1 — 구경·영상·제휴 층 + 광고 방화벽 (2026-10-05, 사용자 승인: 수익화 범위 확장)
 | PR | 범위 | 상태 |
 |---|---|---|
-| ① 문서 | PRODUCT.md 신설, CLAUDE.md 범위 개정·포인터, D-98~D-103, 04_SCREENS 개정 제안(docs/proposals/), 수익화 문서 DECISION_NEEDED 3건 결정 | 이 PR |
-| ② 데이터·안전장치 | 0024 dealer_channels·ad_slots + v_* + RLS, 방화벽 E2E·pgTAP, scripts/import-offline-claims.ts | 다음 |
-| ③ 화면 | /partners/dealers, 광고 슬롯 컴포넌트(hub_footer·brand_footer·partners), scripts/make-video-scenes.ts | ② 다음 |
-| ④ 정리 | E2E 계정 분리, PR #38·#39 닫기, 시드 --prune(withdrawn_at) + seed_runs | ③과 병행 가능(0025 필요 시 ②와 묶음) |
+| ① 문서 | PRODUCT.md 신설, CLAUDE.md 범위 개정·포인터, D-98~D-103, 04_SCREENS 개정 제안(docs/proposals/), 수익화 문서 DECISION_NEEDED 3건 결정 | #73 |
+| ② 데이터·안전장치 | 0024 dealer_channels·ad_slots + v_* + RLS, pgTAP 170, scripts/import-offline-claims.ts | #74 (원격 0024 push 필요) |
+| ③ 화면 | /partners/dealers, 광고 슬롯 컴포넌트(hub_footer·brand_footer·partners), 방화벽 E2E, scripts/make-video-scenes.ts | #75 |
+| ④ 정리 | E2E 계정 spec별 분리 + 매직링크 1회 사용, s06 하이드레이션 대기, PR #38·#39 닫음(2026-10-05), 시드 --prune(withdrawn_at, 복원) + seed_runs 기록, 번호판 시드 조회 일괄화 | 완료(전체 E2E 38 통과) |
 - DECISION_NEEDED: OUTREACH_TRAFFIC_FLOOR, PHASE3_GATE_VALUES. DOC_CHANGE_PROPOSAL: docs/proposals/04_SCREENS_change_2026-10.md.
+- 원격 시드 이후: `pnpm seed -- --allow-remote --prune` 로 후보에서 빠진 사진(타이칸 Hanoi 2장 등)을 철회 표시.

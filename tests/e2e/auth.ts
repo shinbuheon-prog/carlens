@@ -42,11 +42,15 @@ async function latestLink(mailpit: string, email: string, since: number): Promis
   for (let i = 0; i < 40; i++) {
     const res = await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
     const list = (await res.json()) as { messages?: { ID: string; Created: string }[] };
-    const msg = (list.messages ?? []).find((m) => Date.parse(m.Created) >= since - 2000);
+    // the newest mail sent after this login started (a little clock slack); older links of the same account are ignored
+    const msg = (list.messages ?? []).filter((m) => Date.parse(m.Created) >= since - 500).sort((a, b) => Date.parse(b.Created) - Date.parse(a.Created))[0];
     if (msg) {
       const full = (await (await fetch(`${mailpit}/api/v1/message/${msg.ID}`)).json()) as { Text?: string; HTML?: string };
       const m = `${full.Text ?? ''} ${full.HTML ?? ''}`.match(/https?:\/\/[^\s"'<>)]+\/auth\/v1\/verify[^\s"'<>)]*/);
-      if (m) return m[0].replace(/&amp;/g, '&');
+      if (m) {
+        await fetch(`${mailpit}/api/v1/messages`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ IDs: [msg.ID] }) }).catch(() => undefined); // used once
+        return m[0].replace(/&amp;/g, '&');
+      }
     }
     await new Promise((r) => setTimeout(r, 500));
   }
