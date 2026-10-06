@@ -684,6 +684,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - G0-3 준비(2026-10-06): 오프라인 추출 3단계 — ① `pnpm export:offline <세대> --allow-remote`(사람 실행, 수집 완료·권리 확정 소스의 문단을 dist/offline/<세대>/에 내보냄, DB는 읽기만) ② Claude Code 세션이 `<source_id>.json`(entity + extraction) 작성 ③ `pnpm import:offline <파일들> --allow-remote`(사람 실행, D-100 검사 통과분만 EXTRACTED). 내보낸 폴더는 가져오기 후 삭제. 2026-10-06 운영 G60 수집 완료 13.
 - G0-4 준비(2026-10-06, D-118): 오프라인 Writer 3단계 — ① G60 claim 승인·매핑 후 `pnpm export:writer VEHICLE_HUB <세대> --allow-remote`(사람 실행, DB 읽기만) ② Claude Code 세션이 `<slug>.json`(page_type·generations·writer_output) 작성 ③ `pnpm import:writer dist/offline/writer --allow-remote`(사람 실행, 검사 통과분만 DRAFT). 이후 FACT_CHECK → 승인 → 게시는 /admin/publish에서 사람이 한다. 2026-10-06 운영 G60 G0-3 완료: claim 117건 EXTRACTED(승인 대기).
 - G0-4 보조(2026-10-06): Claim Review 목록에 차종별 현황(리뷰·대기·승인·거부·claim 없는 리뷰)과 `?gen=` 필터, 검수 대기가 남은 리뷰 먼저 정렬. 운영에서 W214 리뷰 2건이 EXTRACTED인데 claim 0건 — 원인 확인 필요(오프라인 가져오기는 통과 claim 0건이면 리뷰를 만들지 않음).
+- 병렬 세션 운영(2026-10-06 장애 후 정리): 로컬 Supabase의 start·stop은 메인 세션만 한다. 사이드 세션은 각자 worktree에서 작업하고 같은 폴더에서 브랜치를 바꾸지 않는다. E2E는 한 번에 한 세션만 돌린다(포트 3000). 재부팅 뒤 Windows가 54322를 다른 프로그램의 임시 포트로 잡으면 `supabase start`가 ECONNREFUSED로 실패한다. 그때는 그 연결이 끝난 뒤 다시 시작한다. 재부팅 뒤 PowerShell 기본 Node가 20이면 원격 스크립트가 실패하므로 Node 24 경로를 먼저 지정한다.
 
 ### G1 — 구경에서 차별점으로 이어지는 통로 (G0-4 이후 켜기, 코드는 선행 가능)
 | ID | 태스크 | 담당 | 완료 조건 |
@@ -699,6 +700,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 
 G1-5a~G1-5d 선행: G0-1 권리 확정. 값은 00 D-117 PUBLIC_SOURCE_LIST.
 - G1-5a 진행(2026-10-06, 0028): v_public_sources(매체·제목·국가·날짜·원문 링크·관련 차종만) — 권리 LINK_ONLY·LICENSED 확정(NEW·ARCHIVED 제외) + 주 1회 검사를 한 번 이상 받았고 최신 결과가 FAILED가 아닌 소스. UNVERIFIED(자동 점검 거절)는 통과로 봄(D-112 배지와 같은 해석). 주 1회 출처 검사가 리뷰 소스(REVIEW_SOURCE)도 확인. pgTAP 210(9개). 원격 반영 완료(2026-10-06, 사용자 승인 후 db push). 화면(G1-5b·c)은 게시 데이터가 생긴 뒤.
+- G1-5b 진행(2026-10-06): 차종 허브(게시된 분석 바로 아래, 광고 칸보다 위)와 차량 리포트(09) 하단에 「이 분석에 쓴 출처」. v_public_sources와 v_claim_public 원문 링크의 교집합만 보여 주고(마이그레이션 없음), 0건이면 블록이 없으며 /sources?car=<세대> 링크를 단다. 첫 G60 게시 후 운영 화면 확인 필요.
 - G1-5c 완료(2026-10-06, #100·#104, 마이그레이션 없음): `/sources` 「참고한 출처」 — v_public_sources만 읽고 차종·국가 필터(GET), 매체명·제목·국가·날짜·원문 링크(rel="noopener noreferrer")·관련 차종을 최신순으로 표시. 안내 문구는 D-99(「법률 확인 완료·문제없음」 계열 표현 없음), 수정·삭제 요청은 carlens.partners@gmail.com 주소 표시(입력란·연락처 수집 없음), 광고·점수·순위 없음. 게시된 콘텐츠(v_published_contents)가 0건이면 404이고 sitemap에는 넣지 않음. 머리글(640px 이상)·바닥글(전 폭)에 링크 연결 — 같은 조건(게시 1건 이상)일 때만 표시, 375px는 머리글에 자리가 없어 바닥글만. 검증: pnpm test 195 통과, public-sources E2E 6/6(375px 모바일 포함), 정직성 가드 통과. 한계: 게시 0건일 때의 404는 공유 DB에 게시 콘텐츠가 있어 E2E로 직접 내리지 못하고 판정 함수를 스텁으로 검증, 링크 표시는 화면 재생성 주기(최대 1시간)만큼 늦게 바뀔 수 있음. 주의: PR #104 제목의 `g1-5d`는 브랜치 이름일 뿐이며, 이 표의 G1-5d(게시 전 점검, 사람+Cowork)는 아직 하지 않았다. s13-browse E2E는 Docker·DB 재시작과 겹쳐 간헐 실패했으나 스택 안정 후 11/11 통과(코드 문제 아님).
 
 ### G2 — 시간 축 (지금부터 쌓지 않으면 복원 불가)

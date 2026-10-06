@@ -49,3 +49,24 @@ export function filterOptions(rows: SourceRow[]): { cars: { slug: string; label:
     countries: [...countries].map((code) => ({ code, label: countryLabel(code) })).sort((a, b) => a.label.localeCompare(b.label, 'ko')),
   };
 }
+
+// G1-5b "이 분석에 쓴 출처": the public sources (D-117 rules) whose approved claims feed this generation's published
+// analysis — the intersection of v_public_sources and the original links in v_claim_public. A source that is in one view
+// but not the other is not shown (e.g. RESTRICTED, link check failed, or no approved claim used).
+export function pickAnalysisSources(publicRows: PublicSource[], claimUrls: string[]): PublicSource[] {
+  const used = new Set(claimUrls);
+  const seen = new Set<string>();
+  return publicRows
+    .filter((s) => used.has(s.url) && !seen.has(s.url) && seen.add(s.url))
+    .sort((a, b) => (b.published_on ?? '').localeCompare(a.published_on ?? '') || (a.publisher ?? '').localeCompare(b.publisher ?? '', 'ko') || a.url.localeCompare(b.url));
+}
+
+export async function analysisSources(db: SupabaseClient, slug: string): Promise<PublicSource[]> {
+  const { data: claims, error: ce } = await db.from('v_claim_public').select('canonical_url').eq('generation_slug', slug);
+  if (ce) throw new Error(`analysis sources (claims): ${ce.message}`);
+  const urls = [...new Set(((claims ?? []) as { canonical_url: string }[]).map((c) => c.canonical_url))];
+  if (!urls.length) return [];
+  const { data, error } = await db.from('v_public_sources').select('publisher,title,country_code,published_on,url,generation_slug').in('url', urls);
+  if (error) throw new Error(`analysis sources: ${error.message}`);
+  return pickAnalysisSources((data ?? []) as PublicSource[], urls);
+}
