@@ -11,8 +11,12 @@ export default async function ClaimsPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const db = await userClient();
   // master tables are not editor-readable under RLS (02 §7); read-only lookup on the server
-  const { data: gens } = await serviceClient().from('generations').select('id,code,slug');
-  const genCode = (id: string | null) => (id ? (gens ?? []).find((g) => g.id === id)?.code ?? null : null);
+  const { data: genRows } = await serviceClient().from('generations').select('id,code,slug,vehicles(model_name,model_name_ko,brands(name,name_ko))');
+  type Gen = { id: string; code: string; slug: string; vehicles: { model_name: string; model_name_ko: string | null; brands: { name: string; name_ko: string | null } | null } | null };
+  const gens = (genRows ?? []) as unknown as Gen[];
+  // codes are not unique across the catalog (e.g. two G60 lines): chips name the brand and model too
+  const genName = (id: string | null) => { const g = gens.find((x) => x.id === id); const v = g?.vehicles; return g ? [v?.brands?.name_ko ?? v?.brands?.name, v?.model_name_ko ?? v?.model_name, g.code].filter(Boolean).join(' ') : '미정'; };
+  const genCode = (id: string | null) => (id ? gens.find((g) => g.id === id)?.code ?? null : null);
   let reviewId = sp.review;
   if (!reviewId && sp.source) {
     const { data } = await db.from('reviews').select('id').eq('source_id', sp.source).limit(1).maybeSingle();
@@ -22,20 +26,20 @@ export default async function ClaimsPage({ searchParams }: { searchParams: Promi
     // all reviews (summary line), then the generation filter (?gen=<slug>, same as Source Inbox) in memory
     const { data } = await db.from('reviews').select('id,status,generation_id,sources(title,canonical_url,publisher),claims(status)').order('extracted_at', { ascending: false, nullsFirst: false }).limit(1000);
     const all = (data ?? []) as unknown as (Omit<ReviewRow, 'summary' | 'test_conditions'> & { claims: { status: string }[] })[];
-    const gen = sp.gen && /^[a-z0-9-]{1,80}$/.test(sp.gen) ? (gens ?? []).find((g) => g.slug === sp.gen) : undefined;
+    const gen = sp.gen && /^[a-z0-9-]{1,80}$/.test(sp.gen) ? gens.find((g) => g.slug === sp.gen) : undefined;
     const rows = orderForReview(gen ? all.filter((r) => r.generation_id === gen.id) : all);
-    const genHref = (id: string | null) => { const slug = (gens ?? []).find((g) => g.id === id)?.slug; return slug ? `/admin/claims?gen=${slug}` : null; };
+    const genSlug = (id: string | null) => gens.find((g) => g.id === id)?.slug ?? null;
     return (
       <main className="flex flex-col gap-4">
         <h1 className="text-xl font-bold">Claim Review</h1>
         <section aria-label="차종별 검수 현황" className="flex flex-wrap items-center gap-2 text-sm">
           <a href="/admin/claims" aria-current={!gen ? 'page' : undefined} className={`rounded border px-3 py-2 ${!gen ? 'bg-neutral-900 text-white' : 'bg-white'}`}>전체 {all.length}</a>
           {summarize(all).map((g) => {
-            const href = genHref(g.generation_id);
+            const slug = genSlug(g.generation_id);
             const on = gen && gen.id === g.generation_id;
-            const label = <><strong className="font-mono">{genCode(g.generation_id) ?? '미정'}</strong> · 리뷰 {g.reviews} · 대기 {g.pending} · 승인 {g.approved} · 거부 {g.rejected}{g.emptyReviews ? <span className="text-amber-700"> · claim 없는 리뷰 {g.emptyReviews}</span> : null}</>;
-            return href
-              ? <a key={g.generation_id ?? 'none'} href={href} data-gen-summary={genCode(g.generation_id)} aria-current={on ? 'page' : undefined} className={`rounded border px-3 py-2 tabular-nums ${on ? 'bg-neutral-900 text-white' : 'bg-white'}`}>{label}</a>
+            const label = <><strong>{genName(g.generation_id)}</strong> · 리뷰 {g.reviews} · 대기 {g.pending} · 승인 {g.approved} · 거부 {g.rejected}{g.emptyReviews ? <span className="text-amber-700"> · claim 없는 리뷰 {g.emptyReviews}</span> : null}</>;
+            return slug
+              ? <a key={slug} href={`/admin/claims?gen=${slug}`} data-gen-summary={slug} title={slug} aria-current={on ? 'page' : undefined} className={`rounded border px-3 py-2 tabular-nums ${on ? 'bg-neutral-900 text-white' : 'bg-white'}`}>{label}</a>
               : <span key="none" data-gen-summary="none" className="rounded border bg-white px-3 py-2 tabular-nums">{label}</span>;
           })}
         </section>

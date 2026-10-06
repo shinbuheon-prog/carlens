@@ -25,6 +25,8 @@
     "recompute": "node scripts/recompute.ts",
     "import:offline": "tsx scripts/import-offline-claims.ts",
     "export:offline": "node scripts/export-offline-input.ts",
+    "export:writer": "tsx scripts/export-writer-input.ts",
+    "import:writer": "tsx scripts/import-offline-draft.ts",
     "video:scenes": "tsx scripts/video/make-video-scenes.ts",
     "video:frames": "tsx scripts/video/render-frames.ts",
     "video:assemble": "bash scripts/video/assemble.sh",

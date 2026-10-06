@@ -19,7 +19,8 @@ test('claim list: generation summary, ?gen= filter, waiting reviews first', asyn
   const g = rv!.generations as unknown as { slug: string; code: string };
 
   await loginViaMagicLink(page, await ensureUser('e2e-genf-editor', 'EDITOR'), '/admin/claims');
-  const chip = page.locator(`[data-gen-summary="${g.code}"]`);
+  const chip = page.locator(`[data-gen-summary="${g.slug}"]`); // slug, since codes repeat across the catalog
+  await expect(chip).toContainText(g.code);
   await expect(chip).toContainText(/리뷰 \d+ · 대기 \d+ · 승인 \d+ · 거부 \d+/);
   await chip.click();
   await expect(page).toHaveURL(new RegExp(`gen=${g.slug}`));
