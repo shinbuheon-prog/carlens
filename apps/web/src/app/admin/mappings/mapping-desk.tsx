@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { hasPlaceholder, noteTemplate, overseasDefaults, PLACEHOLDER } from '@/lib/mappings/presets';
 
 const DIMS = ['RIDE', 'HANDLING', 'NVH', 'POWERTRAIN', 'EFFICIENCY', 'INTERIOR_QUALITY', 'INFOTAINMENT', 'SECOND_ROW', 'CARGO', 'VALUE', 'AS_NETWORK', 'RESIDUAL', 'PROMOTION_VOLATILITY', 'KR_OPTION_FIT'] as const;
 const LABEL: Record<string, string> = { RIDE: '승차감', HANDLING: '핸들링', NVH: '정숙성', POWERTRAIN: '파워트레인', EFFICIENCY: '연비·효율', INTERIOR_QUALITY: '실내 품질', INFOTAINMENT: '인포테인먼트', SECOND_ROW: '2열 공간', CARGO: '적재 공간', VALUE: '가성비', AS_NETWORK: 'A/S 네트워크', RESIDUAL: '잔존가치', PROMOTION_VOLATILITY: '프로모션 변동', KR_OPTION_FIT: '국내 옵션 적합성' };
@@ -48,6 +49,7 @@ export function MappingForm({ reviewId, market, candidate, krTrims, reviewTrims,
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (hasPlaceholder(notes)) { setMsg({ ok: false, text: `차이 메모의 ${PLACEHOLDER}를 확인한 내용으로 바꿔 주세요.` }); return; }
     setBusy(true);
     const body = {
       review_id: reviewId, kr_trim_id: kr, equivalence, delta_notes: notes || null, dimensions: dims,
@@ -59,6 +61,9 @@ export function MappingForm({ reviewId, market, candidate, krTrims, reviewTrims,
     if (r.ok) router.refresh();
   }
   const input = 'min-h-11 rounded border bg-white px-2 text-sm';
+  const reviewTrimName = reviewTrim ? (reviewTrims.find((t) => t.id === reviewTrim)?.name ?? '') : newName;
+  const fillNote = () => setNotes(noteTemplate({ market, reviewTrim: reviewTrimName, krTrim: krTrims.find((t) => t.id === kr)?.name ?? '', equivalence }));
+  const tool = 'min-h-11 rounded border px-3 text-sm';
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 rounded border bg-white p-4">
       {!isKr ? (
@@ -96,6 +101,13 @@ export function MappingForm({ reviewId, market, candidate, krTrims, reviewTrims,
           <input className={input} value={notes} onChange={(e) => setNotes(e.target.value)} required={equivalence !== 'SAME'} />
         </label>
       </div>
+      {!isKr ? (
+        <div className="flex flex-wrap items-center gap-2" data-mapping-presets>
+          <button type="button" className={tool} onClick={fillNote} data-note-template>메모 틀 채우기</button>
+          <button type="button" className={tool} onClick={() => setDims(overseasDefaults(DIMS))} data-overseas-defaults>해외 리뷰 기본값</button>
+          <span className="text-xs text-neutral-500">틀은 시장·트림·관계로 채웁니다. 모르는 사실은 {PLACEHOLDER}로 남으며 바꾸기 전에는 확정되지 않습니다. 기본값: 가성비 일부, A/S·잔존가치·프로모션·국내 옵션 적용 안 됨, 나머지 적용. 확정 전에 직접 확인하세요.</span>
+        </div>
+      ) : null}
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">14축 적용 여부</legend>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
