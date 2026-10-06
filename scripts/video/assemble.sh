@@ -26,7 +26,7 @@ command -v "$ff" >/dev/null || { echo "ffmpeg not found (set FFMPEG=/path/to/ffm
 [ -z "$audio" ] || [ -f "$audio" ] || { echo "audio file not found: $audio" >&2; exit 1; }
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 case "$out" in
-  */*) out="$(mkdir -p "$(dirname "$out")" && cd "$(dirname "$out")" && pwd)/$(basename "$out")" ;;
+  */* | *\\* | [A-Za-z]:*) out="$(mkdir -p "$(dirname "$out")" && cd "$(dirname "$out")" && pwd)/$(basename "$out")" ;;
   *) mkdir -p "$root/dist/video"; out="$root/dist/video/$out" ;;
 esac
 cd "$dir"

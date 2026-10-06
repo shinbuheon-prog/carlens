@@ -53,6 +53,9 @@ export class SceneError extends Error { constructor(message: string, public exit
 export const millionWon = (n: number) => `${(n / 1_000_000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}백만 원`;
 export const krDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }) : null);
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+// one line per site: per-trim pages on the same site read as one source ("configure.bmw.co.kr 공식 제원 · 페이지 12개")
+const hostLines = (urls: string[], label: string) => [...new Set(urls.map(host))].map((h) => { const n = urls.filter((u) => host(u) === h).length; return n > 1 ? `${h} ${label} · 페이지 ${n}개` : `${h} ${label}`; });
+const hostList = (urls: string[]) => [...new Set(urls.map(host))].join(', ');
 export const licenseLabel = (l: string) => (l === 'UNSPLASH' ? 'Unsplash 라이선스' : l === 'PEXELS' ? 'Pexels 라이선스' : l);
 export const photoCredit = (p: { author: string | null; license: string; changes: string | null }) => `사진: ${p.author ?? '작성자 미표기'} · ${licenseLabel(p.license)}${p.changes ? ` · ${p.changes}` : ''}`;
 export const carName = (hub: Pick<BrowseHub, 'brand_name' | 'brand_name_ko' | 'model_name' | 'model_name_ko' | 'generation_code'>) =>
@@ -111,8 +114,8 @@ export function composeScenes(i: SceneInput): SceneFile {
         photo: null, sources: priceSources });
     }
     add({ kind: 'vat', duration_s: 5, heading: 'VAT 표기', lines: vatLines, subtitle: vatStatuses.includes('NOT_STATED') ? `${VAT_NOT_STATED_KO}. 공식 페이지가 VAT 포함 여부를 적지 않았습니다.` : '공식 가격표에 VAT 포함이 명시된 가격입니다.', photo: null, sources: priceSources });
-    add({ kind: 'sources', duration_s: 7, heading: '출처 · 확인일', lines: [...priceSources.map((u) => `${host(u)} 공식 가격`), `가격 확인일 ${priceVerified ?? '미기록'}`],
-      subtitle: `출처 ${priceSources.map(host).join(', ')}.\n확인일 ${priceVerified ?? '미기록'}.`, photo: null, sources: priceSources });
+    add({ kind: 'sources', duration_s: 7, heading: '출처 · 확인일', lines: [...hostLines(priceSources, '공식 가격'), `가격 확인일 ${priceVerified ?? '미기록'}`],
+      subtitle: `출처 ${hostList(priceSources)}.\n확인일 ${priceVerified ?? '미기록'}.`, photo: null, sources: priceSources });
   } else if (format === 'photo_tour') {
     const tour = photos.slice(0, 5);
     if (tour.length < 3) throw new SceneError(`${name}: photo_tour needs 3~5 checked photos, found ${tour.length}`, 2);
@@ -131,8 +134,8 @@ export function composeScenes(i: SceneInput): SceneFile {
     add({ kind: 'specs', duration_s: 11, heading: '국내 공식 제원 · 트림 범위', lines: ['표기 기준은 브랜드 공식 자료 그대로'], items,
       subtitle: `${items.slice(0, 3).map((x) => `${x.label} ${x.detail}`).join(', ')}.\n${items.slice(3).map((x) => `${x.label} ${x.detail}`).join(', ')}.`, photo: null, sources: specSources });
     const checked = [...new Set((i.specCheckedAt ?? []).map(krDate).filter((d): d is string => !!d))];
-    add({ kind: 'sources', duration_s: 7, heading: '출처 · 확인일', lines: [...specSources.map((u) => `${host(u)} 공식 제원`), `제원 확인일 ${checked.join(', ') || '미기록'}`],
-      subtitle: `출처 ${specSources.map(host).join(', ')}.\n확인일 ${checked.join(', ') || '미기록'}.`, photo: null, sources: specSources });
+    add({ kind: 'sources', duration_s: 7, heading: '출처 · 확인일', lines: [...hostLines(specSources, '공식 제원'), `제원 확인일 ${checked.join(', ') || '미기록'}`],
+      subtitle: `출처 ${hostList(specSources)}.\n확인일 ${checked.join(', ') || '미기록'}.`, photo: null, sources: specSources });
   } else {
     if (hub.tier !== 'TIER_A' || !hub.has_review_intelligence) throw new SceneError(`${name}: consensus format needs a PUBLISHED TIER_A report (none published)`, 2);
     // VALUE's product label is 가성비 (docs/00 §4 DIM_LABEL), a word this surface may not use: that dimension stays on the web page only
