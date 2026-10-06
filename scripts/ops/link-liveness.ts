@@ -23,11 +23,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { parseCsv } from '../../packages/schemas/src/csv.ts';
 
-type Kind = 'PRICE' | 'SPECS' | 'PHOTO_SOURCE' | 'PHOTO_LICENSE';
+type Kind = 'PRICE' | 'SPECS' | 'PHOTO_SOURCE' | 'PHOTO_LICENSE' | 'REVIEW_SOURCE';
 type Outcome = 'OK' | 'FAILED' | 'UNVERIFIED';
 type Sig = { etag: string | null; last_modified: string | null; content_length: number | null };
 type Result = { url: string; kinds: Kind[]; outcome: Outcome; method: 'HEAD' | 'GET'; http_status: number | null; error: string | null } & Sig;
-const KINDS: Kind[] = ['PRICE', 'SPECS', 'PHOTO_SOURCE', 'PHOTO_LICENSE'];
+const KINDS: Kind[] = ['PRICE', 'SPECS', 'PHOTO_SOURCE', 'PHOTO_LICENSE', 'REVIEW_SOURCE'];
 
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run');
@@ -79,6 +79,10 @@ async function collect(db: SupabaseClient) {
   const imgs = await db.from('v_vehicle_images').select('source_page_url,license_url');
   if (imgs.error) die(`v_vehicle_images: ${imgs.error.message}`);
   for (const i of imgs.data ?? []) { add(i.source_page_url, 'PHOTO_SOURCE'); add(i.license_url, 'PHOTO_LICENSE'); }
+  // D-117 (G1-5a): review sources whose rights a person confirmed; v_public_sources shows them only after this check
+  const revs = await db.from('sources').select('canonical_url').neq('source_type', 'OFFICIAL').in('rights_status', ['LINK_ONLY', 'LICENSED']).not('status', 'in', '(NEW,ARCHIVED)');
+  if (revs.error) die(`sources: ${revs.error.message}`);
+  for (const r of revs.data ?? []) add(r.canonical_url, 'REVIEW_SOURCE');
   return urls;
 }
 
