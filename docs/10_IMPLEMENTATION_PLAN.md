@@ -653,5 +653,5 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | 가격 | 완료 | genesis.com 다운로드 센터 2026-10 가격표 6종, "판매가격 공급가액(부가세)" = VAT 포함 명시 → INCLUDED_STATED. 모델당 "기본 모델" 1행(엔진·구동·인승 변경은 옵션이라 제외, D-35). GV60은 세제 혜택 적용 전 가격(D-90) |
 | 사진 | 후보 | docs/research/photos_commons_2026-10d.csv 22장(Commons API로 라이선스·폭 재확인 22/22). 번호판 표시 22행(상자 4장, 나머지는 번호판 없음·업로더가 가림·전시 표지). 대표 사진 후보 선택 6개(`photo-picks.ts`). 공개는 사람이 검수 시트에서 확정 |
 | 다음 차 | 완료(초안) | build_catalog_csv.py 규칙(같은 차급·시작 가격 근접 3대)으로 다시 생성. 기존 차종 일부의 3번째 이웃이 제네시스로 바뀜 |
-| 제원 | 미실행 | 카탈로그 PDF 제원은 다음 작업 |
+| 제원 | 완료 | 2026-10-06 genesis.com 카탈로그(202610) SPECIFICATIONS에서 기본 모델 행: 치수·공차중량·출력·토크·복합연비(GV60은 전비·주행거리·배터리). docs/research/specs_kr_2026-10-06/genesis.csv. GV80 복합연비는 기본 모델 해당 행(빌트인 캠 유무)을 특정할 수 없어 비움, GV60 출력은 kW 표기라 PS 칸 비움(환산 안 함). specs_from_research.py가 폴더명의 날짜(YYYY-MM-DD)를 확인일로 씀 |
 - 사람이 할 일: 원격 시드(`pnpm seed -- --allow-remote`) → /admin/catalog에서 제네시스 6종 공개 → 검수 시트에서 사진 확인.
