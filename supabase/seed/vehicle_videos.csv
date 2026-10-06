@@ -1,1 +1,2 @@
-generation_slug,video_url,title,channel_name,source_country,checked_at
+generation_slug,video_url,title,channel_name,source_country,note
+# V2 (00 F10): 행은 확인 전 상태로 들어간다. ADMIN이 /admin/videos에서 영상을 열어 보고 공개한다(checked_by·listed_at = 그 사람). YouTube 영상·채널 URL만(youtu.be·shorts는 저장 시 watch?v= 로 정규화).

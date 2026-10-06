@@ -223,6 +223,21 @@ let dealers = 0, slots = 0;
   }
 }
 
+// 3f. F10 / V2: vehicle videos (YouTube video or channel links per generation). Rows go in unchecked and unlisted;
+//     an ADMIN opens the video and lists it in /admin/videos. Key: (generation, normalized URL — the DB function that
+//     the insert trigger uses); title / channel / country are refreshed, the check and listing stay as they are.
+let videos = 0;
+for (const v of csv('vehicle_videos.csv')) {
+  const gid = genId.get(v.generation_slug ?? '');
+  if (!gid) fail(`vehicle_videos.csv: unknown generation ${v.generation_slug}`);
+  if (!['KR', 'INT'].includes(v.source_country ?? '')) fail(`vehicle_videos.csv ${v.video_url}: source_country must be KR or INT`);
+  if (!v.title || !v.channel_name) fail(`vehicle_videos.csv ${v.video_url}: title and channel_name are required`);
+  const url = (await must(db.rpc('normalize_youtube_url', { u: v.video_url ?? '' }), 'normalize url')) as string;
+  if (!/^https:\/\/www\.youtube\.com\/(watch\?v=[A-Za-z0-9_-]{11}|@[A-Za-z0-9._-]{3,30}|channel\/UC[A-Za-z0-9_-]{22})$/.test(url)) fail(`vehicle_videos.csv ${v.video_url}: only YouTube video or channel URLs`);
+  await must(db.from('vehicle_videos').upsert({ generation_id: gid!, video_url: url, title: v.title, channel_name: v.channel_name, source_country: v.source_country }, { onConflict: 'generation_id,video_url' }), 'video upsert');
+  videos++;
+}
+
 const EDGE_TYPES = ['SAME_SEGMENT', 'PRICE_NEIGHBOR', 'ASPIRATIONAL', 'ALTERNATIVE'];
 const edgeRows = csv('discovery_edges.csv').map((e) => {
   const from = genId.get(e.from_generation_slug!), to = genId.get(e.to_generation_slug!);
@@ -299,7 +314,7 @@ for (const r of csv('trim_specs_kr.csv')) {
   specRows++;
 }
 
-console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows} · plates marked ${plateMarked} (re-copy ${plateRecopy}) · photos withdrawn ${PRUNE ? pruned.length : 0} (restored ${restored}) · dealers ${dealers} · ad slots ${slots}`);
+console.log(`seed: brands ${brands.length} · segments ${segments.length} · vehicles ${vehicles.length} · generations ${generations.length} · KR trims ${trimsKr.length} · prices +${prices} (filled ${pricesUpdated}) · official sources ${officialId.size} · editor sources ${editorSources} · photos +${photos} · edges ${edgeRows.length} · specs ${specRows} · plates marked ${plateMarked} (re-copy ${plateRecopy}) · photos withdrawn ${PRUNE ? pruned.length : 0} (restored ${restored}) · dealers ${dealers} · ad slots ${slots} · videos ${videos}`);
 if (runId) await db.from('seed_runs').update({
   status: 'SUCCEEDED', finished_at: new Date().toISOString(), pruned: PRUNE ? pruned : [],
   counts: { brands: brands.length, generations: generations.length, kr_trims: trimsKr.length, prices, photos, edges: edgeRows.length, specs: specRows, plates_marked: plateMarked, withdrawn: PRUNE ? pruned.length : 0, restored, warnings: warnings.length },
