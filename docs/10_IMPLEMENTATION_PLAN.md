@@ -628,7 +628,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | F8 | 완료(주기 실행 미설정) | 0025 source_link_checks + v_source_link_status, scripts/ops/link-liveness.ts, `pnpm ops:links`. 허브의 공식 가격표·공식 제원·사진 출처 옆에 "출처 확인 중" 배지(FAILED만). 2026-10-06 시드 기준(--from-seed) 476개: OK 432, FAILED 0, UNVERIFIED 44(아우디·볼보·지프·테슬라 403, 벤츠·BMW 일부 시간 초과). 로컬 DB 기준 4개(합성 데이터) 모두 FAILED·기록 확인. 원격 DB 실행은 미실행(서비스 키 필요, 사용자 실행) |
 | F9 | 완료 | scripts/ops/honesty-guard.ts + .githooks/pre-commit + `prepare`(core.hooksPath 설정, CI·Vercel에서는 건너뜀). 새 의존성 없음. 단위 테스트 18개 |
 | F10 | 완료 | 0025 vehicle_videos(YouTube 영상·채널 URL만, 저장 시 정규화) + v_vehicle_videos + RLS, supabase/seed/vehicle_videos.csv(헤더만), pgTAP 180. /admin 공개 토글과 시드 로더는 다음 티켓 |
-| F2-1 | 대기 | (§S) |
+| F2-1 | 완료 | (§S) 2026-10-06 전체 E2E 3회 연속 43/43 |
 - D-112 해석(2026-10-06 사용자 승인, 권장안): 배지는 FAILED(페이지 없음)에만 붙이고, UNVERIFIED(봇 차단·시간 초과)는 점검 출력에만 남긴다.
 - 0025 원격 반영 완료(2026-10-06, 사용자 승인 후 `supabase db push`).
 - 다음: 출처 검사 주 1회 자동 실행(GitHub Actions 등, 키는 사용자가 등록), vehicle_videos 공개 토글·시드 로더, D2·D3 장치.
