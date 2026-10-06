@@ -8,6 +8,8 @@ import { anonClient, claimsFor, consensusFor, deltasFor, hubByModel, publishedCo
 import { browseHubByModel, priceRange } from '@/lib/public/browse';
 import { DIM_LABEL, EQUIV_LABEL, GLOBAL_DIMS, GRADE_ADVICE, TEST_DRIVE_ASK, consensusProfile, krBadge } from '@/lib/public/labels';
 import { pageMetadata } from '@/lib/public/route-meta';
+import { AnalysisSources } from '@/components/public/analysis-sources';
+import { analysisSources } from '@/lib/public/sources';
 
 export const revalidate = 3600;
 type P = { params: Promise<{ brand: string; model: string }> };
@@ -17,8 +19,8 @@ async function load(brand: string, model: string) {
   const [content, hub, browse] = await Promise.all([publishedContent(db, `/cars/${brand}/${model}`), hubByModel(db, PUBLIC_VIEWS, brand, model), browseHubByModel(db, brand, model)]);
   if (!content || content.page_type !== 'VEHICLE_HUB' || !hub) return null;
   const slug = hub.generation_slug;
-  const [rows, claims, deltas] = await Promise.all([consensusFor(db, PUBLIC_VIEWS, [slug]), claimsFor(db, PUBLIC_VIEWS, [slug]), deltasFor(db, PUBLIC_VIEWS, [slug])]);
-  return { hub, browse, rows, claims, deltas: deltas.filter((x) => x.generation_slug === slug) };
+  const [rows, claims, deltas, sources] = await Promise.all([consensusFor(db, PUBLIC_VIEWS, [slug]), claimsFor(db, PUBLIC_VIEWS, [slug]), deltasFor(db, PUBLIC_VIEWS, [slug]), analysisSources(db, slug)]);
+  return { hub, browse, rows, claims, sources, deltas: deltas.filter((x) => x.generation_slug === slug) };
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -33,7 +35,7 @@ export default async function ReportPage({ params }: P) {
   const { brand, model } = await params;
   const d = await load(brand, model);
   if (!d) notFound();
-  const { hub, browse, rows, claims, deltas } = d;
+  const { hub, browse, rows, claims, sources, deltas } = d;
   const name = `${hub.brand_name_ko ?? hub.brand_name} ${hub.model_name_ko ?? hub.model_name} (${hub.generation_code})`;
   const g = GLOBAL_DIMS.map((dim) => ({
     dim,
@@ -135,6 +137,8 @@ export default async function ReportPage({ params }: P) {
           {browse?.brand_test_drive_url ? <a className={pill} href={browse.brand_test_drive_url} target="_blank" rel="noopener noreferrer">공식 홈페이지에서 시승 신청 ↗</a> : null}
         </div>
       </section>
+
+      <AnalysisSources rows={sources} slug={hub.generation_slug} heading="09 이 분석에 쓴 출처" />
     </main>
   );
 }

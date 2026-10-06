@@ -17,6 +17,8 @@ import { AdSlot } from '@/components/browse/ad-slot';
 import { adSlots } from '@/lib/public/ads';
 import { hubVideos } from '@/lib/public/videos';
 import { HubVideos } from '@/components/browse/hub-videos';
+import { AnalysisSources } from '@/components/public/analysis-sources';
+import { analysisSources } from '@/lib/public/sources';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -45,7 +47,10 @@ export default async function HubPage({ params }: P) {
   const { brand, model } = await params;
   const db = anonClient();
   const [content, hub, browse] = await Promise.all([publishedContent(db, `/cars/${brand}/${model}`), hubByModel(db, PUBLIC_VIEWS, brand, model), browseHubByModel(db, brand, model)]);
-  const review = content && content.page_type === 'VEHICLE_HUB' && hub ? <HubBody db={db} v={PUBLIC_VIEWS} content={content} hub={hub} embedded={!!browse} /> : null;
+  const published = !!(content && content.page_type === 'VEHICLE_HUB' && hub);
+  // G1-5b: sources behind the published analysis, right under it and before the ad slot (D-98)
+  const used = published ? <AnalysisSources rows={await analysisSources(db, hub!.generation_slug)} slug={hub!.generation_slug} /> : null;
+  const review = published ? <><HubBody db={db} v={PUBLIC_VIEWS} content={content!} hub={hub!} embedded={!!browse} />{used}</> : null;
   // D-98: the hub_footer slot sits after everything else, outside the review-intelligence section
   if (!browse) {
     if (!review) notFound();
