@@ -121,7 +121,7 @@ test('fits a phone screen: no horizontal scroll, tap targets at least 44px', asy
   await page.goto('/sources');
   await expect(page.locator('[data-source-row]', { hasText: `매체A ${tag}` })).toBeVisible();
   const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - document.documentElement.clientWidth');
-  expect(overflow).toBeLessThanOrEqual(0);
+  expect(overflow, `page is ${overflow}px wider than the screen`).toBeLessThanOrEqual(0);
   const box = await page.locator('[data-source-row]', { hasText: `매체A ${tag}` }).locator('[data-source-link]').boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
   for (const sel of ['select[name="car"]', 'select[name="country"]']) expect((await page.locator(sel).boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -137,4 +137,24 @@ test('not in the sitemap; the page closes when no content is published (gate log
   expect(await hasPublishedContent(stub(0))).toBe(false);
   expect(await hasPublishedContent(stub(null))).toBe(false);
   expect(await hasPublishedContent(stub(1))).toBe(true);
+});
+
+test('header and footer link to /sources while a content is published, on desktop; a phone gets the footer link', async ({ page, browser }) => {
+  await page.goto('/discover');
+  await expect(page.locator('[data-nav-sources]')).toHaveAttribute('href', '/sources');
+  await expect(page.locator('[data-sources-link]')).toHaveAttribute('href', '/sources');
+  await page.locator('[data-nav-sources]').click();
+  await expect(page).toHaveURL(/\/sources$/);
+  await expect(page.locator('[data-nav-sources]')).toHaveAttribute('aria-current', 'page');
+  const ctx = await browser.newContext({ baseURL: 'http://127.0.0.1:3000', viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+  const m = await ctx.newPage();
+  await m.goto('/discover');
+  // a phone has no room for another header item: the footer link carries it and the header stays inside the screen
+  await expect(m.locator('[data-nav-sources]')).toBeHidden();
+  await expect(m.locator('[data-sources-link]')).toBeVisible();
+  expect(await m.evaluate<number>('document.documentElement.scrollWidth - document.documentElement.clientWidth')).toBeLessThanOrEqual(0);
+  expect((await m.locator('[data-sources-link]').boundingBox())!.height).toBeGreaterThanOrEqual(24);
+  await m.locator('[data-sources-link]').click();
+  await expect(m).toHaveURL(/\/sources$/);
+  await ctx.close();
 });

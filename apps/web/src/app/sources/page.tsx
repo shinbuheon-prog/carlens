@@ -25,7 +25,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
   // an unknown filter value shows nothing rather than silently widening
   const rows = filterSources(all, { car, country });
   return (
-    <BrowseFrame>
+    <BrowseFrame current="sources">
       <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8" data-sources-page>
         <header className="flex flex-col gap-2">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">참고한 출처</h1>
