@@ -14,5 +14,7 @@ export default defineConfig({
     url: 'http://127.0.0.1:3000/login',
     reuseExistingServer: true,
     timeout: 180_000,
+    // F2-1: a long run compiles every route in one dev process; the default heap ran out mid-run (ERR_CONNECTION_REFUSED)
+    env: { NODE_OPTIONS: '--max-old-space-size=6144' },
   },
 });
