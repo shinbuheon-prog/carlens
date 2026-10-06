@@ -41,8 +41,17 @@ test('weight change, claim click and source click are recorded once each (with t
 });
 
 test('evidence API: locator, source and paraphrase only; no original_excerpt / excerpt anywhere', async ({ request }) => {
-  const { data: claim } = await svc.from('v_claim_public').select('claim_id').eq('generation_slug', 'g60').limit(1).single();
-  const res = await request.get(`/api/v1/claims/${claim!.claim_id}/evidence`);
+  // F2-1: pick a public G60 claim whose evidence is an article paragraph. Other specs (s14 video reviews) leave public
+  // claims with TIMESTAMP evidence behind, so "the first public claim" depended on test order.
+  // Start from the newest PARAGRAPH evidence (a short id list: public claims pile up across runs and a long `in` list
+  // makes the request URL too long).
+  const { data: recent, error: e1 } = await svc.from('claim_evidence').select('claim_id').eq('locator_type', 'PARAGRAPH').order('created_at', { ascending: false }).limit(50);
+  expect(e1).toBeNull();
+  const { data: para, error: e2 } = await svc.from('v_claim_public').select('claim_id').eq('generation_slug', 'g60').in('claim_id', (recent ?? []).map((c) => c.claim_id)).limit(1);
+  expect(e2).toBeNull();
+  expect(para?.length, 'a public G60 claim with PARAGRAPH evidence (tests/e2e/public-data.ts)').toBe(1);
+  const claim = para![0]!;
+  const res = await request.get(`/api/v1/claims/${claim.claim_id}/evidence`);
   expect(res.status()).toBe(200);
   const text = await res.text();
   expect(text).not.toMatch(/original_excerpt|"excerpt"/);

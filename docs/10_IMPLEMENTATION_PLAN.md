@@ -614,8 +614,8 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | C7 | 완료 | /partners 딜러·튜닝샵 광고 안내(#79) + 관련 법령에 맞춘 운영 문장('광고' 표기·광고주 출처·단정 금지·변경·중단 시 정산)(이번, D-107 LEGAL_SAFE_OPERATION) |
 | D1~D7 | 완료 | ffmpeg 9.0.2, scripts/video/, 6개 영상 검증, Remotion 조사(#79) |
 | F1 | 완료 | PR #38·#39 닫음 |
-| F2 | 미충족 | 계정 분리(#76). 2026-10-05 1차 측정: 1회차 1 실패(기록 덮어써짐), 2회차 40/40, 3회차 2 실패(dev 서버 중단 연결 거부 + s14 시간 초과). 2026-10-06 재측정(PR #82, 7e965f2, 41개): 1회차 41/41 통과(6.9분), 2회차 41/41 통과(6.8분), 3회차 1 실패·37 통과·3 미실행(6.3분) — 실패 s08-evidence-events.spec.ts:43 "evidence API: locator, source and paraphrase only": evidence[0].locator_type 기대 PARAGRAPH, 실제 TIMESTAMP. 누적된 s14 영상 후기의 근거가 먼저 잡히는 테스트 데이터 순서 의존으로 보임. 3회 연속 통과가 아니므로 미충족. 머지 차단 사유 아님 → F2-1 |
-| F2-1 | 대기 | E2E 안정화 후속: ① 로컬 dev 서버 안정화(메모리·재시작, 장시간 실행 중 종료) ② s14 시간 초과 ③ s08이 고른 근거를 ARTICLE 출처로 한정해 실행 순서 의존 제거. 끝나면 전체 3회 재측정 |
+| F2 | 충족(2026-10-06, F2-1 후) | 계정 분리(#76). 2026-10-05 1차 측정: 1회차 1 실패(기록 덮어써짐), 2회차 40/40, 3회차 2 실패(dev 서버 중단 연결 거부 + s14 시간 초과). 2026-10-06 재측정(PR #82, 7e965f2, 41개): 1회차 41/41 통과(6.9분), 2회차 41/41 통과(6.8분), 3회차 1 실패·37 통과·3 미실행(6.3분) — 실패 s08-evidence-events.spec.ts:43 "evidence API: locator, source and paraphrase only": evidence[0].locator_type 기대 PARAGRAPH, 실제 TIMESTAMP. 누적된 s14 영상 후기의 근거가 먼저 잡히는 테스트 데이터 순서 의존으로 보임. 3회 연속 통과가 아니므로 미충족. 머지 차단 사유 아님 → F2-1 |
+| F2-1 | 완료 | 2026-10-06: ① s08 근거 API 테스트가 "첫 공개 claim" 대신 문단(PARAGRAPH) 근거를 가진 G60 공개 claim을 고름(s14 영상 claim이 먼저 잡히던 순서 의존 제거, 긴 `in` 목록으로 URL이 길어지던 문제도 피함) ② 테스트용 dev 서버 힙 6GB(playwright.config webServer env) — 이후 서버 중단 없음 ③ ads-firewall FIXTURE: 하이드레이션이 끝난 뒤(React fiber 키 확인) 광고를 심고, 방화벽 검사는 재시도 없는 개수 확인. 로그의 차종 허브 "Hydration failed"는 이 테스트가 하이드레이션 전에 DOM을 건드려 생긴 것이었음(앱 불일치 아님). s14 시간 초과는 재현되지 않음. 측정: 수정 중 1차 43/39+1실패(s08 URL 길이)/중단, 2차 43/43/42+1실패(FIXTURE), 최종 3회 연속 43/43·43/43·43/43(7.8·8.2·7.3분), Hydration 오류 0 |
 | F3 | 완료 | seed --prune + seed_runs + DB 테스트(#76), 원격에서 타이칸 Hanoi 2장 철회 확인 |
 | 나머지 | 사람·Lovable | A1·A2·A4~A7, C6·C8(D-107로 결정), D8·D9, E1~E9, F4·F5 |
 - DECISION_NEEDED 종결(2026-10-05): PHASE3_GATE_VALUES → D-109, LEGAL_REVIEW_DEALER_TERMS → D-107, VIDEO_LIBRARY → D-110. 남은 것: OUTREACH_TRAFFIC_FLOOR.
@@ -628,7 +628,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | F8 | 완료(주기 실행 미설정) | 0025 source_link_checks + v_source_link_status, scripts/ops/link-liveness.ts, `pnpm ops:links`. 허브의 공식 가격표·공식 제원·사진 출처 옆에 "출처 확인 중" 배지(FAILED만). 2026-10-06 시드 기준(--from-seed) 476개: OK 432, FAILED 0, UNVERIFIED 44(아우디·볼보·지프·테슬라 403, 벤츠·BMW 일부 시간 초과). 로컬 DB 기준 4개(합성 데이터) 모두 FAILED·기록 확인. 원격 DB 실행은 미실행(서비스 키 필요, 사용자 실행) |
 | F9 | 완료 | scripts/ops/honesty-guard.ts + .githooks/pre-commit + `prepare`(core.hooksPath 설정, CI·Vercel에서는 건너뜀). 새 의존성 없음. 단위 테스트 18개 |
 | F10 | 완료 | 0025 vehicle_videos(YouTube 영상·채널 URL만, 저장 시 정규화) + v_vehicle_videos + RLS, supabase/seed/vehicle_videos.csv(헤더만), pgTAP 180. /admin 공개 토글과 시드 로더는 다음 티켓 |
-| F2-1 | 대기 | (§S) |
+| F2-1 | 완료 | (§S) 2026-10-06 전체 E2E 3회 연속 43/43 |
 - D-112 해석(2026-10-06 사용자 승인, 권장안): 배지는 FAILED(페이지 없음)에만 붙이고, UNVERIFIED(봇 차단·시간 초과)는 점검 출력에만 남긴다.
 - 0025 원격 반영 완료(2026-10-06, 사용자 승인 후 `supabase db push`).
 - 다음: 출처 검사 주 1회 자동 실행(GitHub Actions 등, 키는 사용자가 등록), vehicle_videos 공개 토글·시드 로더, D2·D3 장치.

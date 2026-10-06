@@ -33,7 +33,9 @@ test.beforeAll(async () => {
 async function noAdsInside(page: Page, selector: string) {
   const zones = page.locator(selector);
   expect(await zones.count(), `${selector} exists`).toBeGreaterThan(0);
-  for (const z of await zones.all()) await expect(z.locator(AD)).toHaveCount(0);
+  // a snapshot count, not a retrying assertion: callers wait for networkidle first, and a retry would let a re-render
+  // that drops a planted FIXTURE node turn the false-pass guard green (F2-1, 2026-10-06 run 3)
+  for (const z of await zones.all()) expect(await z.locator(AD).count(), `ads inside ${selector}`).toBe(0);
 }
 
 test('ads show only in their slots, labelled 광고; an unlisted ad never shows', async ({ page }) => {
@@ -49,6 +51,7 @@ test('ads show only in their slots, labelled 광고; an unlisted ad never shows'
 
 test('firewall: no ad or dealer card inside the consensus section, evidence drawer, compare or report', async ({ page }) => {
   await page.goto(PATHS.hub);
+  await page.waitForLoadState('networkidle');
   await noAdsInside(page, '[data-review-intelligence]');
   await page.locator('[data-review-intelligence] [data-open-evidence]').first().click();
   await expect(page.locator('[data-evidence-drawer][open]')).toHaveCount(1);
@@ -62,12 +65,18 @@ test('firewall: no ad or dealer card inside the consensus section, evidence draw
 
 // false-pass guard: a SYNTHETIC ad and dealer card planted in the page DOM (not in the DB) must fail the same checks
 test('firewall checks fail on a planted ad FIXTURE', async ({ page }) => {
-  const plant = (selector: string, attr: string) => page.evaluate(([s, a]) => {
+  // wait until React has hydrated the zone (its DOM node carries a React fiber key): planting earlier makes hydration fail,
+  // React regenerates the tree on the client and the planted node disappears (F2-1, 2026-10-06 run 3)
+  const hydrated = (selector: string) => page.waitForFunction((s) => {
+    const el = document.querySelector(s);
+    return !!el && Object.keys(el).some((k) => k.startsWith('__reactFiber'));
+  }, selector, { timeout: 30_000 });
+  const plant = async (selector: string, attr: string) => { await hydrated(selector); await page.evaluate(([s, a]) => {
     const el = document.createElement('aside');
     el.setAttribute(a!, 'syn-planted');
     el.textContent = 'SYNTHETIC planted ad';
     document.querySelector(s!)!.appendChild(el);
-  }, [selector, attr]);
+  }, [selector, attr]); };
   await page.goto(PATHS.hub);
   await page.waitForLoadState('networkidle'); // plant after hydration, or React re-renders the section and drops it
   await noAdsInside(page, '[data-review-intelligence]');
