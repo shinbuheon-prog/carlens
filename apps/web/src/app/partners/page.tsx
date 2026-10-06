@@ -48,6 +48,7 @@ export default async function PartnersPage() {
           <p className="text-sm text-[var(--cl-muted)]">제휴·광고 문의</p>
           <h1 className="text-3xl font-bold tracking-tight">carlens와 함께하기</h1>
           <p className="text-[var(--cl-ink-2)]">carlens는 수입차를 공식 가격표와 출처를 밝힌 리뷰로 비교하는 곳입니다. 차를 고르는 사람에게 도움이 되는 범위에서 수입사·브랜드, 자동차 미디어와 협업합니다.</p>
+          <p className="text-sm text-[var(--cl-ink-2)]" data-site-status>현재 상태: 구경·공식 가격·사진은 운영 중, 후기 합의는 준비 중</p>
           {cards.length ? <p className="cl-num text-sm text-[var(--cl-muted)]">지금 공개된 정보: {brands}개 브랜드 · {cards.length}개 차종 · 국내 트림 {trims}개 공식 가격</p> : null}
         </header>
 

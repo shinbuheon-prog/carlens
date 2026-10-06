@@ -4,8 +4,9 @@
 import { useState } from 'react';
 import { licenseLabel, type VehicleImage } from '@/lib/public/browse';
 import { CarPhoto } from './car-card';
+import { SourceCheckBadge } from './source-check-badge';
 
-export function Gallery({ images, name, srcs, body }: { images: VehicleImage[]; name: string; srcs: (string | null)[]; body?: string | null }) {
+export function Gallery({ images, name, srcs, body, failed = [] }: { images: VehicleImage[]; name: string; srcs: (string | null)[]; body?: string | null; failed?: readonly string[] }) {
   const [i, setI] = useState(0);
   if (!images.length) return <div className="cl-card"><CarPhoto src={null} alt={name} body={body} /><p className="p-3 text-xs text-[var(--cl-muted)]">출처·라이선스가 확인된 사진을 준비하고 있습니다.</p></div>;
   const img = images[i]!;
@@ -15,7 +16,7 @@ export function Gallery({ images, name, srcs, body }: { images: VehicleImage[]; 
       <CarPhoto src={srcs[i] ?? null} alt={img.alt_ko ?? `${name} 사진 ${i + 1}`} />
       <div className="flex items-start justify-between gap-3 p-3 text-xs text-[var(--cl-ink-2)]">
         <p data-photo-credit>
-          사진: {img.author ?? '작성자 미표기'} · <a className="underline" href={img.license_url ?? img.source_page_url} target="_blank" rel="noopener noreferrer">{licenseLabel(img.license)}</a> · <a className="underline" href={img.source_page_url} target="_blank" rel="noopener noreferrer">출처</a>
+          사진: {img.author ?? '작성자 미표기'} · <a className="underline" href={img.license_url ?? img.source_page_url} target="_blank" rel="noopener noreferrer">{licenseLabel(img.license)}</a> · <a className="underline" href={img.source_page_url} target="_blank" rel="noopener noreferrer">출처</a><SourceCheckBadge urls={[img.source_page_url, img.license_url]} failed={failed} />
           {img.changes ? <span className="text-[var(--cl-muted)]"> · {img.changes}</span> : null}
         </p>
         <p className="cl-num shrink-0 text-[var(--cl-muted)]" aria-live="polite">{i + 1} / {images.length}</p>

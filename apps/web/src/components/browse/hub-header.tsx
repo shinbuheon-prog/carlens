@@ -8,10 +8,11 @@ import { SaveButton } from './garage';
 import { TestDriveLink } from './test-drive-link';
 import { SpecBlock } from './spec-block';
 import { NextCarLink } from './next-car-link';
+import { SourceCheckBadge } from './source-check-badge';
 
 const kst = (s: string) => new Date(s).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
 
-export function PriceLadder({ hub }: { hub: BrowseHub }) {
+export function PriceLadder({ hub, failed = [] }: { hub: BrowseHub; failed?: readonly string[] }) {
   const t = hub.kr_trims;
   if (!t.length) return <p className="text-sm text-[var(--cl-muted)]">공식 가격표 대조가 끝난 국내 트림이 아직 없습니다.</p>;
   const lo = t[0]!.price, hi = t[t.length - 1]!.price;
@@ -58,7 +59,7 @@ export function PriceLadder({ hub }: { hub: BrowseHub }) {
       <p className="text-xs text-[var(--cl-muted)]">
         가격 기준 {kst(t[0]!.valid_from)}~ · 확인 {kst(t.map((r) => r.verified_at).sort().at(-1)!)} · 옵션·등록비·프로모션 제외 ·{' '}
         {t.some((r) => r.vat_status === 'NOT_STATED') ? <>공식 페이지에 표시된 소비자 가격이며 VAT 포함 여부는 표기되어 있지 않습니다 ·{' '}</> : null}
-        {sources.map((u, k) => <span key={u}>{k ? ' · ' : ''}<a className="underline" href={officialLink(u)} target="_blank" rel="noopener noreferrer">공식 가격표{sources.length > 1 ? ` ${k + 1}` : ''}</a></span>)}
+        {sources.map((u, k) => <span key={u}>{k ? ' · ' : ''}<a className="underline" href={officialLink(u)} target="_blank" rel="noopener noreferrer">공식 가격표{sources.length > 1 ? ` ${k + 1}` : ''}</a><SourceCheckBadge urls={[u]} failed={failed} /></span>)}
       </p>
     </div>
   );
@@ -85,7 +86,7 @@ export function NextCars({ items, from }: { items: NextCar[]; from: string }) {
   );
 }
 
-export function HubHeader({ hub, images, srcs, next }: { hub: BrowseHub; images: VehicleImage[]; srcs: (string | null)[]; next: NextCar[] }) {
+export function HubHeader({ hub, images, srcs, next, failed = [] }: { hub: BrowseHub; images: VehicleImage[]; srcs: (string | null)[]; next: NextCar[]; failed?: readonly string[] }) {
   const name = `${hub.brand_name_ko ?? hub.brand_name} ${hub.model_name_ko ?? hub.model_name}`;
   const lo = hub.kr_trims[0]?.price ?? null, hi = hub.kr_trims.at(-1)?.price ?? null;
   const fuels = [...new Set(hub.kr_trims.map((t) => t.fuel).filter(Boolean) as string[])];
@@ -94,7 +95,7 @@ export function HubHeader({ hub, images, srcs, next }: { hub: BrowseHub; images:
     <div className="flex flex-col gap-8" data-browse-hub={hub.generation_slug}>
       <nav aria-label="경로" className="text-xs text-[var(--cl-muted)]"><a href="/discover" className="underline">구경하기</a> › <a href={`/cars/${hub.brand_slug}`} className="underline" data-brand-link>{hub.brand_name_ko ?? hub.brand_name}</a> › {hub.model_name_ko ?? hub.model_name}</nav>
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7"><Gallery images={images} name={name} srcs={srcs} body={hub.body_type} /></div>
+        <div className="lg:col-span-7"><Gallery images={images} name={name} srcs={srcs} body={hub.body_type} failed={failed} /></div>
         <div className="flex flex-col gap-4 lg:col-span-5">
           <div>
             <p className="text-sm font-medium uppercase tracking-wide text-[var(--cl-muted)]">{hub.brand_name_ko ?? hub.brand_name}</p>
@@ -114,8 +115,8 @@ export function HubHeader({ hub, images, srcs, next }: { hub: BrowseHub; images:
           <div className="flex flex-wrap gap-2"><SaveButton slug={hub.generation_slug} name={name} surface="VEHICLE_HUB" size="lg" /><a href="/garage" className="inline-flex h-12 items-center rounded-full border border-[var(--cl-line)] bg-white px-4 text-sm">Garage에서 비교하기</a>{hub.brand_test_drive_url ? <TestDriveLink href={hub.brand_test_drive_url} brand={hub.brand_slug} generation={hub.generation_slug} /> : null}</div>
         </div>
       </div>
-      <section aria-labelledby="ladder-h" className="flex flex-col gap-3"><h2 id="ladder-h" className="text-lg font-semibold">국내 트림 · 공식 가격</h2><PriceLadder hub={hub} /></section>
-      <SpecBlock hub={hub} />
+      <section aria-labelledby="ladder-h" className="flex flex-col gap-3"><h2 id="ladder-h" className="text-lg font-semibold">국내 트림 · 공식 가격</h2><PriceLadder hub={hub} failed={failed} /></section>
+      <SpecBlock hub={hub} failed={failed} />
       <NextCars items={next} from={hub.generation_slug} />
     </div>
   );

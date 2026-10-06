@@ -1,6 +1,7 @@
 // Official KR specs (00 D-93): numbers exactly as the manufacturer / importer states them, with the source link.
 // Size facts shown once (or as a range across trims); performance and efficiency per trim. No score, no "best".
 import type { TrimSpecKey } from '@carlens/schemas';
+import { SourceCheckBadge } from './source-check-badge';
 import type { BrowseHub } from '@/lib/public/browse';
 
 const SIZE: { key: TrimSpecKey; label: string; unit: string }[] = [
@@ -16,7 +17,7 @@ const PER_TRIM: { key: TrimSpecKey; label: string; unit: string }[] = [
 ];
 const n = (v: number) => v.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
 
-export function SpecBlock({ hub }: { hub: BrowseHub }) {
+export function SpecBlock({ hub, failed = [] }: { hub: BrowseHub; failed?: readonly string[] }) {
   const trims = hub.kr_trims.filter((t) => t.specs && Object.keys(t.specs).length);
   if (!trims.length) return null;
   const vals = (k: TrimSpecKey) => trims.map((t) => t.specs?.[k]).filter((v): v is number => typeof v === 'number');
@@ -54,6 +55,7 @@ export function SpecBlock({ hub }: { hub: BrowseHub }) {
                       <span className="mt-1 flex flex-wrap items-start gap-x-3 text-xs font-normal text-[var(--cl-muted)]">
                         {t.specs?.note ? <details><summary className="inline-flex min-h-6 cursor-pointer select-none items-center">기준</summary><p className="mt-1 max-w-[46ch] leading-relaxed">{t.specs.note}</p></details> : null}
                         {multi && t.specs_source_url ? <a className="inline-flex min-h-6 items-center underline" href={t.specs_source_url} target="_blank" rel="noopener noreferrer" data-spec-source>출처 ↗</a> : null}
+                        {multi ? <SourceCheckBadge urls={[t.specs_source_url]} failed={failed} /> : null}
                       </span>
                     ) : null}
                   </td>
@@ -66,7 +68,7 @@ export function SpecBlock({ hub }: { hub: BrowseHub }) {
       ) : null}
       <p className="text-xs text-[var(--cl-muted)]">
         제조사·공식 수입사가 국내에 표시한 값입니다. 브랜드마다 표기 기준(시스템 합산·엔진 단독 출력 등)이 달라 트림별 '기준'을 함께 보세요. 옵션·휠 크기에 따라 다를 수 있으며, 표시되지 않은 항목은 비워 둡니다(—) ·{' '}
-        {multi ? '출처는 트림 이름 아래에 있습니다.' : sources.map((u) => <a key={u} className="underline" href={u} target="_blank" rel="noopener noreferrer" data-spec-source>공식 제원</a>)}
+        {multi ? '출처는 트림 이름 아래에 있습니다.' : sources.map((u) => <a key={u} className="underline" href={u} target="_blank" rel="noopener noreferrer" data-spec-source>공식 제원</a>)}{multi ? null : <SourceCheckBadge urls={sources} failed={failed} />}
       </p>
     </section>
   );

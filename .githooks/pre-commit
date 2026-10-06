@@ -1,0 +1,4 @@
+#!/bin/sh
+# 00 D-113 DOCS_HONESTY_GUARD: block wording that may not be true and new KPI numbers in staged docs.
+# Enabled by `pnpm install` (prepare -> git config core.hooksPath .githooks).
+exec node scripts/ops/honesty-guard.ts --staged

@@ -31,7 +31,11 @@
     "video:verify": "tsx scripts/video/verify.ts",
     "video:selftest": "tsx scripts/video/selftest.ts",
     "validate:citations": "node scripts/validate-citations.ts",
-    "check:bundle": "node scripts/check-bundle.ts"
+    "check:bundle": "node scripts/check-bundle.ts",
+    "ops:deploy-lag": "node scripts/ops/deploy-lag.ts",
+    "ops:links": "node scripts/ops/link-liveness.ts",
+    "ops:honesty": "node scripts/ops/honesty-guard.ts",
+    "prepare": "node scripts/ops/install-hooks.ts"
   },
   "devDependencies": {
     "@carlens/consensus": "workspace:*",
