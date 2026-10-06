@@ -3,14 +3,15 @@ import { userClient } from '@/lib/db/user';
 import { serviceClient } from '@/lib/db/server';
 import { INGEST } from '../../../../../../config/ingest';
 import { ClaimTable, type ClaimRow } from './claim-table';
+import { counts, orderForReview, summarize } from '@/lib/claims/review-list';
 
 type ReviewRow = { id: string; status: string; summary: string | null; test_conditions: Record<string, unknown> | null; generation_id: string | null; sources: { id: string; title: string | null; canonical_url: string; publisher: string | null; country_code: string | null; raw_ref: string | null } | null };
 
-export default async function ClaimsPage({ searchParams }: { searchParams: Promise<{ review?: string; source?: string }> }) {
+export default async function ClaimsPage({ searchParams }: { searchParams: Promise<{ review?: string; source?: string; gen?: string }> }) {
   const sp = await searchParams;
   const db = await userClient();
   // master tables are not editor-readable under RLS (02 §7); read-only lookup on the server
-  const { data: gens } = await serviceClient().from('generations').select('id,code');
+  const { data: gens } = await serviceClient().from('generations').select('id,code,slug');
   const genCode = (id: string | null) => (id ? (gens ?? []).find((g) => g.id === id)?.code ?? null : null);
   let reviewId = sp.review;
   if (!reviewId && sp.source) {
@@ -18,29 +19,44 @@ export default async function ClaimsPage({ searchParams }: { searchParams: Promi
     reviewId = (data?.id as string | undefined) ?? undefined;
   }
   if (!reviewId) {
-    const { data } = await db.from('reviews').select('id,status,generation_id,sources(title,canonical_url,publisher),claims(status)').order('extracted_at', { ascending: false, nullsFirst: false }).limit(200);
-    const rows = (data ?? []) as unknown as (Omit<ReviewRow, 'summary' | 'test_conditions'> & { claims: { status: string }[] })[];
+    // all reviews (summary line), then the generation filter (?gen=<slug>, same as Source Inbox) in memory
+    const { data } = await db.from('reviews').select('id,status,generation_id,sources(title,canonical_url,publisher),claims(status)').order('extracted_at', { ascending: false, nullsFirst: false }).limit(1000);
+    const all = (data ?? []) as unknown as (Omit<ReviewRow, 'summary' | 'test_conditions'> & { claims: { status: string }[] })[];
+    const gen = sp.gen && /^[a-z0-9-]{1,80}$/.test(sp.gen) ? (gens ?? []).find((g) => g.slug === sp.gen) : undefined;
+    const rows = orderForReview(gen ? all.filter((r) => r.generation_id === gen.id) : all);
+    const genHref = (id: string | null) => { const slug = (gens ?? []).find((g) => g.id === id)?.slug; return slug ? `/admin/claims?gen=${slug}` : null; };
     return (
       <main className="flex flex-col gap-4">
         <h1 className="text-xl font-bold">Claim Review</h1>
+        <section aria-label="차종별 검수 현황" className="flex flex-wrap items-center gap-2 text-sm">
+          <a href="/admin/claims" aria-current={!gen ? 'page' : undefined} className={`rounded border px-3 py-2 ${!gen ? 'bg-neutral-900 text-white' : 'bg-white'}`}>전체 {all.length}</a>
+          {summarize(all).map((g) => {
+            const href = genHref(g.generation_id);
+            const on = gen && gen.id === g.generation_id;
+            const label = <><strong className="font-mono">{genCode(g.generation_id) ?? '미정'}</strong> · 리뷰 {g.reviews} · 대기 {g.pending} · 승인 {g.approved} · 거부 {g.rejected}{g.emptyReviews ? <span className="text-amber-700"> · claim 없는 리뷰 {g.emptyReviews}</span> : null}</>;
+            return href
+              ? <a key={g.generation_id ?? 'none'} href={href} data-gen-summary={genCode(g.generation_id)} aria-current={on ? 'page' : undefined} className={`rounded border px-3 py-2 tabular-nums ${on ? 'bg-neutral-900 text-white' : 'bg-white'}`}>{label}</a>
+              : <span key="none" data-gen-summary="none" className="rounded border bg-white px-3 py-2 tabular-nums">{label}</span>;
+          })}
+        </section>
         <div className="overflow-x-auto rounded border bg-white">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-neutral-100 text-left text-xs text-neutral-600"><tr><th className="p-2">리뷰</th><th className="p-2">세대</th><th className="p-2">리뷰 상태</th><th className="p-2 text-right">검수 대기 / 승인 / 거부</th></tr></thead>
             <tbody>
               {rows.map((r) => {
-                const n = (s: string) => r.claims.filter((c) => c.status === s).length;
+                const c = counts(r);
                 return (
                   <tr key={r.id} className="border-t" data-review-id={r.id}>
                     <td className="p-2"><a className="underline" href={`/admin/claims?review=${r.id}`}>{r.sources?.title ?? r.sources?.canonical_url ?? r.id}</a><div className="text-xs text-neutral-500">{r.sources?.publisher}</div></td>
                     <td className="p-2 font-mono text-xs">{genCode(r.generation_id) ?? '미정'}</td>
                     <td className="p-2 font-mono text-xs">{r.status}</td>
-                    <td className="p-2 text-right tabular-nums">{n('EXTRACTED')} / {n('APPROVED')} / {n('REJECTED')}</td>
+                    <td className="p-2 text-right tabular-nums">{r.claims.length ? <>{c.pending} / {c.approved} / {c.rejected}</> : <span className="text-amber-700">claim 없음</span>}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
-          {!rows.length ? <p className="p-4 text-sm text-neutral-500">추출된 리뷰가 없습니다. Source Inbox에서 Extract를 실행하세요.</p> : null}
+          {!rows.length ? <p className="p-4 text-sm text-neutral-500">{gen ? '이 차종에 추출된 리뷰가 없습니다.' : '추출된 리뷰가 없습니다. Source Inbox에서 Extract를 실행하세요.'}</p> : null}
         </div>
       </main>
     );
