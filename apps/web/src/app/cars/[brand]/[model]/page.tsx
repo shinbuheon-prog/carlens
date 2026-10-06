@@ -14,6 +14,8 @@ import { pageMetadata } from '@/lib/public/route-meta';
 import { breadcrumbLd, ldJson } from '@/lib/public/json-ld';
 import { AdSlot } from '@/components/browse/ad-slot';
 import { adSlots } from '@/lib/public/ads';
+import { hubVideos } from '@/lib/public/videos';
+import { HubVideos } from '@/components/browse/hub-videos';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -49,13 +51,14 @@ export default async function HubPage({ params }: P) {
     const ads = await adSlots(db, 'hub_footer', brand);
     return <main className="mx-auto flex max-w-5xl flex-col gap-10 p-4 sm:p-6">{review}<AdSlot slots={ads} scope="hub_footer" /></main>;
   }
-  const [images, next, ads, failed] = await Promise.all([imagesFor(db, browse.generation_slug), nextCars(db, browse.generation_slug), adSlots(db, 'hub_footer', brand), failedSourceUrls(db)]);
+  const [images, next, ads, failed, videos] = await Promise.all([imagesFor(db, browse.generation_slug), nextCars(db, browse.generation_slug), adSlots(db, 'hub_footer', brand), failedSourceUrls(db), hubVideos(db, browse.generation_slug)]);
   return (
     <BrowseFrame current="hub">
       <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-6">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd([{ name: '구경하기', path: '/discover' }, { name: `${browse.brand_name_ko ?? browse.brand_name} ${browse.model_name_ko ?? browse.model_name}`, path: `/cars/${brand}/${model}` }])) }} />
         <HubView slug={browse.generation_slug} />
         <HubHeader hub={browse} images={images} srcs={images.map((i) => imageSrc(i))} next={next} failed={failed} />
+        <HubVideos videos={videos} />
         {review ? <div className="rounded-2xl border border-[var(--cl-line)] bg-white p-4 sm:p-6">{review}<p className="mt-4 text-xs text-[var(--cl-muted)]">공유용 <a className="underline" href={`/cars/${brand}/${model}/consensus-card.png`} data-consensus-card-link>리뷰 합의 카드 이미지</a> (승인된 데이터로 자동 생성)</p></div> : null}
         <AdSlot slots={ads} scope="hub_footer" />
       </main>
