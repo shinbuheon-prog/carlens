@@ -5,15 +5,17 @@
 // Fixture B (syn2): TIER_B, every price NOT_STATED, 8 trims, 4 photos → the three browse formats (consensus must exit 2).
 // Screenshots of three hold frames land in <out>/screens/ for the session report.
 // Usage: pnpm video:selftest [--out dist/video/_selftest] [--keep]   (exit 1 on any failure)
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { BrowseHub, VehicleImage } from '../../apps/web/src/lib/public/browse';
 import { argValue, ROOT } from './make-video-scenes';
-import { describe } from './make-description';
+import { describe, SOURCE_LABELS, SOURCE_LABELS_BY_FORMAT, SOURCES_HEADING } from './make-description';
 import { renderFrames } from './render-frames';
-import { composeScenes, FORMATS, licenseLabel, photoCredit, SceneError, totalSeconds, type ConsensusRow, type Format, type Photo } from './scenes';
+import { composeScenes, FORMATS, licenseLabel, photoCredit, photoSeconds, SceneError, TARGET_SECONDS, totalSeconds, type ConsensusRow, type Format, type Photo } from './scenes';
 import { verify } from './verify';
 
 type Fixture = { hub: BrowseHub; images: VehicleImage[]; consensus: ConsensusRow[]; specCheckedAt: string[] };
@@ -54,6 +56,33 @@ async function main() {
   ok('fixture B (TIER_B, nothing published): consensus exits 2', code(() => composeScenes({ hub: fxB.hub, photos: syntheticPhotos(fxB.images, path.join(outRoot, '_guard')), format: 'consensus', site, made_at: 'x', consensus: fxB.consensus })) === 2);
 
   const runs: [Fixture, readonly Format[]][] = [[fx, FORMATS], [fxB, ['price_ladder', 'photo_tour', 'spec_glance']]];
+  // real data path: make-video-scenes.ts (CLI) against a mock PostgREST that lists a TIER_A car with 0 published
+  // reports (has_review_intelligence=false) → the process must stop after v_browse_hub with exit code 2 and a reason
+  {
+    const seen: string[] = [];
+    const srv = createServer((req, res) => {
+      seen.push(req.url ?? '');
+      res.setHeader('content-type', 'application/json');
+      res.end((req.url ?? '').startsWith('/rest/v1/v_browse_hub') ? JSON.stringify([{ ...fx.hub, has_review_intelligence: false }]) : '[]');
+    });
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r));
+    const port = (srv.address() as AddressInfo).port;
+    // async spawn: a sync spawn would block this event loop and the mock server could never answer
+    const run = await new Promise<{ status: number | null; stderr: string }>((resolve) => {
+      const child = spawn(path.join(ROOT, 'node_modules', '.bin', 'tsx'), [path.join(HERE, 'make-video-scenes.ts'), '--car', `${fx.hub.brand_slug}/${fx.hub.model_slug}`, '--format', 'consensus', '--out', path.join(outRoot, '_realpath')],
+        { shell: process.platform === 'win32', env: { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${port}`, NEXT_PUBLIC_SUPABASE_ANON_KEY: 'synthetic-anon-key' } });
+      let stderr = '';
+      child.stderr.on('data', (d: Buffer) => { stderr += d.toString(); });
+      const timer = setTimeout(() => child.kill(), 60_000);
+      child.on('close', (status) => { clearTimeout(timer); resolve({ status, stderr }); });
+    });
+    srv.close();
+    ok('real data path: consensus with 0 published TIER_A reports → process exit code 2', run.status === 2, `status ${run.status}; ${run.stderr.trim()}`);
+    ok('real data path: the reason names the missing PUBLISHED TIER_A report', /PUBLISHED TIER_A/.test(run.stderr), run.stderr.trim());
+    ok('real data path: stops after v_browse_hub (no photo, image or consensus query)', seen.length === 1 && seen[0]!.startsWith('/rest/v1/v_browse_hub'), seen.join(' '));
+    ok('real data path: no scenes.json written', !existsSync(path.join(outRoot, '_realpath', fx.hub.generation_slug, 'consensus', 'scenes.json')));
+  }
+
   for (const [f0, formats] of runs) for (const format of formats) {
     const dir = path.join(outRoot, f0.hub.generation_slug, format);
     rmSync(dir, { recursive: true, force: true });
@@ -77,6 +106,8 @@ async function main() {
     }
     if (format === 'spec_glance') ok(`${tag}: 4~6 specs`, (file.scenes[1]!.items?.length ?? 0) >= 4 && (file.scenes[1]!.items?.length ?? 0) <= 6);
     if (format === 'consensus') { const txt = JSON.stringify(file.scenes); ok('consensus: GLOBAL rows only, insufficient and VALUE(가성비) skipped', !txt.includes('적재 공간') && !txt.includes('가성비') && file.consensus?.scope === 'GLOBAL'); }
+    ok(`${tag}: total ${totalSeconds(file).toFixed(1)} s inside the ${TARGET_SECONDS[0]}~${TARGET_SECONDS[1]} s target`, totalSeconds(file) >= TARGET_SECONDS[0] && totalSeconds(file) <= TARGET_SECONDS[1]);
+    if (format === 'photo_tour') ok(`${tag}: photo hold ${photoSeconds(photos.length)} s per photo (3~6 s, ${photos.length} photos)`, file.scenes.filter((s) => s.kind === 'photo').every((s) => s.duration_s === photoSeconds(photos.length) && s.duration_s >= 3 && s.duration_s <= 6));
     const outro = file.scenes.at(-1)!;
     ok(`${tag}: outro has credits, 출처: carlens, AI 제작`, outro.lines.includes('AI 제작') && outro.lines.some((l) => l.startsWith('출처: carlens')) && file.photos.every((p) => outro.lines.includes(p.credit)));
 
@@ -84,7 +115,13 @@ async function main() {
     ok(`${tag}: frames rendered`, r.frames === file.scenes.length * 9 && existsSync(path.join(dir, 'frames', '01_08.png')), `${r.frames}`);
     const mp4 = path.join(dir, 'video.mp4');
     execFileSync('bash', [path.join(HERE, 'assemble.sh'), dir, mp4, '--burn-subs'], { stdio: 'inherit' });
-    writeFileSync(path.join(dir, 'description.txt'), describe(file));
+    const desc = describe(file);
+    writeFileSync(path.join(dir, 'description.txt'), desc);
+    const section = desc.slice(desc.indexOf(SOURCES_HEADING));
+    ok(`${tag}: description "${SOURCES_HEADING}" lists ${SOURCE_LABELS_BY_FORMAT[format].map((k) => SOURCE_LABELS[k]).join('·')}`,
+      desc.includes(SOURCES_HEADING) && SOURCE_LABELS_BY_FORMAT[format].every((k) => section.includes(`[${SOURCE_LABELS[k]}]`)) && file.photos.every((p) => section.includes(p.source_page_url))
+      && (format !== 'price_ladder' || file.prices!.source_urls.every((u) => section.includes(u))) && (format !== 'spec_glance' || file.specs!.source_urls.every((u) => section.includes(u))) && (format !== 'consensus' || section.includes(`${file.page_url}#review-intelligence`)));
+    ok(`${tag}: description has no section the format does not use`, (Object.keys(SOURCE_LABELS) as (keyof typeof SOURCE_LABELS)[]).every((k) => SOURCE_LABELS_BY_FORMAT[format].includes(k) || !section.includes(`[${SOURCE_LABELS[k]}]`)));
     const v = verify(dir, mp4);
     for (const w of v.warn) console.log(`     warn: ${w}`);
     ok(`${tag}: verify`, v.fail.length === 0, v.fail.join('; '));

@@ -46,19 +46,18 @@ pnpm video:verify dist/video/g60/price_ladder --video dist/video/g60-price_ladde
 | 형식 | 장면 | 출처 |
 |---|---|---|
 | `price_ladder` | 차종명 → 트림 가격 막대(오름차순, 백만 원, 트림명은 막대 위 줄, 7개씩) → VAT 표기 → 출처·확인일 → 끝 | `v_browse_hub.kr_trims` |
-| `photo_tour` | 차종명 → 사진 3~5장(각 3초, 작성자·라이선스) → 끝 | `v_vehicle_images` |
+| `photo_tour` | 차종명 → 사진 3~5장(사진당 3~6초: 30초 목표에 맞춰 계산, 3장 6초·4장 4.5초·5장 3.6초, 작성자·라이선스) → 끝 | `v_vehicle_images` |
 | `spec_glance` | 차종명 → 공식 제원 4~6개(전장·전폭·전고·휠베이스·출력·연비·연료 등 트림 범위) → 출처·확인일 → 끝 | `v_browse_hub.kr_trims[].specs` + CSV 확인일 |
 | `consensus` | 차종명 → 의견이 모인 항목(출처 N곳) → 엇갈린 항목(좋다 N·아쉽다 M) → 리포트 링크 → 끝 | `v_consensus_latest`(GLOBAL, 게시 TIER_A만) |
 
 끝 장면 = 사진 작성자·라이선스 + "출처: carlens · <도메인>" + "AI 제작".
-`photo_tour`는 사진 3~5장 × 3초라 21~27초가 되어 30초 목표에 못 미칩니다(`verify`가 경고만 냅니다).
 
 ## 알려진 제약 (임시 조치, 정식 결정 행은 별도 추가 예정)
 - **VALUE 항목 제외**: 합의 항목 `VALUE`의 화면 라벨이 "가성비"(docs/00 §4 `DIM_LABEL`)인데 영상 금지어 "가성비"와 겹칩니다.
   임시로 `consensus` 형식에서 VALUE를 뺍니다(`scenes.ts`의 `VIDEO_SKIPPED_DIMS`). 라벨을 바꿀지, 영상에서만 뺄지는
   docs/00에 결정 행이 들어오면 그에 맞춥니다. 웹 리포트는 그대로입니다.
-- **길이 경고**: 목표 30~45초 밖이면 `verify`가 실패가 아닌 경고만 냅니다(15~60초 밖은 실패). `photo_tour`는 사진
-  3~5장 × 3초 고정이라 21~27초가 됩니다. 장면 길이 기준도 결정 행이 들어오면 맞춥니다.
+- **길이 경고**: 목표 30~45초 밖이면 `verify`가 실패가 아닌 경고만 냅니다(15~60초 밖은 실패). `photo_tour`는 사진당
+  시간을 3~6초 사이에서 계산해 30초를 채웁니다(`scenes.ts` `photoSeconds`). 장면 길이 기준도 결정 행이 들어오면 맞춥니다.
 - **제원 확인일**: 공개 뷰에 `specs_checked_at`이 없어 `supabase/seed/trim_specs_kr.csv`에서 읽습니다.
   DB와 CSV가 다르면 확인일이 틀릴 수 있습니다(뷰에 날짜 노출 제안).
 - **브라우저**: Playwright 고정 버전이 요구하는 Chromium 빌드가 없으면 `VIDEO_BROWSER_EXECUTABLE`로 경로를 줘야 합니다.
@@ -71,11 +70,19 @@ pnpm video:selftest        # 합성 차종 A(4형식) + B(3형식) = 7편 → �
 A(syn1)는 TIER_A·게시 리포트 있음·가격 하나 VAT 미표기, B(syn2)는 TIER_B·전 가격 VAT 미표기·트림 8개(막대 2장면)입니다.
 금지어 검사는 "추천"·"1위"를 트림명·사진 표기에 넣은 픽스처가 종료 코드 1로 거부되는지도 확인합니다.
 
+## 업로드 후
+사람이 업로드한 영상의 URL을 `supabase/seed/vehicle_videos.csv`에 한 줄씩 넣습니다(generation_slug, video_url, title=업로드 제목,
+channel_name=채널명, source_country=KR). `tsx scripts/video/check-videos-csv.ts`로 형식을 확인하고 `pnpm seed`로 적재하면
+확인 전·비공개 상태로 들어가며, ADMIN이 /admin/videos에서 열어 보고 공개합니다(00 F10 · docs/10 §U V2).
+
 ## 파일
 - `scenes.ts` — 순수 장면 구성(`composeScenes`), 금지어·문장 규칙, 타입
 - `make-video-scenes.ts` — 뷰 읽기 + 사진 내려받기 + `scenes.json`
 - `render-frames.ts` — Playwright 프레임 렌더, `frames.txt`, `subtitles.srt`
 - `assemble.sh` — ffmpeg 합성(`--audio`, `--burn-subs`)
-- `make-description.ts` — 설명문(출처·사진·AI 제작·광고 없음·점수/순위/추천 없음 고정 문장)
+- `make-description.ts` — 설명문. "이 영상의 출처" 절을 형식별로 정리: `[공식 가격표]`(price_ladder) · `[공식 제원]`(spec_glance)
+  · `[리뷰 합의 리포트]`(consensus) · `[사진]`(모든 형식, 작성자·라이선스·출처 페이지). 이어서 AI 제작·광고 없음·점수/순위/추천 없음 고정 문장.
+- `check-videos-csv.ts` — 업로드한 영상 URL을 `supabase/seed/vehicle_videos.csv`에 넣은 뒤 DB 없이 시드 규칙(세대 slug, KR/INT,
+  제목·채널명, YouTube URL 정규화)으로 검사: `tsx scripts/video/check-videos-csv.ts`. 실제 적재는 `pnpm seed`(로컬 스택).
 - `verify.ts` — 업로드 전 검사
 - `selftest.ts`, `fixtures/` — 오프라인 자체 점검

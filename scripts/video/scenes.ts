@@ -21,6 +21,10 @@ export const APPEAL = /[!?！？]|하세요|보세요|해보세요|추천/;
 export const MAX_SUBTITLE_LINES = 2;
 export const VIDEO_SKIPPED_DIMS = ['VALUE'];
 export const TARGET_SECONDS: [number, number] = [30, 45]; // Shorts target (ticket); verify warns outside, fails outside 15~60
+// photo_tour: each photo holds PHOTO_SECONDS_MIN~PHOTO_SECONDS_MAX s, stretched so title + photos + outro reaches the
+// 30 s target (3 photos → 6 s each = 30 s, 4 → 4.5 s, 5 → 3.6 s). The 3 s floor is the P3-2 ticket value.
+export const PHOTO_SECONDS_MIN = 3, PHOTO_SECONDS_MAX = 6, TITLE_SECONDS = 5, OUTRO_SECONDS = 7;
+export const photoSeconds = (n: number) => Math.min(PHOTO_SECONDS_MAX, Math.max(PHOTO_SECONDS_MIN, Math.round(((TARGET_SECONDS[0] - TITLE_SECONDS - OUTRO_SECONDS) / n) * 10) / 10));
 
 export type Photo = { id: string; author: string | null; license: string; license_label: string; license_url: string | null; source_page_url: string; changes: string | null; file: string; credit: string };
 export type SceneKind = 'title' | 'ladder' | 'vat' | 'photo' | 'specs' | 'sources' | 'consensus_common' | 'consensus_mixed' | 'link' | 'outro';
@@ -98,7 +102,7 @@ export function composeScenes(i: SceneInput): SceneFile {
   const specSources = [...new Set(trims.map((t) => t.specs_source_url).filter((u): u is string => !!u))];
 
   // 1. title: car name + what this video lists
-  add({ kind: 'title', duration_s: 5, heading: name, lines: [FORMAT_TITLE[format]],
+  add({ kind: 'title', duration_s: TITLE_SECONDS, heading: name, lines: [FORMAT_TITLE[format]],
     subtitle: `${name}.\n${{ price_ladder: '국내 트림별 공식 가격을 정리했습니다.', photo_tour: '출처를 밝힌 공개 사진입니다.', spec_glance: '국내 공식 제원을 정리했습니다.', consensus: '게시된 리뷰 합의 리포트를 정리했습니다.' }[format]}`,
     photo: pick(0), sources: [pick(0).source_page_url] });
 
@@ -119,7 +123,8 @@ export function composeScenes(i: SceneInput): SceneFile {
   } else if (format === 'photo_tour') {
     const tour = photos.slice(0, 5);
     if (tour.length < 3) throw new SceneError(`${name}: photo_tour needs 3~5 checked photos, found ${tour.length}`, 2);
-    tour.forEach((p, k) => add({ kind: 'photo', duration_s: 3, heading: '', lines: [], subtitle: `${name} 사진 ${k + 1}/${tour.length}.\n${p.credit}`, photo: p, sources: [p.source_page_url] }));
+    const per = photoSeconds(tour.length);
+    tour.forEach((p, k) => add({ kind: 'photo', duration_s: per, heading: '', lines: [], subtitle: `${name} 사진 ${k + 1}/${tour.length}.\n${p.credit}`, photo: p, sources: [p.source_page_url] }));
   } else if (format === 'spec_glance') {
     const specs = SUMMARY_SPECS.map((s) => {
       const v = trims.map((t) => t.specs?.[s.key]).filter((x): x is number => typeof x === 'number');
@@ -156,7 +161,7 @@ export function composeScenes(i: SceneInput): SceneFile {
 
   // last: photo authors + licenses, "출처: carlens", "AI 제작"
   const credits = [...new Set(scenes.map((s) => s.photo?.credit).filter((c): c is string => !!c))];
-  add({ kind: 'outro', duration_s: 7, heading: '출처', lines: [...credits.slice(0, 5), `출처: carlens · ${site.replace(/^https?:\/\//, '')}`, 'AI 제작'],
+  add({ kind: 'outro', duration_s: OUTRO_SECONDS, heading: '출처', lines: [...credits.slice(0, 5), `출처: carlens · ${site.replace(/^https?:\/\//, '')}`, 'AI 제작'],
     subtitle: `출처: carlens ${site.replace(/^https?:\/\//, '')}.\nAI 제작.`, photo: pick(0), sources: [page] });
 
   const bad = checkWording(scenes);
