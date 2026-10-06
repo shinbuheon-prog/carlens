@@ -42,6 +42,11 @@ export function imagesFor(db: SupabaseClient, slug: string): Promise<VehicleImag
   return rows<VehicleImage>(db.from('v_vehicle_images').select('*').eq('generation_slug', slug).order('sort_order'), 'images');
 }
 // body type comes from the listed cards (same anon views) so the next-car tiles draw the same illustration as /discover
+// 00 D-112: source URLs whose latest weekly check FAILED (scripts/ops/link-liveness.ts); a failure shows no badge
+export async function failedSourceUrls(db: SupabaseClient): Promise<string[]> {
+  const { data, error } = await db.from('v_source_link_status').select('url').eq('link_status', 'FAILED');
+  return error ? [] : (data ?? []).map((r: { url: string }) => r.url);
+}
 export async function nextCars(db: SupabaseClient, slug: string): Promise<NextCar[]> {
   const next = await rows<NextCar>(db.from('v_discovery_next').select('*').eq('from_generation_slug', slug).order('rank').limit(8), 'next');
   const slugs = [...new Set(next.map((n) => n.to_generation_slug))];
