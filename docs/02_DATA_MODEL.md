@@ -43,7 +43,7 @@ create type ingestion_method as enum ('ARTICLE','MANUAL_NOTE','MANUAL_TEXT');
 create type source_type as enum ('ARTICLE','VIDEO','OFFICIAL','NEWS','RECALL');
 create type source_status as enum ('NEW','RIGHTS_CHECK','INGESTED','EXTRACTED','ARCHIVED');
 create type review_status as enum ('EXTRACTED','MATCHED','NEEDS_HUMAN','MAPPED');
-create type trim_equivalence as enum ('SAME','CLOSE','DIFFERENT_POWERTRAIN','NOT_SOLD');
+create type trim_equivalence as enum ('SAME','CLOSE','DIFFERENT_POWERTRAIN','NOT_SOLD','UNKNOWN'); -- UNKNOWN: 00 D-119, 0029
 create type dimension_applicability as enum ('APPLICABLE','PARTIAL','NOT_APPLICABLE');
 create type verification_result as enum ('VERIFIED','CONFLICT','UNVERIFIABLE');
 create type verification_method as enum ('OEM_DOC','OFFICIAL_SPEC','HUMAN');

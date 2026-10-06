@@ -14,6 +14,36 @@ async function post(url: string, body: unknown) {
   return { ok: res.ok, json };
 }
 
+// D-119 bulk confirm: wraps the list; reads the ticked rows' checkboxes and confirms the plan shown in each row.
+export function BulkConfirm({ candidates, children }: { candidates: string[]; children: React.ReactNode }) {
+  const router = useRouter();
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const boxes = () => [...document.querySelectorAll<HTMLInputElement>('input[name="bulk"]')];
+  async function confirm() {
+    const ids = boxes().filter((b) => b.checked).map((b) => b.value);
+    if (!ids.length) { setMsg('선택한 리뷰가 없습니다.'); return; }
+    setBusy(true);
+    const r = await post('/api/v1/admin/mappings/bulk', { review_ids: ids });
+    setBusy(false);
+    const res = (r.json.results ?? []) as { ok: boolean; message?: string }[];
+    const bad = res.filter((x) => !x.ok);
+    setMsg(r.ok ? `${res.length - bad.length}건 확정${bad.length ? `, ${bad.length}건 실패: ${bad[0]!.message}` : ''}` : `${r.json.error?.code}: ${r.json.error?.message}`);
+    router.refresh();
+  }
+  return (
+    <section className="flex flex-col gap-2" data-bulk-confirm>
+      <div className="flex flex-wrap items-center gap-2 rounded border bg-white p-3 text-sm">
+        <button type="button" className="min-h-11 rounded border px-3" disabled={!candidates.length} onClick={() => boxes().forEach((b) => { b.checked = true; })}>전체 선택 ({candidates.length})</button>
+        <button type="button" className="min-h-11 rounded bg-neutral-900 px-3 font-semibold text-white disabled:opacity-50" disabled={busy} onClick={() => void confirm()}>선택 일괄 확정</button>
+        <span className="text-xs text-neutral-600">각 줄의 &quot;일괄 확정 시&quot; 내용으로 확정합니다. 국내 리뷰는 같은 트림, 트림 후보가 맞으면 유사 트림(메모 틀·해외 기본값), 후보가 없으면 트림 확인 안 됨(트림에 따라 다른 항목은 일부). 다르게 하려면 매핑하기에서 개별로 정하세요.</span>
+        {msg ? <span role="status" className="text-sm">{msg}</span> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export function MatchButton({ reviewId }: { reviewId: string }) {
   const router = useRouter();
   const [msg, setMsg] = useState<string | null>(null);
