@@ -6,6 +6,12 @@ import { mediaKitLines } from '@/lib/ops/media-kit';
 import { CopyLines } from './copy-lines';
 
 const WINDOWS = [7, 14, 30, 90];
+// what each event means on screen (00 D-89)
+const EVENT_KO: Record<string, string> = {
+  VIEW: '페이지 보기', WEIGHT_CHANGE: '비교 가중치 조작', CLAIM_CLICK: '리뷰 claim 열기', SOURCE_CLICK: '출처 클릭', OUTBOUND_CLICK: '외부 링크 클릭',
+  DISCOVER_VIEW: '구경 화면 보기', CARD_IMPRESSION: '카드 노출', VEHICLE_OPEN: '차종 열기', SAVE: 'Garage 저장', UNSAVE: 'Garage 빼기',
+  NEXT_CAR_CLICK: '다음 차 클릭', GARAGE_VIEW: 'Garage 보기', GARAGE_COMPARE_START: 'Garage 나란히 보기 시작',
+};
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
 export default async function GrowthPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
@@ -49,6 +55,26 @@ export default async function GrowthPage({ searchParams }: { searchParams: Promi
         </ol>
         <p className="mt-3 text-sm">초기 KPI · 표본 하한({r.funnel.pair_floor}세션) 넘긴 비교 조합 <b className="tabular-nums" data-kpi-pairs>{r.funnel.pairs_over_floor}</b> / 전체 {r.funnel.pairs_total}</p>
         <p className="mt-1 text-xs text-neutral-600">시승 링크: {r.funnel.test_drive_by_brand.map(([b, n]) => `${b} ${n}`).join(' · ') || '—'} · 영상 근거 클릭 {r.funnel.video_timestamp_clicks}</p>
+      </section>
+      <section className={card} aria-labelledby="events-h" data-event-counts>
+        <h2 id="events-h" className="font-semibold">이벤트 집계 ({r.window_days}일)</h2>
+        <p className="mt-1 text-xs text-neutral-600">이벤트 이름별 건수와 세션 수만 보여 줍니다(목표 숫자 없음). 출처·외부 클릭은 종류별로 나눴습니다.</p>
+        <div className="mt-2 overflow-x-auto">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead className="text-left text-xs text-neutral-600"><tr><th className="p-2">이벤트</th><th className="p-2">뜻</th><th className="p-2 text-right">건수</th><th className="p-2 text-right">세션</th><th className="p-2">종류별</th></tr></thead>
+            <tbody>
+              {r.event_counts.map((e) => (
+                <tr key={e.name} className="border-t" data-event={e.name}>
+                  <td className="p-2 font-mono text-xs">{e.name}</td>
+                  <td className="p-2 text-xs text-neutral-600">{EVENT_KO[e.name] ?? ''}</td>
+                  <td className="p-2 text-right tabular-nums">{e.count}</td>
+                  <td className="p-2 text-right tabular-nums">{e.sessions}</td>
+                  <td className="p-2 text-xs text-neutral-600">{e.kinds.map((k) => `${k.kind} ${k.count}`).join(' · ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2">
