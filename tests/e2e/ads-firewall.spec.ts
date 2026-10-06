@@ -60,6 +60,27 @@ test('firewall: no ad or dealer card inside the consensus section, evidence draw
   await expect(page.locator(AD)).toHaveCount(0);
 });
 
+// false-pass guard: a SYNTHETIC ad and dealer card planted in the page DOM (not in the DB) must fail the same checks
+test('firewall checks fail on a planted ad FIXTURE', async ({ page }) => {
+  const plant = (selector: string, attr: string) => page.evaluate(([s, a]) => {
+    const el = document.createElement('aside');
+    el.setAttribute(a!, 'syn-planted');
+    el.textContent = 'SYNTHETIC planted ad';
+    document.querySelector(s!)!.appendChild(el);
+  }, [selector, attr]);
+  await page.goto(PATHS.hub);
+  await page.waitForLoadState('networkidle'); // plant after hydration, or React re-renders the section and drops it
+  await noAdsInside(page, '[data-review-intelligence]');
+  await plant('[data-review-intelligence]', 'data-ad');
+  await expect(page.locator('[data-review-intelligence] [data-ad="syn-planted"]')).toHaveCount(1);
+  await expect(noAdsInside(page, '[data-review-intelligence]')).rejects.toThrow();
+  await page.goto(PATHS.compare);
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator(AD)).toHaveCount(0);
+  await plant('main', 'data-dealer-card');
+  await expect(page.locator(AD)).toHaveCount(1);
+});
+
 test('dealer channels: every card is an ad with its period, brand then contract-start order, expired hidden, no form', async ({ page }) => {
   await page.goto('/partners');
   await page.locator('[data-dealers-link]').click();
@@ -74,5 +95,5 @@ test('dealer channels: every card is an ad with its period, brand then contract-
     await expect(c.locator('[data-dealer-link]')).toHaveAttribute('target', '_blank');
   }
   await expect(page.locator('main form, main input, main textarea')).toHaveCount(0);
-  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자|추천 딜러|베스트 딜러/);
+  await expect(page.locator('body')).not.toContainText(/총점|1위|추천 차량|승자|추천 딜러|베스트 딜러|인기 딜러|법률 확인 요청|법률 검토 완료|문제없음/);
 });

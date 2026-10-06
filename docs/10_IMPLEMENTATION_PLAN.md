@@ -596,3 +596,26 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - DECISION_NEEDED: LEGAL_REVIEW_DEALER_TERMS, VIDEO_LIBRARY, (기존) OUTREACH_TRAFFIC_FLOOR, PHASE3_GATE_VALUES.
 - 랜드로버: 트림 31개 가격은 있으나 official_source_url·verified_at이 비어 공개 조건 미충족. 사람이 landrover.co.kr 공식 가격 페이지 URL을 확인해 주면 채운다(이 환경은 DNS 차단).
 
+## S. Phase 3 백로그 대응표 (Claude outputs/carlens_phase3_task_backlog_2026-10-05.md의 ID 그대로)
+| ID | 상태 | 근거 |
+|---|---|---|
+| A3 | 완료 | scripts/import-offline-claims.ts + apps/web/src/lib/agents/offline.ts, DB 테스트 2(#74). 통과분은 EXTRACTED(검수 대기) — 백로그의 NEEDS_REVIEW에 해당, 이 저장소의 claim 상태 이름은 EXTRACTED |
+| B1 | 완료 | PRODUCT.md, CLAUDE.md "판단이 흔들리면 PRODUCT.md"(#73) |
+| B2 | 완료 | D-98~D-106은 #73·#79의 master 행이 정본이고, 백로그 B2의 명칭(D-103 PHASE3_ENTRY, D-104 DEALER_AD_LIVE, D-105 VIDEO_TOOLCHAIN_V1, D-106 VIDEO_PAID_REVIEW)은 제안으로 본다. 값 차이: D-99는 master가 "광고 명시·우열 단정 금지·최종 문구는 사용자 확정"까지이고 백로그는 "법령에 맞게 운영, 문제 확인 시 중단·정산"을 포함 → D-107(LEGAL_SAFE_OPERATION, 2026-10-06 사용자 정정)로 보완. D-106은 master가 "결정 전 금지(조사만)"이고 백로그는 "1단계 10편 이후 유료 도구 검토" 조건 → D-110으로 보완. DOC_CONFLICT는 master 행 정본, 2026-10-05 해소(D-107·D-109·D-110) |
+| B3 | 완료 | docs/proposals/04_SCREENS_change_2026-10.md(#73). 영상 탭은 트랙 E(Lovable) 결정 후 추가 제안 |
+| B4 | 완료 | monetization_reverse.md 3건 결정, 트래픽 기준 미결(#73) |
+| B5 | 완료 | CLAUDE.md 영상 라이브러리·ffmpeg 줄(#79) |
+| B6 | 완료 | 이 표 |
+| C1 | 완료 | 0024 + pgTAP 170(#74), 원격 반영 완료 |
+| C2 | 완료 | tests/e2e/ads-firewall.spec.ts, 일부러 넣은 광고 2건 검출 확인(#75) |
+| C3 | 완료 | supabase/seed/dealer_channels.csv(헤더만) + 시드 검증(https·UTM 금지)(#79) |
+| C4 | 완료 | /admin/partners + E2E admin-partners(#79) |
+| C5 | 완료 | 추천 딜러·베스트 딜러(#79) + 인기 딜러(이번) |
+| C7 | 완료 | /partners 딜러·튜닝샵 광고 안내(#79) + 관련 법령에 맞춘 운영 문장('광고' 표기·광고주 출처·단정 금지·변경·중단 시 정산)(이번, D-107 LEGAL_SAFE_OPERATION) |
+| D1~D7 | 완료 | ffmpeg 9.0.2, scripts/video/, 6개 영상 검증, Remotion 조사(#79) |
+| F1 | 완료 | PR #38·#39 닫음 |
+| F2 | 미충족 | 계정 분리(#76). 2026-10-05 1차 측정: 1회차 1 실패(기록 덮어써짐), 2회차 40/40, 3회차 2 실패(dev 서버 중단 연결 거부 + s14 시간 초과). 2026-10-06 재측정(PR #82, 7e965f2, 41개): 1회차 41/41 통과(6.9분), 2회차 41/41 통과(6.8분), 3회차 1 실패·37 통과·3 미실행(6.3분) — 실패 s08-evidence-events.spec.ts:43 "evidence API: locator, source and paraphrase only": evidence[0].locator_type 기대 PARAGRAPH, 실제 TIMESTAMP. 누적된 s14 영상 후기의 근거가 먼저 잡히는 테스트 데이터 순서 의존으로 보임. 3회 연속 통과가 아니므로 미충족. 머지 차단 사유 아님 → F2-1 |
+| F2-1 | 대기 | E2E 안정화 후속: ① 로컬 dev 서버 안정화(메모리·재시작, 장시간 실행 중 종료) ② s14 시간 초과 ③ s08이 고른 근거를 ARTICLE 출처로 한정해 실행 순서 의존 제거. 끝나면 전체 3회 재측정 |
+| F3 | 완료 | seed --prune + seed_runs + DB 테스트(#76), 원격에서 타이칸 Hanoi 2장 철회 확인 |
+| 나머지 | 사람·Lovable | A1·A2·A4~A7, C6·C8(D-107로 결정), D8·D9, E1~E9, F4·F5 |
+- DECISION_NEEDED 종결(2026-10-05): PHASE3_GATE_VALUES → D-109, LEGAL_REVIEW_DEALER_TERMS → D-107, VIDEO_LIBRARY → D-110. 남은 것: OUTREACH_TRAFFIC_FLOOR.

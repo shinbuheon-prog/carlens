@@ -10,6 +10,8 @@
 5. `prompts/sessions/` — 세션별 티켓
 
 ## 실행 절차
+> 환경: **Node 24 이상 필수**(package.json engines `>=24 <25`). 단위 테스트·DB 테스트는 Node 20에서 실패한다. pnpm은 package.json의 packageManager 버전을 쓴다.
+
 1. 저장소 생성 후 이 번들을 루트에 배치, 커밋
 2. `.env.example`을 `.env.local`로 복사해 값 입력
 3. `supabase/seed/*.csv` 채우기(trims_kr은 Session 3 전까지)
