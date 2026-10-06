@@ -67,6 +67,26 @@ describe('scripts/seed.ts', () => {
     expect(changed.out).toMatch(/price 31000000 differs from stored 30000000/);
   }, 120_000);
 
+  it('G2-1: a price change with a new valid_from keeps the old row and closes it the day before; one current price', async () => {
+    const dir = fixtureDir();
+    const f = path.join(dir, 'trims_kr.csv');
+    const tag = Date.now().toString(36);
+    const row = (price: string, from: string) => `w214,KR,FIXTURE W214 History ${tag},"{""fuel"":""gasoline""}",RWD,${price},KRW,${from},https://price-list.fixture.invalid/hist-${tag},2026-10-06T12:00:00+09:00`;
+    const header = readFileSync(f, 'utf8').split('\n')[0];
+    writeFileSync(f, `${header}\n${row('40000000', '2026-09-01')}\n`);
+    expect(seed(dir).code).toBe(0);
+    writeFileSync(f, `${header}\n${row('41500000', '2026-10-01')}\n`); // the CSV holds the current price only
+    const next = seed(dir);
+    expect(next.code, next.out).toBe(0);
+    expect(next.out).toContain('prices +1');
+    const svc = service();
+    const { data: t } = await svc.from('trims').select('id,trim_price_history(price,valid_from,valid_to)').eq('name', `FIXTURE W214 History ${tag}`).single();
+    const hist = [...t!.trim_price_history].sort((a, b) => a.valid_from.localeCompare(b.valid_from));
+    expect(hist).toEqual([{ price: 40000000, valid_from: '2026-09-01', valid_to: '2026-09-30' }, { price: 41500000, valid_from: '2026-10-01', valid_to: null }]);
+    const { data: cur } = await svc.from('browse_current_prices').select('price').eq('trim_id', t!.id);
+    expect(cur).toEqual([{ price: 41500000 }]);
+  }, 120_000);
+
   it('sources.csv generation_slug goes to metadata like the Source Inbox; an unknown slug stops the run', async () => {
     const dir = fixtureDir();
     const f = path.join(dir, 'sources.csv');

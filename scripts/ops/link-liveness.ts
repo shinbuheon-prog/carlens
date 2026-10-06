@@ -5,6 +5,8 @@
 //   FAILED      404 / 410, host not found, connection refused — the page is gone; pages show "출처 확인 중"
 //   UNVERIFIED  401 / 403 / 429, 5xx, timeouts, other errors — the site refused or did not answer an automated
 //               check (bot protection is common on OEM sites); listed here for a person, no badge on the page
+// G2-1: ETag / Last-Modified / Content-Length are stored too; official price / specs pages whose signal changed since
+// the previous OK check are listed as CHANGED for a person to re-read (exit code unchanged: a change is not a failure).
 // Results go to source_link_checks (one row per URL per run); pages read v_source_link_status. This script is the
 // only place that makes these outbound requests; pages never do. It does not imitate a browser or retry around a
 // refusal (CLAUDE.md rule 12).
@@ -23,7 +25,8 @@ import { parseCsv } from '../../packages/schemas/src/csv.ts';
 
 type Kind = 'PRICE' | 'SPECS' | 'PHOTO_SOURCE' | 'PHOTO_LICENSE';
 type Outcome = 'OK' | 'FAILED' | 'UNVERIFIED';
-type Result = { url: string; kinds: Kind[]; outcome: Outcome; method: 'HEAD' | 'GET'; http_status: number | null; error: string | null };
+type Sig = { etag: string | null; last_modified: string | null; content_length: number | null };
+type Result = { url: string; kinds: Kind[]; outcome: Outcome; method: 'HEAD' | 'GET'; http_status: number | null; error: string | null } & Sig;
 const KINDS: Kind[] = ['PRICE', 'SPECS', 'PHOTO_SOURCE', 'PHOTO_LICENSE'];
 
 const args = process.argv.slice(2);
@@ -88,14 +91,16 @@ function collectSeed() {
   return urls;
 }
 
-async function hit(url: string, method: 'HEAD' | 'GET'): Promise<{ status: number | null; error: string | null }> {
+const NO_SIG: Sig = { etag: null, last_modified: null, content_length: null };
+async function hit(url: string, method: 'HEAD' | 'GET'): Promise<{ status: number | null; error: string | null } & Sig> {
   try {
     const r = await fetch(url, { method, redirect: 'follow', headers: { 'user-agent': UA, accept: '*/*' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     await r.body?.cancel().catch(() => {});
-    return { status: r.status, error: null };
+    const len = r.headers.get('content-length');
+    return { status: r.status, error: null, etag: r.headers.get('etag'), last_modified: r.headers.get('last-modified'), content_length: len && /^\d+$/.test(len) ? Number(len) : null };
   } catch (e) {
     const err = e as Error & { cause?: { code?: string } };
-    return { status: null, error: (err.cause?.code ?? err.name ?? 'ERROR').slice(0, 120) };
+    return { status: null, error: (err.cause?.code ?? err.name ?? 'ERROR').slice(0, 120), ...NO_SIG };
   }
 }
 
@@ -107,9 +112,10 @@ export function classify(status: number | null, error: string | null): Outcome {
 
 async function check(url: string, kinds: Kind[]): Promise<Result> {
   const head = await hit(url, 'HEAD');
-  if (classify(head.status, head.error) === 'OK') return { url, kinds, outcome: 'OK', method: 'HEAD', http_status: head.status, error: null };
+  const sig = (h: Sig): Sig => ({ etag: h.etag, last_modified: h.last_modified, content_length: h.content_length });
+  if (classify(head.status, head.error) === 'OK') return { url, kinds, outcome: 'OK', method: 'HEAD', http_status: head.status, error: null, ...sig(head) };
   const get = await hit(url, 'GET'); // some servers refuse HEAD (403/405) or answer it differently
-  return { url, kinds, outcome: classify(get.status, get.error), method: 'GET', http_status: get.status, error: get.error };
+  return { url, kinds, outcome: classify(get.status, get.error), method: 'GET', http_status: get.status, error: get.error, ...sig(get) };
 }
 
 async function main() {
@@ -122,6 +128,25 @@ async function main() {
   for (let i = 0; i < list.length; i += CONCURRENCY) {
     results.push(...await Promise.all(list.slice(i, i + CONCURRENCY).map((x) => check(x.url, x.kinds))));
   }
+  // G2-1: official price / specs pages whose change signal differs from the previous OK check. A person opens the page
+  // and, if the price changed, adds a row with a new valid_from (the DB keeps the old one and closes it).
+  const changed: string[] = [];
+  if (db) {
+    const watch = results.filter((r) => r.outcome === 'OK' && (r.kinds.includes('PRICE') || r.kinds.includes('SPECS')));
+    for (let i = 0; i < watch.length; i += 50) {
+      const urls = watch.slice(i, i + 50).map((r) => r.url);
+      const { data, error } = await db.from('source_link_checks').select('url,etag,last_modified,content_length,checked_at').in('url', urls).eq('outcome', 'OK').order('checked_at', { ascending: false });
+      if (error) die(`source_link_checks: ${error.message}`);
+      const prev = new Map<string, Sig>();
+      for (const p of (data ?? []) as (Sig & { url: string })[]) if (!prev.has(p.url)) prev.set(p.url, p);
+      for (const r of watch.slice(i, i + 50)) {
+        const p = prev.get(r.url);
+        if (!p) continue;
+        const diff = (a: unknown, b: unknown) => a != null && b != null && a !== b;
+        if (diff(p.etag, r.etag) || diff(p.last_modified, r.last_modified) || diff(p.content_length, r.content_length)) changed.push(r.url);
+      }
+    }
+  }
   if (db && !DRY && results.length) {
     const run_id = randomUUID();
     const { error } = await db.from('source_link_checks').insert(results.map((r) => ({ run_id, ...r })));
@@ -133,6 +158,8 @@ async function main() {
   console.log(`OK ${count('OK').length} · FAILED ${count('FAILED').length} · UNVERIFIED ${count('UNVERIFIED').length}`);
   for (const o of ['OK', 'FAILED', 'UNVERIFIED'] as Outcome[]) console.log(`  ${o.padEnd(10)} by kind ${byKind(o)}`);
   for (const o of ['FAILED', 'UNVERIFIED'] as Outcome[]) for (const r of count(o)) console.log(`  ${o} ${r.http_status ?? r.error} [${r.kinds.join(',')}] ${r.url}`);
+  console.log(`CHANGED since the previous check (price / specs pages to re-read): ${changed.length}`);
+  for (const u of changed) console.log(`  CHANGED ${u}`);
   process.exit(count('FAILED').length ? 1 : 0);
 }
 
