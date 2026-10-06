@@ -9,7 +9,7 @@
   끝 장면에 작성자·라이선스를 표기합니다. 우리 버킷 또는 그 사진의 원본 호스트(Commons 등)에서 한 장씩만 받습니다.
 - 가격: 공식 가격표 값만(D-90). `vat_status = NOT_STATED`가 하나라도 있으면 "VAT 표기 없음" 장면이 들어갑니다.
   영상 리뷰 속 가격은 쓰지 않습니다.
-- 제원: 공식 제원(D-93)과 출처·확인일. 확인일은 `v_browse_hub.kr_trims[].specs_checked_at`(0029)에서 읽습니다.
+- 제원: 공식 제원(D-93)과 출처·확인일. 확인일은 `supabase/seed/trim_specs_kr.csv`의 `checked_at`에서 읽습니다(공개 뷰에 날짜가 없음).
 - 합의(consensus): 게시된 TIER_A 리포트의 GLOBAL 합의만. 없으면 종료 코드 2. `VALUE` 항목 제외는 아래 "알려진 제약" 참조.
 - 금지: 점수·순위·추천·베스트·인기·가성비·최저가·우열 표현, 광고·딜러·연락처·구독 권유, 감탄·권유문
   (`scenes.ts`의 `BANNED` · `BANNED_AD` · `APPEAL`). 장면 작성 단계와 `verify`에서 두 번 검사합니다.
@@ -58,6 +58,8 @@ pnpm video:verify dist/video/g60/price_ladder --video dist/video/g60-price_ladde
   docs/00에 결정 행이 들어오면 그에 맞춥니다. 웹 리포트는 그대로입니다.
 - **길이 경고**: 목표 30~45초 밖이면 `verify`가 실패가 아닌 경고만 냅니다(15~60초 밖은 실패). `photo_tour`는 사진당
   시간을 3~6초 사이에서 계산해 30초를 채웁니다(`scenes.ts` `photoSeconds`). 장면 길이 기준도 결정 행이 들어오면 맞춥니다.
+- **제원 확인일**: 공개 뷰에 `specs_checked_at`이 없어 `supabase/seed/trim_specs_kr.csv`에서 읽습니다.
+  DB와 CSV가 다르면 확인일이 틀릴 수 있습니다(뷰에 날짜 노출 제안).
 - **브라우저**: Playwright 고정 버전이 요구하는 Chromium 빌드가 없으면 `VIDEO_BROWSER_EXECUTABLE`로 경로를 줘야 합니다.
 
 ## 자체 점검 (DB·네트워크 없음)
@@ -74,8 +76,7 @@ channel_name=채널명, source_country=KR). `tsx scripts/video/check-videos-csv.
 확인 전·비공개 상태로 들어가며, ADMIN이 /admin/videos에서 열어 보고 공개합니다(00 F10 · docs/10 §U V2).
 
 ## 파일
-- `scenes.ts` — 순수 장면 구성(`composeScenes`). 가격 막대·VAT 줄·출처 줄·제원 항목과 금지어 목록은 허브 데이터 카드와 같은
-  `apps/web/src/lib/public/card-data.ts`(S15)에서 가져옵니다. 영상과 카드가 다른 숫자를 보일 수 없습니다.
+- `scenes.ts` — 순수 장면 구성(`composeScenes`), 금지어·문장 규칙, 타입
 - `make-video-scenes.ts` — 뷰 읽기 + 사진 내려받기 + `scenes.json`
 - `render-frames.ts` — Playwright 프레임 렌더, `frames.txt`, `subtitles.srt`
 - `assemble.sh` — ffmpeg 합성(`--audio`, `--burn-subs`)

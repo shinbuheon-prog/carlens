@@ -3,14 +3,15 @@
 //   Reads only the public v_* views with the anon key (NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY, or
 //   the local stack via `supabase status`). Photos are the rights-checked rows of v_vehicle_images (D-83, D-91/D-97:
 //   plate-blurred copies only), fetched once from our public bucket or the Commons page they came from, with the
-//   D-91 User-Agent. Spec check dates come from v_browse_hub.kr_trims[].specs_checked_at (0029).
+//   D-91 User-Agent. Spec check dates come from supabase/seed/trim_specs_kr.csv (the view carries the source, not the date).
 //   Output: dist/video/<generation>/<format>/scenes.json + photos/. Exit 2 when there is nothing to make a video from
 //   (consensus without a PUBLISHED TIER_A report, no checked photo, no official price/spec), 1 on any other error.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { parseCsv } from '../../packages/schemas/src/csv';
 import type { BrowseHub, VehicleImage } from '../../apps/web/src/lib/public/browse';
 import { composeScenes, FORMATS, licenseLabel, photoCredit, SceneError, totalSeconds, type ConsensusRow, type Format, type Photo, type SceneFile } from './scenes';
 
@@ -82,7 +83,10 @@ export async function buildScenes(car: string, format: Format, outRoot: string):
     if (ce) throw new SceneError(`v_consensus_latest: ${ce.message}`, 1);
     consensus = (data ?? []) as ConsensusRow[];
   }
-  const file = composeScenes({ hub, photos, format, site: siteUrl(), made_at: new Date().toISOString(), consensus });
+  const csv = path.join(ROOT, 'supabase', 'seed', 'trim_specs_kr.csv');
+  const specCheckedAt = existsSync(csv) ? parseCsv(readFileSync(csv, 'utf8')).filter((r) => r.generation_slug === hub.generation_slug).map((r) => r.checked_at ?? '').filter(Boolean) : [];
+
+  const file = composeScenes({ hub, photos, format, site: siteUrl(), made_at: new Date().toISOString(), consensus, specCheckedAt });
   mkdirSync(dir, { recursive: true });
   writeFileSync(path.join(dir, 'scenes.json'), JSON.stringify(file, null, 2) + '\n');
   return { dir, file };

@@ -17,8 +17,6 @@ import { AdSlot } from '@/components/browse/ad-slot';
 import { adSlots } from '@/lib/public/ads';
 import { hubVideos } from '@/lib/public/videos';
 import { HubVideos } from '@/components/browse/hub-videos';
-import { HubCards } from '@/components/browse/hub-cards';
-import { dataCards } from '@/lib/public/card-data';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -61,7 +59,6 @@ export default async function HubPage({ params }: P) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbLd([{ name: '구경하기', path: '/discover' }, { name: `${browse.brand_name_ko ?? browse.brand_name} ${browse.model_name_ko ?? browse.model_name}`, path: `/cars/${brand}/${model}` }])) }} />
         <HubView slug={browse.generation_slug} />
         <HubHeader hub={browse} images={images} srcs={images.map((i) => imageSrc(i))} next={next} failed={failed} />
-        <HubCards brand={brand} model={model} cards={dataCards(browse)} />
         <PriceHistory periods={history} />
         <HubVideos videos={videos} />
         {review ? <div className="rounded-2xl border border-[var(--cl-line)] bg-white p-4 sm:p-6">{review}<p className="mt-4 text-xs text-[var(--cl-muted)]">공유용 <a className="underline" href={`/cars/${brand}/${model}/consensus-card.png`} data-consensus-card-link>리뷰 합의 카드 이미지</a> (승인된 데이터로 자동 생성)</p></div> : null}

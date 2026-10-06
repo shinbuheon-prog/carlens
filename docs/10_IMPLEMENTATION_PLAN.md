@@ -645,7 +645,6 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 ## U. 영상 로드맵 — 데이터 영상 → 기술 해설 시리즈 (2026-10-06, D-115, Claude outputs/carlens_video_tech_explainer_plan_2026-10-06.md)
 | ID | 태스크 | 선행 | 담당 |
 |---|---|---|---|
-| V0 | 데이터 카드(S15): 허브마다 공식 가격·제원 카드를 서버가 공개 뷰로 그림(`/cars/{b}/{m}/cards/*.png|svg`, 1080×1350 + OG 1200×630). 영상 6편 허브 노출 대체 | P3-2 머지 | Claude Code |
 | V1 | 1단계 영상 6편 생성·검수·업로드 (기존 Y16~Y18) | P3-2 머지 | 사람 + Claude Code |
 | V2 | `v_vehicle_videos` 뷰와 허브 영상 탭 (기존 P3-3, E4) | V1 | Claude Code + Lovable |
 | V3 | 영상 설명문에 차종 허브 링크, 영상마다 "이 영상의 출처" 항목 | V2 | Claude Code |
@@ -655,8 +654,6 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 - V1 진행(2026-10-06): 운영 공개 데이터로 G60·W214 × 가격·제원·사진 6편 생성, verify 6편 통과(사진 2편은 길이 경고). 업로드 검수표 dist/video/UPLOAD_CHECKLIST.md(git 제외). 고친 것: 출처 장면을 사이트별 한 줄로(페이지 12개가 12줄로 반복되던 문제), 설명문 AI 제작 문장을 형식별 실제 자료로(가격 영상에 쓰지 않은 리뷰 분석이 적혀 있던 문제), assemble.sh Windows 경로. 남은 것: 사람 검수·업로드.
 - V2 완료(2026-10-06): 시드 로더(vehicle_videos.csv → 확인 전·비공개로 들어감, URL은 DB 정규화 함수로 같은 영상 합침, YouTube 외 거부), /admin/videos(ADMIN이 "확인했고 공개하기" → checked_by·checked_at·listed_at 기록, 편집자는 보기만), 차종 허브 "영상" 섹션(링크만, 국내 → 해외 → 제목 순, 임베드·썸네일 없음). E2E hub-videos. 남은 것: V1 업로드 후 영상 URL을 CSV에 넣고 공개.
 - 업로드는 자동화하지 않는다. 파이프라인은 생성과 검수표 점검까지만 하고, 업로드는 사람이 한다.
-- V1 보류(2026-10-06, 사용자): 6편은 정지 프레임을 이어 붙인 수준이라 허브에 노출하지 않는다(vehicle_videos.csv 비움). 외부 AI 인포그래픽(LilysAI 등) 삽입은 D-73·D-83과 충돌해 쓰지 않고, 링크만 가능(별도 티켓).
-- V0 구현(2026-10-06, S15 티켓 prompts/sessions/15_data_cards.md, 사용자 승인: 1080×1350 + OG): `apps/web/src/lib/public/card-data.ts`(가격 막대 백만 원·VAT 줄·사이트별 출처 줄·제원 4~6개·금지어, 영상 scenes.ts와 단일 출처), `card-svg.ts`(결정적 레이아웃 → SVG, PNG는 같은 프리미티브를 next/og로), 라우트 `cards/[file]`(listed만, 404·noindex, 폰트 실패 시 SVG로 302), 허브 "데이터 카드" 섹션(썸네일·새 탭·내려받기, 캐러셀 없음), 0029 `v_browse_hub.kr_trims[].specs_checked_at`(영상 CSV 경로 제거), pgTAP 220, unit 16, E2E data-cards. 미실행: 로컬 스택 없음 → 0029·pgTAP·E2E는 사용자 PC에서 `pnpm db:reset && pnpm db:test && pnpm e2e --workers=1`. 미결: DATA_CARD_EVENTS(이벤트 없음으로 진행), DATA_CARD_PHOTO(없음), docs/00 D-118 제안(PR 본문).
 
 ## V. 제네시스 추가 (2026-10-06, D-116, 사용자 승인: 범위 확장)
 | 항목 | 상태 | 근거 |
