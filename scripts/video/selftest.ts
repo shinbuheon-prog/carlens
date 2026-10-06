@@ -13,9 +13,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { BrowseHub, VehicleImage } from '../../apps/web/src/lib/public/browse';
 import { argValue, ROOT } from './make-video-scenes';
-import { describe } from './make-description';
+import { describe, SOURCE_LABELS, SOURCE_LABELS_BY_FORMAT, SOURCES_HEADING } from './make-description';
 import { renderFrames } from './render-frames';
-import { composeScenes, FORMATS, licenseLabel, photoCredit, SceneError, totalSeconds, type ConsensusRow, type Format, type Photo } from './scenes';
+import { composeScenes, FORMATS, licenseLabel, photoCredit, photoSeconds, SceneError, TARGET_SECONDS, totalSeconds, type ConsensusRow, type Format, type Photo } from './scenes';
 import { verify } from './verify';
 
 type Fixture = { hub: BrowseHub; images: VehicleImage[]; consensus: ConsensusRow[]; specCheckedAt: string[] };
@@ -106,6 +106,8 @@ async function main() {
     }
     if (format === 'spec_glance') ok(`${tag}: 4~6 specs`, (file.scenes[1]!.items?.length ?? 0) >= 4 && (file.scenes[1]!.items?.length ?? 0) <= 6);
     if (format === 'consensus') { const txt = JSON.stringify(file.scenes); ok('consensus: GLOBAL rows only, insufficient and VALUE(가성비) skipped', !txt.includes('적재 공간') && !txt.includes('가성비') && file.consensus?.scope === 'GLOBAL'); }
+    ok(`${tag}: total ${totalSeconds(file).toFixed(1)} s inside the ${TARGET_SECONDS[0]}~${TARGET_SECONDS[1]} s target`, totalSeconds(file) >= TARGET_SECONDS[0] && totalSeconds(file) <= TARGET_SECONDS[1]);
+    if (format === 'photo_tour') ok(`${tag}: photo hold ${photoSeconds(photos.length)} s per photo (3~6 s, ${photos.length} photos)`, file.scenes.filter((s) => s.kind === 'photo').every((s) => s.duration_s === photoSeconds(photos.length) && s.duration_s >= 3 && s.duration_s <= 6));
     const outro = file.scenes.at(-1)!;
     ok(`${tag}: outro has credits, 출처: carlens, AI 제작`, outro.lines.includes('AI 제작') && outro.lines.some((l) => l.startsWith('출처: carlens')) && file.photos.every((p) => outro.lines.includes(p.credit)));
 
@@ -113,7 +115,13 @@ async function main() {
     ok(`${tag}: frames rendered`, r.frames === file.scenes.length * 9 && existsSync(path.join(dir, 'frames', '01_08.png')), `${r.frames}`);
     const mp4 = path.join(dir, 'video.mp4');
     execFileSync('bash', [path.join(HERE, 'assemble.sh'), dir, mp4, '--burn-subs'], { stdio: 'inherit' });
-    writeFileSync(path.join(dir, 'description.txt'), describe(file));
+    const desc = describe(file);
+    writeFileSync(path.join(dir, 'description.txt'), desc);
+    const section = desc.slice(desc.indexOf(SOURCES_HEADING));
+    ok(`${tag}: description "${SOURCES_HEADING}" lists ${SOURCE_LABELS_BY_FORMAT[format].map((k) => SOURCE_LABELS[k]).join('·')}`,
+      desc.includes(SOURCES_HEADING) && SOURCE_LABELS_BY_FORMAT[format].every((k) => section.includes(`[${SOURCE_LABELS[k]}]`)) && file.photos.every((p) => section.includes(p.source_page_url))
+      && (format !== 'price_ladder' || file.prices!.source_urls.every((u) => section.includes(u))) && (format !== 'spec_glance' || file.specs!.source_urls.every((u) => section.includes(u))) && (format !== 'consensus' || section.includes(`${file.page_url}#review-intelligence`)));
+    ok(`${tag}: description has no section the format does not use`, (Object.keys(SOURCE_LABELS) as (keyof typeof SOURCE_LABELS)[]).every((k) => SOURCE_LABELS_BY_FORMAT[format].includes(k) || !section.includes(`[${SOURCE_LABELS[k]}]`)));
     const v = verify(dir, mp4);
     for (const w of v.warn) console.log(`     warn: ${w}`);
     ok(`${tag}: verify`, v.fail.length === 0, v.fail.join('; '));

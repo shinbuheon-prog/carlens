@@ -3,14 +3,15 @@
 //   subtitles: one SRT cue per scene, in sync with the scene timeline, ≤2 lines, no exclamation/appeal
 //   wording: no score / rank / recommendation / ad words in any frame text, subtitle or description
 //   attribution: every photo frame carries author + license; the outro says "출처: carlens" and "AI 제작";
-//                a NOT_STATED price carries "VAT 표기 없음"; the description lists every photo and the fixed statements
+//                a NOT_STATED price carries "VAT 표기 없음"; the description has an "이 영상의 출처" section with the
+//                format's official sources (가격표 / 제원 / 리포트) and every photo, plus the fixed statements
 // Usage: pnpm video:verify <dir> [--video <file.mp4>]   (default <dir>/video.mp4; FFPROBE=/path/to/ffprobe)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VAT_NOT_STATED_KO } from '../../apps/web/src/lib/public/browse';
-import { fixedStatements } from './make-description';
+import { fixedStatements, SOURCE_LABELS, SOURCE_LABELS_BY_FORMAT, SOURCES_HEADING } from './make-description';
 import { APPEAL, BANNED, BANNED_AD, MAX_SUBTITLE_LINES, TARGET_SECONDS, totalSeconds, type SceneFile } from './scenes';
 
 export type Verdict = { fail: string[]; warn: string[] };
@@ -31,7 +32,7 @@ export function verify(dir: string, video = path.join(dir, 'video.mp4')): Verdic
     const dur = Number(probe.format.duration);
     if (Math.abs(dur - want) > 0.5) fail.push(`duration ${dur.toFixed(2)} s, scenes ${want.toFixed(2)} s`);
     if (dur < 15 || dur > 60) fail.push(`duration ${dur.toFixed(1)} s outside 15~60 s`);
-    else if (dur < TARGET_SECONDS[0] || dur > TARGET_SECONDS[1]) warn.push(`duration ${dur.toFixed(1)} s outside the ${TARGET_SECONDS[0]}~${TARGET_SECONDS[1]} s target (photo_tour: 3 s per photo, 3~5 photos)`);
+    else if (dur < TARGET_SECONDS[0] || dur > TARGET_SECONDS[1]) warn.push(`duration ${dur.toFixed(1)} s outside the ${TARGET_SECONDS[0]}~${TARGET_SECONDS[1]} s target`);
   }
   const srtPath = path.join(dir, 'subtitles.srt');
   const cues = existsSync(srtPath) ? readFileSync(srtPath, 'utf8').trim().split(/\r?\n\r?\n/) : [];
@@ -68,7 +69,17 @@ export function verify(dir: string, video = path.join(dir, 'video.mp4')): Verdic
   else {
     const fixed = fixedStatements(f.format);
     for (const st of fixed) if (!desc.includes(st)) fail.push(`description: fixed statement missing: ${st.slice(0, 12)}…`);
-    for (const p of f.photos) if (!desc.includes(p.source_page_url)) fail.push(`description: photo ${p.id} not credited`);
+    // "이 영상의 출처": the section exists and carries, per format, the official price / spec / report sources and every photo
+    const at = desc.indexOf(SOURCES_HEADING);
+    const section = at < 0 ? '' : desc.slice(at);
+    if (at < 0) fail.push(`description: "${SOURCES_HEADING}" section missing`);
+    for (const key of SOURCE_LABELS_BY_FORMAT[f.format]) {
+      if (!section.includes(`[${SOURCE_LABELS[key]}]`)) fail.push(`description: [${SOURCE_LABELS[key]}] missing under ${SOURCES_HEADING}`);
+      const urls = key === 'prices' ? f.prices?.source_urls ?? [] : key === 'specs' ? f.specs?.source_urls ?? [] : key === 'consensus' ? [`${f.page_url}#review-intelligence`] : f.photos.map((p) => p.source_page_url);
+      if (!urls.length) fail.push(`description: no ${SOURCE_LABELS[key]} source to list (scenes.json)`);
+      for (const u of urls) if (!section.includes(u)) fail.push(`description: ${SOURCE_LABELS[key]} source missing: ${u}`);
+    }
+    for (const p of f.photos) if (!section.includes(p.source_page_url) || !section.includes(p.license_label)) fail.push(`description: photo ${p.id} not credited under ${SOURCES_HEADING}`);
     const rest = fixed.reduce((d, st) => d.replace(st, ''), desc);
     if (BANNED.test(rest)) fail.push('description: banned wording');
     if (BANNED_AD.test(rest)) fail.push('description: ad / dealer / contact wording');
