@@ -619,3 +619,15 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | F3 | 완료 | seed --prune + seed_runs + DB 테스트(#76), 원격에서 타이칸 Hanoi 2장 철회 확인 |
 | 나머지 | 사람·Lovable | A1·A2·A4~A7, C6·C8(D-107로 결정), D8·D9, E1~E9, F4·F5 |
 - DECISION_NEEDED 종결(2026-10-05): PHASE3_GATE_VALUES → D-109, LEGAL_REVIEW_DEALER_TERMS → D-107, VIDEO_LIBRARY → D-110. 남은 것: OUTREACH_TRAFFIC_FLOOR.
+
+## T. Phase 3-3 — 운영 안전장치 + 영상 뷰 (2026-10-06, 백로그 F6~F10, D-111~D-114)
+| ID | 상태 | 근거 |
+|---|---|---|
+| F6 | 완료 | docs/ops/DEFECT_CLASSES.md(D-111). D1·D4는 장치 있음, D2·D3는 없음(미해결) |
+| F7 | 완료(수동 실행) | scripts/ops/deploy-lag.ts, `pnpm ops:deploy-lag`. 운영 커밋은 GitHub deployments(Vercel 연동, Production 최신 success)에서 읽음. 2026-10-06 실행: master cf77bb4 = 운영 cf77bb4, 0커밋 뒤처짐 → exit 0. `--assume-live 7eb280d`로 9커밋 뒤처짐 → exit 1 확인. 제안(미구현): /api/v1/version이 VERCEL_GIT_COMMIT_SHA를 돌려주면 운영 URL에서 직접 확인 가능 |
+| F8 | 완료(주기 실행 미설정) | 0025 source_link_checks + v_source_link_status, scripts/ops/link-liveness.ts, `pnpm ops:links`. 허브의 공식 가격표·공식 제원·사진 출처 옆에 "출처 확인 중" 배지(FAILED만). 2026-10-06 시드 기준(--from-seed) 476개: OK 432, FAILED 0, UNVERIFIED 44(아우디·볼보·지프·테슬라 403, 벤츠·BMW 일부 시간 초과). 로컬 DB 기준 4개(합성 데이터) 모두 FAILED·기록 확인. 원격 DB 실행은 미실행(서비스 키 필요, 사용자 실행) |
+| F9 | 완료 | scripts/ops/honesty-guard.ts + .githooks/pre-commit + `prepare`(core.hooksPath 설정, CI·Vercel에서는 건너뜀). 새 의존성 없음. 단위 테스트 18개 |
+| F10 | 완료 | 0025 vehicle_videos(YouTube 영상·채널 URL만, 저장 시 정규화) + v_vehicle_videos + RLS, supabase/seed/vehicle_videos.csv(헤더만), pgTAP 180. /admin 공개 토글과 시드 로더는 다음 티켓 |
+| F2-1 | 대기 | (§S) |
+- 결정 필요: D-112 "실패한 출처"를 FAILED(페이지 없음)로만 해석했다. UNVERIFIED(봇 차단·시간 초과)까지 배지를 붙이면 아우디·볼보·테슬라 등 가격 출처 20개에 상시 배지가 붙는다. 바꾸려면 browse.ts `failedSourceUrls`의 조건 한 줄.
+- 다음: 출처 검사 주 1회 자동 실행(GitHub Actions 등, 키는 사용자가 등록), vehicle_videos 공개 토글·시드 로더, D2·D3 장치.
