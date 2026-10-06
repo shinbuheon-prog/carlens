@@ -40,7 +40,8 @@ test('price and spec SVG cards: numbers from v_browse_hub, deterministic, noinde
   expect(price.headers()['content-type']).toContain('image/svg+xml');
   expect(price.headers()['x-robots-tag']).toBe('noindex');
   const svg = await price.text();
-  expect(svg).toContain(`단위: 백만 원 · 트림 ${trims.length}개 · 6,100만~8,800만 원`);
+  expect(svg).toContain('6,100만 원'); // hero: lowest official price
+  expect(svg).toContain(`6,100만~8,800만 원 · 트림 ${trims.length}개`);
   for (const t of [...trims].sort((a, b) => a.price - b.price)) expect(svg).toContain(`${(t.price / 1_000_000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}백만 원`);
   expect(svg.indexOf('SYNTHETIC Base')).toBeLessThan(svg.indexOf('SYNTHETIC EV')); // ascending
   expect(svg).toContain('VAT 표기 없음');
