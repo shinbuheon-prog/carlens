@@ -3,6 +3,7 @@
 // Reads only; never approves, lists or publishes anything (CLAUDE.md rules 1·2·7, 00 D-88). Plain imports only: the
 // script runs this file directly with Node's type stripping.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { EVENT_NAME } from '@carlens/schemas';
 
 async function all<T>(q: () => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
   const { data, error } = await q();
@@ -29,6 +30,14 @@ export async function computeGrowth(db: SupabaseClient, days = 14) {
   const real = (slug: string, brand?: string | null) => !slug.startsWith('syn-') && !String(brand ?? '').startsWith('SYNTHETIC');
   const gensReal = gens.filter((g) => real(g.slug, g.vehicles?.brands?.name));
   const eventsReal = events.filter((e) => !String(e.payload?.generation ?? e.payload?.a ?? '').startsWith('syn-'));
+  // track G · G3-2: every event name with its count and sessions in the window (names and counts only, no targets);
+  // SOURCE_CLICK / OUTBOUND_CLICK split by payload.kind (e.g. VIDEO_TIMESTAMP, TEST_DRIVE)
+  const event_counts = EVENT_NAME.map((n) => {
+    const rows = eventsReal.filter((e) => e.event_name === n);
+    const kinds = new Map<string, number>();
+    if (n === 'SOURCE_CLICK' || n === 'OUTBOUND_CLICK') for (const e of rows) { const k = typeof e.payload?.kind === 'string' ? e.payload.kind : '(종류 없음)'; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+    return { name: n, count: rows.length, sessions: new Set(rows.map((e) => e.session_id)).size, kinds: [...kinds.entries()].sort((a, b) => b[1] - a[1]).map(([kind, count]) => ({ kind, count })) };
+  });
   const num = (k: string, d: number) => Number(cfg.find((c) => c.key === k)?.value ?? d);
   const MIN_SOURCES = num('MIN_INDEPENDENT_SOURCES', 8), MIN_COUNTRIES = num('MIN_COUNTRIES', 2);
   const name = (g: Gen) => `${g.vehicles?.brands?.name_ko ?? g.vehicles?.brands?.name ?? ''} ${g.vehicles?.model_name_ko ?? g.vehicles?.model_name ?? ''}`.trim();
@@ -155,7 +164,7 @@ export async function computeGrowth(db: SupabaseClient, days = 14) {
   for (const [pair, n] of demand.compare_pairs) actions.push({ score: 50 + 5 * n, who: 'CLAUDE', what: `비교 수요 ${pair} (${n}회): 두 차종의 리뷰 분석 공백을 우선 채우고 compare 초안 준비`, why: 'Garage에서 실제로 나란히 본 조합' });
   actions.sort((a, b) => b.score - a.score);
 
-  return { generated_at: new Date().toISOString(), window_days: days, gate: { min_sources: MIN_SOURCES, min_countries: MIN_COUNTRIES }, funnel, tier_a: tierA, browse_summary: { generations: browse.length, listed: browse.filter((b) => b.listed).length, priced: browse.filter((b) => b.priced).length, with_checked_photos: browse.filter((b) => b.checked).length }, demand, audience_by_brand, next_actions: actions.slice(0, 15) };
+  return { generated_at: new Date().toISOString(), window_days: days, gate: { min_sources: MIN_SOURCES, min_countries: MIN_COUNTRIES }, funnel, event_counts, tier_a: tierA, browse_summary: { generations: browse.length, listed: browse.filter((b) => b.listed).length, priced: browse.filter((b) => b.priced).length, with_checked_photos: browse.filter((b) => b.checked).length }, demand, audience_by_brand, next_actions: actions.slice(0, 15) };
 }
 
 export type GrowthReport = Awaited<ReturnType<typeof computeGrowth>>;
