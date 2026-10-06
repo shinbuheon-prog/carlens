@@ -5,8 +5,9 @@
 //   FAILED      404 / 410, host not found, connection refused — the page is gone; pages show "출처 확인 중"
 //   UNVERIFIED  401 / 403 / 429, 5xx, timeouts, other errors — the site refused or did not answer an automated
 //               check (bot protection is common on OEM sites); listed here for a person, no badge on the page
-// G2-1: ETag / Last-Modified / Content-Length are stored too; official price / specs pages whose signal changed since
-// the previous OK check are listed as CHANGED for a person to re-read (exit code unchanged: a change is not a failure).
+// G2-1: ETag / Last-Modified / Content-Length are stored too; official price pages whose ETag or Last-Modified changed
+// since the previous OK check are listed as CHANGED for a person to re-read (exit code unchanged: a change is not a
+// failure). Hosts that rebuild the page on every request (DYNAMIC_HOSTS) are counted as not watchable instead.
 // Results go to source_link_checks (one row per URL per run); pages read v_source_link_status. This script is the
 // only place that makes these outbound requests; pages never do. It does not imitate a browser or retry around a
 // refusal (CLAUDE.md rule 12).
@@ -36,6 +37,8 @@ const TIMEOUT_MS = 20_000;
 const CONCURRENCY = 6;
 const UA = 'carlens-link-check/1.0 (+https://carlens-pi.vercel.app/partners)';
 const GONE_STATUS = new Set([404, 410]);
+// official pages rebuilt on every request (no stable ETag / Last-Modified): change detection cannot use them
+const DYNAMIC_HOSTS = new Set(['configure.bmw.co.kr', 'www.porsche.com']);
 const GONE_ERRORS = new Set(['ENOTFOUND', 'ECONNREFUSED', 'EAI_AGAIN_PERMANENT']);
 
 function die(msg: string): never { console.error(`link-liveness: ${msg}`); process.exit(2); }
@@ -132,11 +135,16 @@ async function main() {
   for (let i = 0; i < list.length; i += CONCURRENCY) {
     results.push(...await Promise.all(list.slice(i, i + CONCURRENCY).map((x) => check(x.url, x.kinds))));
   }
-  // G2-1: official price / specs pages whose change signal differs from the previous OK check. A person opens the page
+  // G2-1: official price pages whose change signal differs from the previous OK check. A person opens the page
   // and, if the price changed, adds a row with a new valid_from (the DB keeps the old one and closes it).
   const changed: string[] = [];
+  const unwatchable: string[] = [];
   if (db) {
-    const watch = results.filter((r) => r.outcome === 'OK' && (r.kinds.includes('PRICE') || r.kinds.includes('SPECS')));
+    // only PRICE pages, compared on ETag / Last-Modified (Content-Length moves with any dynamic markup). Pages built anew on
+    // every request give no usable signal (first remote run 2026-10-06: 38 BMW configurator + 4 Porsche model pages
+    // "changed" within a day) — they are listed as not watchable instead of flooding the re-read list.
+    const watch = results.filter((r) => r.outcome === 'OK' && r.kinds.includes('PRICE') && !DYNAMIC_HOSTS.has(new URL(r.url).hostname));
+    unwatchable.push(...results.filter((r) => r.outcome === 'OK' && r.kinds.includes('PRICE') && DYNAMIC_HOSTS.has(new URL(r.url).hostname)).map((r) => r.url));
     for (let i = 0; i < watch.length; i += 50) {
       const urls = watch.slice(i, i + 50).map((r) => r.url);
       const { data, error } = await db.from('source_link_checks').select('url,etag,last_modified,content_length,checked_at').in('url', urls).eq('outcome', 'OK').order('checked_at', { ascending: false });
@@ -147,7 +155,7 @@ async function main() {
         const p = prev.get(r.url);
         if (!p) continue;
         const diff = (a: unknown, b: unknown) => a != null && b != null && a !== b;
-        if (diff(p.etag, r.etag) || diff(p.last_modified, r.last_modified) || diff(p.content_length, r.content_length)) changed.push(r.url);
+        if (diff(p.etag, r.etag) || diff(p.last_modified, r.last_modified)) changed.push(r.url);
       }
     }
   }
@@ -162,7 +170,8 @@ async function main() {
   console.log(`OK ${count('OK').length} · FAILED ${count('FAILED').length} · UNVERIFIED ${count('UNVERIFIED').length}`);
   for (const o of ['OK', 'FAILED', 'UNVERIFIED'] as Outcome[]) console.log(`  ${o.padEnd(10)} by kind ${byKind(o)}`);
   for (const o of ['FAILED', 'UNVERIFIED'] as Outcome[]) for (const r of count(o)) console.log(`  ${o} ${r.http_status ?? r.error} [${r.kinds.join(',')}] ${r.url}`);
-  console.log(`CHANGED since the previous check (price / specs pages to re-read): ${changed.length}`);
+  console.log(`CHANGED since the previous check (official price pages to re-read): ${changed.length}`);
+  if (unwatchable.length) console.log(`  (not watchable, page is rebuilt on every request — re-read by hand when the brand announces new prices: ${unwatchable.length})`);
   for (const u of changed) console.log(`  CHANGED ${u}`);
   process.exit(count('FAILED').length ? 1 : 0);
 }
