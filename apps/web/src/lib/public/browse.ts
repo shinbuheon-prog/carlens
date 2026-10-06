@@ -112,3 +112,10 @@ export function officialLink(url: string): string {
     return u.toString();
   } catch { return url; }
 }
+
+// track G · G2-2: every official price period of the hub's trims (v_price_history, 0026 keeps each row; never forecast)
+export type PricePeriod = { trim_id: string; trim_name: string; price: number; valid_from: string; valid_to: string | null; vat_status: 'INCLUDED_STATED' | 'NOT_STATED'; verified_at: string | null; official_source_url: string | null };
+export async function priceHistory(db: SupabaseClient, slug: string): Promise<PricePeriod[]> {
+  const { data, error } = await db.from('v_price_history').select('trim_id,trim_name,price,valid_from,valid_to,vat_status,verified_at,official_source_url').eq('generation_slug', slug).order('trim_name').order('valid_from', { ascending: false });
+  return error ? [] : ((data ?? []) as PricePeriod[]).map((p) => ({ ...p, price: Number(p.price) }));
+}
