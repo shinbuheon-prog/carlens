@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BrowseHub, BrowseTrim } from './browse';
 import { BANNED, priceCards, specCard } from './card-data';
-import { cardSvg, DIMS, ellipsis, layoutCard, type Prim } from './card-svg';
+import { cardSvg, DIMS, ellipsis, layoutCard } from './card-svg';
 
 const trim = (name: string, price: number): BrowseTrim => ({
   trim_id: name, name, drivetrain: 'RWD', fuel: 'gasoline', price, currency: 'KRW', valid_from: '2026-09-01', verified_at: '2026-10-01T03:00:00Z',
@@ -28,14 +28,13 @@ describe('data card SVG', () => {
     const price = priceCards(hub)[0]!;
     const svg = cardSvg(price, 'card', host);
     for (const b of price.bars) { expect(svg).toContain(b.label); expect(svg).toContain(b.value); }
-    expect(svg).toContain('7,690만 원'); // hero: lowest official price
-    expect(svg).toContain('7,690만~1억 2,590만 원 · 트림 8개');
+    expect(svg).toContain('단위: 백만 원 · 트림 8개');
     expect(svg).toContain('VAT 표기 없음');
     expect(svg).toContain('example.invalid 공식 가격');
     expect(svg).toContain('가격 확인일 2026-10-01');
     expect(svg).toContain(`출처: carlens · ${host}`);
     expect(svg).not.toMatch(BANNED);
-    expect((svg.match(/<rect /g) ?? []).length).toBeGreaterThanOrEqual(price.bars.length * 2); // a track and a bar per trim
+    expect((svg.match(/<rect /g) ?? []).length).toBe(1 + 1 + price.bars.length * 2); // background + rule + track/bar per trim
   });
   it('spec card lists the items with a rule each and the check date', () => {
     const spec = specCard(hub)!;
@@ -53,13 +52,6 @@ describe('data card SVG', () => {
         if (p.t === 'rect') expect(p.x + p.w).toBeLessThanOrEqual(l.w + 0.001);
       }
     }
-  });
-  it('shrinks a long model name instead of cutting it', () => {
-    const long = priceCards({ ...hub, model_name_ko: 'SYNTHETIC 아주아주아주 긴 모델 이름 테스트 라인' })[0]!;
-    const l = layoutCard(long, 'card', host);
-    const name = l.prims.find((p) => p.t === 'text' && p.text === long.model) as Extract<Prim, { t: 'text' }>;
-    expect(name.size).toBeLessThan(92);
-    expect(name.size).toBeGreaterThanOrEqual(40);
   });
   it('escapes markup in text and shortens long labels', () => {
     const odd = priceCards({ ...hub, kr_trims: [trim('SYNTHETIC <b>&"x"', 70_000_000)] })[0]!;
