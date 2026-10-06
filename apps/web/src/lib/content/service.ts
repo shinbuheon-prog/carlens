@@ -30,7 +30,7 @@ export async function pagePlan(svc: SupabaseClient, i: DraftInput): Promise<{ id
 }
 
 // T9.3: create (or regenerate) the draft. The editor asks; the Writer runs as SERVICE_AGENT on the service client.
-export async function createDraft(svc: SupabaseClient, llm: LlmCall, i: DraftInput, requestedBy: string): Promise<{ ok: true; content_id: string; status: 'DRAFT'; version: number; canonical_path: string } | Err> {
+export async function createDraft(svc: SupabaseClient, llm: LlmCall, i: DraftInput, requestedBy: string | null): Promise<{ ok: true; content_id: string; status: 'DRAFT'; version: number; canonical_path: string } | Err> {
   if (!['VEHICLE_HUB', 'GLOBAL_REVIEWS', 'COMPARE'].includes(i.page_type)) return err(422, 'VALIDATION_FAILED', 'page_type must be VEHICLE_HUB, GLOBAL_REVIEWS or COMPARE');
   const plan = await pagePlan(svc, i);
   if ('ok' in plan) return plan;
