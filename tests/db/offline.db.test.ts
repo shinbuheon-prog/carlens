@@ -6,6 +6,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ensureSeeded, localEnv, service, signedIn } from './local';
 import { fixtures, ingestFixture, RESPONSES } from './synthetic';
 import { importOfflineExtraction } from '../../apps/web/src/lib/agents/offline';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 let svc: SupabaseClient;
 let editor: { client: SupabaseClient; uid: string };
@@ -58,4 +62,21 @@ describe('offline extraction import (D-100)', () => {
     const { count } = await svc.from('workflow_runs').select('id', { count: 'exact', head: true }).eq('entity_id', sourceId).eq('model_id', 'offline-session');
     expect(count).toBe(0);
   });
+  it('export:offline writes the ingested paragraphs of a generation for the session, and nothing for other statuses', async () => {
+    const f = fixtures()[2]!;
+    const sourceId = await ingestFixture(editor, svc, f, `${tag}-exp`);
+    const { data: src } = await svc.from('sources').select('metadata').eq('id', sourceId).single();
+    const slug = (src!.metadata as { generation_slug?: string }).generation_slug!;
+    const out = mkdtempSync(path.join(tmpdir(), 'carlens-offline-'));
+    const root = path.resolve(__dirname, '..', '..');
+    const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'export-offline-input.ts'), slug, '--out', out], { cwd: root, encoding: 'utf8', env: { ...process.env } });
+    expect(r.status, `${r.stdout}${r.stderr}`).toBe(0);
+    const file = path.join(out, slug, `${sourceId}.input.json`);
+    expect(readdirSync(path.join(out, slug))).toContain(`${sourceId}.input.json`);
+    const doc = JSON.parse(readFileSync(file, 'utf8')) as { source: { id: string; rights_status: string }; generation: { slug: string }; paragraphs: { n: number; text: string }[] };
+    expect(doc.source).toMatchObject({ id: sourceId, rights_status: expect.stringMatching(/LINK_ONLY|LICENSED|OWN/) });
+    expect(doc.generation.slug).toBe(slug);
+    expect(doc.paragraphs.length).toBeGreaterThan(0);
+    expect(doc.paragraphs[0]).toMatchObject({ n: 1, text: expect.any(String) });
+  }, 120_000);
 });

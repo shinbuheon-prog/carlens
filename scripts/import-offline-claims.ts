@@ -1,15 +1,18 @@
 // D-100: import offline (Claude Code session) extractions for human review.
-// Usage: pnpm import:offline <file.json> [more.json ...] [--allow-remote]
+// Usage: pnpm import:offline <file.json | folder> [more ...] [--allow-remote]
+//   A folder imports every *.json in it except the exported *.input.json files (one path argument, no shell globbing).
 //   Each file: { "source_id": "<uuid>", "entity": EntityParserOutput, "extraction": ExtractorOutput, "session_note"?: "..." }
 //   Local stack by default, like scripts/seed.ts. Nothing is approved here.
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { importOfflineExtraction, type OfflineFile } from '../apps/web/src/lib/agents/offline';
 
 const args = process.argv.slice(2);
-const files = args.filter((a) => !a.startsWith('--'));
-if (!files.length) { console.error('usage: pnpm import:offline <file.json> [--allow-remote]'); process.exit(1); }
+const files = args.filter((a) => !a.startsWith('--')).flatMap((a) =>
+  statSync(a, { throwIfNoEntry: false })?.isDirectory() ? readdirSync(a).filter((f) => f.endsWith('.json') && !f.endsWith('.input.json')).sort().map((f) => path.join(a, f)) : [a]);
+if (!files.length) { console.error('usage: pnpm import:offline <file.json | folder> [--allow-remote]'); process.exit(1); }
 let url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 let key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 if (!!url !== !!key) { console.error('set both NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or neither for the local stack'); process.exit(1); }
