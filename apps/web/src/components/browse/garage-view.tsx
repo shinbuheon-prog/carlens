@@ -8,6 +8,7 @@ import { track } from '@/lib/events/track';
 import { CarCard } from './car-card';
 import { useGarage } from './garage';
 import { SUMMARY_SPECS, type SpecSummary } from '@/lib/public/spec-summary';
+import { GarageChanges } from './garage-changes';
 
 type Detail = { cards: DiscoverCard[]; facts?: Record<string, SpecSummary>; compare_paths: { path: string; generations: string[] }[] };
 
@@ -37,6 +38,7 @@ export function GarageView() {
   const pair = chosen.length === 2 ? d.compare_paths.find((c) => chosen.every((x) => c.generations.includes(x.generation_slug))) : null;
   return (
     <div className="mx-auto max-w-6xl px-4 pb-28">
+      <GarageChanges cars={cards.map((c) => ({ generation_slug: c.generation_slug, name: `${c.brand_name_ko ?? c.brand_name} ${c.model_name_ko ?? c.model_name}`, start_price: c.start_price, top_price: c.top_price, priced_trim_count: c.priced_trim_count, prices_verified_at: c.prices_verified_at }))} />
       <p className="mb-4 text-sm text-[var(--cl-ink-2)]">저장한 차 <span className="cl-num">{cards.length}</span>대 · 두 대를 고르면 나란히 볼 수 있습니다. 로그인 없이 이 브라우저에만 연결됩니다.</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => (
