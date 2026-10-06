@@ -71,4 +71,10 @@ export const PHOTO_PICKS: Record<string, PhotoPick> = {
   "https://commons.wikimedia.org/wiki/File:Range_Rover_L460_HSE_Belgravia_Green_Metallic_-_front.jpg": { generation: "land-rover-range-rover-current", note: null },
   "https://commons.wikimedia.org/wiki/File:2024_Land_Rover_Discovery_P300_S%2C_front_left%2C_09-12-2026.jpg": { generation: "land-rover-discovery-current", note: "2024년형 P300 S, 부분변경 후 외관" },
   "https://commons.wikimedia.org/wiki/File:Range_Rover_Evoque_(L551)_1X7A1765.jpg": { generation: "land-rover-range-rover-evoque-current", note: "앞 번호판 블러 처리 대상" },
+  "https://commons.wikimedia.org/wiki/File:26_Genesis_GV60_Performance.jpg": { generation: "genesis-gv60-current", note: "미국 판매점 쇼룸 사진. 휠 등 국내 기본 모델과 다를 수 있음" },
+  "https://commons.wikimedia.org/wiki/File:26_Genesis_G70_2.5T_Prestige.jpg": { generation: "genesis-g70-current", note: "미국 판매점 쇼룸 사진. 휠 등 국내 기본 모델과 다를 수 있음" },
+  "https://commons.wikimedia.org/wiki/File:26_Genesis_G80_2.5T_Advanced.jpg": { generation: "genesis-g80-current", note: "미국 판매점 쇼룸 사진. 휠 등 국내 기본 모델과 다를 수 있음" },
+  "https://commons.wikimedia.org/wiki/File:26_Genesis_GV70_2.5T_Advanced.jpg": { generation: "genesis-gv70-current", note: "미국 판매점 쇼룸 사진. 휠 등 국내 기본 모델과 다를 수 있음" },
+  "https://commons.wikimedia.org/wiki/File:25_Genesis_GV80_2.5T_Standard.jpg": { generation: "genesis-gv80-current", note: "미국 판매점 쇼룸 사진. 휠 등 국내 기본 모델과 다를 수 있음" },
+  "https://commons.wikimedia.org/wiki/File:Genesis_G90_3.5T_AWD_RS4_Vik_Black_(1).jpg": { generation: "genesis-g90-current", note: "한국 번호판에 블러 상자를 표시함. 공개 전 흐림 처리 확인" },
 };
