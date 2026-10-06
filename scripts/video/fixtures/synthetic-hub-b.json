@@ -40,7 +40,8 @@
           "seats": 5,
           "trunk_l": 540
         },
-        "specs_source_url": "https://example.invalid/synthetic-b/specs"
+        "specs_source_url": "https://example.invalid/synthetic-b/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
       },
       {
         "trim_id": "b2",
@@ -63,7 +64,8 @@
           "seats": 5,
           "trunk_l": 540
         },
-        "specs_source_url": "https://example.invalid/synthetic-b/specs"
+        "specs_source_url": "https://example.invalid/synthetic-b/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
       },
       {
         "trim_id": "b3",
@@ -86,7 +88,8 @@
           "seats": 5,
           "trunk_l": 540
         },
-        "specs_source_url": "https://example.invalid/synthetic-b/specs"
+        "specs_source_url": "https://example.invalid/synthetic-b/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
       },
       {
         "trim_id": "b4",
@@ -109,7 +112,8 @@
           "seats": 5,
           "trunk_l": 540
         },
-        "specs_source_url": "https://example.invalid/synthetic-b/specs"
+        "specs_source_url": "https://example.invalid/synthetic-b/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
       },
       {
         "trim_id": "b5",
@@ -132,7 +136,8 @@
           "seats": 5,
           "trunk_l": 540
         },
-        "specs_source_url": "https://example.invalid/synthetic-b/specs"
+        "specs_source_url": "https://example.invalid/synthetic-b/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
       },
       {
         "trim_id": "b6",
@@ -155,7 +160,8 @@
           "seats": 5,
           "trunk_l": 540
         },
-        "specs_source_url": "https://example.invalid/synthetic-b/specs"
+        "specs_source_url": "https://example.invalid/synthetic-b/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
       },
       {
         "trim_id": "b7",
@@ -178,7 +184,8 @@
           "seats": 5,
           "trunk_l": 540
         },
-        "specs_source_url": "https://example.invalid/synthetic-b/specs"
+        "specs_source_url": "https://example.invalid/synthetic-b/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
       },
       {
         "trim_id": "b8",
@@ -201,7 +208,8 @@
           "seats": 5,
           "trunk_l": 540
         },
-        "specs_source_url": "https://example.invalid/synthetic-b/specs"
+        "specs_source_url": "https://example.invalid/synthetic-b/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
       }
     ]
   },
@@ -259,8 +267,5 @@
       "sort_order": 40
     }
   ],
-  "consensus": [],
-  "specCheckedAt": [
-    "2026-10-04T12:00+09:00"
-  ]
+  "consensus": []
 }

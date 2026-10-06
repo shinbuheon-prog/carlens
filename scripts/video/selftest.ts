@@ -18,7 +18,7 @@ import { renderFrames } from './render-frames';
 import { composeScenes, FORMATS, licenseLabel, photoCredit, photoSeconds, SceneError, TARGET_SECONDS, totalSeconds, type ConsensusRow, type Format, type Photo } from './scenes';
 import { verify } from './verify';
 
-type Fixture = { hub: BrowseHub; images: VehicleImage[]; consensus: ConsensusRow[]; specCheckedAt: string[] };
+type Fixture = { hub: BrowseHub; images: VehicleImage[]; consensus: ConsensusRow[] };
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 function syntheticPhotos(images: VehicleImage[], dir: string): Photo[] {
@@ -88,7 +88,7 @@ async function main() {
     rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     const photos = syntheticPhotos(f0.images, dir);
-    const file = composeScenes({ hub: f0.hub, photos, format, site, made_at: new Date().toISOString(), consensus: f0.consensus, specCheckedAt: f0.specCheckedAt });
+    const file = composeScenes({ hub: f0.hub, photos, format, site, made_at: new Date().toISOString(), consensus: f0.consensus });
     writeFileSync(path.join(dir, 'scenes.json'), JSON.stringify(file, null, 2) + '\n');
     const kinds = file.scenes.map((s) => s.kind).join(' > ');
     console.log(`${f0.hub.generation_slug}/${format}: ${file.scenes.length} scenes · ${totalSeconds(file).toFixed(1)} s · ${kinds}`);

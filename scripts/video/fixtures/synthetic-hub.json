@@ -19,24 +19,219 @@
     "has_review_intelligence": true,
     "brand_test_drive_url": null,
     "kr_trims": [
-      { "trim_id": "t1", "name": "SYNTHETIC 20i", "drivetrain": "RWD", "fuel": "gasoline", "price": 71800000, "currency": "KRW", "valid_from": "2026-09-01", "verified_at": "2026-10-01T03:00:00Z", "official_source_url": "https://example.invalid/synthetic/pricelist", "vat_status": "INCLUDED_STATED", "specs": { "length_mm": 5060, "width_mm": 1900, "height_mm": 1515, "wheelbase_mm": 2995, "power_ps": 190, "fuel_economy_kmpl": 12.1, "seats": 5 }, "specs_source_url": "https://example.invalid/synthetic/specs" },
-      { "trim_id": "t2", "name": "SYNTHETIC 20i M 스포츠", "drivetrain": "RWD", "fuel": "gasoline", "price": 79500000, "currency": "KRW", "valid_from": "2026-09-01", "verified_at": "2026-10-01T03:00:00Z", "official_source_url": "https://example.invalid/synthetic/pricelist", "vat_status": "INCLUDED_STATED", "specs": { "length_mm": 5060, "width_mm": 1900, "height_mm": 1515, "wheelbase_mm": 2995, "power_ps": 190, "fuel_economy_kmpl": 12.0, "seats": 5 }, "specs_source_url": "https://example.invalid/synthetic/specs" },
-      { "trim_id": "t3", "name": "SYNTHETIC 30d xDrive", "drivetrain": "AWD", "fuel": "diesel", "price": 93200000, "currency": "KRW", "valid_from": "2026-09-01", "verified_at": "2026-10-01T03:00:00Z", "official_source_url": "https://example.invalid/synthetic/pricelist", "vat_status": "INCLUDED_STATED", "specs": { "length_mm": 5060, "width_mm": 1900, "height_mm": 1515, "wheelbase_mm": 2995, "power_ps": 286, "fuel_economy_kmpl": 14.2, "seats": 5 }, "specs_source_url": "https://example.invalid/synthetic/specs" },
-      { "trim_id": "t4", "name": "SYNTHETIC e40", "drivetrain": "AWD", "fuel": "ev", "price": 108000000, "currency": "KRW", "valid_from": "2026-09-01", "verified_at": "2026-10-01T03:00:00Z", "official_source_url": "https://example.invalid/synthetic/pricelist", "vat_status": "NOT_STATED", "specs": { "length_mm": 5060, "width_mm": 1900, "height_mm": 1515, "wheelbase_mm": 2995, "power_ps": 340, "ev_range_km": 450, "seats": 5 }, "specs_source_url": "https://example.invalid/synthetic/specs" }
+      {
+        "trim_id": "t1",
+        "name": "SYNTHETIC 20i",
+        "drivetrain": "RWD",
+        "fuel": "gasoline",
+        "price": 71800000,
+        "currency": "KRW",
+        "valid_from": "2026-09-01",
+        "verified_at": "2026-10-01T03:00:00Z",
+        "official_source_url": "https://example.invalid/synthetic/pricelist",
+        "vat_status": "INCLUDED_STATED",
+        "specs": {
+          "length_mm": 5060,
+          "width_mm": 1900,
+          "height_mm": 1515,
+          "wheelbase_mm": 2995,
+          "power_ps": 190,
+          "fuel_economy_kmpl": 12.1,
+          "seats": 5
+        },
+        "specs_source_url": "https://example.invalid/synthetic/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
+      },
+      {
+        "trim_id": "t2",
+        "name": "SYNTHETIC 20i M 스포츠",
+        "drivetrain": "RWD",
+        "fuel": "gasoline",
+        "price": 79500000,
+        "currency": "KRW",
+        "valid_from": "2026-09-01",
+        "verified_at": "2026-10-01T03:00:00Z",
+        "official_source_url": "https://example.invalid/synthetic/pricelist",
+        "vat_status": "INCLUDED_STATED",
+        "specs": {
+          "length_mm": 5060,
+          "width_mm": 1900,
+          "height_mm": 1515,
+          "wheelbase_mm": 2995,
+          "power_ps": 190,
+          "fuel_economy_kmpl": 12.0,
+          "seats": 5
+        },
+        "specs_source_url": "https://example.invalid/synthetic/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
+      },
+      {
+        "trim_id": "t3",
+        "name": "SYNTHETIC 30d xDrive",
+        "drivetrain": "AWD",
+        "fuel": "diesel",
+        "price": 93200000,
+        "currency": "KRW",
+        "valid_from": "2026-09-01",
+        "verified_at": "2026-10-01T03:00:00Z",
+        "official_source_url": "https://example.invalid/synthetic/pricelist",
+        "vat_status": "INCLUDED_STATED",
+        "specs": {
+          "length_mm": 5060,
+          "width_mm": 1900,
+          "height_mm": 1515,
+          "wheelbase_mm": 2995,
+          "power_ps": 286,
+          "fuel_economy_kmpl": 14.2,
+          "seats": 5
+        },
+        "specs_source_url": "https://example.invalid/synthetic/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
+      },
+      {
+        "trim_id": "t4",
+        "name": "SYNTHETIC e40",
+        "drivetrain": "AWD",
+        "fuel": "ev",
+        "price": 108000000,
+        "currency": "KRW",
+        "valid_from": "2026-09-01",
+        "verified_at": "2026-10-01T03:00:00Z",
+        "official_source_url": "https://example.invalid/synthetic/pricelist",
+        "vat_status": "NOT_STATED",
+        "specs": {
+          "length_mm": 5060,
+          "width_mm": 1900,
+          "height_mm": 1515,
+          "wheelbase_mm": 2995,
+          "power_ps": 340,
+          "ev_range_km": 450,
+          "seats": 5
+        },
+        "specs_source_url": "https://example.invalid/synthetic/specs",
+        "specs_checked_at": "2026-10-04T12:00+09:00"
+      }
     ]
   },
   "images": [
-    { "image_id": "img-syn-1", "generation_slug": "syn1", "storage_path": null, "image_url": null, "source_page_url": "https://example.invalid/synthetic/photo-1", "license": "CC BY-SA 4.0", "license_url": "https://creativecommons.org/licenses/by-sa/4.0", "author": "SYNTHETIC Author A", "changes": "축소본 · 번호판 흐림 처리", "alt_ko": "합성 사진 1", "sort_order": 10 },
-    { "image_id": "img-syn-2", "generation_slug": "syn1", "storage_path": null, "image_url": null, "source_page_url": "https://example.invalid/synthetic/photo-2", "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0", "author": "SYNTHETIC Author B", "changes": "축소본", "alt_ko": "합성 사진 2", "sort_order": 20 },
-    { "image_id": "img-syn-3", "generation_slug": "syn1", "storage_path": null, "image_url": null, "source_page_url": "https://example.invalid/synthetic/photo-3", "license": "CC0", "license_url": null, "author": null, "changes": null, "alt_ko": "합성 사진 3", "sort_order": 30 }
+    {
+      "image_id": "img-syn-1",
+      "generation_slug": "syn1",
+      "storage_path": null,
+      "image_url": null,
+      "source_page_url": "https://example.invalid/synthetic/photo-1",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "SYNTHETIC Author A",
+      "changes": "축소본 · 번호판 흐림 처리",
+      "alt_ko": "합성 사진 1",
+      "sort_order": 10
+    },
+    {
+      "image_id": "img-syn-2",
+      "generation_slug": "syn1",
+      "storage_path": null,
+      "image_url": null,
+      "source_page_url": "https://example.invalid/synthetic/photo-2",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "author": "SYNTHETIC Author B",
+      "changes": "축소본",
+      "alt_ko": "합성 사진 2",
+      "sort_order": 20
+    },
+    {
+      "image_id": "img-syn-3",
+      "generation_slug": "syn1",
+      "storage_path": null,
+      "image_url": null,
+      "source_page_url": "https://example.invalid/synthetic/photo-3",
+      "license": "CC0",
+      "license_url": null,
+      "author": null,
+      "changes": null,
+      "alt_ko": "합성 사진 3",
+      "sort_order": 30
+    }
   ],
   "consensus": [
-    { "dimension": "RIDE", "scope": "GLOBAL", "pos": 7, "neu": 1, "neg": 0, "review_count": 8, "source_count": 8, "insufficient": false, "grade": "AGREEMENT", "as_of": "2026-10-01T00:00:00Z", "algorithm_version": "synthetic-0" },
-    { "dimension": "NVH", "scope": "GLOBAL", "pos": 6, "neu": 2, "neg": 0, "review_count": 8, "source_count": 8, "insufficient": false, "grade": "AGREEMENT", "as_of": "2026-10-01T00:00:00Z", "algorithm_version": "synthetic-0" },
-    { "dimension": "INFOTAINMENT", "scope": "GLOBAL", "pos": 3, "neu": 1, "neg": 4, "review_count": 8, "source_count": 8, "insufficient": false, "grade": "DISAGREEMENT", "as_of": "2026-10-01T00:00:00Z", "algorithm_version": "synthetic-0" },
-    { "dimension": "VALUE", "scope": "GLOBAL", "pos": 4, "neu": 1, "neg": 3, "review_count": 8, "source_count": 8, "insufficient": false, "grade": "SOME_DISAGREEMENT", "as_of": "2026-10-01T00:00:00Z", "algorithm_version": "synthetic-0" },
-    { "dimension": "CARGO", "scope": "GLOBAL", "pos": 1, "neu": 0, "neg": 0, "review_count": 1, "source_count": 1, "insufficient": true, "grade": null, "as_of": "2026-10-01T00:00:00Z", "algorithm_version": "synthetic-0" },
-    { "dimension": "RIDE", "scope": "KR_APPLICABLE", "pos": 3, "neu": 0, "neg": 0, "review_count": 3, "source_count": 3, "insufficient": false, "grade": "AGREEMENT", "as_of": "2026-10-01T00:00:00Z", "algorithm_version": "synthetic-0" }
-  ],
-  "specCheckedAt": ["2026-10-04T12:00+09:00"]
+    {
+      "dimension": "RIDE",
+      "scope": "GLOBAL",
+      "pos": 7,
+      "neu": 1,
+      "neg": 0,
+      "review_count": 8,
+      "source_count": 8,
+      "insufficient": false,
+      "grade": "AGREEMENT",
+      "as_of": "2026-10-01T00:00:00Z",
+      "algorithm_version": "synthetic-0"
+    },
+    {
+      "dimension": "NVH",
+      "scope": "GLOBAL",
+      "pos": 6,
+      "neu": 2,
+      "neg": 0,
+      "review_count": 8,
+      "source_count": 8,
+      "insufficient": false,
+      "grade": "AGREEMENT",
+      "as_of": "2026-10-01T00:00:00Z",
+      "algorithm_version": "synthetic-0"
+    },
+    {
+      "dimension": "INFOTAINMENT",
+      "scope": "GLOBAL",
+      "pos": 3,
+      "neu": 1,
+      "neg": 4,
+      "review_count": 8,
+      "source_count": 8,
+      "insufficient": false,
+      "grade": "DISAGREEMENT",
+      "as_of": "2026-10-01T00:00:00Z",
+      "algorithm_version": "synthetic-0"
+    },
+    {
+      "dimension": "VALUE",
+      "scope": "GLOBAL",
+      "pos": 4,
+      "neu": 1,
+      "neg": 3,
+      "review_count": 8,
+      "source_count": 8,
+      "insufficient": false,
+      "grade": "SOME_DISAGREEMENT",
+      "as_of": "2026-10-01T00:00:00Z",
+      "algorithm_version": "synthetic-0"
+    },
+    {
+      "dimension": "CARGO",
+      "scope": "GLOBAL",
+      "pos": 1,
+      "neu": 0,
+      "neg": 0,
+      "review_count": 1,
+      "source_count": 1,
+      "insufficient": true,
+      "grade": null,
+      "as_of": "2026-10-01T00:00:00Z",
+      "algorithm_version": "synthetic-0"
+    },
+    {
+      "dimension": "RIDE",
+      "scope": "KR_APPLICABLE",
+      "pos": 3,
+      "neu": 0,
+      "neg": 0,
+      "review_count": 3,
+      "source_count": 3,
+      "insufficient": false,
+      "grade": "AGREEMENT",
+      "as_of": "2026-10-01T00:00:00Z",
+      "algorithm_version": "synthetic-0"
+    }
+  ]
 }

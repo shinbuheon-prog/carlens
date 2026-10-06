@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { DiscoverCard, TrimSpecs } from '@carlens/schemas';
 
-export type BrowseTrim = { trim_id: string; name: string; drivetrain: string | null; fuel: string | null; price: number; currency: string; valid_from: string; verified_at: string; official_source_url: string | null; vat_status: 'INCLUDED_STATED' | 'NOT_STATED'; specs?: TrimSpecs | null; specs_source_url?: string | null };
+export type BrowseTrim = { trim_id: string; name: string; drivetrain: string | null; fuel: string | null; price: number; currency: string; valid_from: string; verified_at: string; official_source_url: string | null; vat_status: 'INCLUDED_STATED' | 'NOT_STATED'; specs?: TrimSpecs | null; specs_source_url?: string | null; specs_checked_at?: string | null };
 export type BrowseHub = {
   generation_id: string; generation_slug: string; generation_code: string; start_year: number | null; kr_launch_date: string | null;
   brand_slug: string; brand_name: string; brand_name_ko: string | null; model_slug: string; model_name: string; model_name_ko: string | null;
