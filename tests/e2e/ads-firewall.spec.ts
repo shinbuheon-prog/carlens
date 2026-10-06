@@ -1,3 +1,4 @@
+/// <reference lib="dom" /> // page.evaluate callbacks run in the browser
 // D-98 ADS_FIREWALL / D-101 DEALER_TAB_IS_AD (SYNTHETIC ads on the published G60/W214 fixture):
 //   listed ads show only in their slots, always labelled "광고"; the review-intelligence surfaces — consensus section,
 //   evidence drawer, /compare, /cars/*/report — contain no ad or dealer card; dealer cards are ads ordered by brand

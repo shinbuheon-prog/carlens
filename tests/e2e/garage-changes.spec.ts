@@ -1,3 +1,4 @@
+/// <reference lib="dom" /> // page.evaluate callbacks run in the browser
 // Track G · G3-1 (SYNTHETIC generation): /garage shows what changed in a saved car's official data since this
 // browser's last visit (browser storage only): nothing on the first visit, the price change after a new official price,
 // nothing again on the next visit; with storage blocked the page still works and shows nothing.

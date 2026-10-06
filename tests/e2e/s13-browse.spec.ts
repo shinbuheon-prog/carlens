@@ -1,3 +1,4 @@
+/// <reference lib="dom" /> // page.evaluate callbacks run in the browser
 // Session 13 E2E (Phase 2 browse, SYNTHETIC data): ADMIN lists two generations in /admin/catalog, an editor checks a
 // photo -> /discover shows both cards (filters, counts) -> hub with photo credit, price ladder and next car -> ♡ save ->
 // /garage keeps it after reload -> pick two, side by side (no winner) -> events recorded. No score anywhere.
