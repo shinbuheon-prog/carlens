@@ -43,7 +43,7 @@ describe('content flow to PUBLISHED', () => {
     const { count: links } = await svc.from('content_claims').select('claim_id', { count: 'exact', head: true }).eq('content_id', id);
     expect(links).toBeGreaterThan(0);
     const { data: run } = await svc.from('workflow_runs').select('job_type,status,prompt_version,model_id').eq('entity_id', id).eq('job_type', 'WRITE').single();
-    expect(run).toMatchObject({ status: 'SUCCEEDED', prompt_version: 'writer@1.0.0', model_id: 'claude-sonnet-5-5' });
+    expect(run).toMatchObject({ status: 'SUCCEEDED', prompt_version: 'writer@1.1.0', model_id: 'claude-sonnet-5-5' });
 
     // the editor cannot approve; the agent cannot either
     await toReview(id);

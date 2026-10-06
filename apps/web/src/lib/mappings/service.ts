@@ -5,15 +5,14 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { ALL_DIMENSIONS } from '../agents/matcher';
 import { transition } from '../db/transition';
 
-const EQUIV = ['SAME', 'CLOSE', 'DIFFERENT_POWERTRAIN', 'NOT_SOLD'];
+const EQUIV = ['SAME', 'CLOSE', 'DIFFERENT_POWERTRAIN', 'NOT_SOLD', 'UNKNOWN']; // UNKNOWN: reviewed trim not named (D-119), no KR trim
 const APPL = ['APPLICABLE', 'PARTIAL', 'NOT_APPLICABLE'];
-const MARKETS = ['KR', 'US', 'UK', 'DE'];
 
 export type ConfirmInput = {
   review_id: string;
   review_trim_id?: string | null; // an existing trim the reviewer drove
   review_trim?: { name: string; market_code: string } | null; // or a new review-market trim, named as in the review
-  kr_trim_id: string;
+  kr_trim_id: string | null; // null only with UNKNOWN
   equivalence: string;
   delta_notes?: string | null;
   dimensions: Record<string, string>;
@@ -22,9 +21,10 @@ type Err = { ok: false; status: number; code: string; message: string };
 const err = (status: number, code: string, message: string): Err => ({ ok: false, status, code, message });
 
 export function validateConfirm(i: ConfirmInput): string | null {
-  if (!i.review_id || !i.kr_trim_id) return 'review_id and kr_trim_id are required';
-  if (!i.review_trim_id && !(i.review_trim?.name?.trim() && MARKETS.includes(i.review_trim.market_code))) return 'give review_trim_id or review_trim {name, market_code}';
+  if (!i.review_id) return 'review_id is required';
   if (!EQUIV.includes(i.equivalence)) return `equivalence must be one of ${EQUIV.join(', ')}`;
+  if ((i.equivalence === 'UNKNOWN') !== !i.kr_trim_id) return 'kr_trim_id is required, except with UNKNOWN where it must be empty';
+  if (!i.review_trim_id && !(i.review_trim?.name?.trim() && /^[A-Z]{2}$/.test(i.review_trim?.market_code ?? ''))) return 'give review_trim_id or review_trim {name, market_code}';
   const dims = i.dimensions ?? {};
   const missing = ALL_DIMENSIONS.filter((d) => !APPL.includes(dims[d] ?? ''));
   if (missing.length) return `applicability needed for all 14 dimensions (missing or invalid: ${missing.join(', ')})`;
@@ -38,19 +38,24 @@ export async function confirmMapping(user: SupabaseClient, log: SupabaseClient, 
   const { data: review } = await user.from('reviews').select('id,status,generation_id').eq('id', i.review_id).maybeSingle();
   if (!review) return err(404, 'NOT_FOUND', 'review not found');
   if (review.status !== 'MATCHED' && review.status !== 'NEEDS_HUMAN') return err(409, 'TRANSITION_NOT_ALLOWED', `review is ${review.status}; run the matcher first`);
-  const { data: kr } = await user.from('trims').select('id,generation_id,market_code').eq('id', i.kr_trim_id).maybeSingle();
-  if (!kr || kr.market_code !== 'KR') return err(422, 'VALIDATION_FAILED', 'kr_trim_id must be a KR trim');
-  if (review.generation_id && kr.generation_id !== review.generation_id) return err(422, 'VALIDATION_FAILED', 'KR trim belongs to another generation');
+  let genId = review.generation_id as string | null;
+  if (i.kr_trim_id) {
+    const { data: kr } = await user.from('trims').select('id,generation_id,market_code').eq('id', i.kr_trim_id).maybeSingle();
+    if (!kr || kr.market_code !== 'KR') return err(422, 'VALIDATION_FAILED', 'kr_trim_id must be a KR trim');
+    if (genId && kr.generation_id !== genId) return err(422, 'VALIDATION_FAILED', 'KR trim belongs to another generation');
+    genId = kr.generation_id as string;
+  }
+  if (!genId) return err(422, 'VALIDATION_FAILED', 'review generation unknown');
 
   // review trim: existing, or created by the editor with the name the reviewer used
   let reviewTrimId = i.review_trim_id ?? null;
   if (!reviewTrimId) {
     const name = i.review_trim!.name.trim();
     const market = i.review_trim!.market_code;
-    const { data: found } = await user.from('trims').select('id').eq('generation_id', kr.generation_id).eq('market_code', market).eq('name', name).maybeSingle();
+    const { data: found } = await user.from('trims').select('id').eq('generation_id', genId).eq('market_code', market).eq('name', name).maybeSingle();
     if (found) reviewTrimId = found.id as string;
     else {
-      const { data: created, error } = await user.from('trims').insert({ generation_id: kr.generation_id, market_code: market, name, active: true }).select('id').single();
+      const { data: created, error } = await user.from('trims').insert({ generation_id: genId, market_code: market, name, active: true }).select('id').single();
       if (error) return err(error.code === '42501' ? 403 : 422, error.code === '42501' ? 'FORBIDDEN' : 'DB_ERROR', error.message);
       reviewTrimId = created.id as string;
     }
@@ -68,7 +73,8 @@ export async function confirmMapping(user: SupabaseClient, log: SupabaseClient, 
     mappingId = confirmed.id as string;
     reused = true;
   } else {
-    const { data: proposed } = await user.from('trim_mappings').select('id').eq('review_trim_id', reviewTrimId).eq('kr_trim_id', i.kr_trim_id).eq('status', 'PROPOSED').maybeSingle();
+    const q = user.from('trim_mappings').select('id').eq('review_trim_id', reviewTrimId).eq('status', 'PROPOSED');
+    const { data: proposed } = await (i.kr_trim_id ? q.eq('kr_trim_id', i.kr_trim_id) : q.is('kr_trim_id', null)).maybeSingle();
     if (proposed) {
       mappingId = proposed.id as string;
       const u = await user.from('trim_mappings').update({ equivalence: i.equivalence, delta_notes: i.delta_notes?.trim() || null }).eq('id', mappingId);

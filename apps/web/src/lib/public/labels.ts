@@ -10,7 +10,7 @@ export const ALL_DIMS = [...GLOBAL_DIMS, 'AS_NETWORK', 'RESIDUAL', 'PROMOTION_VO
 export const SLIDER_DIMS = ['RIDE', 'HANDLING', 'NVH', 'POWERTRAIN', 'INTERIOR_QUALITY', 'INFOTAINMENT', 'VALUE'];
 export const DEFAULT_WEIGHT = 3; // DEFAULT_WEIGHT, range 1–5
 export const GRADE_LABEL: Record<string, string> = { AGREEMENT: '의견 일치', SOME_DISAGREEMENT: '일부 이견', DISAGREEMENT: '의견 갈림' };
-export const EQUIV_LABEL: Record<string, string> = { SAME: '같은 트림', CLOSE: '유사 트림', DIFFERENT_POWERTRAIN: '다른 파워트레인', NOT_SOLD: '국내 미판매' };
+export const EQUIV_LABEL: Record<string, string> = { SAME: '같은 트림', CLOSE: '유사 트림', DIFFERENT_POWERTRAIN: '다른 파워트레인', NOT_SOLD: '국내 미판매', UNKNOWN: '트림 확인 안 됨' };
 export const STALE_FACT_DAYS_WARN = 30;
 
 // KR_BADGE_RULE (D-20)
