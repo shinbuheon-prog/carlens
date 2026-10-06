@@ -44,7 +44,10 @@ def veh(*a): V.append(a)
 veh('bmw', '5-series', '5 Series', '5시리즈', 'PREMIUM_MIDSIZE_SEDAN', 'TIER_A', 'G60', 'g60', 2023)
 veh('mercedes-benz', 'e-class', 'E-Class', 'E클래스', 'PREMIUM_MIDSIZE_SEDAN', 'TIER_A', 'W214', 'w214', 2023)
 veh('audi', 'a6', 'A6', 'A6', 'PREMIUM_MIDSIZE_SEDAN', 'TIER_B', 'C9', 'c9', 2025)
-veh('genesis', 'g80', 'G80', 'G80', 'PREMIUM_MIDSIZE_SEDAN', 'TIER_B', None, None, None)
+# Genesis (00 D-116, 2026-10-06 owner: domestic premium brand added for comparison; codes not stated on genesis.com -> 현행)
+for s_, n_, seg_ in [('gv60', 'GV60', 'PREMIUM_COMPACT_SUV'), ('g70', 'G70', 'PREMIUM_COMPACT_SEDAN'), ('g80', 'G80', 'PREMIUM_MIDSIZE_SEDAN'),
+                     ('gv70', 'GV70', 'PREMIUM_MIDSIZE_SUV'), ('gv80', 'GV80', 'PREMIUM_FULLSIZE_SUV'), ('g90', 'G90', 'PREMIUM_FULLSIZE_SEDAN')]:
+    veh('genesis', s_, n_, n_, seg_, 'TIER_B', '현행', f'genesis-{s_}-current', None)
 # BMW (codes from bmw.co.kr model page titles)
 for s, n, k, seg, tier, code in [
     ('3-series', '3 Series', '3시리즈', 'PREMIUM_COMPACT_SEDAN', 'TIER_A', 'G20'), ('7-series', '7 Series', '7시리즈', 'PREMIUM_FULLSIZE_SEDAN', 'TIER_B', 'G70'),
@@ -154,6 +157,21 @@ lr('land-rover-range-rover-evoque-current', [('P250 S', 75900000), ('P250 Dynami
 lr('land-rover-defender-current', [('90 D250 X-Dynamic SE', 111370000), ('90 P400 X', 145070000), ('110 D250 X-Dynamic SE', 116570000), ('110 D300 X-Dynamic HSE', 130770000), ('110 P300 X-Dynamic SE', 120170000), ('110 P400 X', 154870000), ('110 P400 Trophy (Yellow)', 147570000), ('110 P400 Trophy (Green)', 147570000), ('110 P635 OCTA', 230170000), ('110 P635 OCTA Black', 245470000), ('130 P400 X-Dynamic HSE', 159270000), ('130 P400 Outbound', 147470000)])
 lr('land-rover-discovery-current', [('P300 S', 98400000), ('D350 Dynamic HSE', 129270000), ('P360 Dynamic HSE', 132170000), ('P360 Tempest', 138370000)])
 
+# Genesis official price lists 2026-10 (genesis.com download center, "판매가격 공급가액(부가세)" = VAT included, 개별소비세 5% 기준).
+# One row per model: the printed "기본 모델" price. Engine / drive / seat changes are priced as options there, so they stay
+# out (D-35: options excluded). GV60: the price before tax benefits (D-90: prices after tax benefits are not used).
+# The PDFs open through a POST endpoint, so the source link is the download-center page that lists them.
+GEN_URL = 'https://www.genesis.com/kr/ko/support/download-center/genesis-models.html'
+GEN_CHECKED = '2026-10-06T11:30:00+09:00'
+def genesis(gen, name, fuel, price, pdf):
+    T.append((gen, name, fuel, '', price, '2026-10-01', GEN_URL, GEN_CHECKED, '', '', f'공식 가격표 {pdf} 기본 모델(옵션 제외)', 'INCLUDED_STATED'))
+genesis('genesis-gv60-current', 'GV60 기본 모델 · 스탠다드 2WD', 'ev', 68280000, 'genesis-gv60-pricelist-kor-202610.pdf')
+genesis('genesis-g70-current', 'G70 기본 모델 · 가솔린 2.5 터보 2WD', 'gasoline', 45000000, 'genesis-g70-pricelist-kor-202610.pdf')
+genesis('genesis-g80-current', 'G80 기본 모델 · 가솔린 2.5 터보 2WD', 'gasoline', 60630000, 'genesis-g80-pricelist-kor-202610.pdf')
+genesis('genesis-gv70-current', 'GV70 기본 모델 · 가솔린 2.5 터보 2WD', 'gasoline', 54730000, 'genesis-gv70-pricelist-kor-202610.pdf')
+genesis('genesis-gv80-current', 'GV80 기본 모델 · 가솔린 2.5 터보 2WD 5인승', 'gasoline', 69850000, 'genesis-gv80-pricelist-kor-202610.pdf')
+genesis('genesis-g90-current', 'G90 기본 모델 · 가솔린 3.5 터보 2WD', 'gasoline', 97480000, 'genesis-g90-pricelist-kor-202610.pdf')
+
 # official KR prices without a VAT statement (D-35 -> D-90): published as NOT_STATED when the page is a consumer price list
 # with trim names; otherwise observed only. valid_from = month of the page/list (D-35), verified_at = when Claude Code read it.
 D90_EXCLUDE = ('사전계약', '세제 혜택', '트림명 미표시')
@@ -241,7 +259,7 @@ write('generations.csv', ['vehicle_slug', 'code', 'slug', 'start_year', 'end_yea
 old = (SEED / 'trims_kr.csv').read_text(encoding='utf-8').split('\n')
 head = old[0].split(',')
 extra = ['price_observed', 'price_observed_source', 'price_observed_note', 'vat_status']
-keep = [l for l in old[1:] if l and not l.startswith('# PHASE2') and not re.match(r'^(bmw-|mb-|audi-|porsche-|tesla-|lexus-|volvo-|jeep-|land-rover-|c9,)', l)]
+keep = [l for l in old[1:] if l and not l.startswith('# PHASE2') and not re.match(r'^(bmw-|mb-|audi-|porsche-|tesla-|lexus-|volvo-|jeep-|land-rover-|genesis-|c9,)', l)]
 keep = [l for l in keep if not l.startswith('#') or 'PHASE2' not in l]
 b = io.StringIO(); w = csv.writer(b, lineterminator='\n')
 w.writerow(head[:10] + extra)
@@ -251,7 +269,7 @@ for l in keep:
         r = (next(csv.reader([l])) + [''] * 14)[:14]  # idempotent: re-runs keep exactly 14 columns
         r[13] = r[13] or ('INCLUDED_STATED' if r[5] else '')  # V1 block: G60 list states VAT (D-35); W214 is NOT_STATED (D-90)
         w.writerow(r)
-b.write('# PHASE2 (S12, 2026-10-04) — docs/research/catalog_kr_2026-10.md. vat_status INCLUDED_STATED = VAT 포함이 명시된 가격표(BMW·랜드로버). NOT_STATED = VAT 표기 없는 공식 소비자 가격(D-90: 구경 화면에만 라벨과 함께, 리뷰 분석 화면에는 안 씀). 사전계약가·세제혜택 후 가격·트림명 없는 페이지는 price_observed*만.\n')
+b.write('# PHASE2 (S12, 2026-10-04) — docs/research/catalog_kr_2026-10.md. vat_status INCLUDED_STATED = VAT 포함이 명시된 가격표(BMW·랜드로버·제네시스). NOT_STATED = VAT 표기 없는 공식 소비자 가격(D-90: 구경 화면에만 라벨과 함께, 리뷰 분석 화면에는 안 씀). 사전계약가·세제혜택 후 가격·트림명 없는 페이지는 price_observed*만.\n')
 b.write('# PHASE2 BMW verified_at: bmw.co.kr 가격표 링크와 sha256이 같은 PDF로 Claude Code가 대조(사용자 지시 2026-10-03과 같은 방식). 랜드로버는 공식 URL 미확인이라 미확인. drivetrain은 이름에 xDrive·4MATIC 등이 있을 때만.\n')
 for g, n, f, d, p, vf, url, ver, ob, obs_src, note, vat in T:
     w.writerow([g, 'KR', n, json.dumps({'fuel': f}, ensure_ascii=False), d, p, 'KRW', vf, url, ver, ob, obs_src, note, vat])
