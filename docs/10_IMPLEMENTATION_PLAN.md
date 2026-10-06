@@ -629,5 +629,6 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | F9 | 완료 | scripts/ops/honesty-guard.ts + .githooks/pre-commit + `prepare`(core.hooksPath 설정, CI·Vercel에서는 건너뜀). 새 의존성 없음. 단위 테스트 18개 |
 | F10 | 완료 | 0025 vehicle_videos(YouTube 영상·채널 URL만, 저장 시 정규화) + v_vehicle_videos + RLS, supabase/seed/vehicle_videos.csv(헤더만), pgTAP 180. /admin 공개 토글과 시드 로더는 다음 티켓 |
 | F2-1 | 대기 | (§S) |
-- 결정 필요: D-112 "실패한 출처"를 FAILED(페이지 없음)로만 해석했다. UNVERIFIED(봇 차단·시간 초과)까지 배지를 붙이면 아우디·볼보·테슬라 등 가격 출처 20개에 상시 배지가 붙는다. 바꾸려면 browse.ts `failedSourceUrls`의 조건 한 줄.
+- D-112 해석(2026-10-06 사용자 승인, 권장안): 배지는 FAILED(페이지 없음)에만 붙이고, UNVERIFIED(봇 차단·시간 초과)는 점검 출력에만 남긴다.
+- 0025 원격 반영 완료(2026-10-06, 사용자 승인 후 `supabase db push`).
 - 다음: 출처 검사 주 1회 자동 실행(GitHub Actions 등, 키는 사용자가 등록), vehicle_videos 공개 토글·시드 로더, D2·D3 장치.
