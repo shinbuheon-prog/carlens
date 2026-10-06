@@ -12,7 +12,8 @@ KEYS = ['length_mm', 'width_mm', 'height_mm', 'wheelbase_mm', 'curb_weight_kg', 
 trims = {(r['generation_slug'], r['trim_name']) for r in csv.DictReader(open(ROOT / 'supabase/seed/trims_kr.csv', encoding='utf-8')) if not r['generation_slug'].startswith('#')}
 out, bad = [], []
 for d in sorted((ROOT / 'docs' / 'research').glob('specs_kr_*')):
-    checked = re.search(r'(\d{4}-\d{2})', d.name).group(1) + '-04T12:00+09:00'
+    m = re.search(r'(\d{4}-\d{2})(-\d{2})?', d.name)  # specs_kr_YYYY-MM (read on the 4th) or specs_kr_YYYY-MM-DD
+    checked = m.group(1) + (m.group(2) or '-04') + 'T12:00+09:00'
     for f in sorted(d.glob('*.csv')):
         for r in csv.DictReader(open(f, encoding='utf-8-sig')):
             k = (r['generation_slug'].strip(), r['trim_name'].strip())
