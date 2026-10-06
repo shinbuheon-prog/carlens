@@ -694,7 +694,7 @@ DOC_CHANGE_PROPOSAL: C-01~C-10, C-16, C-17~C-20의 "권고 해결"이 곧 docs/0
 | G1-5d | 게시 전 점검: RESTRICTED 소스 비노출, RESTRICTED로 바꾼 직후 화면에서 사라지는지(재검증 시간 포함) | 사람 + Cowork | 점검 기록 |
 
 G1-5a~G1-5d 선행: G0-1 권리 확정. 값은 00 D-117 PUBLIC_SOURCE_LIST.
-- G1-5a 진행(2026-10-06, 0028): v_public_sources(매체·제목·국가·날짜·원문 링크·관련 차종만) — 권리 LINK_ONLY·LICENSED 확정(NEW·ARCHIVED 제외) + 주 1회 검사를 한 번 이상 받았고 최신 결과가 FAILED가 아닌 소스. UNVERIFIED(자동 점검 거절)는 통과로 봄(D-112 배지와 같은 해석). 주 1회 출처 검사가 리뷰 소스(REVIEW_SOURCE)도 확인. pgTAP 210(9개). 원격 반영(0028)은 사용자 승인 후. 화면(G1-5b·c)은 게시 데이터가 생긴 뒤.
+- G1-5a 진행(2026-10-06, 0028): v_public_sources(매체·제목·국가·날짜·원문 링크·관련 차종만) — 권리 LINK_ONLY·LICENSED 확정(NEW·ARCHIVED 제외) + 주 1회 검사를 한 번 이상 받았고 최신 결과가 FAILED가 아닌 소스. UNVERIFIED(자동 점검 거절)는 통과로 봄(D-112 배지와 같은 해석). 주 1회 출처 검사가 리뷰 소스(REVIEW_SOURCE)도 확인. pgTAP 210(9개). 원격 반영 완료(2026-10-06, 사용자 승인 후 db push). 화면(G1-5b·c)은 게시 데이터가 생긴 뒤.
 
 ### G2 — 시간 축 (지금부터 쌓지 않으면 복원 불가)
 | ID | 태스크 | 담당 | 완료 조건 |
