@@ -11,10 +11,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FORMAT_TITLE, type SceneFile } from './scenes';
 
-export const AI_STATEMENT = 'AI 제작: 이 영상은 carlens에 공개된 공식 가격표·공식 제원·출처를 밝힌 사진과 사람이 승인한 리뷰 분석만으로 AI가 만들었습니다.';
+// the AI statement names only the material this format actually uses (a price video used no review analysis)
+const MATERIAL: Record<SceneFile['format'], string> = {
+  price_ladder: '공식 가격표와 출처를 밝힌 사진',
+  photo_tour: '출처를 밝힌 사진',
+  spec_glance: '공식 제원과 출처를 밝힌 사진',
+  consensus: '사람이 승인한 리뷰 분석과 출처를 밝힌 사진',
+};
+export const aiStatement = (format: SceneFile['format']) => `AI 제작: 이 영상은 carlens에 공개된 ${MATERIAL[format]}만으로 AI가 만들었습니다.`;
 export const NO_AD_STATEMENT = '광고 없음: 유료 광고·협찬·딜러 홍보·연락처 수집이 없습니다.';
 export const NO_RANK_STATEMENT = 'carlens는 차량에 점수·순위·추천을 매기지 않습니다.';
-export const FIXED_STATEMENTS = [AI_STATEMENT, NO_AD_STATEMENT, NO_RANK_STATEMENT];
+export const fixedStatements = (format: SceneFile['format']) => [aiStatement(format), NO_AD_STATEMENT, NO_RANK_STATEMENT];
 
 export function describe(f: SceneFile): string {
   const sources = [...new Set(f.scenes.flatMap((s) => s.sources))];
@@ -32,7 +39,7 @@ export function describe(f: SceneFile): string {
     '사진',
     ...f.photos.map((p) => `- ${p.author ?? '작성자 미표기'} · ${p.license_label}${p.changes ? ` · ${p.changes}` : ''} · ${p.source_page_url}${p.license_url ? ` (라이선스: ${p.license_url})` : ''}`),
     '',
-    ...FIXED_STATEMENTS,
+    ...fixedStatements(f.format),
   ];
   return out.filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n') + '\n';
 }

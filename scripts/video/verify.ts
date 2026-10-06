@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VAT_NOT_STATED_KO } from '../../apps/web/src/lib/public/browse';
-import { FIXED_STATEMENTS } from './make-description';
+import { fixedStatements } from './make-description';
 import { APPEAL, BANNED, BANNED_AD, MAX_SUBTITLE_LINES, TARGET_SECONDS, totalSeconds, type SceneFile } from './scenes';
 
 export type Verdict = { fail: string[]; warn: string[] };
@@ -66,9 +66,10 @@ export function verify(dir: string, video = path.join(dir, 'video.mp4')): Verdic
   const desc = existsSync(descPath) ? readFileSync(descPath, 'utf8') : '';
   if (!desc) fail.push('description.txt missing (run make-description)');
   else {
-    for (const st of FIXED_STATEMENTS) if (!desc.includes(st)) fail.push(`description: fixed statement missing: ${st.slice(0, 12)}…`);
+    const fixed = fixedStatements(f.format);
+    for (const st of fixed) if (!desc.includes(st)) fail.push(`description: fixed statement missing: ${st.slice(0, 12)}…`);
     for (const p of f.photos) if (!desc.includes(p.source_page_url)) fail.push(`description: photo ${p.id} not credited`);
-    const rest = FIXED_STATEMENTS.reduce((d, st) => d.replace(st, ''), desc);
+    const rest = fixed.reduce((d, st) => d.replace(st, ''), desc);
     if (BANNED.test(rest)) fail.push('description: banned wording');
     if (BANNED_AD.test(rest)) fail.push('description: ad / dealer / contact wording');
   }
