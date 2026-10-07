@@ -88,6 +88,13 @@ describe('config/analytics.ts matches 00_DECISIONS §8', () => {
     );
   });
 
+  it('LOVABLE_EVENT_EXCEPTION (D-121): the single allowed origin and channel_ref equal the decision row', () => {
+    const row = decision('LOVABLE_EVENT_EXCEPTION');
+    expect(row).toContain(ANALYTICS.CROSS_ORIGIN_EVENT_ORIGIN);
+    expect(row).toContain(`"${ANALYTICS.CROSS_ORIGIN_CHANNEL_REF}"`);
+    expect(ANALYTICS.CROSS_ORIGIN_EVENT_ORIGIN).toBe('https://chagugyeong.lovable.app');
+  });
+
   it('SESSION_ID cookie lifetime is 1 year', () => {
     expect(decision('SESSION_ID')).toContain('1년');
     expect(ANALYTICS.SESSION_COOKIE_MAX_AGE_DAYS).toBe(365);

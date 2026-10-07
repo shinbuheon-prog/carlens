@@ -29,6 +29,18 @@ export function parseEvent(body: unknown): EventInput | string {
   return { event_name: b.event_name as string, content_id: (b.content_id as string) ?? null, dimension: (b.dimension as string) ?? null, payload: (b.payload as Record<string, unknown>) ?? null, channel_ref: (b.channel_ref as string) ?? null };
 }
 
+// LOVABLE_EVENT_EXCEPTION (D-121): exactly one cross-origin sender; everything else behaves as before.
+export const CROSS_ORIGIN_CHANNEL_REF = ANALYTICS.CROSS_ORIGIN_CHANNEL_REF;
+export function allowedOrigin(origin: string | null): string | null {
+  return origin === ANALYTICS.CROSS_ORIGIN_EVENT_ORIGIN ? origin : null;
+}
+export const CORS_HEADERS = (origin: string) => ({ 'access-control-allow-origin': origin, vary: 'Origin' });
+// Cross-origin requests cannot use the cookie: the browser-made random UUID comes in the body.
+export function bodySession(body: unknown): string | null {
+  const id = body && typeof body === 'object' ? (body as Record<string, unknown>).session_id : undefined;
+  return typeof id === 'string' && UUID.test(id) ? id : null;
+}
+
 export function sessionFrom(cookie: string | undefined): { id: string; isNew: boolean } {
   return cookie && UUID.test(cookie) ? { id: cookie, isNew: false } : { id: randomUUID(), isNew: true };
 }
