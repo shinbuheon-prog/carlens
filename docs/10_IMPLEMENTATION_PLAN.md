@@ -724,5 +724,5 @@ G1-5a~G1-5d 선행: G0-1 권리 확정. 값은 00 D-117 PUBLIC_SOURCE_LIST.
 | G3-2 | 이벤트 확인 화면: 비교 시작·가중치 조작·출처 클릭·외부 클릭을 관리자 Analytics에서 확인 | Claude Code | 이벤트 이름과 집계만, 목표 숫자 없음 |
 - G3-2 완료(2026-10-06): /admin/growth "이벤트 집계" — D-89 이벤트 13개의 건수·세션 수(선택 기간), 출처 클릭·외부 클릭은 종류별(payload.kind). 목표 숫자 없음. 같은 계산이 터미널 리포트(computeGrowth)에도 들어감. E2E growth-admin 보강.
 - G3-1 진행(2026-10-06): /garage에 "마지막 방문 이후 바뀐 공식 정보" — 저장한 차의 가장 낮은·가장 높은 공식 가격, 공식 가격이 있는 트림 수, 가격 재확인 날짜를 이 브라우저의 localStorage(cl_garage_snapshot_v1)에 남긴 지난 방문 값과 비교. 서버 저장·연락처 없음, 저장소 차단 시 미표시, 첫 방문·변경 없음이면 미표시. 사실만 표시(인상·하락 판단이나 「추천」 없음). 테스트: 단위 4, E2E garage-changes 2.
-
+- 소비자 화면 Lovable 이벤트 예외 완료(2026-10-07, D-120·D-121): 「차구경」 명칭 결정, chagugyeong.lovable.app 한 곳에서 POST /api/v1/events 교차 출처 허용(본문 session_id, 쿠키 없음, channel_ref=lovable). 마이그레이션·새 이벤트 이름·화면 변경 없음. 운영 배포 전.
 
