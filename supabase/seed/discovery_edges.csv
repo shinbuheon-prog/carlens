@@ -239,3 +239,5 @@ mini-countryman-electric-current,bmw-ix1-u11,SAME_SEGMENT,20
 mini-countryman-electric-current,volvo-xc40-current,SAME_SEGMENT,30
 g60,w214,SAME_SEGMENT,5
 w214,g60,SAME_SEGMENT,5
+mini-cooper-convertible-current,mini-cooper-3-door-current,SAME_SEGMENT,10
+mini-cooper-3-door-current,mini-cooper-convertible-current,SAME_SEGMENT,30

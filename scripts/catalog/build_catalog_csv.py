@@ -366,6 +366,10 @@ for g, seg in seg_of.items():
     edges += [(g, o, 'SAME_SEGMENT', 10 + i * 10) for i, o in enumerate(peers)]
 for a, b_ in [('g60', 'w214'), ('w214', 'g60')]:
     if not any(e[0] == a and e[1] == b_ for e in edges): edges.append((a, b_, 'SAME_SEGMENT', 5))
+# 2026-10-07 owner (D-122 review): the MINI Cooper Convertible is alone in its segment, so it is paired with the
+# 3-door Cooper (same F66/F67 base) by hand; on the hatch side it takes the empty third place
+for a, b_, rank in [('mini-cooper-convertible-current', 'mini-cooper-3-door-current', 10), ('mini-cooper-3-door-current', 'mini-cooper-convertible-current', 30)]:
+    if not any(e[0] == a and e[1] == b_ for e in edges): edges.append((a, b_, 'SAME_SEGMENT', rank))
 write('discovery_edges.csv', ['from_generation_slug', 'to_generation_slug', 'edge_type', 'rank'], edges,
       ['S12 초안: 같은 편집 차급(segments.csv) 안에서 시작 가격이 가까운 순 최대 3대. 운영자가 PR에서 검토한다(D-84, LLM 미사용).'])
 print(f'brands {len(BRANDS)} segments {len(SEGMENTS)} vehicles {len(V)} trims(new) {len(T)} priced {sum(1 for t in T if t[4])} photos {len(rows)} edges {len(edges)}')
