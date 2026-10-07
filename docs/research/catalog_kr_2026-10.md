@@ -82,7 +82,7 @@ TIER_B(구경)만. 리뷰 분석(TIER_A) 대상 아님. 세대 코드는 공식 
   - All-Electric Aceman: E Classic 49,800,000 · SE Favoured 58,000,000 · JCW Aceman 62,500,000
   - All-Electric Countryman: E Classic 58,900,000 · SE ALL4 Favoured 63,500,000 · SE ALL4 JCW 66,100,000
 - 구동방식은 옵션 리스트의 "구동 방식" 행(전륜구동 FWD, 사륜구동 AWD).
-- 전체 가격표는 글꼴 CMap을 공급해 pdf.js로 글자를 읽음(2026-10-08 00시대). 표기 차이: 전체 가격표는 5도어 세 번째 트림을 「5-DOOR C_FAVOURED」, 컨트리맨 첫 트림을 「ALL4_ESSENTIAL」로 적고, 차종별 옵션 리스트는 「5-DOOR S_Favoured」「S ALL4_Essential Edition」으로 적음(가격은 같음). 5도어 제원 PDF는 C·S 열만 있어 S로 보고 트림명은 옵션 리스트대로 둠 → 사람 확인 필요. 전체 가격표에는 「면세 가격」 행도 있으나 넣지 않음(권장 소비자 가격만).
+- 전체 가격표는 글꼴 CMap을 공급해 pdf.js로 글자를 읽음(2026-10-07 23시대). 표기 차이: 전체 가격표는 5도어 세 번째 트림을 「5-DOOR C_FAVOURED」, 컨트리맨 첫 트림을 「ALL4_ESSENTIAL」로 적고, 차종별 옵션 리스트는 「5-DOOR S_Favoured」「S ALL4_Essential Edition」으로 적음(가격은 같음). 2026-10-07 사용자 결정: 트림명은 차종별 옵션 리스트 표기 그대로 둔다(5도어 「S_Favoured」는 제원 PDF의 S 열을 씀). 전체 가격표에는 「면세 가격」 행도 있으나 넣지 않음(권장 소비자 가격만).
 
 ### 제원 (docs/research/specs_kr_2026-10-07/polestar.csv, mini.csv)
 - 공식 표에 있는 값만. Polestar 출력은 kW/hp 표기라 PS 칸 비움. MINI 토크는 kg·m만 표기라 N·m 칸 비움. 트렁크는 범위·바닥 하단 포함 표기라 비움.

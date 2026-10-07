@@ -192,7 +192,7 @@ genesis('genesis-g90-current', 'G90 기본 모델 · 가솔린 3.5 터보 2WD', 
 # lists linked from the same page (minikr.co.kr …-Price-Option-List.pdf); trim names follow those lists. Trims priced
 # "추후 공개" there are not on the price list either. Drivetrain = the option list's 구동 방식 row (전륜구동 FWD, 사륜구동 AWD).
 MINI_URL = 'https://www.mini.co.kr/content/dam/MINI/marketKR/mini_co_kr/pricelist/MINI-All-Models-Price-List_260812.pdf.asset.1786514064991.pdf'
-MINI_CHECKED = '2026-10-08T00:30:00+09:00'
+MINI_CHECKED = '2026-10-07T23:15:00+09:00'
 def mini(gen, pdf, fuel, rows, year=''):
     for name, drive, price in rows:
         T.append((gen, name, fuel, drive, price, '2026-07-01', MINI_URL, MINI_CHECKED, '', '', f'공식 가격표 2026년식(2026.07.01 기준, 부가세 포함). 차종별 옵션 리스트 {pdf}{year}와 같음', 'INCLUDED_STATED'))
