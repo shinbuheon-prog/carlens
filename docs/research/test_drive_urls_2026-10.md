@@ -14,6 +14,8 @@
 | volvo | https://www.volvocar.co.kr/buy/purchase/test-drive/ | 200 | title "시승 신청 \| Volvo Cars" / 본문 "TEST DRIVE", 시승 모델 선택·신청 전시장·신청자 정보 | 아니오 | 확인 안 됨(페이지 내 모델 선택) | 오너가 찾은 URL 확인됨. curl로도 200 |
 | jeep | https://www.jeep.co.kr/shopping_tools/satd.html | 200 | title "Schedule A Jeep® Test Drive - Jeep Korea" / h "시승 신청" | 아니오 | 확인 안 됨. 홈 히어로에 `configurator.jeep.co.kr/visualizer/null/{code}?campaign_name=test_drive` 링크가 있으나 컨피규레이터라서 시승 페이지로 보지 않음 | 메인 내비 고정 링크 '시승신청'(data-lid=schedule-test-drive). `/test-drive`는 404 |
 | land-rover | https://www.landroverkorea.co.kr/book-a-test-drive/index.html | 200 | title "랜드로버 시승 신청" / h "나만의 랜드로버, 직접 경험해 보십시오" | 아니오 | 확인 안 됨 | **landrover.co.kr은 DNS가 응답하지 않음(ERR_NAME_NOT_RESOLVED).** 현재 공식 사이트는 landroverkorea.co.kr ((주)재규어 랜드로버 코리아). 페이지 '시승 신청하기' 버튼은 같은 URL로 연결되고 폼은 스크립트로 열리는 것으로 보임 |
+| polestar | https://www.polestar.com/kr/test-drive/booking/ | 200 | title "시승 예약하기" / h "시승 예약", "01 모델 선택" | 아니오(진입 화면) | 메뉴에 `/kr/test-drive/booking/polestar-3/`, `/polestar-4-coupe/` 확인 | 2026-10-07 추가(D-122). 홈 메뉴 '시승 예약' |
+| mini | https://www.mini.co.kr/ko_KR/home/ecrm/test-drive.html | 200 | title "MINI 시승신청" / 차종 목록(에이스맨·쿠퍼 5도어·컨버터블 등) | 아니오(진입 화면) | 확인 안 됨 | 2026-10-07 추가(D-122). 홈 메뉴 'MINI 시승 신청'. curl은 봇 차단(타임아웃), 브라우저로 확인 |
 
 ## 참고
 - 모든 URL은 브랜드 공식 홈페이지 메뉴에서 찾은 것이며, 딜러나 제3자 리드 사이트가 아님. 아우디만 별도 도메인(audikoreaevent.co.kr)을 씀.
