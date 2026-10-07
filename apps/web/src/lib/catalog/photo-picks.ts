@@ -77,4 +77,15 @@ export const PHOTO_PICKS: Record<string, PhotoPick> = {
   "https://commons.wikimedia.org/wiki/File:26_Genesis_GV70_2.5T_Advanced.jpg": { generation: "genesis-gv70-current", note: "미국 판매점 쇼룸 사진. 휠 등 국내 기본 모델과 다를 수 있음" },
   "https://commons.wikimedia.org/wiki/File:25_Genesis_GV80_2.5T_Standard.jpg": { generation: "genesis-gv80-current", note: "미국 판매점 쇼룸 사진. 휠 등 국내 기본 모델과 다를 수 있음" },
   "https://commons.wikimedia.org/wiki/File:Genesis_G90_3.5T_AWD_RS4_Vik_Black_(1).jpg": { generation: "genesis-g90-current", note: "한국 번호판에 블러 상자를 표시함. 공개 전 흐림 처리 확인" },
+  // D-122 (2026-10-07): picks only; no plate boxes were marked, so a person checks plates before publishing
+  "https://commons.wikimedia.org/wiki/File:Polestar_2_(Facelift)_IMG_1729.jpg": { generation: "polestar-2-current", note: "뒤 3/4 전시장 사진(앞 3/4 후보 없음). 번호판 없음" },
+  "https://commons.wikimedia.org/wiki/File:Polestar_3_IAA_2025_DSC_2409.jpg": { generation: "polestar-3-current", note: "번호판이 보임. 번호판 영역 미지정 → 공개 전 확인" },
+  "https://commons.wikimedia.org/wiki/File:Polestar_4_DSC_7858.jpg": { generation: "polestar-4-current", note: "독일 번호판이 보임. 번호판 영역 미지정 → 공개 전 확인" },
+  "https://commons.wikimedia.org/wiki/File:MINI_F66_Cooper_British_Racing_Green_IV_Metallic_(1).jpg": { generation: "mini-cooper-3-door-current", note: "정면에 가까움, 번호판이 보임. 번호판 영역 미지정 → 공개 전 확인" },
+  "https://commons.wikimedia.org/wiki/File:Mini_Hatch_(F65)_IMG_2060.jpg": { generation: "mini-cooper-5-door-current", note: "번호판이 보임. 번호판 영역 미지정 → 공개 전 확인" },
+  "https://commons.wikimedia.org/wiki/File:MINI_F67_Cooper_Convertible_C_Classic_Midnight_Black_II_Metallic_(1).jpg": { generation: "mini-cooper-convertible-current", note: "번호판이 보임. 번호판 영역 미지정 → 공개 전 확인" },
+  "https://commons.wikimedia.org/wiki/File:MINI_J01_Cooper_SE_Favoured_Blazing_Blue_(1).jpg": { generation: "mini-cooper-electric-current", note: "전시장 사진, 앞 번호판 자리에 전시 표지" },
+  "https://commons.wikimedia.org/wiki/File:Mini_Aceman_001.jpg": { generation: "mini-aceman-electric-current", note: "주차장 사진, 번호판이 보임. 번호판 영역 미지정 → 공개 전 확인" },
+  "https://commons.wikimedia.org/wiki/File:Mini_Countryman_U25_S_Classic_ALL4_Nanuq_White.jpg": { generation: "mini-countryman-current", note: "번호판이 보임. 번호판 영역 미지정 → 공개 전 확인" },
+  "https://commons.wikimedia.org/wiki/File:Mini_Countryman_S_Electric_U25_Classic_ALL4_Melting_Silver_-_front.jpg": { generation: "mini-countryman-electric-current", note: "전시장 사진, 앞 번호판 자리에 전시 표지" },
 };

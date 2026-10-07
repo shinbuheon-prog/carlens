@@ -727,3 +727,5 @@ G1-5a~G1-5d 선행: G0-1 권리 확정. 값은 00 D-117 PUBLIC_SOURCE_LIST.
 - 소비자 화면 Lovable 이벤트 예외 완료(2026-10-07, D-120·D-121): 「차구경」 명칭 결정, chagugyeong.lovable.app 한 곳에서 POST /api/v1/events 교차 출처 허용(본문 session_id, 쿠키 없음, channel_ref=lovable). 마이그레이션·새 이벤트 이름·화면 변경 없음. 운영 배포 전.
 
 - 제원 보충(2026-10-07, #110, 마이그레이션 없음): EQS 450 SUV·렉서스 ES 5개·볼보 3개 추가로 trim_specs_kr 211→220. 벤츠 E200~E300·EQB·EQE·EQE SUV·마이바흐 SL, 렉서스 350h, 랜드로버 31개는 공식 자료 미확인(빈칸). E 350 e 본문 문구·ES 350e 전비(km/kW 표기)는 보류. 운영 반영 없음.
+
+- 폴스타·MINI 추가(2026-10-07, D-122, 마이그레이션 없음): TIER_B 10개 세대(폴스타 2·3·4, MINI 쿠퍼·5도어·컨버터블·컨트리맨·일렉트릭 쿠퍼·에이스맨·컨트리맨) · 국내 트림 32(가격 32: MINI 24 VAT 포함 명시, 폴스타 8 VAT 표기 없음) · 새 차급 2(소형 프리미엄 해치백·컨버터블, 권장안) · 제원 28 · Commons 사진 후보 19(human_checked 아님, 번호판 영역 미지정). 시승 링크는 보고만(넣지 않음), listed_at 안 건드림, 운영 반영 없음. 근거 docs/research/catalog_kr_2026-10.md 「Polestar · MINI」.

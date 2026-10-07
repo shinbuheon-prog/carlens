@@ -28,6 +28,7 @@ BRANDS = [
     ('lexus', 'Lexus', '렉서스', 'JP'), ('genesis', 'Genesis', '제네시스', 'KR'), ('porsche', 'Porsche', '포르쉐', 'DE'),
     ('tesla', 'Tesla', '테슬라', 'US'), ('volvo', 'Volvo', '볼보', 'SE'), ('jeep', 'Jeep', '지프', 'US'),
     ('land-rover', 'Land Rover', '랜드로버', 'GB'),
+    ('polestar', 'Polestar', '폴스타', 'SE'), ('mini', 'MINI', 'MINI', 'GB'),  # 00 D-122
 ]
 # editorial segments (carlens classification, not a manufacturer fact)
 SEGMENTS = [
@@ -36,6 +37,8 @@ SEGMENTS = [
     ('PREMIUM_MIDSIZE_SUV', '중형 프리미엄 SUV', 'SUV'), ('PREMIUM_FULLSIZE_SUV', '대형 프리미엄 SUV', 'SUV'),
     ('OFFROAD_SUV', '오프로드 SUV', 'SUV'), ('SPORTS_CAR', '스포츠카', 'COUPE'), ('GRAN_COUPE', '그란 쿠페', 'COUPE'),
     ('LUXURY_ROADSTER', '럭셔리 로드스터', 'CONVERTIBLE'), ('PICKUP', '픽업', 'PICKUP'),
+    # D-122 (MINI): no existing segment fits a premium subcompact hatch / convertible
+    ('PREMIUM_SUBCOMPACT_HATCH', '소형 프리미엄 해치백', 'HATCH'), ('PREMIUM_SUBCOMPACT_CONVERTIBLE', '소형 프리미엄 컨버터블', 'CONVERTIBLE'),
 ]
 # (brand, slug, model_name, model_ko, segment, tier, gen_code, gen_slug, start_year)
 V = []
@@ -95,12 +98,24 @@ for b, s, n, k, seg, tier in [
     ('land-rover', 'discovery', 'Discovery', '디스커버리', 'PREMIUM_FULLSIZE_SUV', 'TIER_B'),
     ('land-rover', 'range-rover-evoque', 'Range Rover Evoque', '레인지로버 이보크', 'PREMIUM_COMPACT_SUV', 'TIER_B')]:
     veh(b, s, n, k, seg, tier, '현행', f'{b if b != "mercedes-benz" else "mb"}-{s}-current', None)
+# Polestar · MINI (00 D-122, 2026-10-07 owner): TIER_B only, no generation code on the official KR pages -> 현행.
+# Polestar 5 is "2027년 국내 출시 예정" on polestar.com/kr -> left out until it is on sale.
+for b, s, n, k, seg in [
+    ('polestar', 'polestar-2', 'Polestar 2', '폴스타 2', 'PREMIUM_COMPACT_SEDAN'), ('polestar', 'polestar-3', 'Polestar 3', '폴스타 3', 'PREMIUM_FULLSIZE_SUV'),
+    ('polestar', 'polestar-4', 'Polestar 4', '폴스타 4', 'PREMIUM_MIDSIZE_SUV'),
+    ('mini', 'cooper-3-door', 'MINI Cooper', 'MINI 쿠퍼', 'PREMIUM_SUBCOMPACT_HATCH'), ('mini', 'cooper-5-door', 'MINI Cooper 5-Door', 'MINI 쿠퍼 5도어', 'PREMIUM_SUBCOMPACT_HATCH'),
+    ('mini', 'cooper-convertible', 'MINI Cooper Convertible', 'MINI 쿠퍼 컨버터블', 'PREMIUM_SUBCOMPACT_CONVERTIBLE'),
+    ('mini', 'cooper-electric', 'All-Electric MINI Cooper', 'MINI 일렉트릭 쿠퍼', 'PREMIUM_SUBCOMPACT_HATCH'),
+    ('mini', 'aceman-electric', 'All-Electric MINI Aceman', 'MINI 일렉트릭 에이스맨', 'PREMIUM_COMPACT_SUV'),
+    ('mini', 'countryman', 'MINI Countryman', 'MINI 컨트리맨', 'PREMIUM_COMPACT_SUV'),
+    ('mini', 'countryman-electric', 'All-Electric MINI Countryman', 'MINI 일렉트릭 컨트리맨', 'PREMIUM_COMPACT_SUV')]:
+    veh(b, s, n, k, seg, 'TIER_B', '현행', f'{s}-current' if b == 'polestar' else f'mini-{s}-current', None)
 
 def fuel_of(name, section=None):
     if section:
         return {'가솔린': 'gasoline', '디젤': 'diesel', '플러그인 하이브리드': 'phev', '순수 전기': 'ev'}[section]
     n = name
-    if re.search(r'e-tron|Electric|EQ|EX\d|ES90|Model|Cyber|500e|350e|Q[46]', n): return 'ev'
+    if re.search(r'e-tron|Electric|EQ|EX\d|ES90|Model|Cyber|500e|350e|Q[46]|Polestar', n): return 'ev'
     if re.search(r'E-Hybrid|T8|450h\+|P\d{3}e\b| e |e 4MATIC|350 e', n): return 'phev'
     if re.search(r'\d{3}h\b', n): return 'hev'
     if re.search(r'\bd\b|TDI|\bD\d{3}|\d{3} ?d\b', n): return 'diesel'
@@ -172,6 +187,30 @@ genesis('genesis-gv70-current', 'GV70 기본 모델 · 가솔린 2.5 터보 2WD'
 genesis('genesis-gv80-current', 'GV80 기본 모델 · 가솔린 2.5 터보 2WD 5인승', 'gasoline', 69850000, 'genesis-gv80-pricelist-kor-202610.pdf')
 genesis('genesis-g90-current', 'G90 기본 모델 · 가솔린 3.5 터보 2WD', 'gasoline', 97480000, 'genesis-g90-pricelist-kor-202610.pdf')
 
+# MINI per-model option lists (00 D-122): "권장 소비자 가격 (VAT 포함)" = VAT stated -> INCLUDED_STATED. The lists carry no
+# reference month, so valid_from = the month they were read (D-90 rule for undated official pages). Linked from
+# mini.co.kr/ko_KR/home/Product-Information-KR.html (가격/옵션 정보); the files are served from minikr.co.kr. Trims priced
+# "추후 공개" (not yet published) are left out. Drivetrain = the list's 구동 방식 row (전륜구동 FWD, 사륜구동 AWD).
+MINI_PDF = 'https://minikr.co.kr/2023/pdf-cta/images/{}-Price-Option-List.pdf'
+MINI_CHECKED = '2026-10-07T23:30:00+09:00'
+def mini(gen, pdf, fuel, rows, year=''):
+    for name, drive, price in rows:
+        T.append((gen, name, fuel, drive, price, '2026-10-01', MINI_PDF.format(pdf), MINI_CHECKED, '', '', f'공식 옵션 리스트{year} 권장 소비자 가격(VAT 포함), 기준월 미표기 → 확인월', 'INCLUDED_STATED'))
+mini('mini-cooper-3-door-current', 'MINI-COOPER', 'gasoline', [('The MINI Cooper C Essential', 'FWD', 36300000), ('The MINI Cooper C Classic', 'FWD', 42500000),
+     ('The MINI Cooper S Favoured', 'FWD', 48300000), ('The MINI John Cooper Works', 'FWD', 55900000)])
+mini('mini-cooper-5-door-current', 'MINI-COOPER-5-DOOR', 'gasoline', [('The MINI Cooper 5-Door C Essential', 'FWD', 37600000), ('The MINI Cooper 5-Door C Classic', 'FWD', 43900000),
+     ('The MINI Cooper 5-Door S Favoured', 'FWD', 49800000)])
+mini('mini-cooper-convertible-current', 'MINI-COOPER-CONVERTIBLE', 'gasoline', [('The MINI Cooper Convertible C Classic', 'FWD', 48900000),
+     ('The MINI Cooper Convertible S Favoured', 'FWD', 53900000), ('The MINI JCW Convertible', 'FWD', 59900000)])
+mini('mini-countryman-current', 'MINI-COUNTRYMAN', 'gasoline', [('The MINI Countryman S ALL4 Essential Edition', 'AWD', 46200000), ('The MINI Countryman S ALL4 Classic', 'AWD', 51300000),
+     ('The MINI Countryman S ALL4 Favoured', 'AWD', 57500000), ('The MINI JCW Countryman ALL4', 'AWD', 67200000)])
+mini('mini-cooper-electric-current', 'ALL-ELECTRIC-MINI-COOPER', 'ev', [('The All-Electric MINI Cooper SE Classic Limited', 'FWD', 49900000),
+     ('The All-Electric MINI Cooper SE Classic', 'FWD', 52500000), ('The All-Electric MINI Cooper SE Favoured', 'FWD', 56100000), ('The All-Electric MINI JCW', 'FWD', 60500000)], ' (26년식)')
+mini('mini-aceman-electric-current', 'ALL-ELECTRIC-MINI-ACEMAN', 'ev', [('The All-Electric MINI Aceman E Classic', 'FWD', 49800000),
+     ('The All-Electric MINI Aceman SE Favoured', 'FWD', 58000000), ('The All-Electric MINI JCW Aceman', 'FWD', 62500000)], ' (26년식)')
+mini('mini-countryman-electric-current', 'ALL-ELECTRIC-MINI-COUNTRYMAN', 'ev', [('The All-Electric MINI Countryman E Classic', 'FWD', 58900000),
+     ('The All-Electric MINI Countryman SE ALL4 Favoured', 'AWD', 63500000), ('The All-Electric MINI Countryman SE ALL4 JCW', 'AWD', 66100000)], ' (26년식)')
+
 # official KR prices without a VAT statement (D-35 -> D-90): published as NOT_STATED when the page is a consumer price list
 # with trim names; otherwise observed only. valid_from = month of the page/list (D-35), verified_at = when Claude Code read it.
 D90_EXCLUDE = ('사전계약', '세제 혜택', '트림명 미표시')
@@ -235,6 +274,12 @@ obs('volvo-ex30-current', [('EX30', 39910000)], VO + 'ex30-electric/', '2026-10-
 obs('volvo-ex90-current', [('EX90', 106200000)], VO + 'ex90-electric/', '2026-10-03', '트림명 미표시, 상담 신청')
 obs('volvo-es90-current', [('ES90', 72940000)], VO + 'es90-electric/', '2026-10-03', '트림명 미표시, 상담 신청')
 obs('volvo-s90-current', [('S90 B5 Plus', 65300000), ('S90 B5 Ultra', 71300000), ('S90 T8 Ultra', 91400000)], VO + 's90/', '2026-10-03', '소비자 판매가격, VAT 표기 없음')
+# Polestar (00 D-122): polestar.com/kr specification pages list a price per powertrain ("판매 시작가" / "가격" / "가격 시작")
+# with no VAT statement -> D-90 NOT_STATED. Drivetrain left blank (trim names do not state it; obs() rule).
+PS = 'https://www.polestar.com/kr/'
+obs('polestar-2-current', [('Polestar 2 Standard range Single motor', 43900000), ('Polestar 2 Long range Single motor', 54900000), ('Polestar 2 Long range Dual motor', 60900000)], PS + 'polestar-2/specifications/', '2026-10-07', '판매 시작가, VAT 표기 없음')
+obs('polestar-3-current', [('Polestar 3 Rear motor', 77900000), ('Polestar 3 Dual motor', 85900000), ('Polestar 3 Performance', 99900000)], PS + 'polestar-3/specifications/', '2026-10-07', '가격(구성기와 같음), VAT 표기 없음')
+obs('polestar-4-current', [('Polestar 4 coupé Rear motor', 66900000), ('Polestar 4 coupé Dual motor', 69900000)], PS + 'polestar-4-models/polestar-4-coupe/specifications/', '2026-10-07', '가격 시작(구성기와 같음), VAT 표기 없음')
 obs('jeep-wrangler-current', [('Wrangler SPORT S 4-DOOR HARD TOP', 75700000), ('Wrangler SAHARA 4-DOOR HARD TOP', 84400000), ('Wrangler SAHARA 4-DOOR POWER TOP', 87400000), ('Wrangler RUBICON 2-DOOR HARD TOP', 83900000), ('Wrangler RUBICON 4-DOOR HARD TOP', 86900000), ('Wrangler RUBICON 4-DOOR POWER TOP', 89900000)], 'https://www.jeep.co.kr/2026/wrangler.html', '2026-10-03', '시작가, VAT 표기 없음')
 
 def write(name, header, rows, comments=()):
@@ -259,7 +304,7 @@ write('generations.csv', ['vehicle_slug', 'code', 'slug', 'start_year', 'end_yea
 old = (SEED / 'trims_kr.csv').read_text(encoding='utf-8').split('\n')
 head = old[0].split(',')
 extra = ['price_observed', 'price_observed_source', 'price_observed_note', 'vat_status']
-keep = [l for l in old[1:] if l and not l.startswith('# PHASE2') and not re.match(r'^(bmw-|mb-|audi-|porsche-|tesla-|lexus-|volvo-|jeep-|land-rover-|genesis-|c9,)', l)]
+keep = [l for l in old[1:] if l and not l.startswith('# PHASE2') and not re.match(r'^(bmw-|mb-|audi-|porsche-|tesla-|lexus-|volvo-|jeep-|land-rover-|genesis-|polestar-|mini-|c9,)', l)]
 keep = [l for l in keep if not l.startswith('#') or 'PHASE2' not in l]
 b = io.StringIO(); w = csv.writer(b, lineterminator='\n')
 w.writerow(head[:10] + extra)
@@ -269,7 +314,7 @@ for l in keep:
         r = (next(csv.reader([l])) + [''] * 14)[:14]  # idempotent: re-runs keep exactly 14 columns
         r[13] = r[13] or ('INCLUDED_STATED' if r[5] else '')  # V1 block: G60 list states VAT (D-35); W214 is NOT_STATED (D-90)
         w.writerow(r)
-b.write('# PHASE2 (S12, 2026-10-04) — docs/research/catalog_kr_2026-10.md. vat_status INCLUDED_STATED = VAT 포함이 명시된 가격표(BMW·랜드로버·제네시스). NOT_STATED = VAT 표기 없는 공식 소비자 가격(D-90: 구경 화면에만 라벨과 함께, 리뷰 분석 화면에는 안 씀). 사전계약가·세제혜택 후 가격·트림명 없는 페이지는 price_observed*만.\n')
+b.write('# PHASE2 (S12, 2026-10-04) — docs/research/catalog_kr_2026-10.md. vat_status INCLUDED_STATED = VAT 포함이 명시된 가격표(BMW·랜드로버·제네시스·MINI). NOT_STATED = VAT 표기 없는 공식 소비자 가격(D-90: 구경 화면에만 라벨과 함께, 리뷰 분석 화면에는 안 씀). 사전계약가·세제혜택 후 가격·트림명 없는 페이지는 price_observed*만.\n')
 b.write('# PHASE2 BMW verified_at: bmw.co.kr 가격표 링크와 sha256이 같은 PDF로 Claude Code가 대조(사용자 지시 2026-10-03과 같은 방식). 랜드로버는 공식 URL 미확인이라 미확인. drivetrain은 이름에 xDrive·4MATIC 등이 있을 때만.\n')
 for g, n, f, d, p, vf, url, ver, ob, obs_src, note, vat in T:
     w.writerow([g, 'KR', n, json.dumps({'fuel': f}, ensure_ascii=False), d, p, 'KRW', vf, url, ver, ob, obs_src, note, vat])

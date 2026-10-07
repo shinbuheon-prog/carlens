@@ -75,3 +75,13 @@ land-rover,range-rover,Range Rover,레인지로버,PREMIUM_FULLSIZE_SUV,TIER_B
 land-rover,range-rover-sport,Range Rover Sport,레인지로버 스포츠,PREMIUM_FULLSIZE_SUV,TIER_A
 land-rover,discovery,Discovery,디스커버리,PREMIUM_FULLSIZE_SUV,TIER_B
 land-rover,range-rover-evoque,Range Rover Evoque,레인지로버 이보크,PREMIUM_COMPACT_SUV,TIER_B
+polestar,polestar-2,Polestar 2,폴스타 2,PREMIUM_COMPACT_SEDAN,TIER_B
+polestar,polestar-3,Polestar 3,폴스타 3,PREMIUM_FULLSIZE_SUV,TIER_B
+polestar,polestar-4,Polestar 4,폴스타 4,PREMIUM_MIDSIZE_SUV,TIER_B
+mini,cooper-3-door,MINI Cooper,MINI 쿠퍼,PREMIUM_SUBCOMPACT_HATCH,TIER_B
+mini,cooper-5-door,MINI Cooper 5-Door,MINI 쿠퍼 5도어,PREMIUM_SUBCOMPACT_HATCH,TIER_B
+mini,cooper-convertible,MINI Cooper Convertible,MINI 쿠퍼 컨버터블,PREMIUM_SUBCOMPACT_CONVERTIBLE,TIER_B
+mini,cooper-electric,All-Electric MINI Cooper,MINI 일렉트릭 쿠퍼,PREMIUM_SUBCOMPACT_HATCH,TIER_B
+mini,aceman-electric,All-Electric MINI Aceman,MINI 일렉트릭 에이스맨,PREMIUM_COMPACT_SUV,TIER_B
+mini,countryman,MINI Countryman,MINI 컨트리맨,PREMIUM_COMPACT_SUV,TIER_B
+mini,countryman-electric,All-Electric MINI Countryman,MINI 일렉트릭 컨트리맨,PREMIUM_COMPACT_SUV,TIER_B
