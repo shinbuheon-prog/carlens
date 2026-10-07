@@ -58,3 +58,36 @@ Wrangler: SPORT S 4도어 75,700,000 · SAHARA 4도어 HT 84,400,000 / PT 87,400
 
 ## 사용자 목록과 다른 점 (사람 확인 필요)
 A7·Q8 e-tron 국내 라인업 없음 / EX60 국내 없음 / ES 300h·RX 350 없음(ES 350h·RX 350h) / Cybertruck 국내 판매 중 / Lexus ES 신형은 사전계약 단계.
+
+## Polestar · MINI (00 D-122, 2026-10-07 조사, Claude Code)
+TIER_B(구경)만. 리뷰 분석(TIER_A) 대상 아님. 세대 코드는 공식 한국 페이지에 없어 "현행".
+
+### Polestar (polestar.com/kr, 폴스타오토모티브코리아)
+- 판매 차종(메뉴): Polestar 2 · 3 · 4 coupé. **Polestar 5는 "2027년 국내 출시 예정" → 제외.**
+- 가격: 각 사양 페이지의 파워트레인 열 가격. VAT 표기 없음 → D-90 NOT_STATED. 3·4는 구성기(/kr/configure/…) 기본가격과 같음.
+  - Polestar 2 (/kr/polestar-2/specifications/, "판매 시작가"): Standard range Single motor 43,900,000 · Long range Single motor 54,900,000 · Long range Dual motor 60,900,000
+  - Polestar 3 (/kr/polestar-3/specifications/, "가격"): Rear motor 77,900,000 · Dual motor 85,900,000 · Performance 99,900,000
+  - Polestar 4 coupé (/kr/polestar-4-models/polestar-4-coupe/specifications/, "가격 시작"): Rear motor 66,900,000 · Dual motor 69,900,000
+- 사람 확인 필요: Polestar 2는 메뉴에 주문·시승 링크가 없고 /kr/configure/polestar-2/는 모델 페이지로 넘어감(가격은 사양 페이지에 있음). Polestar 4 사양 표의 Dual motor 구동방식이 "전륜 구동"으로 적혀 있음(옮기지 않음).
+- 옵션·팩(Plus·Pilot·Performance pack 등) 가격은 넣지 않음(D-35).
+
+### MINI (mini.co.kr, 가격 정보 페이지 /ko_KR/home/Product-Information-KR.html)
+- 판매 차종(가격 정보 페이지 7개): The MINI Cooper(3도어) · Cooper 5-Door · Cooper Convertible · Countryman · All-Electric Cooper · All-Electric Aceman · All-Electric Countryman. 클럽맨은 메뉴에 페이지가 남아 있으나 가격 정보 페이지에 없어 제외.
+- 가격: 가격 정보 페이지의 "전체 가격 정보" PDF(mini.co.kr …/pricelist/MINI-All-Models-Price-List_260812.pdf…, 제목 "2026년식 MINI 모델 가격표 (2026.07.01 기준)", "권장 소비자 가격 (부가세 포함)") → INCLUDED_STATED, valid_from 2026-07-01. 차종별 "가격/옵션 정보" PDF(minikr.co.kr/2023/pdf-cta/images/{모델}-Price-Option-List.pdf, "권장 소비자 가격 (VAT 포함)")와 24개 가격이 모두 같음. 트림명은 차종별 PDF 표기를 따름.
+  - Cooper: C Essential 36,300,000 · C Classic 42,500,000 · S Favoured 48,300,000 · John Cooper Works 55,900,000 (C_JCW·S_JCW "추후 공개" → 제외)
+  - Cooper 5-Door: C Essential 37,600,000 · C Classic 43,900,000 · S Favoured 49,800,000 (C_JCW·S_JCW "추후 공개" → 제외)
+  - Cooper Convertible: C Classic 48,900,000 · S Favoured 53,900,000 · JCW Convertible 59,900,000 (C_JCW·S_JCW "추후 공개" → 제외)
+  - Countryman: S ALL4 Essential Edition 46,200,000 · S ALL4 Classic 51,300,000 · S ALL4 Favoured 57,500,000 · JCW Countryman ALL4 67,200,000 (S ALL4_JCW "추후 공개" → 제외)
+  - All-Electric Cooper: SE Classic Limited 49,900,000 · SE Classic 52,500,000 · SE Favoured 56,100,000 · JCW 60,500,000
+  - All-Electric Aceman: E Classic 49,800,000 · SE Favoured 58,000,000 · JCW Aceman 62,500,000
+  - All-Electric Countryman: E Classic 58,900,000 · SE ALL4 Favoured 63,500,000 · SE ALL4 JCW 66,100,000
+- 구동방식은 옵션 리스트의 "구동 방식" 행(전륜구동 FWD, 사륜구동 AWD).
+- 전체 가격표는 글꼴 CMap을 공급해 pdf.js로 글자를 읽음(2026-10-07 23시대). 표기 차이: 전체 가격표는 5도어 세 번째 트림을 「5-DOOR C_FAVOURED」, 컨트리맨 첫 트림을 「ALL4_ESSENTIAL」로 적고, 차종별 옵션 리스트는 「5-DOOR S_Favoured」「S ALL4_Essential Edition」으로 적음(가격은 같음). 2026-10-07 사용자 결정: 트림명은 차종별 옵션 리스트 표기 그대로 둔다(5도어 「S_Favoured」는 제원 PDF의 S 열을 씀). 전체 가격표에는 「면세 가격」 행도 있으나 넣지 않음(권장 소비자 가격만).
+
+### 제원 (docs/research/specs_kr_2026-10-07/polestar.csv, mini.csv)
+- 공식 표에 있는 값만. Polestar 출력은 kW/hp 표기라 PS 칸 비움. MINI 토크는 kg·m만 표기라 N·m 칸 비움. 트렁크는 범위·바닥 하단 포함 표기라 비움.
+- 미확인(빈칸): MINI Countryman(내연기관) — 제원 PDF가 2026년식(S ALL4·JCW 열)과 2025년식(Classic·Favoured 열) 두 쪽이고 가격표 트림과 어느 연식이 대응하는지 표기가 없어 넣지 않음. Polestar 2 공차중량·전비(정부 신고 안내 문단에만 있음), Polestar 3 배터리 용량(트림 대응 없음), Polestar 4 전폭(미러 포함 값만), 좌석 수(폴스타 사양 표에 없음), 전기 MINI `top_speed_kmh`(표에 없음).
+
+### 시승 링크 (D-92, 넣지 않음 — 사람 승인 후)
+- polestar: https://www.polestar.com/kr/test-drive/booking/ (200, title "시승 예약하기", h "시승 예약" · "01 모델 선택") — 홈 메뉴 '시승 예약'
+- mini: https://www.mini.co.kr/ko_KR/home/ecrm/test-drive.html (200, title "MINI 시승신청") — 홈 메뉴 'MINI 시승 신청'
