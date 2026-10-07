@@ -187,15 +187,15 @@ genesis('genesis-gv70-current', 'GV70 기본 모델 · 가솔린 2.5 터보 2WD'
 genesis('genesis-gv80-current', 'GV80 기본 모델 · 가솔린 2.5 터보 2WD 5인승', 'gasoline', 69850000, 'genesis-gv80-pricelist-kor-202610.pdf')
 genesis('genesis-g90-current', 'G90 기본 모델 · 가솔린 3.5 터보 2WD', 'gasoline', 97480000, 'genesis-g90-pricelist-kor-202610.pdf')
 
-# MINI per-model option lists (00 D-122): "권장 소비자 가격 (VAT 포함)" = VAT stated -> INCLUDED_STATED. The lists carry no
-# reference month, so valid_from = the month they were read (D-90 rule for undated official pages). Linked from
-# mini.co.kr/ko_KR/home/Product-Information-KR.html (가격/옵션 정보); the files are served from minikr.co.kr. Trims priced
-# "추후 공개" (not yet published) are left out. Drivetrain = the list's 구동 방식 row (전륜구동 FWD, 사륜구동 AWD).
-MINI_PDF = 'https://minikr.co.kr/2023/pdf-cta/images/{}-Price-Option-List.pdf'
-MINI_CHECKED = '2026-10-07T23:30:00+09:00'
+# MINI official price list on mini.co.kr (00 D-122): "2026년식 MINI 모델 가격표 (2026.07.01 기준)", "권장 소비자 가격
+# (부가세 포함)" = VAT stated -> INCLUDED_STATED, valid_from = 2026-07-01 (D-35). All 24 prices equal the per-model option
+# lists linked from the same page (minikr.co.kr …-Price-Option-List.pdf); trim names follow those lists. Trims priced
+# "추후 공개" there are not on the price list either. Drivetrain = the option list's 구동 방식 row (전륜구동 FWD, 사륜구동 AWD).
+MINI_URL = 'https://www.mini.co.kr/content/dam/MINI/marketKR/mini_co_kr/pricelist/MINI-All-Models-Price-List_260812.pdf.asset.1786514064991.pdf'
+MINI_CHECKED = '2026-10-08T00:30:00+09:00'
 def mini(gen, pdf, fuel, rows, year=''):
     for name, drive, price in rows:
-        T.append((gen, name, fuel, drive, price, '2026-10-01', MINI_PDF.format(pdf), MINI_CHECKED, '', '', f'공식 옵션 리스트{year} 권장 소비자 가격(VAT 포함), 기준월 미표기 → 확인월', 'INCLUDED_STATED'))
+        T.append((gen, name, fuel, drive, price, '2026-07-01', MINI_URL, MINI_CHECKED, '', '', f'공식 가격표 2026년식(2026.07.01 기준, 부가세 포함). 차종별 옵션 리스트 {pdf}{year}와 같음', 'INCLUDED_STATED'))
 mini('mini-cooper-3-door-current', 'MINI-COOPER', 'gasoline', [('The MINI Cooper C Essential', 'FWD', 36300000), ('The MINI Cooper C Classic', 'FWD', 42500000),
      ('The MINI Cooper S Favoured', 'FWD', 48300000), ('The MINI John Cooper Works', 'FWD', 55900000)])
 mini('mini-cooper-5-door-current', 'MINI-COOPER-5-DOOR', 'gasoline', [('The MINI Cooper 5-Door C Essential', 'FWD', 37600000), ('The MINI Cooper 5-Door C Classic', 'FWD', 43900000),

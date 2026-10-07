@@ -73,7 +73,7 @@ TIER_B(구경)만. 리뷰 분석(TIER_A) 대상 아님. 세대 코드는 공식 
 
 ### MINI (mini.co.kr, 가격 정보 페이지 /ko_KR/home/Product-Information-KR.html)
 - 판매 차종(가격 정보 페이지 7개): The MINI Cooper(3도어) · Cooper 5-Door · Cooper Convertible · Countryman · All-Electric Cooper · All-Electric Aceman · All-Electric Countryman. 클럽맨은 메뉴에 페이지가 남아 있으나 가격 정보 페이지에 없어 제외.
-- 가격: 페이지의 차종별 "가격/옵션 정보" PDF(minikr.co.kr/2023/pdf-cta/images/{모델}-Price-Option-List.pdf). "권장 소비자 가격 (VAT 포함)" 명시 → INCLUDED_STATED. 기준월 표기가 없어 valid_from = 확인월(2026-10-01). 전기차 3종은 "(26년식)" 표기.
+- 가격: 가격 정보 페이지의 "전체 가격 정보" PDF(mini.co.kr …/pricelist/MINI-All-Models-Price-List_260812.pdf…, 제목 "2026년식 MINI 모델 가격표 (2026.07.01 기준)", "권장 소비자 가격 (부가세 포함)") → INCLUDED_STATED, valid_from 2026-07-01. 차종별 "가격/옵션 정보" PDF(minikr.co.kr/2023/pdf-cta/images/{모델}-Price-Option-List.pdf, "권장 소비자 가격 (VAT 포함)")와 24개 가격이 모두 같음. 트림명은 차종별 PDF 표기를 따름.
   - Cooper: C Essential 36,300,000 · C Classic 42,500,000 · S Favoured 48,300,000 · John Cooper Works 55,900,000 (C_JCW·S_JCW "추후 공개" → 제외)
   - Cooper 5-Door: C Essential 37,600,000 · C Classic 43,900,000 · S Favoured 49,800,000 (C_JCW·S_JCW "추후 공개" → 제외)
   - Cooper Convertible: C Classic 48,900,000 · S Favoured 53,900,000 · JCW Convertible 59,900,000 (C_JCW·S_JCW "추후 공개" → 제외)
@@ -82,7 +82,7 @@ TIER_B(구경)만. 리뷰 분석(TIER_A) 대상 아님. 세대 코드는 공식 
   - All-Electric Aceman: E Classic 49,800,000 · SE Favoured 58,000,000 · JCW Aceman 62,500,000
   - All-Electric Countryman: E Classic 58,900,000 · SE ALL4 Favoured 63,500,000 · SE ALL4 JCW 66,100,000
 - 구동방식은 옵션 리스트의 "구동 방식" 행(전륜구동 FWD, 사륜구동 AWD).
-- 미확인: mini.co.kr에 올라온 전체 가격표(MINI-All-Models-Price-List_260812.pdf)는 글자가 벡터로만 들어 있어 이 환경에서 읽지 못함 → 차종별 PDF와의 대조는 사람이 한다. 차종별 PDF는 별도 도메인(minikr.co.kr)에 있고 운영 주체는 확인하지 못함(공식 가격 정보 페이지가 링크함).
+- 전체 가격표는 글꼴 CMap을 공급해 pdf.js로 글자를 읽음(2026-10-08 00시대). 표기 차이: 전체 가격표는 5도어 세 번째 트림을 「5-DOOR C_FAVOURED」, 컨트리맨 첫 트림을 「ALL4_ESSENTIAL」로 적고, 차종별 옵션 리스트는 「5-DOOR S_Favoured」「S ALL4_Essential Edition」으로 적음(가격은 같음). 5도어 제원 PDF는 C·S 열만 있어 S로 보고 트림명은 옵션 리스트대로 둠 → 사람 확인 필요. 전체 가격표에는 「면세 가격」 행도 있으나 넣지 않음(권장 소비자 가격만).
 
 ### 제원 (docs/research/specs_kr_2026-10-07/polestar.csv, mini.csv)
 - 공식 표에 있는 값만. Polestar 출력은 kW/hp 표기라 PS 칸 비움. MINI 토크는 kg·m만 표기라 N·m 칸 비움. 트렁크는 범위·바닥 하단 포함 표기라 비움.
