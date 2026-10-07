@@ -5,7 +5,6 @@ w214,E 200 AMG Line,,,,,,,,,,,,,,,,,,"미확인: 공식 KR 카탈로그 PDF에 �
 w214,E 220 d 4MATIC EXCLUSIVE,,,,,,,,,,,,,,,,,,"미확인: 공식 KR 카탈로그 PDF에 제원 표 없음(옵션·장비 페이지 중심) (E-Class 카탈로그 260424, 75쪽 전체 확인)"
 w214,E 300 4MATIC EXCLUSIVE,,,,,,,,,,,,,,,,,,"미확인: 공식 KR 카탈로그 PDF에 제원 표 없음(옵션·장비 페이지 중심) (E-Class 카탈로그 260424, 75쪽 전체 확인)"
 w214,E 300 4MATIC AMG Line,,,,,,,,,,,,,,,,,,"미확인: 공식 KR 카탈로그 PDF에 제원 표 없음(옵션·장비 페이지 중심) (E-Class 카탈로그 260424, 75쪽 전체 확인)"
-w214,E 350 e 4MATIC EXCLUSIVE,,,,,,,,,,440,,,,,77,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/model/catalog/2026/Mercedes-Benz_The%20new%20E-Class_Catalogue_20260424.pdf,"E-Class 카탈로그 PDF p17 Technology '플러그 인 하이브리드 시스템' 본문 문구(제원 표 아님): 순수 전기 최대 77km 주행, 최대 토크 440Nm (E 350 e 4MATIC EXCLUSIVE 기본사양); 나머지 제원은 카탈로그에 표시 없음 → 빈칸"
 mb-eqb-current,EQB 300 4MATIC Progressive,,,,,,,,,,,,,,,,,,미확인: 공식 KR 카탈로그 PDF에 제원 표 없음(옵션·장비 페이지 중심) (EQB 카탈로그 전체 확인)
 mb-eqb-current,EQB 300 4MATIC AMG Line,,,,,,,,,,,,,,,,,,미확인: 공식 KR 카탈로그 PDF에 제원 표 없음(옵션·장비 페이지 중심) (EQB 카탈로그 전체 확인)
 mb-eqe-v295,EQE 350+,,,,,,,,,,,,,,,,,,미확인: 공식 KR 카탈로그 PDF에 제원 표 없음(옵션·장비 페이지 중심) (EQE 카탈로그 전체 확인)
@@ -13,3 +12,4 @@ mb-eqe-suv-x294,EQE 350+ SUV,,,,,,,,,,,,,,,,,,미확인: 공식 KR 카탈로그 
 mb-eqe-suv-x294,EQE 500 4MATIC SUV,,,,,,,,,,,,,,,,,,미확인: 공식 KR 카탈로그 PDF에 제원 표 없음(옵션·장비 페이지 중심) (EQE SUV 카탈로그 전체 확인)
 mb-eqs-suv-x296,EQS 450 4MATIC SUV,5125,1965,1745,,2865,,,,,,,,,3.7,503,,https://www.mercedes-benz.co.kr/content/dam/south-korea/passenger-cars/model/catalog/2026/Mercedes-Benz_The%20new%20EQS%20SUV_Catalogue_20260907.pdf,EQS SUV 카탈로그 PDF(20260907) p65 'Technical Data' 표 'EQS 450 4MATIC SUV' 열: 공차 중량·길이·너비·높이·복합 전비(km/kWh)·1회 충전 주행거리(복합). 모터 최고출력은 kW(265)·배터리는 Ah(308)로만 표시되어 단위 변환 없이 빈칸; 휠베이스·좌석 표시 없음
 mb-maybach-sl-z232,Mercedes-Maybach SL 680,,,,,,,,,,,,,,,,,,미확인: Maybach SL 카탈로그 PDF를 아직 확보하지 못함(미열람)
+w214,E 350 e 4MATIC EXCLUSIVE,,,,,,,,,,,,,,,,,,"미확인: 카탈로그에 제원 표 없음(E-Class 카탈로그 260424, 75쪽 전체 확인). 본문 문구 값은 보류(PR 본문 참조)"
